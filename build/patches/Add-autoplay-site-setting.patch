@@ -27,6 +27,21 @@ Require: Content-settings-infrastructure.patch
  create mode 100644 components/browser_ui/strings/bromite_content_settings/autoplay.grdp
  create mode 100644 components/content_settings/core/browser/bromite_content_settings/autoplay.inc
 
+diff --git a/components/browser_ui/site_settings/android/BUILD.gn b/components/browser_ui/site_settings/android/BUILD.gn
+--- a/components/browser_ui/site_settings/android/BUILD.gn
++++ b/components/browser_ui/site_settings/android/BUILD.gn
+@@ -234,6 +234,11 @@ robolectric_library("junit") {
+ 
+ android_resources("java_resources") {
+   sources = [
++    "java/res/drawable-hdpi/settings_autoplay.png",
++    "java/res/drawable-mdpi/settings_autoplay.png",
++    "java/res/drawable-xhdpi/settings_autoplay.png",
++    "java/res/drawable-xxhdpi/settings_autoplay.png",
++    "java/res/drawable-xxxhdpi/settings_autoplay.png",
+     "java/res/drawable-hdpi/permission_popups.png",
+     "java/res/drawable-hdpi/settings_sensors.png",
+     "java/res/drawable-hdpi/web_asset.png",
 diff --git a/components/browser_ui/site_settings/android/java/res/drawable-hdpi/settings_autoplay.png b/components/browser_ui/site_settings/android/java/res/drawable-hdpi/settings_autoplay.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..a8a9265f14cd8445ad1f55845099e60dc3c4edf1

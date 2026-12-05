@@ -5622,7 +5622,7 @@ diff --git a/components/user_scripts/common/BUILD.gn b/components/user_scripts/c
 new file mode 100755
 --- /dev/null
 +++ b/components/user_scripts/common/BUILD.gn
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,56 @@
 +# Copyright 2014 The Chromium Authors. All rights reserved.
 +# Use of this source code is governed by a BSD-style license that can be
 +# found in the LICENSE file.
@@ -5670,8 +5670,6 @@ new file mode 100755
 +}
 +
 +mojom("mojom") {
-+  disable_variants = true
-+
 +  sources = [
 +    "mojom/renderer.mojom",
 +  ]

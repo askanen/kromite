@@ -1466,14 +1466,6 @@ diff --git a/components/browser_ui/site_settings/android/BUILD.gn b/components/b
  }
  
  android_library("unit_device_javatests") {
-@@ -216,6 +233,7 @@ robolectric_library("junit") {
- }
- 
- android_resources("java_resources") {
-+  allow_missing_resources = true
-   sources = [
-     "java/res/drawable-hdpi/permission_popups.png",
-     "java/res/drawable-hdpi/settings_sensors.png",
 diff --git a/components/browser_ui/site_settings/android/java/res/xml/site_settings_preferences.xml b/components/browser_ui/site_settings/android/java/res/xml/site_settings_preferences.xml
 --- a/components/browser_ui/site_settings/android/java/res/xml/site_settings_preferences.xml
 +++ b/components/browser_ui/site_settings/android/java/res/xml/site_settings_preferences.xml

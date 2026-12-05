@@ -1355,6 +1355,14 @@ diff --git a/components/domain_reliability/BUILD.gn b/components/domain_reliabil
      ":prefs",
      "//base",
      "//net",
+@@ -99,7 +96,6 @@ source_set("unit_tests") {
+   ]
+ 
+   deps = [
+-    ":bake_in_configs",
+     ":domain_reliability",
+     "//base",
+     "//base/test:test_support",
 diff --git a/components/domain_reliability/bake_in_configs.py b/components/domain_reliability/bake_in_configs.py
 --- a/components/domain_reliability/bake_in_configs.py
 +++ b/components/domain_reliability/bake_in_configs.py
@@ -1529,7 +1537,15 @@ diff --git a/components/domain_reliability/google_configs.h b/components/domain_
 diff --git a/components/domain_reliability/monitor.cc b/components/domain_reliability/monitor.cc
 --- a/components/domain_reliability/monitor.cc
 +++ b/components/domain_reliability/monitor.cc
-@@ -99,13 +99,6 @@ void DomainReliabilityMonitor::Shutdown() {
+@@ -16,7 +16,6 @@
+ #include "base/feature_list.h"
+ #include "base/functional/bind.h"
+ #include "base/notreached.h"
+-#include "components/domain_reliability/baked_in_configs.h"
+ #include "components/domain_reliability/google_configs.h"
+ #include "components/domain_reliability/quic_error_mapping.h"
+ #include "net/base/isolation_info.h"
+@@ -99,13 +98,6 @@ void DomainReliabilityMonitor::Shutdown() {
  }
  
  void DomainReliabilityMonitor::AddBakedInConfigs() {

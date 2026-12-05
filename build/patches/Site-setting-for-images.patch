@@ -37,6 +37,21 @@ Require: Content-settings-infrastructure.patch
  create mode 100644 components/browser_ui/strings/bromite_content_settings/images.grdp
  create mode 100644 components/content_settings/core/browser/bromite_content_settings/images.inc
 
+diff --git a/components/browser_ui/site_settings/android/BUILD.gn b/components/browser_ui/site_settings/android/BUILD.gn
+--- a/components/browser_ui/site_settings/android/BUILD.gn
++++ b/components/browser_ui/site_settings/android/BUILD.gn
+@@ -234,6 +234,11 @@ robolectric_library("junit") {
+ 
+ android_resources("java_resources") {
+   sources = [
++    "java/res/drawable-hdpi/permission_images.png",
++    "java/res/drawable-mdpi/permission_images.png",
++    "java/res/drawable-xhdpi/permission_images.png",
++    "java/res/drawable-xxhdpi/permission_images.png",
++    "java/res/drawable-xxxhdpi/permission_images.png",
+     "java/res/drawable-hdpi/settings_autoplay.png",
+     "java/res/drawable-mdpi/settings_autoplay.png",
+     "java/res/drawable-xhdpi/settings_autoplay.png",
 diff --git a/components/browser_ui/site_settings/android/java/res/drawable-hdpi/permission_images.png b/components/browser_ui/site_settings/android/java/res/drawable-hdpi/permission_images.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..cafee5acf2299e534676a15fb029192e066551c9
