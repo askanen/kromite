@@ -1,112 +1,137 @@
-<a href="https://github.com/uazo/cromite/releases/latest">
-  <img src="https://img.shields.io/github/v/release/uazo/cromite" alt="current Cromite release" title="current Cromite release" />
-</a>
-<br>
+<div align="center">
 
-[![Build Cromite](https://github.com/uazo/cromite/actions/workflows/build_cromite.yaml/badge.svg)](https://github.com/uazo/cromite/actions/workflows/build_cromite.yaml)
+<img src="docs/images/kromite_icon.png" width="128" alt="Kromite logo" title="Kromite - take back your browser!" />
 
-# Cromite (a Bromite fork) - Take back your browser
+# Kromite
 
-<a href="https://www.cromite.org">
-  <img title="Cromite - take back your browser!" src="https://www.cromite.org/app_icon.png" width="96" alt="Bromite" />
-</a>
-<br>
+**Take back your browser.**
 
-Cromite is a [Chromium](https://www.chromium.org/Home) fork based on [Bromite](https://github.com/bromite/bromite) with built-in support for ad blocking and an eye for privacy.
+A privacy-focused [Chromium](https://www.chromium.org/Home) browser with built-in ad blocking,<br>
+based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [Bromite](https://github.com/bromite/bromite) by csagan5.
 
-Cromite is available for Android arm64-v8a, arm32-v7a and x86_64, Android 10 and above, Windows and Linux 64bit.
+<a href="https://github.com/askanen/kromite/releases/latest"><img src="https://img.shields.io/github/v/release/askanen/kromite?label=release&color=e6b012" alt="current Kromite release" /></a>
+<img src="https://img.shields.io/badge/Chromium-159.0.8154.59-4285f4" alt="Chromium version" />
+<a href="https://github.com/uazo/cromite"><img src="https://img.shields.io/badge/based%20on-Cromite-5e9a42" alt="based on Cromite" /></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="license" /></a>
 
-# Goals
+[Goals](#goals) · [Kromite and Cromite](#kromite-and-cromite) · [Releases](#releases) · [Docs](#docs) · [Contributing](#contributing) · [Credits](#credits) · [License](#license)
 
-Cromite's goal is to
-- limit the features built into the browser that can be used as a platform for tracking users' habits, and, if it is not technically possible, disable them and leave it up to the user to choose whether to re-enable them
-- limit the close integration between the browser and its manufacturer
-- not let the excellent research work done by csagan5 with Bromite be lost
+</div>
 
-In addition, Cromite would like to promote greater integration with other non-profit, open source browsers, encouraging closer collaboration with others, and attempt to integrate them directly into Chromium once they have reached an appropriate level of maturity.
+> [!NOTE]
+> **Status:** the Cromite patches have been rebased on Chromium 159.0.8154.59 and all of them apply cleanly,
+> together with the Kromite patches. The first Kromite builds are being prepared and are not published yet.
 
-# Privacy limitations
+Kromite is available for **Android arm64-v8a** (Android 10 and above), **Windows x64** and **Linux x64**.
 
-Cromite's privacy features, including anti-fingerprinting mitigations (which are not comprehensive), **are not to be considered useful for journalists and people living in countries with freedom limitations**, please look at [Tor Browser](https://www.torproject.org/download/) in such cases (better to use the desktop version).
-Please note that this project is not free of bugs and that changing the behaviour of a browser can be risky and not without problems.
+## Goals
 
-# Docs
-- [Privacy Policy](https://github.com/uazo/cromite/blob/master/docs/PRIVACY_POLICY.md)
-- [Features](https://github.com/uazo/cromite/blob/master/docs/FEATURES.md)
-- [Faqs](https://github.com/uazo/cromite/blob/master/docs/FAQ.md)
-- [How to build](https://github.com/uazo/cromite/blob/master/docs/HOW_TO_BUILD.md)
-- [Patch list](https://github.com/uazo/cromite/blob/master/docs/PATCHES.md)
+Like Cromite, Kromite's goal is to:
 
-# Releases
+- limit the features built into the browser that can be used as a platform for tracking users' habits, and, if it is
+  not technically possible, disable them and leave it up to the user to choose whether to re-enable them;
+- limit the close integration between the browser and its manufacturer;
+- not let the excellent research work done by uazo with Cromite, and by csagan5 with Bromite, be lost.
 
-All built versions are available as [releases](https://github.com/uazo/cromite/releases).
+Kromite keeps Cromite's patches on recent Chromium versions **without changing their spirit**: every protection of
+Cromite is kept, and adapted when Chromium changes the code it relies on. In the same spirit as Cromite, Kromite would
+like to encourage closer collaboration between non-profit, open source browsers: everything we find in Cromite's
+patches is documented in [Notes for Cromite](./docs/UPSTREAM_NOTES.md), so that it can be merged back upstream.
 
-Cromite is currently built for ARM, ARM64, Android x86, Windows x64 and Linux.
+## Privacy limitations
 
-The following files will be present for each release:
+> [!WARNING]
+> Kromite's privacy features, including anti-fingerprinting mitigations (which are not comprehensive), **are not to be
+> considered useful for journalists and people living in countries with freedom limitations**. Please look at
+> [Tor Browser](https://www.torproject.org/download/) in such cases (better to use the desktop version).
 
-#### Cromite apk for android:
-- [arm64_ChromePublic.apk](https://github.com/uazo/cromite/releases/latest/download/arm64_ChromePublic.apk)
-- [arm_ChromePublic.apk](https://github.com/uazo/cromite/releases/latest/download/arm_ChromePublic.apk)
-- [x64_ChromePublic.apk](https://github.com/uazo/cromite/releases/latest/download/x64_ChromePublic.apk)
+Please note that this project is not free of bugs and that changing the behaviour of a browser can be risky and not
+without problems.
 
-#### Linux package:
-- [chrome-lin64.tar.gz](https://github.com/uazo/cromite/releases/latest/download/chrome-lin64.tar.gz)
+## Kromite and Cromite
 
-#### Windows package:
-- [chrome-win.zip](https://github.com/uazo/cromite/releases/latest/download/chrome-win.zip)
+Kromite is a **separate application**, not an update of Cromite: you can keep Cromite and install Kromite next to it.
+The two browsers never share a profile, and Kromite does not import anything from Cromite or Chromium.
 
-#### Debugging symbols and proguard file for java stacktrace deobfuscation
-- x64_ChromePublic.apk.mapping
-- arm64_ChromePublic.apk.mapping
-- arm64_symbols.zip
+| | Cromite | Kromite |
+|---|---|---|
+| Chromium base | 153 | 159.0.8154.59 |
+| Android package | `org.cromite.cromite` | `org.askanen.kromite` |
+| Linux profile | `~/.config/chromium` | `~/.config/kromite` |
+| Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
+| Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
 
-#### Build time analysis file:
-- arm64_ninja_log_trace.html
+Kromite keeps all of Cromite's patches, except the tab switcher list mode, whose code was removed from Chromium. On top
+of them, Kromite adds a few patches of its own, each one in a separate file (`build/patches/Kromite-*.patch`):
 
-#### Chrlauncher autoupdate file:
-- updateurl.txt
+- **New web features of Chromium 154 to 159 disabled by default**, each with a flag to turn it back on: HTML in canvas,
+  the web install API, WebRTC diagnostic logging and digital credentials creation.
+- **More fingerprinting protection:** offscreen canvas throttled to 60 Hz, and the `measureText()` noise also applied
+  to `shapeText()`.
+- **New Google integrations of Chromium 159 removed** on Android: Firebase Cloud Messaging, Play In-App Updates,
+  Google Play services in WebAuthn and ML Kit.
+- **Universal Opt-Out disabled:** Cromite's own Global Privacy Control setting stays in charge.
+- **Fixes** for bugs inherited from Cromite: certificate exceptions not cleared with history, a crash with the
+  `chromium:` scheme, and ad element hiding on prerendered pages. The new Skills data of Chromium 159 is also cleared
+  on exit.
+- **Branding:** name, yellow logo and application identifiers.
 
-Additional files are also available: please note that these files are created by an [additional build](https://github.com/uazo/cromite/actions/workflows/build_additional_targets.yaml) separate from the release process, and therefore may not be immediately available.
+## Docs
 
-#### Cromite System WebView apk for android:
-- arm64_SystemWebView.apk
-- x64_SystemWebView.apk
+- [Privacy Policy](./docs/PRIVACY_POLICY.md)
+- [Features](./docs/FEATURES.md)
+- [FAQ](./docs/FAQ.md)
+- [How to build](./docs/HOW_TO_BUILD.md)
+- [Patch list](./docs/PATCHES.md)
+- [Notes for Cromite](./docs/UPSTREAM_NOTES.md): bugs found in Cromite and porting notes for Chromium 159
 
-#### Vanilla Chromium for android (used for tests):
-- arm64_VanillaChromium.apk
-- arm_VanillaChromium.apk
-- x64_VanillaChromium.apk
+## Releases
 
-#### SystemWebView Shell (used for tests)
-- arm64_SystemWebViewShell.apk
-- x64_SystemWebViewShell.apk
+All built versions are published as [releases](https://github.com/askanen/kromite/releases).
 
-### F-droid
+Each release contains the following files:
 
-Official F-droid repo url:
-https://www.cromite.org/fdroid/repo/?fingerprint=49F37E74DEE483DCA2B991334FB5A0200787430D0B5F9A783DD5F13695E9517B
+| Platform | File |
+|---|---|
+| Android arm64 | [arm64_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/arm64_ChromePublic.apk) |
+| Linux x64 | [chrome-lin64.tar.gz](https://github.com/askanen/kromite/releases/latest/download/chrome-lin64.tar.gz) |
+| Windows x64 | [chrome-win.zip](https://github.com/askanen/kromite/releases/latest/download/chrome-win.zip) |
 
-### Auto-update in Android
+And also:
 
-You will automatically receive notifications about new updates (and be able to install them) via the auto updater functionality.
-You will be asked whether you want to activate the functionality during the first start-up.
+- `fonts_component.zip`: the fonts component used by the font fingerprinting protection (the same file as Cromite's,
+  signed by uazo);
+- `updateurl.txt`: the [chrlauncher](https://github.com/henrypp/chrlauncher) autoupdate file for Windows;
+- `arm64_ChromePublic.apk.mapping` and `arm64_symbols.zip`: debugging symbols and the proguard file for Java stack
+  trace deobfuscation.
 
-### Auto-update setup for Windows
+Other targets built by Cromite (Android arm and x86_64, System WebView, Vanilla Chromium for tests) may be published
+later.
 
-1. Download https://github.com/henrypp/chrlauncher/releases
-2. Create a `chrlauncher.ini`
+### F-Droid
 
-```
+Kromite has no F-Droid repository yet.
+
+### Auto-update on Android
+
+You will automatically receive notifications about new updates (and be able to install them) through the auto updater.
+You will be asked whether you want to turn it on during the first start-up.
+
+### Auto-update on Windows
+
+1. Download [chrlauncher](https://github.com/henrypp/chrlauncher/releases).
+2. Create a `chrlauncher.ini`:
+
+```ini
 [chrlauncher]
 
 # Custom Chromium update URL (string):
-ChromiumUpdateUrl=https://github.com/uazo/cromite/releases/latest/download/updateurl.txt
+ChromiumUpdateUrl=https://github.com/askanen/kromite/releases/latest/download/updateurl.txt
 
 # Command line for Chromium (string):
 # note --user-data-dir= works better if path is absolute
 # See here: http://peter.sh/experiments/chromium-command-line-switches/
-ChromiumCommandLine=--user-data-dir="%LOCALAPPDATA%\Cromite\User Data" --no-default-browser-check
+ChromiumCommandLine=--user-data-dir="%LOCALAPPDATA%\Kromite\User Data" --no-default-browser-check
 
 # to enable full logging in c:\temp\log.txt (daily rotate, no automatic deletion)
 # ChromiumCommandLine=--enable-logging --v=0 --log-file=C:\temp\log.txt --user-data-dir=".\User Data" --no-default-browser-check
@@ -118,86 +143,100 @@ ChromiumBinary=chrome.exe
 # Relative (to chrlauncher directory) or full path (env. variables supported).
 ChromiumDirectory=.\bin
 ```
-To prevent deletion by Microsoft Defender each time the browser is updated, check the `user-data-dir` folder by modifying it accordingly.
 
-### Enable network process sandbox in windows
-I don't include any setups because I don't like the experience of not knowing what they do, so you must manually run this command on first installation:
-```
+To prevent deletion by Microsoft Defender each time the browser is updated, check the `user-data-dir` folder and
+adapt it if needed.
+
+### Enable the network process sandbox on Windows
+
+No installer is provided, because it is better to know exactly what is done on your system. So you must run this
+command manually on first installation:
+
+```bat
 cd <where_is_the_exe>
 icacls . /grant "*S-1-15-2-2:(OI)(CI)(RX)"
 ```
-see https://github.com/uazo/bromite-buildtools/issues/51
 
-### Enable AppContainer for renderer process in windows
-you can activate (highly recommended) the 'RendererAppContainer' flag from the command line with
+See [uazo/bromite-buildtools#51](https://github.com/uazo/bromite-buildtools/issues/51).
+
+### Enable AppContainer for the renderer process on Windows
+
+You can turn on the `RendererAppContainer` feature (highly recommended) from the command line with:
+
+```bat
+--enable-features=RendererAppContainer
 ```
-  --enable-features=RendererAppContainer
-```
-In this case, it is also necessary to run icacls as indicated above.
 
-### Auto-update setup for linux
-working in progress in https://github.com/uazo/cromite/issues/771
+In this case, you also need to run `icacls` as shown above.
 
-### Making Cromite work in Ubuntu 24.04 and its derivatives (kubuntu, etc)
-This happens because, starting with Ubuntu 24.04, Apparmor
-restricts the use of unprivileged user namespaces. To fix this, you have several options:
-#### 1. Creating an apparmor profile for cromite
-Create `/etc/apparmor.d/chrome`, and write:
+### Auto-update on Linux
+
+Not available yet (work in progress upstream in [uazo/cromite#771](https://github.com/uazo/cromite/issues/771)).
+
+### Running Kromite on Ubuntu 24.04 and its derivatives (Kubuntu, etc.)
+
+Starting with Ubuntu 24.04, AppArmor restricts the use of unprivileged user namespaces, which the Chromium sandbox
+needs. To fix this, you have several options.
+
+#### 1. Create an AppArmor profile for Kromite
+
+Create `/etc/apparmor.d/kromite` with:
+
 ```
 abi <abi/4.0>,
 include <tunables/global>
 
-profile cromite /home/user/cromite/chrome-lin/chrome flags=(unconfined) {
+profile kromite /home/user/kromite/chrome-lin/chrome flags=(unconfined) {
   userns,
 
-  include if exists <local/chrome>
+  include if exists <local/kromite>
 }
 ```
-replacing the cromite binary path with where you have placed cromite.
 
-Now, run `sudo apparmor_parser -r /etc/apparmor.d/cromite` to apply the changes.
-#### 2. Disabling the restriction until next reboot
-`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`
-#### 3. Disabling the restriction permanently
-Add `kernel.apparmor_restrict_unprivileged_userns=0` to the file `/etc/sysctl.d/60-apparmor-namespace.conf`.  Create the file if not exists.
+replacing the binary path with where you have placed Kromite. Then run
+`sudo apparmor_parser -r /etc/apparmor.d/kromite` to apply the changes.
 
-# Contributing
+#### 2. Disable the restriction until the next reboot
 
-Please submit issues following the issue template; beware that GitHub does not display the templates from mobile.
+```sh
+sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+```
 
-Patches are welcome and accepted if they match the project goals.
+#### 3. Disable the restriction permanently
 
-If you want to help me, [here](https://github.com/uazo/cromite/blob/master/docs/HELP_ME_PLEASE.md) is the list of things I would need.
+Add `kernel.apparmor_restrict_unprivileged_userns=0` to `/etc/sysctl.d/60-apparmor-namespace.conf` (create the file if
+it does not exist).
 
-For any usage or development discussion please use GitHub Discussions: https://github.com/uazo/cromite/discussions
+## Contributing
 
-# Credits
+Please report issues on [GitHub](https://github.com/askanen/kromite/issues), and check first whether the problem also
+exists in Cromite. Patches are welcome and accepted if they match the project goals.
 
-* [Chromium project](https://www.chromium.org/Home) and developers
-* [Bromite](https://github.com/bromite/bromite)
-  * [Iridium project](https://github.com/iridium-browser) for some patches
-  * [ungoogled-chromium](https://github.com/Eloston/ungoogled-chromium) for some patches
-  * [ungoogled-chromium-android](https://github.com/ungoogled-software/ungoogled-chromium-android) for some patches
-  * [GrapheneOS](https://github.com/GrapheneOS) for some security patches
-  * [Inox patchset](https://github.com/gcarq/inox-patchset) for some patches (via ungoogled-chromium)
-  * [Brave Browser](https://github.com/brave/brave-core) for some patches
+## Credits
 
-thanks to [austinhuang0131](https://github.com/austinhuang0131) for the svg icon
+Kromite would not exist without:
 
-# Donate
+- **[uazo](https://github.com/uazo)** and **[Cromite](https://github.com/uazo/cromite)**, on which Kromite is entirely
+  based: most of Kromite's patches come from Cromite;
+- **[csagan5](https://github.com/csagan5)** and **[Bromite](https://github.com/bromite/bromite)**, the original project
+  and its research work, and the projects Bromite took patches from:
+  - [Iridium project](https://github.com/iridium-browser)
+  - [ungoogled-chromium](https://github.com/Eloston/ungoogled-chromium)
+  - [ungoogled-chromium-android](https://github.com/ungoogled-software/ungoogled-chromium-android)
+  - [GrapheneOS](https://github.com/GrapheneOS), for some security patches
+  - [Inox patchset](https://github.com/gcarq/inox-patchset) (via ungoogled-chromium)
+  - [Brave Browser](https://github.com/brave/brave-core)
+- the [Chromium project](https://www.chromium.org/Home) and its developers;
+- [austinhuang0131](https://github.com/austinhuang0131) for the original SVG icon, recolored for Kromite.
 
-If you want, you can donate to support cromite development through [paypal](https://www.paypal.com/pools/c/9e5lO2OIzb).
+## Donate
 
-Current link:
-- https://www.paypal.com/pools/c/9hEHZ6tElk
+Kromite does not ask for donations. If you want to support the work it is built on, please consider donating to
+Cromite through [PayPal](https://www.paypal.com/pools/c/9hEHZ6tElk).
 
-Historical fundraisings links:
-- https://www.paypal.com/pools/c/9cwNgAQhRL
-- https://www.paypal.com/pools/c/9e5lO2OIzb
+## License
 
-# License
-
-Cromite is published under [GNU GPL v3](./LICENSE).
-The patches published as part of the Bromite project are released under GNU GPL v3 only.
-Cromite specific patches are under the GNU GPL-2+ licence.
+Kromite is published under the [GNU GPL v3](./LICENSE).
+The patches published as part of the Bromite project are released under the GNU GPL v3 only.
+Cromite and Kromite specific patches are under the GNU GPL-2.0-or-later licence.
 Each individual patch contains specific information on the licence used.
