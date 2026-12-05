@@ -1,5 +1,5 @@
 From: uazo <uazo@users.noreply.github.com>
-Date: Wed, 6 Mar 2024 12:05:52 +0000
+Date: Sat, 5 Dec 2026 20:49:34 +0000
 Subject: Enable platform aac audio and h264 video
 
 Allows the activation in android and windows of aac and
@@ -44,13 +44,13 @@ diff --git a/media/BUILD.gn b/media/BUILD.gn
    flags = [
 +    "ENABLE_PLATFORM_AAC_AUDIO=$enable_platform_aac_audio",
 +    "ENABLE_PLATFORM_H264_VIDEO=$enable_platform_h264_video",
-     "ALLOW_OOP_VIDEO_DECODER=$allow_oop_video_decoder",
-     "ALLOW_HOSTING_OOP_VIDEO_DECODER=$allow_hosting_oop_video_decoder",
+     "ENABLE_OOP_VIDEO_DECODER=$enable_oop_video_decoder",
      "ALTERNATE_CDM_STORAGE_ID_KEY=\"$alternate_cdm_storage_id_key\"",
+     "CHROME_WIDE_ECHO_CANCELLATION=$chrome_wide_echo_cancellation_supported",
 diff --git a/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java b/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
 --- a/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
 +++ b/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
-@@ -679,6 +679,8 @@ class AudioManagerAndroid {
+@@ -698,6 +698,8 @@ class AudioManagerAndroid {
                              break;
                      }
                  }
@@ -83,7 +83,7 @@ diff --git a/media/base/android/media_codec_util.cc b/media/base/android/media_c
 diff --git a/media/base/win/mf_helpers.cc b/media/base/win/mf_helpers.cc
 --- a/media/base/win/mf_helpers.cc
 +++ b/media/base/win/mf_helpers.cc
-@@ -538,7 +538,11 @@ HRESULT GetAacAudioType(const AudioDecoderConfig& decoder_config,
+@@ -540,7 +540,11 @@ HRESULT GetAacAudioType(const AudioDecoderConfig& decoder_config,
  
    size_t extra_size = wave_format_size - sizeof(WAVEFORMATEX);
    aac_wave_format->wfx.cbSize = static_cast<WORD>(extra_size);
@@ -98,7 +98,7 @@ diff --git a/media/base/win/mf_helpers.cc b/media/base/win/mf_helpers.cc
 diff --git a/media/filters/ffmpeg_audio_decoder.cc b/media/filters/ffmpeg_audio_decoder.cc
 --- a/media/filters/ffmpeg_audio_decoder.cc
 +++ b/media/filters/ffmpeg_audio_decoder.cc
-@@ -128,6 +128,16 @@ void FFmpegAudioDecoder::Initialize(const AudioDecoderConfig& config,
+@@ -154,6 +154,16 @@ void FFmpegAudioDecoder::Initialize(const AudioDecoderConfig& config,
      return;
    }
  
@@ -118,7 +118,7 @@ diff --git a/media/filters/ffmpeg_audio_decoder.cc b/media/filters/ffmpeg_audio_
 diff --git a/media/filters/ffmpeg_demuxer.cc b/media/filters/ffmpeg_demuxer.cc
 --- a/media/filters/ffmpeg_demuxer.cc
 +++ b/media/filters/ffmpeg_demuxer.cc
-@@ -756,6 +756,7 @@ void FFmpegDemuxerStream::InitBitstreamConverter() {
+@@ -770,6 +770,7 @@ void FFmpegDemuxerStream::InitBitstreamConverter() {
        // FFmpeg doesn't understand xHE-AAC profiles yet, which can't be put in
        // ADTS anyways, so skip bitstream conversion when the profile is
        // unknown.
@@ -137,7 +137,7 @@ diff --git a/media/filters/ffmpeg_video_decoder.cc b/media/filters/ffmpeg_video_
  #include "media/base/decoder_buffer.h"
  #include "media/base/limits.h"
  #include "media/base/media_log.h"
-@@ -117,6 +118,16 @@ static void ReleaseVideoBufferImpl(void* opaque, uint8_t* data) {
+@@ -118,6 +119,16 @@ static void ReleaseVideoBufferImpl(void* opaque, uint8_t* data) {
  
  // static
  bool FFmpegVideoDecoder::IsCodecSupported(VideoCodec codec) {
@@ -157,7 +157,7 @@ diff --git a/media/filters/ffmpeg_video_decoder.cc b/media/filters/ffmpeg_video_
 diff --git a/media/filters/win/media_foundation_audio_decoder.cc b/media/filters/win/media_foundation_audio_decoder.cc
 --- a/media/filters/win/media_foundation_audio_decoder.cc
 +++ b/media/filters/win/media_foundation_audio_decoder.cc
-@@ -101,11 +101,15 @@ std::optional<MFT_REGISTER_TYPE_INFO> GetTypeInfo(
+@@ -100,11 +100,15 @@ std::optional<MFT_REGISTER_TYPE_INFO> GetTypeInfo(
  #endif
  #if BUILDFLAG(USE_PROPRIETARY_CODECS)
      case AudioCodec::kAAC:
@@ -173,7 +173,7 @@ diff --git a/media/filters/win/media_foundation_audio_decoder.cc b/media/filters
  #endif
  #if BUILDFLAG(ENABLE_PLATFORM_AC4_AUDIO)
      case AudioCodec::kAC4:
-@@ -334,8 +338,13 @@ void MediaFoundationAudioDecoder::Reset(base::OnceClosure reset_cb) {
+@@ -333,8 +337,13 @@ void MediaFoundationAudioDecoder::Reset(base::OnceClosure reset_cb) {
  }
  
  bool MediaFoundationAudioDecoder::NeedsBitstreamConversion() const {
@@ -221,7 +221,7 @@ diff --git a/media/gpu/windows/supported_profile_helpers.cc b/media/gpu/windows/
 diff --git a/media/media_options.gni b/media/media_options.gni
 --- a/media/media_options.gni
 +++ b/media/media_options.gni
-@@ -65,6 +65,14 @@ declare_args() {
+@@ -53,6 +53,14 @@ declare_args() {
      media_use_symphonia = false
    }
  

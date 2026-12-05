@@ -239,7 +239,6 @@ Disable-Service-and-Shared-workers-on-3P-iframe.patch
 Disable-Real-Box.patch
 Always-allow-inspect-fallback.patch
 Add-PartialLowEndModeOnMidRangeDevices-flag.patch
-Use-list-mode-for-tab-switcher.patch
 Chrome-web-store-protection.patch
 Enables-keyword-based-site-search-on-Android-devices.patch
 Disable-Android-AppRestrictions.patch

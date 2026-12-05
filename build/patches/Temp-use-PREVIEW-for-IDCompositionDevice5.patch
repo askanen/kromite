@@ -1,5 +1,5 @@
 From: uazo <uazo@users.noreply.github.com>
-Date: Wed, 29 Oct 2025 12:30:49 +0000
+Date: Sat, 5 Dec 2026 20:51:13 +0000
 Subject: Temp use PREVIEW for IDCompositionDevice5
 
 Temporarily restore the statement from v141 while waiting to update the Windows SDK.
@@ -44,7 +44,7 @@ diff --git a/ui/gl/dc_layer_tree.cc b/ui/gl/dc_layer_tree.cc
  #include "ui/gfx/color_space_win.h"
  #include "ui/gfx/geometry/rect_conversions.h"
  #include "ui/gfx/geometry/transform_util.h"
-@@ -207,7 +208,7 @@ void DCLayerTree::Initialize(
+@@ -218,7 +219,7 @@ void DCLayerTree::Initialize(
  
    hdr_metadata_helper_ = HDRMetadataHelperWin::Create();
  
@@ -56,15 +56,15 @@ diff --git a/ui/gl/dc_layer_tree.cc b/ui/gl/dc_layer_tree.cc
 diff --git a/ui/gl/dc_layer_tree.h b/ui/gl/dc_layer_tree.h
 --- a/ui/gl/dc_layer_tree.h
 +++ b/ui/gl/dc_layer_tree.h
-@@ -20,6 +20,7 @@
- #include "base/moving_window.h"
+@@ -21,6 +21,7 @@
  #include "base/types/expected.h"
+ #include "dc_commit_error.h"
  #include "mojo/public/cpp/bindings/pending_receiver.h"
 +#include "third_party/microsoft_dxheaders/src/include/composition/dcomp-preview.h"
  #include "third_party/microsoft_dxheaders/src/include/experimental-composition/experimental-dcomp.h"
  #include "ui/gfx/geometry/size.h"
  #include "ui/gfx/overlay_layer_id.h"
-@@ -508,7 +509,7 @@ class GL_EXPORT DCLayerTree {
+@@ -526,7 +527,7 @@ class GL_EXPORT DCLayerTree {
  
    // If supported, a surface that is updated with the contents of the primary
    // plane. If not supported, null.

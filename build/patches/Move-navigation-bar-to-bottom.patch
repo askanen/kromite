@@ -15,8 +15,9 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
  cc/base/features.cc                           |   8 ++
  cc/base/features.h                            |   2 +
- cc/input/browser_controls_offset_manager.cc   |   8 ++
- cc/trees/layer_tree_host_impl.cc              |   5 +-
+ cc/input/browser_controls_offset_manager.cc   |   6 +
+ ...owser_controls_offset_manager_interface.cc |   3 +
+ cc/trees/layer_tree_host_impl.cc              |   3 +-
  .../tab_management/TabGroupUiCoordinator.java |   8 +-
  .../tab_management/TabGroupUiMediator.java    |  57 +++++++-
  .../tab_management/TabGroupUiProperties.java  |   5 +
@@ -34,7 +35,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../HeadlessBrowserControlsStateProvider.java |   5 +
  .../BottomBarContainerCoordinator.java        |   7 +-
  .../compositor/CompositorViewHolder.java      |   8 ++
- .../layouts/LayoutManagerChrome.java          |  12 +-
+ .../layouts/LayoutManagerChrome.java          |  11 +-
  .../layouts/LayoutManagerChromeTablet.java    |   3 +
  .../layouts/ToolbarSwipeLayout.java           |  14 +-
  .../layouts/phone/NewTabAnimationLayout.java  |   4 +
@@ -48,8 +49,9 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../modaldialog/ChromeTabModalPresenter.java  |   2 +-
  .../chrome/browser/ntp/NewTabPage.java        |  14 +-
  .../chrome/browser/ntp/NewTabPageLayout.java  |  10 +-
- .../chrome/browser/ntp/RecentTabsPage.java    |  31 ++++-
  .../browser/page_info/ChromePageInfo.java     |   2 +
+ .../recent_tabs/RecentTabsCoordinator.java    |  14 +-
+ .../browser/recent_tabs/RecentTabsPage.java   |  16 ++-
  .../browser/searchwidget/SearchActivity.java  |  13 ++
  .../settings/FragmentDependencyProvider.java  |   5 +
  .../StatusIndicatorCoordinator.java           |   9 ++
@@ -70,7 +72,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../flags/android/chrome_feature_list.cc      |   2 +
  .../browser/flags/ChromeFeatureList.java      |  10 +-
  chrome/browser/hub/internal/BUILD.gn          |   5 +
- .../chrome/browser/hub/HubCoordinator.java    |   9 ++
+ .../chrome/browser/hub/HubCoordinator.java    |   8 ++
  .../chrome/browser/hub/HubManagerImpl.java    |  12 +-
  .../browser/hub/ReversedLinearLayout.java     |  42 ++++++
  .../android/res/layout/hub_layout.xml         |   9 +-
@@ -92,7 +94,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../strings/android_chrome_strings.grd        |   6 +
  .../theme/BottomUiThemeColorProvider.java     |   3 +-
  chrome/browser/ui/android/toolbar/BUILD.gn    |   1 +
- .../toolbar/ToolbarLongPressMenuHandler.java  |   8 --
+ .../toolbar/ToolbarLongPressMenuHandler.java  |  10 --
  .../bottom/BottomControlsContentDelegate.java |   8 +-
  .../bottom/BottomControlsCoordinator.java     |   7 +-
  .../bottom/BottomControlsMediator.java        |  23 +++
@@ -107,13 +109,13 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../toolbar/top/TopToolbarSceneLayer.java     |  14 +-
  .../res/xml/accessibility_preferences.xml     |   8 ++
  .../accessibility/AccessibilitySettings.java  |  27 ++++
- .../AccessibilitySettingsDelegate.java        |   7 +
+ .../AccessibilitySettingsDelegate.java        |   6 +
  .../components/page_info/PageInfoDialog.java  | 120 ++++++++++++++++
  components/viz/common/features.cc             |   1 +
  .../render_widget_host_view_android.cc        |   3 +
  .../Move-navigation-bar-to-bottom.inc         |  17 +++
  .../renderer/core/frame/viewport_data.cc      |   1 +
- 100 files changed, 1172 insertions(+), 94 deletions(-)
+ 102 files changed, 1169 insertions(+), 94 deletions(-)
  create mode 100644 chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/ReversedLinearLayout.java
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Move-navigation-bar-to-bottom.inc
 
@@ -138,19 +140,19 @@ diff --git a/cc/base/features.cc b/cc/base/features.cc
 diff --git a/cc/base/features.h b/cc/base/features.h
 --- a/cc/base/features.h
 +++ b/cc/base/features.h
-@@ -15,6 +15,8 @@
- namespace features {
- 
- CC_BASE_EXPORT BASE_DECLARE_FEATURE(kComputeRasterTranslateForExternalScale);
+@@ -20,6 +20,8 @@ CC_BASE_EXPORT BASE_DECLARE_FEATURE(kSizeOopifEffectSurfacesAtExternalScale);
+ // Optimizes removal of empty and orphan render passes by combining reference
+ // collection with the unreferenced-pass traversal. This is a killswitch for the
+ // optimized path; disable it to fall back to the previous implementation.
 +CC_BASE_EXPORT BASE_DECLARE_FEATURE(kMoveTopToolbarToBottom);
 +CC_BASE_EXPORT BASE_DECLARE_FEATURE(kDisableToolbarSwipeUp);
- CC_BASE_EXPORT BASE_DECLARE_FEATURE(kSizeOopifEffectSurfacesAtExternalScale);
+ CC_BASE_EXPORT BASE_DECLARE_FEATURE(kOptimizeRemoveRenderPasses);
  
  // When enabled, the scheduler will allow deferring impl invalidation frames
 diff --git a/cc/input/browser_controls_offset_manager.cc b/cc/input/browser_controls_offset_manager.cc
 --- a/cc/input/browser_controls_offset_manager.cc
 +++ b/cc/input/browser_controls_offset_manager.cc
-@@ -27,6 +27,7 @@
+@@ -29,6 +29,7 @@
  #include "ui/gfx/animation/tween.h"
  #include "ui/gfx/geometry/transform.h"
  #include "ui/gfx/geometry/vector2d_f.h"
@@ -158,16 +160,7 @@ diff --git a/cc/input/browser_controls_offset_manager.cc b/cc/input/browser_cont
  
  namespace cc {
  namespace {
-@@ -104,6 +105,8 @@ BrowserControlsOffsetManager::BrowserControlsOffsetManager(
- BrowserControlsOffsetManager::~BrowserControlsOffsetManager() = default;
- 
- float BrowserControlsOffsetManager::ControlsTopOffset() const {
-+  if (base::FeatureList::IsEnabled(::features::kMoveTopToolbarToBottom))
-+    return 0;
-   return ContentTopOffset() - TopControlsHeight();
- }
- 
-@@ -749,6 +752,11 @@ gfx::Vector2dF BrowserControlsOffsetManager::ScrollByPrecise(
+@@ -570,6 +571,11 @@ gfx::Vector2dF BrowserControlsOffsetManager::ScrollByPrecise(
    // content. If the top controls have no height, the content should scroll
    // immediately.
    gfx::Vector2dF applied_delta(0.0f, old_top_offset - ContentTopOffset());
@@ -179,28 +172,39 @@ diff --git a/cc/input/browser_controls_offset_manager.cc b/cc/input/browser_cont
    return pending_delta - applied_delta;
  }
  
+diff --git a/cc/input/browser_controls_offset_manager_interface.cc b/cc/input/browser_controls_offset_manager_interface.cc
+--- a/cc/input/browser_controls_offset_manager_interface.cc
++++ b/cc/input/browser_controls_offset_manager_interface.cc
+@@ -14,6 +14,7 @@
+ #include "cc/input/browser_controls_offset_tag_modifications.h"
+ #include "cc/input/browser_controls_state.h"
+ #include "ui/gfx/geometry/vector2d_f.h"
++#include "cc/base/features.h"
+ 
+ namespace cc {
+ 
+@@ -27,6 +28,8 @@ BrowserControlsOffsetManagerInterface::
+     ~BrowserControlsOffsetManagerInterface() = default;
+ 
+ float BrowserControlsOffsetManagerInterface::ControlsTopOffset() const {
++  if (base::FeatureList::IsEnabled(::features::kMoveTopToolbarToBottom))
++    return 0;
+   return ContentTopOffset() - TopControlsHeight();
+ }
+ 
 diff --git a/cc/trees/layer_tree_host_impl.cc b/cc/trees/layer_tree_host_impl.cc
 --- a/cc/trees/layer_tree_host_impl.cc
 +++ b/cc/trees/layer_tree_host_impl.cc
-@@ -2531,7 +2531,7 @@ viz::CompositorFrameMetadata LayerTreeHostImpl::MakeCompositorFrameMetadata(
-         browser_controls_offset_manager_->TopControlsShownRatio();
+@@ -2707,7 +2707,7 @@ viz::CompositorFrameMetadata LayerTreeHostImpl::MakeCompositorFrameMetadata(
      metadata.top_controls_visible_height.emplace(visible_height);
- 
--#if BUILDFLAG(IS_ANDROID)
-+#if BUILDFLAG(IS_ANDROID) && false
-     const viz::OffsetTag& top_controls_offset_tag =
-         browser_controls_offset_manager_->TopControlsOffsetTag();
-     const viz::OffsetTag& content_offset_tag =
-@@ -2569,7 +2569,7 @@ viz::CompositorFrameMetadata LayerTreeHostImpl::MakeCompositorFrameMetadata(
- #endif
    }
  
 -#if BUILDFLAG(IS_ANDROID)
 +#if BUILDFLAG(IS_ANDROID) && false
-   if (browser_controls_offset_manager_->BottomControlsHeight() > 0) {
-     const viz::OffsetTag& bottom_controls_offset_tag =
-         browser_controls_offset_manager_->BottomControlsOffsetTag();
-@@ -5262,6 +5262,7 @@ bool LayerTreeHostImpl::AnimateBrowserControls(base::TimeTicks time) {
+   metadata.offset_tag_values =
+       browser_controls_offset_manager_->GetOffsetTagValues();
+ #endif
+@@ -5231,6 +5231,7 @@ bool LayerTreeHostImpl::AnimateBrowserControls(base::TimeTicks time) {
      return false;
    }
  
@@ -219,7 +223,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
  import org.chromium.base.supplier.SettableNonNullObservableSupplier;
  import org.chromium.base.supplier.SettableNullableObservableSupplier;
  import org.chromium.build.annotations.Initializer;
-@@ -64,6 +65,7 @@ import org.chromium.components.sensitive_content.SensitiveContentFeatures;
+@@ -66,6 +67,7 @@ import org.chromium.components.sensitive_content.SensitiveContentFeatures;
  import org.chromium.ui.modaldialog.ModalDialogManager;
  import org.chromium.ui.modelutil.PropertyModel;
  import org.chromium.ui.modelutil.PropertyModelChangeProcessor;
@@ -227,7 +231,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
  
  import java.util.List;
  import java.util.function.Supplier;
-@@ -200,7 +202,8 @@ public class TabGroupUiCoordinator implements TabGroupUiMediator.ResetHandler, T
+@@ -201,7 +203,8 @@ public class TabGroupUiCoordinator implements TabGroupUiMediator.ResetHandler, T
      @Initializer
      public void initializeWithNative(
              BottomControlsCoordinator.BottomControlsVisibilityController visibilityController,
@@ -302,7 +306,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
      // These should only be used when regular (non-incognito) tabs are set in the model.
      private final @Nullable SharedImageTilesCoordinator mSharedImageTilesCoordinator;
      private final SharedImageTilesConfig.@Nullable Builder mSharedImageTilesConfigBuilder;
-@@ -187,7 +198,9 @@ public class TabGroupUiMediator implements BackPressHandler {
+@@ -189,7 +200,9 @@ public class TabGroupUiMediator implements BackPressHandler {
              SharedImageTilesConfig.@Nullable Builder sharedImageTilesConfigBuilder,
              ThemeColorProvider themeColorProvider,
              Callback<Object> onSnapshotTokenChange,
@@ -313,7 +317,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
          mResetHandler = resetHandler;
          mModel = model;
          mTabModelSelector = tabModelSelector;
-@@ -198,6 +211,9 @@ public class TabGroupUiMediator implements BackPressHandler {
+@@ -200,6 +213,9 @@ public class TabGroupUiMediator implements BackPressHandler {
          mOmniboxFocusStateSupplier = omniboxFocusStateSupplier;
          mSharedImageTilesCoordinator = sharedImageTilesCoordinator;
          mSharedImageTilesConfigBuilder = sharedImageTilesConfigBuilder;
@@ -323,7 +327,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
          mThemeColorProvider = themeColorProvider;
  
          mThemeColorProvider.addThemeColorObserver(mThemeColorObserver);
-@@ -245,11 +261,33 @@ public class TabGroupUiMediator implements BackPressHandler {
+@@ -247,11 +263,33 @@ public class TabGroupUiMediator implements BackPressHandler {
              }
          }
  
@@ -357,7 +361,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
                          resetTabStrip();
                      }
  
-@@ -271,6 +309,8 @@ public class TabGroupUiMediator implements BackPressHandler {
+@@ -279,6 +317,8 @@ public class TabGroupUiMediator implements BackPressHandler {
                      @Override
                      public void restoreCompleted() {
                          resetTabStrip();
@@ -366,16 +370,16 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
                      }
  
                      @Override
-@@ -375,6 +415,8 @@ public class TabGroupUiMediator implements BackPressHandler {
+@@ -383,6 +423,8 @@ public class TabGroupUiMediator implements BackPressHandler {
          mModel.set(TabGroupUiProperties.WIDTH_PX_CALLBACK, mWidthPxSupplier::set);
          resetTabStrip();
  
 +        mTabObserver.triggerWithCurrentTab();
 +
          mHandleBackPressChangedSupplier = handleBackPressChangedSupplier;
+         mDialogBackPressObserver = mHandleBackPressChangedSupplier::set;
          if (mTabGridDialogControllerSupplier != null) {
-             mTabGridDialogControllerSupplier.onAvailable(
-@@ -407,6 +449,18 @@ public class TabGroupUiMediator implements BackPressHandler {
+@@ -418,6 +460,18 @@ public class TabGroupUiMediator implements BackPressHandler {
          mModel.set(TINT, mThemeColorProvider.getTint());
      }
  
@@ -394,7 +398,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
      private void setupToolbarButtons() {
          View.OnClickListener showGroupDialogOnClickListener =
                  _ -> {
-@@ -587,6 +641,7 @@ public class TabGroupUiMediator implements BackPressHandler {
+@@ -592,6 +646,7 @@ public class TabGroupUiMediator implements BackPressHandler {
  
      @SuppressWarnings("NullAway")
      public void destroy() {
@@ -474,15 +478,15 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
  
  import android.view.View;
  
-@@ -54,6 +55,8 @@ class TabGroupUiViewBinder {
+@@ -56,6 +57,8 @@ class TabGroupUiViewBinder {
          } else if (NEW_TAB_BUTTON_ON_CLICK_LISTENER == propertyKey) {
              viewHolder.toolbarView.setNewTabButtonOnClickListener(
                      model.get(NEW_TAB_BUTTON_ON_CLICK_LISTENER));
 +        } else if (PRIMARY_COLOR == propertyKey) {
 +            viewHolder.toolbarView.setPrimaryColorAndApplyTint(model.get(PRIMARY_COLOR));
          } else if (IS_MAIN_CONTENT_VISIBLE == propertyKey) {
-             viewHolder.toolbarView.setMainContentVisibility(model.get(IS_MAIN_CONTENT_VISIBLE));
-         } else if (BACKGROUND_COLOR == propertyKey) {
+             boolean visible = model.get(IS_MAIN_CONTENT_VISIBLE);
+             viewHolder.toolbarView.setMainContentVisibility(visible);
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListContainerViewBinder.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListContainerViewBinder.java
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListContainerViewBinder.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListContainerViewBinder.java
@@ -510,8 +514,8 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
  import android.util.Size;
  import android.view.LayoutInflater;
  import android.view.MotionEvent;
-@@ -149,6 +152,112 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
-     private int mAwaitingTabId = Tab.INVALID_TAB_ID;
+@@ -151,6 +154,112 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
+     private @Nullable PropertyModel mAwaitingModel;
      private @TabActionState int mTabActionState;
  
 +    public class GridLayoutManagerDockBottom extends GridLayoutManager {
@@ -623,7 +627,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
      /**
       * Construct a coordinator for UI that shows a list of tabs.
       *
-@@ -391,6 +500,12 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
+@@ -402,6 +511,12 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
                                  checkAwaitingLayout();
                              }
                          };
@@ -636,7 +640,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
                  mRecyclerView.setLayoutManager(gridLayoutManager);
                  mMediator.registerOrientationListener(gridLayoutManager);
                  mMediator.updateSpanCount(
-@@ -410,6 +525,17 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
+@@ -421,6 +536,17 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
                              }
                          };
                  mRecyclerView.setLayoutManager(layoutManager);
@@ -654,7 +658,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
              }
              mMediator.setRecyclerViewItemAnimationToggle(mRecyclerView::setDisableItemAnimations);
          }
-@@ -431,7 +557,7 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
+@@ -442,7 +568,7 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
                              mRecyclerView,
                              emptyViewParent,
                              mModelList,
@@ -663,8 +667,8 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
          }
          mTabListHighlighter = new TabListHighlighter(mModelList);
          mTabListMergeAnimationManager = new TabListMergeAnimationManager(mRecyclerView);
-@@ -757,6 +883,9 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
-     void prepareTabSwitcherPaneView() {
+@@ -778,6 +904,9 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
+     void prepareTabListView() {
          registerLayoutChangeListener();
          mRecyclerView.setupCustomItemAnimator();
 +        if (mRecyclerView.getLayoutManager() instanceof GridLayoutManagerDockBottom) {
@@ -672,7 +676,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
 +        }
      }
  
-     private void initializeEmptyStateView() {
+     void cleanupTabListView() {
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEmptyCoordinator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEmptyCoordinator.java
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEmptyCoordinator.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEmptyCoordinator.java
@@ -686,10 +690,10 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
  import androidx.annotation.DrawableRes;
  import androidx.annotation.Px;
  import androidx.annotation.StringRes;
-@@ -56,12 +58,14 @@ class TabListEmptyCoordinator {
+@@ -52,12 +54,14 @@ class TabListEmptyCoordinator {
+     private ImageView mImageView;
      private boolean mIsTabSwitcherShowing;
      private boolean mIsListObserverAttached;
-     private @Nullable TabListEmptyIllustrationAnimationManager mIllustrationAnimationManager;
 +    private BrowserControlsStateProvider mBrowserControlsStateProvider;
  
      public TabListEmptyCoordinator(
@@ -702,7 +706,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
          mRecyclerView = recyclerView;
          mRootView = rootView;
          mContext = rootView.getContext();
-@@ -69,6 +73,7 @@ class TabListEmptyCoordinator {
+@@ -65,6 +69,7 @@ class TabListEmptyCoordinator {
  
          // Observe TabListModel to determine when to add / remove empty state view.
          mModel = model;
@@ -710,7 +714,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
          mListObserver =
                  new ListObserver<>() {
                      @Override
-@@ -212,6 +217,15 @@ class TabListEmptyCoordinator {
+@@ -185,6 +190,15 @@ class TabListEmptyCoordinator {
      public void attachEmptyView() {
          if (mEmptyView != null && mEmptyView.getParent() == null) {
              mRootView.addView(mEmptyView);
@@ -729,7 +733,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneBase.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneBase.java
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneBase.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneBase.java
-@@ -45,6 +45,7 @@ import org.chromium.build.BuildConfig;
+@@ -46,6 +46,7 @@ import org.chromium.build.BuildConfig;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.browser.compositor.CompositorViewHolder;
@@ -737,15 +741,15 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
  import org.chromium.chrome.browser.hub.FadeHubLayoutAnimationFactory;
  import org.chromium.chrome.browser.hub.HubContainerView;
  import org.chromium.chrome.browser.hub.HubLayoutAnimationListener;
-@@ -154,6 +155,7 @@ public abstract class TabSwitcherPaneBase extends PaneBase
-     private @Nullable PaneHubController mPaneHubController;
-     private @Nullable Long mWaitForTabStateInitializedStartTimeMs;
+@@ -160,6 +161,7 @@ public abstract class TabSwitcherPaneBase extends PaneBase
+     // Whether a swipe shows this pane while another pane is still focused.
+     private boolean mIsPreviewing;
      private boolean mNativeInitialized;
 +    private boolean isFirstRequest = true;
  
      /**
       * @param context The activity context.
-@@ -499,6 +501,13 @@ public abstract class TabSwitcherPaneBase extends PaneBase
+@@ -531,6 +533,13 @@ public abstract class TabSwitcherPaneBase extends PaneBase
                          Log.d(TAG, "Geometry not ready using fallback animation.");
                          useFallbackAnimation = true;
                      }
@@ -770,7 +774,7 @@ diff --git a/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/
  import android.view.MotionEvent;
  import android.view.View;
  import android.view.ViewGroup;
-@@ -594,6 +595,9 @@ public class FeedSurfaceCoordinator
+@@ -607,6 +608,9 @@ public class FeedSurfaceCoordinator
                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
          layoutParams.setMarginStart(margin);
          layoutParams.setMarginEnd(margin);
@@ -801,24 +805,24 @@ diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/j
 -        android:title="@string/address_bar_settings"/>
 +        android:title="@string/address_bar_settings"
 +        app:isPreferenceVisible="false"/>
-     <Preference
+     <org.chromium.components.browser_ui.settings.ChromeBasePreference
          android:fragment="org.chromium.chrome.browser.privacy.settings.PrivacySettings"
          android:key="privacy"
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -1240,6 +1240,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
-                             tabbedRootUiCoordinator.getLeadingButtonDelegate(),
-                             tabbedRootUiCoordinator.getSideUiStateProviderSupplier(),
-                             mRootUiCoordinator.getTabObscuringHandler(),
-+                            () -> getBrowserControlsManager(),
-                             tabbedRootUiCoordinator.canActivateTabLayoutToggleMenu());
-             mLayoutStateProviderSupplier.set(mLayoutManager);
-         }
+@@ -1296,6 +1296,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+                     tabbedRootUiCoordinator.getLeadingButtonDelegate(),
+                     tabbedRootUiCoordinator.getSideUiStateProviderSupplier(),
+                     mRootUiCoordinator.getTabObscuringHandler(),
++                    () -> getBrowserControlsManager(),
+                     tabbedRootUiCoordinator.canActivateTabLayoutToggleMenu(),
+                     getMenuOrKeyboardActionController(),
+                     activityCreationUptimeMs);
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/accessibility/settings/ChromeAccessibilitySettingsDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/accessibility/settings/ChromeAccessibilitySettingsDelegate.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/accessibility/settings/ChromeAccessibilitySettingsDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/accessibility/settings/ChromeAccessibilitySettingsDelegate.java
-@@ -21,6 +21,14 @@ import org.chromium.chrome.browser.flags.CromiteNativeUtils;
+@@ -24,6 +24,14 @@ import org.chromium.chrome.browser.flags.CromiteNativeUtils;
  import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
  import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
  
@@ -833,7 +837,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/accessibility/s
  /** The Chrome implementation of AccessibilitySettingsDelegate. */
  @NullMarked
  public class ChromeAccessibilitySettingsDelegate implements AccessibilitySettingsDelegate {
-@@ -85,6 +93,12 @@ public class ChromeAccessibilitySettingsDelegate implements AccessibilitySetting
+@@ -88,6 +96,12 @@ public class ChromeAccessibilitySettingsDelegate implements AccessibilitySetting
          return new ForceTabletUIDelegate();
      }
  
@@ -843,10 +847,10 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/accessibility/s
 +        mSnackbarManagerSupplier = snackbarManager;
 +    }
 +
+     private final @Nullable Context mContext;
      private final Profile mProfile;
  
-     /**
-@@ -96,6 +110,62 @@ public class ChromeAccessibilitySettingsDelegate implements AccessibilitySetting
+@@ -111,6 +125,62 @@ public class ChromeAccessibilitySettingsDelegate implements AccessibilitySetting
          mProfile = profile;
      }
  
@@ -927,7 +931,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/tabmodel/He
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/bottombar/BottomBarContainerCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/bottombar/BottomBarContainerCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/bottombar/BottomBarContainerCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/bottombar/BottomBarContainerCoordinator.java
-@@ -30,6 +30,9 @@ import org.chromium.chrome.browser.toolbar.bottom.BottomControlsCoordinator.Bott
+@@ -35,6 +35,9 @@ import org.chromium.chrome.browser.toolbar.bottom.BottomControlsCoordinator.Bott
  import org.chromium.chrome.browser.ui.actions.ActionRegistry;
  import org.chromium.chrome.browser.ui.appmenu.AppMenuCoordinator;
  import org.chromium.chrome.browser.ui.bottombar.BottomBar;
@@ -937,7 +941,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/bottombar/Botto
  import org.chromium.chrome.browser.ui.bottombar.BottomBarConfigUtils;
  import org.chromium.chrome.browser.ui.bottombar.BottomBarCoordinator;
  import org.chromium.chrome.browser.ui.bottombar.BottomBarMediator;
-@@ -136,7 +139,9 @@ public class BottomBarContainerCoordinator
+@@ -166,7 +169,9 @@ public class BottomBarContainerCoordinator
      @Override
      public void initializeWithNative(
              BottomControlsVisibilityController visibilityController,
@@ -947,11 +951,11 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/bottombar/Botto
 +            NullableObservableSupplier<Tab> tabSupplier) {
          mVisibilityController = visibilityController;
          mOnModelTokenChange = onModelTokenChange;
-         updateVisibility();
+         updateHeight();
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
-@@ -320,6 +320,10 @@ public class CompositorViewHolder extends FrameLayout
+@@ -330,6 +330,10 @@ public class CompositorViewHolder extends FrameLayout
                          @Override
                          public void setCurrentTouchEventOffsets(float left, float top) {
                              EventForwarder forwarder = getEventForwarder();
@@ -962,7 +966,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/Comp
                              if (forwarder != null) {
                                  forwarder.setCurrentTouchOffsetX(left);
                                  forwarder.setCurrentTouchOffsetY(top);
-@@ -1185,6 +1189,10 @@ public class CompositorViewHolder extends FrameLayout
+@@ -1273,6 +1277,10 @@ public class CompositorViewHolder extends FrameLayout
          // In OVERLAYS_CONTENT/RESIZES_VISUAL, webContentsHeightInset can be negative to
          // outset the WebContents and counter the Android View resize caused by the keyboard.
          int webContentsHeightInset = getEffectiveWebContentsHeightInset();
@@ -976,15 +980,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/Comp
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerChrome.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerChrome.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerChrome.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerChrome.java
-@@ -27,6 +27,7 @@ import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
- import org.chromium.chrome.browser.device.DeviceClassManager;
-+import org.chromium.chrome.browser.flags.ChromeFeatureList;
- import org.chromium.chrome.browser.fullscreen.FullscreenManager;
- import org.chromium.chrome.browser.hub.HubLayout;
- import org.chromium.chrome.browser.hub.HubLayoutDependencyHolder;
-@@ -171,7 +172,9 @@ public class LayoutManagerChrome extends LayoutManagerImpl implements Accessibil
+@@ -179,7 +179,9 @@ public class LayoutManagerChrome extends LayoutManagerImpl implements Accessibil
  
      @Override
      public SwipeHandler createToolbarSwipeHandler(boolean supportsSwipeToShowTabSwitcher) {
@@ -995,7 +991,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layo
      }
  
      @Override
-@@ -425,9 +428,11 @@ public class LayoutManagerChrome extends LayoutManagerImpl implements Accessibil
+@@ -457,9 +459,11 @@ public class LayoutManagerChrome extends LayoutManagerImpl implements Accessibil
          private static final float SWIPE_RANGE_DEG = 25;
  
          private final boolean mSupportsSwipeToShowTabSwitcher;
@@ -1008,47 +1004,47 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layo
          }
  
          @Override
-@@ -539,7 +544,8 @@ public class LayoutManagerChrome extends LayoutManagerImpl implements Accessibil
+@@ -587,7 +591,8 @@ public class LayoutManagerChrome extends LayoutManagerImpl implements Accessibil
  
-             return direction == showTabSwitcherScrollDirection
-                     || direction == ScrollDirection.LEFT
--                    || direction == ScrollDirection.RIGHT;
-+                    || direction == ScrollDirection.RIGHT
+             Tab tab = getTabModelSelector() != null ? getTabModelSelector().getCurrentTab() : null;
+             boolean toolbarShownOnTop = ToolbarPositionController.shouldShowToolbarOnTop(tab);
+-            return canSwipeToShowTabSwitcher(direction, toolbarShownOnTop);
++            return canSwipeToShowTabSwitcher(direction, toolbarShownOnTop)
 +                    || (direction == ScrollDirection.UP && mSupportSwipeUp);
          }
-     }
  
+         /** Handles a vertical swipe when the extra hide gestures are enabled. */
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerChromeTablet.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerChromeTablet.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerChromeTablet.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerChromeTablet.java
 @@ -31,6 +31,7 @@ import org.chromium.chrome.browser.device.DeviceClassManager;
- import org.chromium.chrome.browser.glic.GlicButtonDelegate;
+ import org.chromium.chrome.browser.glic.toolbar_button.GlicButtonDelegate;
  import org.chromium.chrome.browser.hub.HubLayoutDependencyHolder;
  import org.chromium.chrome.browser.layouts.LayoutType;
 +import org.chromium.chrome.browser.fullscreen.BrowserControlsManager;
  import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
  import org.chromium.chrome.browser.multiwindow.MultiInstanceManager;
- import org.chromium.chrome.browser.share.ShareDelegate;
-@@ -148,6 +149,7 @@ public class LayoutManagerChromeTablet extends LayoutManagerChrome {
+ import org.chromium.chrome.browser.multiwindow.MultiWindowModeStateDispatcher;
+@@ -156,6 +157,7 @@ public class LayoutManagerChromeTablet extends LayoutManagerChrome {
              LeadingButtonDelegate leadingButtonDelegate,
              OneshotSupplier<SideUiStateProvider> sideUiStateProviderSupplier,
              TabObscuringHandler tabObscuringHandler,
 +            Supplier<BrowserControlsManager> browserControlsManagerSupplier,
-             @Nullable BooleanSupplier canActivateTabLayoutToggleMenuSupplier) {
-         super(
-                 host,
-@@ -195,6 +197,7 @@ public class LayoutManagerChromeTablet extends LayoutManagerChrome {
+             @Nullable BooleanSupplier canActivateTabLayoutToggleMenuSupplier,
+             MenuOrKeyboardActionController menuOrKeyboardActionController,
+             long activityCreationUptimeMs) {
+@@ -206,6 +208,7 @@ public class LayoutManagerChromeTablet extends LayoutManagerChrome {
                          leadingButtonDelegate,
                          sideUiStateProviderSupplier,
                          tabObscuringHandler,
 +                        browserControlsManagerSupplier,
-                         canActivateTabLayoutToggleMenuSupplier);
-         addSceneOverlay(mTabStripLayoutHelperManager);
-         addObserver(mTabStripLayoutHelperManager.getTabSwitcherObserver());
+                         canActivateTabLayoutToggleMenuSupplier,
+                         menuOrKeyboardActionController,
+                         activityCreationUptimeMs);
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/ToolbarSwipeLayout.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/ToolbarSwipeLayout.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/ToolbarSwipeLayout.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/ToolbarSwipeLayout.java
-@@ -57,6 +57,8 @@ import org.chromium.ui.base.LocalizationUtils;
+@@ -59,6 +59,8 @@ import org.chromium.ui.base.LocalizationUtils;
  import org.chromium.ui.interpolators.Interpolators;
  import org.chromium.ui.resources.ResourceManager;
  
@@ -1057,28 +1053,28 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layo
  import java.util.ArrayList;
  import java.util.List;
  
-@@ -541,7 +543,11 @@ public class ToolbarSwipeLayout extends Layout {
+@@ -559,7 +561,11 @@ public class ToolbarSwipeLayout extends Layout {
                  mLeftToolbarOverlay.setXOffset(leftX * dpToPx);
              }
              mLeftTab.setX(leftX);
--            mLeftTab.setY(mBrowserControlsStateProvider.getContentOffset() / dpToPx);
+-            mLeftTab.setY(mBrowserControlsVisibilityManager.getContentOffset() / dpToPx);
 +            if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
 +                mLeftTab.setY(0);
 +            } else {
-+                mLeftTab.setY(mBrowserControlsStateProvider.getContentOffset() / dpToPx);
++                mLeftTab.setY(mBrowserControlsVisibilityManager.getContentOffset() / dpToPx);
 +            }
              needUpdate = updateSnap(dt, mLeftTab) || needUpdate;
          } else if (mLeftToolbarOverlay != null) {
              mLeftToolbarOverlay.setManualVisibility(false);
-@@ -554,7 +560,11 @@ public class ToolbarSwipeLayout extends Layout {
+@@ -572,7 +578,11 @@ public class ToolbarSwipeLayout extends Layout {
                  mRightToolbarOverlay.setXOffset(rightX * dpToPx);
              }
              mRightTab.setX(rightX);
--            mRightTab.setY(mBrowserControlsStateProvider.getContentOffset() / dpToPx);
+-            mRightTab.setY(mBrowserControlsVisibilityManager.getContentOffset() / dpToPx);
 +            if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
 +                mRightTab.setY(0);
 +            } else {
-+                mRightTab.setY(mBrowserControlsStateProvider.getContentOffset() / dpToPx);
++                mRightTab.setY(mBrowserControlsVisibilityManager.getContentOffset() / dpToPx);
 +            }
              needUpdate = updateSnap(dt, mRightTab) || needUpdate;
          } else if (mRightToolbarOverlay != null) {
@@ -1086,7 +1082,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layo
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/phone/NewTabAnimationLayout.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/phone/NewTabAnimationLayout.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/phone/NewTabAnimationLayout.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/phone/NewTabAnimationLayout.java
-@@ -481,6 +481,10 @@ public class NewTabAnimationLayout extends Layout {
+@@ -523,6 +523,10 @@ public class NewTabAnimationLayout extends Layout {
  
          boolean oldTabHasTopToolbar = ToolbarPositionController.shouldShowToolbarOnTop(oldTab);
          boolean newTabHasTopToolbar = ToolbarPositionController.shouldShowToolbarOnTop(newTab);
@@ -1100,7 +1096,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layo
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/ScrollDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/ScrollDelegate.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/ScrollDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/ScrollDelegate.java
-@@ -349,7 +349,7 @@ public class ScrollDelegate {
+@@ -354,7 +354,7 @@ public class ScrollDelegate {
          boolean useUnadjustedScrollOffset = isRtl != isLeft;
          float scrollOffset = mScrollOffset;
  
@@ -1112,15 +1108,15 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
-@@ -66,6 +66,7 @@ import org.chromium.chrome.browser.compositor.scene_layer.TabStripSceneLayer;
+@@ -69,6 +69,7 @@ import org.chromium.chrome.browser.compositor.scene_layer.TabStripSceneLayer;
  import org.chromium.chrome.browser.data_sharing.DataSharingTabManager;
  import org.chromium.chrome.browser.flags.ChromeFeatureList;
- import org.chromium.chrome.browser.glic.GlicButtonDelegate;
+ import org.chromium.chrome.browser.glic.toolbar_button.GlicButtonDelegate;
 +import org.chromium.chrome.browser.fullscreen.BrowserControlsManager;
- import org.chromium.chrome.browser.incognito.IncognitoUtils;
  import org.chromium.chrome.browser.layouts.EventFilter;
  import org.chromium.chrome.browser.layouts.LayoutStateProvider.LayoutStateObserver;
-@@ -199,6 +200,9 @@ public class StripLayoutHelperManager
+ import org.chromium.chrome.browser.layouts.LayoutType;
+@@ -206,6 +207,9 @@ public class StripLayoutHelperManager
  
      // Caching Variables
      private final RectF mStripFilterArea = new RectF();
@@ -1130,7 +1126,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
      private final boolean mIsHeaderCustomizationSupported;
  
      // External influences
-@@ -296,6 +300,7 @@ public class StripLayoutHelperManager
+@@ -306,6 +310,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1138,7 +1134,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              if (mTrailingButtonsCoordinator.onDown(x, y, buttons)) {
                  return;
              }
-@@ -315,6 +320,7 @@ public class StripLayoutHelperManager
+@@ -325,6 +330,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1146,7 +1142,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              mTrailingButtonsCoordinator.drag(x, y);
              getActiveStripLayoutHelper().drag(x, y, dx);
          }
-@@ -324,6 +330,7 @@ public class StripLayoutHelperManager
+@@ -335,6 +341,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1154,7 +1150,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              long time = time();
              if (mTrailingButtonsCoordinator.click(time, x, y, buttons, modifiers)) {
                  return;
-@@ -336,6 +343,7 @@ public class StripLayoutHelperManager
+@@ -347,6 +354,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1162,7 +1158,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              getActiveStripLayoutHelper().fling(time(), velocityX);
          }
  
-@@ -344,6 +352,7 @@ public class StripLayoutHelperManager
+@@ -355,6 +363,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1170,7 +1166,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              if (mTrailingButtonsCoordinator.onLongPress(x, y)) {
                  return;
              }
-@@ -366,6 +375,7 @@ public class StripLayoutHelperManager
+@@ -377,6 +386,7 @@ public class StripLayoutHelperManager
                  mTabHoverCardViewStub.inflate();
              }
  
@@ -1178,7 +1174,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              // Run whichever coordinator is losing hover before the one gaining hover so that
              // clearing an old button's hover state ("") doesn't clobber the new button's tooltip.
              boolean isTrailingHovered = mTrailingButtonsCoordinator.checkClickedOrHovered(x, y);
-@@ -383,6 +393,7 @@ public class StripLayoutHelperManager
+@@ -394,6 +404,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1186,27 +1182,29 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              // Order unhover before hover to prevent tooltip clobbering (see onHoverEnter).
              boolean isTrailingHovered = mTrailingButtonsCoordinator.checkClickedOrHovered(x, y);
              if (isTrailingHovered) {
-@@ -525,8 +536,11 @@ public class StripLayoutHelperManager
+@@ -541,10 +552,13 @@ public class StripLayoutHelperManager
              LeadingButtonDelegate leadingButtonDelegate,
              OneshotSupplier<SideUiStateProvider> sideUiStateProviderSupplier,
              TabObscuringHandler tabObscuringHandler,
 +            Supplier<BrowserControlsManager> browserControlsManagerSupplier,
-             @Nullable BooleanSupplier canActivateTabLayoutToggleMenuSupplier) {
+             @Nullable BooleanSupplier canActivateTabLayoutToggleMenuSupplier,
+             MenuOrKeyboardActionController menuOrKeyboardActionController,
+             long activityCreationUptimeMs) {
          mContext = context;
 +        mBrowserControlsManagerSupplier = browserControlsManagerSupplier;
 +        mDpToPx = context.getResources().getDisplayMetrics().density;
          mWindowAndroid = windowAndroid;
          Resources res = context.getResources();
          mManagerHost = managerHost;
-@@ -907,6 +921,7 @@ public class StripLayoutHelperManager
-             RectF viewport, RectF visibleViewport, ResourceManager resourceManager) {
-         assert mTabStripTreeProvider != null;
-         mResourceManager = resourceManager;
+@@ -973,6 +987,7 @@ public class StripLayoutHelperManager
+                 TraceEvent.scoped("StripLayoutHelperManager.getUpdatedSceneOverlayTree")) {
+             assert mTabStripTreeProvider != null;
+             mResourceManager = resourceManager;
 +        mCachedViewport = viewport;
  
-         pushAndUpdateStrip(mSceneLayerYOffset, mSceneLayerVisibleHeight);
-         return mTabStripTreeProvider;
-@@ -952,7 +967,11 @@ public class StripLayoutHelperManager
+             pushAndUpdateStrip(mSceneLayerYOffset, mSceneLayerVisibleHeight);
+             return mTabStripTreeProvider;
+@@ -1014,7 +1029,11 @@ public class StripLayoutHelperManager
                  mStripTransitionScrimOpacity,
                  getActiveStripLayoutHelper().getLeftPaddingToDraw(),
                  getActiveStripLayoutHelper().getRightPaddingToDraw(),
@@ -1216,10 +1214,10 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
 +                mBrowserControlsManagerSupplier.get() == null
 +                        ? 0
 +                        : mBrowserControlsManagerSupplier.get().getTopControlsHeight());
+         maybeUpdateNtbWebUiBounds();
      }
  
-     @Override
-@@ -1009,11 +1028,21 @@ public class StripLayoutHelperManager
+@@ -1121,11 +1140,21 @@ public class StripLayoutHelperManager
                  mRightPadding,
                  mTopPadding);
  
@@ -1243,7 +1241,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
          // Avoid handling motion events when invisible strip state persists after a size change.
          if (mEventFilter != null
                  && getStripVisibilityStateSupplier().get() == StripVisibilityState.VISIBLE) {
-@@ -1047,7 +1076,9 @@ public class StripLayoutHelperManager
+@@ -1159,7 +1188,9 @@ public class StripLayoutHelperManager
          if (mIsHeaderCustomizationSupported) {
              mHeight = newHeightPx / mDensity;
              mTopPadding = topPaddingPx / mDensity;
@@ -1281,15 +1279,15 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/scen
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/scene_layer/TabStripSceneLayer.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/scene_layer/TabStripSceneLayer.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/scene_layer/TabStripSceneLayer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/scene_layer/TabStripSceneLayer.java
-@@ -15,6 +15,7 @@ import androidx.annotation.VisibleForTesting;
- import org.jni_zero.JNINamespace;
+@@ -20,6 +20,7 @@ import org.jni_zero.JniType;
+ import org.jni_zero.JniTypeToken;
  import org.jni_zero.NativeMethods;
  
 +import org.chromium.base.ContextUtils;
  import org.chromium.base.Token;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
-@@ -31,6 +32,8 @@ import org.chromium.chrome.browser.compositor.overlays.strip.StripLayoutUtils;
+@@ -38,6 +39,8 @@ import org.chromium.chrome.browser.compositor.overlays.strip.StripLayoutUtils;
  import org.chromium.chrome.browser.layouts.scene_layer.SceneLayer;
  import org.chromium.chrome.browser.layouts.scene_layer.SceneOverlayLayer;
  import org.chromium.chrome.browser.tab.TabId;
@@ -1298,7 +1296,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/scen
  import org.chromium.chrome.browser.tasks.tab_management.TabUiThemeUtil;
  import org.chromium.components.tab_groups.TabGroupColorId;
  import org.chromium.ui.resources.ResourceManager;
-@@ -125,10 +128,23 @@ public class TabStripSceneLayer extends SceneOverlayLayer {
+@@ -143,10 +146,23 @@ public class TabStripSceneLayer extends SceneOverlayLayer {
              float scrimOpacity,
              float leftPaddingDp,
              float rightPaddingDp,
@@ -1307,7 +1305,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/scen
 +            float viewportHeight,
 +            int topControlsHeight) {
  
-         if (mNativePtr == 0) return;
+         if (mNativePtr == null) return;
 -        final boolean visible = yOffset > -layoutHelper.getHeight();
 +        boolean visible = yOffset > -layoutHelper.getHeight();
 +
@@ -1335,7 +1333,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/findinpage/Find
  import org.chromium.chrome.browser.ui.side_ui.SideUiCoordinator.AnchorSide;
  import org.chromium.chrome.browser.ui.side_ui.SideUiCoordinator.HeightType;
  import org.chromium.chrome.browser.ui.side_ui.SideUiCoordinator.SideUiSpecs;
-@@ -181,11 +182,13 @@ public class FindToolbarTablet extends FindToolbar implements SideUiObserver {
+@@ -182,11 +183,13 @@ public class FindToolbarTablet extends FindToolbar implements SideUiObserver {
          ObjectAnimator nextAnimator = null;
  
          if (show && getVisibility() != View.VISIBLE && mCurrentAnimation != mAnimationEnter) {
@@ -1357,7 +1355,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/findinpage/Find
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
-@@ -56,6 +56,8 @@ import org.chromium.ui.OffsetTagConstraints;
+@@ -55,6 +55,8 @@ import org.chromium.ui.OffsetTagConstraints;
  import org.chromium.ui.base.ViewUtils;
  import org.chromium.ui.util.TokenHolder;
  
@@ -1366,9 +1364,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/Brow
  /** A class that manages browser control visibility and positioning. */
  @NullMarked
  public class BrowserControlsManager implements ActivityStateListener, BrowserControlsSizer {
-@@ -356,6 +358,9 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -350,6 +352,9 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+         }
          mRendererTopContentOffset = mTopControlsHeight;
-         updateControlOffset();
          scheduleVisibilityUpdate();
 +        for (BrowserControlsStateProvider.Observer obs : mControlsObservers) {
 +            obs.onTopControlsHeightChanged(mTopControlsHeight, mTopControlsMinHeight);
@@ -1376,7 +1374,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/Brow
      }
  
      /**
-@@ -593,6 +598,14 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -589,6 +594,14 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
          }
      }
  
@@ -1391,7 +1389,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/Brow
      @Override
      public int getTopControlsMinHeight() {
          return mTopControlsMinHeight;
-@@ -695,6 +708,8 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -677,6 +690,8 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public float getTopVisibleContentOffset() {
@@ -1400,7 +1398,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/Brow
          return getTopControlsHeight() + getTopControlOffset();
      }
  
-@@ -965,7 +980,10 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -967,7 +982,10 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
                  TraceEvent.scoped("BrowserControlsManager.notifyControlOffsetChanged")) {
              scheduleVisibilityUpdate();
              if (shouldShowAndroidControls() && mControlsPosition == ControlsPosition.TOP) {
@@ -1444,7 +1442,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/messages/Messag
          mContainer.setLayoutParams(params);
      }
  
-@@ -172,6 +181,12 @@ public class MessageContainerCoordinator implements BrowserControlsStateProvider
+@@ -193,6 +202,12 @@ public class MessageContainerCoordinator implements BrowserControlsStateProvider
      private int getContainerTopOffset() {
          assert mContainer != null;
  
@@ -1460,7 +1458,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/messages/Messag
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java b/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java
-@@ -397,7 +397,7 @@ public class ChromeTabModalPresenter extends TabModalPresenter
+@@ -388,7 +388,7 @@ public class ChromeTabModalPresenter extends TabModalPresenter
       * @return The container top margin.
       */
      public static int getContainerTopMargin(BrowserControlsStateProvider provider) {
@@ -1472,7 +1470,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/Chr
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
-@@ -51,6 +51,7 @@ import org.chromium.chrome.browser.feature_engagement.TrackerFactory;
+@@ -52,6 +52,7 @@ import org.chromium.chrome.browser.feature_engagement.TrackerFactory;
  import org.chromium.chrome.browser.feed.FeedActionDelegate;
  import org.chromium.chrome.browser.feed.FeedReliabilityLogger;
  import org.chromium.chrome.browser.feed.FeedSurfaceCoordinator;
@@ -1480,7 +1478,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.
  import org.chromium.chrome.browser.feed.FeedSurfaceDelegate;
  import org.chromium.chrome.browser.feed.FeedSurfaceLifecycleManager;
  import org.chromium.chrome.browser.feed.FeedSurfaceProvider;
-@@ -865,11 +866,16 @@ public class NewTabPage
+@@ -887,11 +888,16 @@ public class NewTabPage
          final int topControlsDistanceToRest =
                  mBrowserControlsStateProvider.getContentOffset()
                          - mBrowserControlsStateProvider.getTopControlsHeight();
@@ -1499,7 +1497,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.
  
          if (topMargin != layoutParams.topMargin || bottomMargin != layoutParams.bottomMargin) {
              layoutParams.topMargin = topMargin;
-@@ -885,9 +891,7 @@ public class NewTabPage
+@@ -907,9 +913,7 @@ public class NewTabPage
       *     strip.
       */
      private int getToolbarExtraYOffset() {
@@ -1531,7 +1529,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageL
  import org.chromium.chrome.browser.ui.theme.ChromeSemanticColorUtils;
  
  /**
-@@ -59,7 +62,12 @@ public class NewTabPageLayout extends LinearLayout {
+@@ -60,7 +63,12 @@ public class NewTabPageLayout extends LinearLayout {
          Log.i(TAG, "NewTabPageLayout.onFinishInflate before insertSiteSectionView");
  
          initializeSiteSectionView();
@@ -1545,82 +1543,6 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageL
          Log.i(TAG, "NewTabPageLayout.onFinishInflate after insertSiteSectionView");
      }
  
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/RecentTabsPage.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/RecentTabsPage.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/RecentTabsPage.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/RecentTabsPage.java
-@@ -23,6 +23,7 @@ import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.R;
- import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
- import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
-+import org.chromium.chrome.browser.flags.ChromeFeatureList;
- import org.chromium.chrome.browser.native_page.ContextMenuManager;
- import org.chromium.chrome.browser.native_page.NativePageNavigationDelegate;
- import org.chromium.chrome.browser.tab_ui.InvalidationAwareThumbnailProvider;
-@@ -127,7 +128,8 @@ public class RecentTabsPage
- 
-         mView.addOnAttachStateChangeListener(this);
- 
--        if (!DeviceFormFactor.isNonMultiDisplayContextOnTablet(mActivity)) {
-+        if (!DeviceFormFactor.isNonMultiDisplayContextOnTablet(mActivity) ||
-+                ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
-             mBrowserControlsStateProvider = browserControlsStateProvider;
-             mBrowserControlsStateProvider.addObserver(this);
-             onBottomControlsHeightChanged(
-@@ -139,14 +141,23 @@ public class RecentTabsPage
- 
-         mTabStripHeightSupplier = tabStripHeightSupplier;
-         mView.setPadding(0, mTabStripHeightSupplier.get(), 0, 0);
--        mTabStripHeightChangeCallback =
-+        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
-+            mView.setPadding(
-+                    mView.getPaddingLeft(),
-+                    0,
-+                    mView.getPaddingRight(),
-+                    mView.getPaddingBottom());
-+            mTabStripHeightChangeCallback = newHeight -> { };
-+        } else {
-+            mTabStripHeightChangeCallback =
-                 newHeight ->
-                         mView.setPadding(
-                                 mView.getPaddingLeft(),
-                                 newHeight,
-                                 mView.getPaddingRight(),
-                                 mView.getPaddingBottom());
--        mTabStripHeightSupplier.addSyncObserverAndPostIfNonNull(mTabStripHeightChangeCallback);
-+            mTabStripHeightSupplier.addSyncObserverAndPostIfNonNull(mTabStripHeightChangeCallback);
-+        }
-         mEdgeToEdgeSupplier = edgeToEdgeSupplier;
-         mPadAdjuster =
-                 EdgeToEdgeControllerFactory.createForViewAndObserveSupplier(
-@@ -406,7 +417,7 @@ public class RecentTabsPage
-         if (mBrowserControlsStateProvider == null) return;
- 
-         final View recentTabsRoot = mView.findViewById(R.id.recent_tabs_root);
--        final int topControlsHeight = mBrowserControlsStateProvider.getTopControlsHeight();
-+        final int topControlsHeight = mBrowserControlsStateProvider.getTopControlsHeightRealOffset();
-         final int contentOffset = mBrowserControlsStateProvider.getContentOffset();
-         ViewGroup.MarginLayoutParams layoutParams =
-                 (ViewGroup.MarginLayoutParams) recentTabsRoot.getLayoutParams();
-@@ -433,9 +444,17 @@ public class RecentTabsPage
-         if (contentOffset > topMargin) {
-             translationY = contentOffset - topMargin;
-         }
--        recentTabsRoot.setTranslationY(translationY);
-+        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
-+            topMargin = 0;
-+            recentTabsRoot.setTranslationY(0);
-+        } else {
-+            recentTabsRoot.setTranslationY(translationY);
-+        }
- 
--        final int bottomMargin = mBrowserControlsStateProvider.getBottomControlsHeight();
-+        int bottomMargin = mBrowserControlsStateProvider.getBottomControlsHeight();
-+        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
-+            bottomMargin += mBrowserControlsStateProvider.getTopControlsHeight();
-+        }
-         if (topMargin != layoutParams.topMargin || bottomMargin != layoutParams.bottomMargin) {
-             layoutParams.topMargin = topMargin;
-             layoutParams.bottomMargin = bottomMargin;
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/page_info/ChromePageInfo.java b/chrome/android/java/src/org/chromium/chrome/browser/page_info/ChromePageInfo.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/page_info/ChromePageInfo.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/page_info/ChromePageInfo.java
@@ -1640,6 +1562,90 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/page_info/Chrom
                              ? Gravity.BOTTOM
                              : Gravity.TOP;
          }
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/recent_tabs/RecentTabsCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/recent_tabs/RecentTabsCoordinator.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/recent_tabs/RecentTabsCoordinator.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/recent_tabs/RecentTabsCoordinator.java
+@@ -21,6 +21,7 @@ import org.chromium.base.supplier.NonNullObservableSupplier;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+ import org.chromium.chrome.R;
++import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.chrome.browser.native_page.ContextMenuManager;
+ import org.chromium.chrome.browser.native_page.NativePageNavigationDelegate;
+ import org.chromium.chrome.browser.tab_ui.InvalidationAwareThumbnailProvider;
+@@ -103,14 +104,23 @@ public class RecentTabsCoordinator
+                 EdgeToEdgeControllerFactory.createForViewAndObserveSupplier(
+                         mListView, edgeToEdgeSupplier);
+         mTabStripHeightSupplier = tabStripHeightSupplier;
+-        mTabStripHeightChangeCallback =
++        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
++            mView.setPadding(
++                    mView.getPaddingLeft(),
++                    0,
++                    mView.getPaddingRight(),
++                    mView.getPaddingBottom());
++            mTabStripHeightChangeCallback = newHeight -> { };
++        } else {
++            mTabStripHeightChangeCallback =
+                 (Integer height) ->
+                         mView.setPadding(
+                                 mView.getPaddingLeft(),
+                                 height,
+                                 mView.getPaddingRight(),
+                                 mView.getPaddingBottom());
+-        mTabStripHeightSupplier.addSyncObserverAndPostIfNonNull(mTabStripHeightChangeCallback);
++            mTabStripHeightSupplier.addSyncObserverAndPostIfNonNull(mTabStripHeightChangeCallback);
++        }
+         mRecentTabsManager.setUpdatedCallback(this::onUpdated);
+         // Render whatever data is already available; subsequent changes arrive via the callback.
+         onUpdated();
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/recent_tabs/RecentTabsPage.java b/chrome/android/java/src/org/chromium/chrome/browser/recent_tabs/RecentTabsPage.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/recent_tabs/RecentTabsPage.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/recent_tabs/RecentTabsPage.java
+@@ -18,6 +18,7 @@ import org.chromium.build.annotations.Nullable;
+ import org.chromium.chrome.R;
+ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
+ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
++import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.chrome.browser.native_page.NativePageNavigationDelegate;
+ import org.chromium.chrome.browser.tab_ui.InvalidationAwareThumbnailProvider;
+ import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeController;
+@@ -87,7 +88,8 @@ public class RecentTabsPage
+                         /* parent= */ null);
+         mCoordinator.getView().addOnAttachStateChangeListener(this);
+ 
+-        if (!DeviceFormFactor.isNonMultiDisplayContextOnTablet(mActivity)) {
++        if (!DeviceFormFactor.isNonMultiDisplayContextOnTablet(mActivity) ||
++                ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
+             mBrowserControlsStateProvider = browserControlsStateProvider;
+             mBrowserControlsStateProvider.addObserver(this);
+             onBottomControlsHeightChanged(
+@@ -237,7 +239,7 @@ public class RecentTabsPage
+     private void updateMargins() {
+         if (mBrowserControlsStateProvider == null) return;
+ 
+-        final int topControlsHeight = mBrowserControlsStateProvider.getTopControlsHeight();
++        final int topControlsHeight = mBrowserControlsStateProvider.getTopControlsHeightRealOffset();
+         final int contentOffset = mBrowserControlsStateProvider.getContentOffset();
+         int topMargin = mCoordinator.getRootViewTopMargin();
+ 
+@@ -262,7 +264,15 @@ public class RecentTabsPage
+         if (contentOffset > topMargin) {
+             translationY = contentOffset - topMargin;
+         }
+-        final int bottomMargin = mBrowserControlsStateProvider.getBottomControlsHeight();
++        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
++            topMargin = 0;
++            translationY = 0;
++        }
++
++        int bottomMargin = mBrowserControlsStateProvider.getBottomControlsHeight();
++        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
++            bottomMargin += mBrowserControlsStateProvider.getTopControlsHeight();
++        }
+         mCoordinator.updateMargins(topMargin, bottomMargin, translationY);
+     }
+ 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/searchwidget/SearchActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/searchwidget/SearchActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/searchwidget/SearchActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/searchwidget/SearchActivity.java
@@ -1658,7 +1664,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/searchwidget/Se
  import androidx.core.app.ActivityOptionsCompat;
  
  import org.jni_zero.CheckDiscard;
-@@ -689,6 +691,17 @@ public class SearchActivity extends AsyncInitializationActivity
+@@ -680,6 +682,17 @@ public class SearchActivity extends AsyncInitializationActivity
      /* package */ ViewGroup createContentView() {
          var contentView =
                  (ViewGroup) getLayoutInflater().inflate(R.layout.search_activity, null, false);
@@ -1679,7 +1685,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/searchwidget/Se
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
-@@ -215,6 +215,11 @@ public class FragmentDependencyProvider extends FragmentManager.FragmentLifecycl
+@@ -218,6 +218,11 @@ public class FragmentDependencyProvider extends FragmentManager.FragmentLifecycl
          if (fragment instanceof INeedSnackbarManager) {
              ((INeedSnackbarManager)fragment).setSnackbarManagerSupplier(mSnackbarManagerSupplier);
          }
@@ -1688,9 +1694,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/Fragme
 +                ((AccessibilitySettings) fragment)
 +                    .getDelegate()).setSnackbarManagerSupplier(mSnackbarManagerSupplier);
 +        }
-         if (fragment instanceof AccountManagementFragment) {
-             ((AccountManagementFragment) fragment)
-                     .setSnackbarManagerSupplier(mSnackbarManagerSupplier);
+         if (fragment instanceof AccountManagementFragment accountManagementFragment) {
+             accountManagementFragment.setSnackbarManagerSupplier(mSnackbarManagerSupplier);
+         }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/status_indicator/StatusIndicatorCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/status_indicator/StatusIndicatorCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/status_indicator/StatusIndicatorCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/status_indicator/StatusIndicatorCoordinator.java
@@ -1705,7 +1711,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/status_indicato
  /**
   * The coordinator for a status indicator that is positioned below the status bar and is persistent.
   * Typically used to relay status, e.g. indicate user is offline.
-@@ -206,6 +210,11 @@ public class StatusIndicatorCoordinator implements TopControlLayer {
+@@ -207,6 +211,11 @@ public class StatusIndicatorCoordinator implements TopControlLayer {
      private void initialize() {
          final ViewStub stub = mActivity.findViewById(R.id.status_indicator_stub);
          final ViewResourceFrameLayout root = (ViewResourceFrameLayout) stub.inflate();
@@ -1720,7 +1726,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/status_indicato
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/status_indicator/StatusIndicatorSceneLayer.java b/chrome/android/java/src/org/chromium/chrome/browser/status_indicator/StatusIndicatorSceneLayer.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/status_indicator/StatusIndicatorSceneLayer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/status_indicator/StatusIndicatorSceneLayer.java
-@@ -15,6 +15,7 @@ import org.chromium.chrome.browser.layouts.SceneOverlay;
+@@ -22,6 +22,7 @@ import org.chromium.chrome.browser.layouts.SceneOverlay;
  import org.chromium.chrome.browser.layouts.scene_layer.SceneLayer;
  import org.chromium.chrome.browser.layouts.scene_layer.SceneOverlayLayer;
  import org.chromium.ui.resources.ResourceManager;
@@ -1728,7 +1734,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/status_indicato
  
  /**
   * A composited view that is positioned below the status bar and is persistent. Typically used to
-@@ -75,7 +76,10 @@ class StatusIndicatorSceneLayer extends SceneOverlayLayer implements SceneOverla
+@@ -93,7 +94,10 @@ class StatusIndicatorSceneLayer extends SceneOverlayLayer implements SceneOverla
      @Override
      public SceneOverlayLayer getUpdatedSceneOverlayTree(
              RectF viewport, RectF visibleViewport, ResourceManager resourceManager) {
@@ -1738,12 +1744,12 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/status_indicato
 +            offset = (int)viewport.bottom - offset;
 +        }
          StatusIndicatorSceneLayerJni.get()
-                 .updateStatusIndicatorLayer(mNativePtr, resourceManager, mResourceId, offset);
- 
+                 .updateStatusIndicatorLayer(
+                         assumeNonNull(mNativePtr), resourceManager, mResourceId, offset);
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java
-@@ -454,7 +454,7 @@ class TabbedNavigationBarColorController
+@@ -485,7 +485,7 @@ class TabbedNavigationBarColorController
              return mOverviewColorSupplier.get();
          } else if (useBottomAttachedUiColor()) {
              return mBottomAttachedUiColor;
@@ -1755,9 +1761,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-@@ -908,6 +908,16 @@ public class ToolbarManager
-         mControlContainer = controlContainer;
-         mControlContainer.setToolbarRightMarginCallback(this::onToolbarRightMarginChanged);
+@@ -954,6 +954,16 @@ public class ToolbarManager
+         mLocationBarEmbedderUiOverrides.setIsFullWidthExpansionAllowedSupplier(
+                 () -> !mControlContainer.isToolbarInAppHeader());
          mToolbarHairline = mControlContainer.findViewById(R.id.toolbar_hairline);
 +        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
 +            ViewGroup.MarginLayoutParams layoutParamsCC =
@@ -1772,7 +1778,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
  
          mBookmarkModelSupplier = bookmarkModelSupplier;
          mBookmarkModelSupplier.addSyncObserverAndPostIfNonNull(mBookmarkModelSupplierObserver);
-@@ -1689,6 +1699,7 @@ public class ToolbarManager
+@@ -1750,6 +1760,7 @@ public class ToolbarManager
                          // the height won't be measured by the background image.
                          if (mControlContainer.getBackground() == null) {
                              setControlContainerTopMargin(getToolbarExtraYOffset());
@@ -1780,7 +1786,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                          } else if (mLayoutChangeListener == null) {
                              mLayoutChangeListener =
                                      (view,
-@@ -1702,6 +1713,7 @@ public class ToolbarManager
+@@ -1763,6 +1774,7 @@ public class ToolbarManager
                                              oldBottom) -> {
                                          if (mControlContainer.getBackground() == null) {
                                              setControlContainerTopMargin(getToolbarExtraYOffset());
@@ -1788,7 +1794,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                                              mControlContainer.removeOnLayoutChangeListener(
                                                      mLayoutChangeListener);
                                              mLayoutChangeListener = null;
-@@ -2431,6 +2443,17 @@ public class ToolbarManager
+@@ -2565,6 +2577,17 @@ public class ToolbarManager
          return ((LocationBarCoordinator) mLocationBar).getUrlBarViewRectProvider();
      }
  
@@ -1806,7 +1812,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
      /** Enable the bottom controls. */
      public void enableBottomControls() {
          enableTabGroupUiControls();
-@@ -2440,8 +2463,9 @@ public class ToolbarManager
+@@ -2596,8 +2619,9 @@ public class ToolbarManager
      }
  
      private void enableTabGroupUiControls() {
@@ -1817,7 +1823,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          assert mTabGroupUiOneshotSupplier == null;
          assert mUndoBarThrottle != null;
          assert mLayoutManager != null;
-@@ -2453,7 +2477,7 @@ public class ToolbarManager
+@@ -2609,7 +2633,7 @@ public class ToolbarManager
                          mActivityTabProvider,
                          mTabModelSelector,
                          mActivity,
@@ -1826,16 +1832,16 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                          mBrowserControlsSizer,
                          mScrimManager,
                          mOmniboxFocusStateSupplier,
-@@ -2477,7 +2501,7 @@ public class ToolbarManager
+@@ -2633,7 +2657,7 @@ public class ToolbarManager
                          mFullscreenManager,
                          mEdgeToEdgeControllerSupplier,
                          mActivityTabProvider.asObservable(),
 -                        (ScrollingBottomViewResourceFrameLayout) tabGroupUiContainer,
 +                        (ScrollingBottomViewResourceFrameLayout) mBottomRoot,
                          LayerType.TABSTRIP_TOOLBAR,
-                         R.dimen.tab_group_ui_height,
+                         mActivity.getResources().getDimensionPixelSize(R.dimen.tab_group_ui_height),
                          SupplierUtils.upcast(
-@@ -2488,7 +2512,8 @@ public class ToolbarManager
+@@ -2644,7 +2668,8 @@ public class ToolbarManager
                          /* readAloudRestoringSupplier= */ () -> {
                              final var readAloud = mReadAloudControllerSupplier.get();
                              return readAloud != null && readAloud.isRestoringPlayer();
@@ -1845,7 +1851,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          if (mInitializedWithNative) {
              tabGroupUiBottomControlsCoordinator.initializeWithNative();
          }
-@@ -2552,7 +2577,7 @@ public class ToolbarManager
+@@ -2709,7 +2734,7 @@ public class ToolbarManager
                          /* readAloudRestoringSupplier= */ () -> {
                              final var readAloud = mReadAloudControllerSupplier.get();
                              return readAloud != null && readAloud.isRestoringPlayer();
@@ -1857,7 +1863,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/BottomContainer.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/BottomContainer.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ui/BottomContainer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ui/BottomContainer.java
-@@ -23,6 +23,7 @@ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider
+@@ -25,6 +25,7 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
  import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeController;
  import org.chromium.ui.base.ApplicationViewportInsetTracker;
  import org.chromium.ui.base.ViewportInsets;
@@ -1865,8 +1871,8 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/BottomContai
  
  /**
   * The container that holds both infobars and snackbars. It will be translated up and down when the
-@@ -80,11 +81,28 @@ public class BottomContainer extends FrameLayout
-         setTranslationY(mBaseYOffset);
+@@ -92,6 +93,18 @@ public class BottomContainer extends FrameLayout
+         }
      }
  
 +    @Override
@@ -1883,8 +1889,10 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/BottomContai
 +
      @Override
      public void setTranslationY(float y) {
- 
          mBaseYOffset = y;
+@@ -99,6 +112,11 @@ public class BottomContainer extends FrameLayout
+             return;
+         }
  
 +        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
 +            // the snackbar container is moved up because there is the top toolbar at the bottom
@@ -1905,7 +1913,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/BottomSheetM
  import org.chromium.chrome.browser.layouts.LayoutStateProvider;
  import org.chromium.chrome.browser.layouts.LayoutStateProvider.LayoutStateObserver;
  import org.chromium.chrome.browser.layouts.LayoutType;
-@@ -195,9 +196,20 @@ class BottomSheetManager extends EmptyBottomSheetObserver implements DestroyObse
+@@ -195,9 +196,20 @@ class BottomSheetManager implements BottomSheetObserver, DestroyObserver {
                                  mBrowserControlsVisibilityManager.getBottomControlHiddenRatio());
                      }
  
@@ -1945,7 +1953,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/system/Statu
  import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.R;
  import org.chromium.chrome.browser.ActivityTabProvider;
-@@ -660,6 +662,17 @@ public class StatusBarColorController
+@@ -690,6 +692,17 @@ public class StatusBarColorController
          } else {
              UiUtils.setStatusBarIconColor(root, needsDarkStatusBarIcons);
              UiUtils.setStatusBarColor(window, color);
@@ -1974,7 +1982,7 @@ diff --git a/chrome/browser/android/compositor/layer/toolbar_layer.cc b/chrome/b
  #include "cc/resources/scoped_ui_resource.h"
  #include "cc/slim/layer.h"
  #include "cc/slim/nine_patch_layer.h"
-@@ -153,7 +154,10 @@ void ToolbarLayer::PushResource(int toolbar_resource_id,
+@@ -146,7 +147,10 @@ void ToolbarLayer::PushResource(int toolbar_resource_id,
    // always at the bottom of the browser controls. This is no longer the case
    // as for 2025.
    // TODO(https://crbug.com/454338286): Rename / remove in favor of y_Offset.
@@ -1989,15 +1997,15 @@ diff --git a/chrome/browser/android/compositor/layer/toolbar_layer.cc b/chrome/b
 diff --git a/chrome/browser/android/compositor/scene_layer/tab_strip_scene_layer.cc b/chrome/browser/android/compositor/scene_layer/tab_strip_scene_layer.cc
 --- a/chrome/browser/android/compositor/scene_layer/tab_strip_scene_layer.cc
 +++ b/chrome/browser/android/compositor/scene_layer/tab_strip_scene_layer.cc
-@@ -19,6 +19,7 @@
+@@ -30,6 +30,7 @@
  #include "ui/base/l10n/l10n_util_android.h"
  #include "ui/gfx/geometry/point_f.h"
  #include "ui/gfx/geometry/transform.h"
 +#include "cc/base/features.h"
+ #include "ui/webui/buildflags.h"
  
- // Must come after all headers that specialize FromJniType() / ToJniType().
- #include "chrome/android/chrome_jni_headers/TabStripSceneLayer_jni.h"
-@@ -208,8 +209,10 @@ void TabStripSceneLayer::SetContentTree(JNIEnv* env,
+ #if BUILDFLAG(ENABLE_WEBUI_TABSTRIP_NTB)
+@@ -294,8 +295,10 @@ void TabStripSceneLayer::SetContentTree(JNIEnv* env,
      content_tree_ = content_tree;
      if (content_tree) {
        layer()->InsertChild(content_tree->layer(), 0);
@@ -2010,9 +2018,9 @@ diff --git a/chrome/browser/android/compositor/scene_layer/tab_strip_scene_layer
      }
    }
  }
-@@ -268,7 +271,12 @@ void TabStripSceneLayer::UpdateTabStripLayer(JNIEnv* env,
-                                              int32_t divider_resource_id,
-                                              int32_t divider_tint) {
+@@ -348,7 +351,12 @@ void TabStripSceneLayer::UpdateTabStripLayer(int32_t width,
+                                              float right_padding,
+                                              float top_padding) {
    gfx::RectF content(0, y_offset, width, height);
 -  layer()->SetPosition(gfx::PointF(0, y_offset));
 +  if (base::FeatureList::IsEnabled(::features::kMoveTopToolbarToBottom)) {
@@ -2024,7 +2032,7 @@ diff --git a/chrome/browser/android/compositor/scene_layer/tab_strip_scene_layer
    background_layer_->SetBounds(gfx::Size(width, height));
    background_layer_->SetBackgroundColor(SkColor4f::FromColor(background_color));
  
-@@ -277,7 +285,7 @@ void TabStripSceneLayer::UpdateTabStripLayer(JNIEnv* env,
+@@ -357,7 +365,7 @@ void TabStripSceneLayer::UpdateTabStripLayer(int32_t width,
    tab_strip_layer_->SetPosition(gfx::PointF(0, top_padding));
  
    // Content tree should not be affected by tab strip scene layer visibility.
@@ -2036,7 +2044,7 @@ diff --git a/chrome/browser/android/compositor/scene_layer/tab_strip_scene_layer
 diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
 --- a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
 +++ b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
-@@ -317,7 +317,7 @@ public class BottomControlsStacker implements BrowserControlsStateProvider.Obser
+@@ -373,7 +373,7 @@ public class BottomControlsStacker implements BrowserControlsStateProvider.Obser
      /**
       * @return {@link BrowserControlsStateProvider} instance in the current Activity.
       */
@@ -2086,7 +2094,7 @@ diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrom
 diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BrowserControlsUtils.java b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BrowserControlsUtils.java
 --- a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BrowserControlsUtils.java
 +++ b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BrowserControlsUtils.java
-@@ -104,7 +104,7 @@ public class BrowserControlsUtils {
+@@ -182,7 +182,7 @@ public class BrowserControlsUtils {
       * @return Whether the browser controls should be drawn as a texture.
       */
      public static boolean drawControlsAsTexture(BrowserControlsStateProvider stateProvider) {
@@ -2098,7 +2106,7 @@ diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrom
 diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/TopControlsStacker.java b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/TopControlsStacker.java
 --- a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/TopControlsStacker.java
 +++ b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/TopControlsStacker.java
-@@ -561,7 +561,7 @@ public class TopControlsStacker implements BrowserControlsStateProvider.Observer
+@@ -585,7 +585,7 @@ public class TopControlsStacker implements BrowserControlsStateProvider.Observer
                  // mLayerYOffsets has the visually accurate offsets. This is needed so we can handle
                  // offset updates due to constraint changes.
                  if (!offsetsAppliedByBrowser) {
@@ -2107,7 +2115,7 @@ diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrom
                  }
              }
              layer.onBrowserControlsOffsetUpdate(yOffset, controlsAtResting);
-@@ -618,8 +618,8 @@ public class TopControlsStacker implements BrowserControlsStateProvider.Observer
+@@ -642,8 +642,8 @@ public class TopControlsStacker implements BrowserControlsStateProvider.Observer
                  // To avoid scrollable layers keeps getting update after it is scrolled off,
                  // limit the yOffset, so the scrollable layer's bottom is aligned with
                  // the bottom of the last non-scrollable layer (nonScrollableYOffset).
@@ -2144,44 +2152,44 @@ diff --git a/chrome/browser/feed/android/java/src/org/chromium/chrome/browser/fe
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -148,6 +148,8 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -164,6 +164,8 @@ const base::Feature* const kFeaturesExposedToJava[] = {
      &autofill::features::kAutofillSyncEwalletAccounts,
      &autofill::features::kResetNativePointerInCreditCardAuthDialog,
      &base::features::kBackgroundThreadPoolFieldTrial,
 +    &features::kDisableToolbarSwipeUp,
 +    &features::kMoveTopToolbarToBottom,
      &base::features::kLowEndMemoryExperiment,
-     &base::features::kPostGetMyMemoryStateToBackground,
      &base::features::kShutdownPreNativeThreadPoolAfterStartup,
+     &blink::features::kAndroidHandlePdfInIframe,
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -520,6 +520,7 @@ public abstract class ChromeFeatureList {
+@@ -619,6 +619,7 @@ public abstract class ChromeFeatureList {
      public static final String DISABLE_SCROLLBAR_OF_FADING_EDGE_SCROLLVIEW =
              "DisableScrollbarOfFadingEdgeScrollView";
      public static final String DISCO_FEED_ENDPOINT = "DiscoFeedEndpoint";
 +    public static final String DISABLE_TOOLBAR_SWIPE_UP = "DisableToolbarSwipeUp";
      public static final String DISPLAY_EDGE_TO_EDGE_FULLSCREEN = "DisplayEdgeToEdgeFullscreen";
      public static final String DOCUMENT_PICTURE_IN_PICTURE_API = "DocumentPictureInPictureAPI";
-     public static final String DRAW_CHROME_PAGES_EDGE_TO_EDGE = "DrawChromePagesEdgeToEdge";
-@@ -636,6 +637,7 @@ public abstract class ChromeFeatureList {
+     public static final String DOWNLOAD_TOOLBAR_BUTTON_FOR_DESKTOP =
+@@ -751,6 +752,7 @@ public abstract class ChromeFeatureList {
      public static final String MOST_VISITED_TILES_RESELECT = "MostVisitedTilesReselect";
      public static final String MOVE_TO_FRONT_IN_LAUNCH_INTENT_DISPATCHER =
              "MoveToFrontInLaunchIntentDispatcher";
 +    public static final String MOVE_TOP_TOOLBAR_TO_BOTTOM = "MoveTopToolbarToBottom";
-     public static final String MULTI_INSTANCE_SHARED_PREFS_MIGRATION =
-             "MultiInstanceSharedPrefsMigration";
-     public static final String MVC_UPDATE_VIEW_WHEN_MODEL_CHANGED = "MvcUpdateViewWhenModelChanged";
-@@ -923,7 +925,7 @@ public abstract class ChromeFeatureList {
-     public static final CachedFlag sAndroidAutoMintedTwa =
-             newCachedFlag(ANDROID_AUTO_MINTED_TWA, false);
+     public static final String NAVIGATION_LIST_MENU = "NavigationListMenu";
+     // Enabled by syncer::kNewTabPageCustomizationThemeSync on C++ side.
+     public static final String NEW_TAB_PAGE_CUSTOMIZATION_THEME_SYNC =
+@@ -1044,7 +1046,7 @@ public abstract class ChromeFeatureList {
+     public static final CachedFlag sAndroidAutoProjected =
+             newCachedFlag(ANDROID_AUTO_PROJECTED, false);
      public static final CachedFlag sAndroidBottomBar =
 -            newCachedFlag(ANDROID_BOTTOM_BAR, false, /* defaultValueInTests= */ true);
 +            newCachedFlag(ANDROID_BOTTOM_BAR, false, /* defaultValueInTests= */ false);
-     public static final CachedFlag sAndroidBottomBarAim =
-             newCachedFlag(ANDROID_BOTTOM_BAR_AIM, false);
-     public static final CachedFlag sAndroidElegantTextHeight =
-@@ -1112,6 +1114,8 @@ public abstract class ChromeFeatureList {
+     public static final CachedFlag sAndroidDesktopWebUiHistory =
+             newCachedFlag(
+                     ANDROID_DESKTOP_WEB_UI_HISTORY,
+@@ -1274,6 +1276,8 @@ public abstract class ChromeFeatureList {
                      DISABLE_PARTNER_HOMEPAGE_ANDROID,
                      /* defaultValue= */ false,
                      /* defaultValueInTests= */ false);
@@ -2189,32 +2197,32 @@ diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/f
 +            newCachedFlag(DISABLE_TOOLBAR_SWIPE_UP, false);
      public static final CachedFlag sDocumentPictureInPictureAPI =
              newCachedFlag(DOCUMENT_PICTURE_IN_PICTURE_API, false, /* defaultValueInTests= */ true);
-     public static final CachedFlag sDrawChromePagesEdgeToEdge =
-@@ -1262,6 +1266,8 @@ public abstract class ChromeFeatureList {
+     public static final CachedFlag sEdgeToEdgeAutomotive =
+@@ -1413,6 +1417,8 @@ public abstract class ChromeFeatureList {
                      MOVE_TO_FRONT_IN_LAUNCH_INTENT_DISPATCHER,
                      /* defaultValue= */ true,
                      /* defaultValueInTests= */ true);
 +    public static final CachedFlag sMoveTopToolbarToBottom =
 +            newCachedFlag(MOVE_TOP_TOOLBAR_TO_BOTTOM, false);
-     public static final CachedFlag sMultiInstanceSharedPrefsMigration =
-             newCachedFlag(MULTI_INSTANCE_SHARED_PREFS_MIGRATION, true);
-     public static final CachedFlag sMvcUpdateViewWhenModelChanged =
-@@ -1547,6 +1553,7 @@ public abstract class ChromeFeatureList {
-                     sDesktopAndroidLinkCapturing,
+     public static final CachedFlag sNewTabPageCustomizationThemeSync =
+             newCachedFlag(NEW_TAB_PAGE_CUSTOMIZATION_THEME_SYNC, /* defaultValue= */ false);
+     public static final CachedFlag sNewTabPageCustomizationV2 =
+@@ -1677,6 +1683,7 @@ public abstract class ChromeFeatureList {
+                     sDesktopAndroidWebAppHeaderAppName,
                      sDesktopUAOnConnectedDisplay,
                      sDisablePartnerHomepageAndroid,
 +                    sDisableToolbarSwipeUp,
                      sDocumentPictureInPictureAPI,
-                     sDrawChromePagesEdgeToEdge,
                      sEdgeToEdgeAutomotive,
-@@ -1591,6 +1598,7 @@ public abstract class ChromeFeatureList {
+                     sEdgeToEdgeBottomChin,
+@@ -1718,6 +1725,7 @@ public abstract class ChromeFeatureList {
                      sMostVisitedTilesReselect,
                      sMayLaunchurlUsesSeparateStoragePartition,
                      sMoveToFrontInLaunchIntentDispatcher,
 +                    sMoveTopToolbarToBottom,
-                     sMultiInstanceSharedPrefsMigration,
-                     sMvcUpdateViewWhenModelChanged,
                      sNewTabPageCustomizationThemeSync,
+                     sNewTabPageCustomizationV2,
+                     sNotificationTrampoline,
 diff --git a/chrome/browser/hub/internal/BUILD.gn b/chrome/browser/hub/internal/BUILD.gn
 --- a/chrome/browser/hub/internal/BUILD.gn
 +++ b/chrome/browser/hub/internal/BUILD.gn
@@ -2224,9 +2232,9 @@ diff --git a/chrome/browser/hub/internal/BUILD.gn b/chrome/browser/hub/internal/
    sources = [
 +    "android/java/src/org/chromium/chrome/browser/hub/ReversedLinearLayout.java",
      "android/java/src/org/chromium/chrome/browser/hub/ApplyButtonData.java",
+     "android/java/src/org/chromium/chrome/browser/hub/BottomBarHubColorMixerAdapter.java",
      "android/java/src/org/chromium/chrome/browser/hub/EmptyHubBottomToolbarDelegate.java",
-     "android/java/src/org/chromium/chrome/browser/hub/FadeHubLayoutAnimationFactory.java",
-@@ -110,6 +111,10 @@ android_library("java") {
+@@ -114,6 +115,10 @@ android_library("java") {
      "//ui/edge_to_edge:java",
      "//url:url_java",
    ]
@@ -2248,15 +2256,7 @@ diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/br
  
  import org.chromium.base.Callback;
  import org.chromium.base.DeviceInfo;
-@@ -29,6 +30,7 @@ import org.chromium.base.supplier.SettableNullableObservableSupplier;
- import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.browser.feature_engagement.TrackerFactory;
-+import org.chromium.chrome.browser.flags.ChromeFeatureList;
- import org.chromium.chrome.browser.hub.HubColorMixer.ColorBlendProgress;
- import org.chromium.chrome.browser.hub.HubPaneHostView.PaneViewProvider;
- import org.chromium.chrome.browser.profiles.Profile;
-@@ -186,6 +188,13 @@ public class HubCoordinator implements PaneHubController, BackPressHandler, Pane
+@@ -199,6 +200,13 @@ public class HubCoordinator implements PaneHubController, BackPressHandler, Pane
                          /* defaultPaneId= */ defaultPaneId,
                          this, alwaysIncognito);
  
@@ -2281,28 +2281,31 @@ diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/br
  import android.widget.FrameLayout.LayoutParams;
  
  import androidx.annotation.ColorInt;
-@@ -28,6 +29,7 @@ import org.chromium.build.annotations.Nullable;
+@@ -30,6 +31,7 @@ import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.browser.back_press.BackPressManager;
  import org.chromium.chrome.browser.hub.HubColorMixer.ColorBlendProgress;
  import org.chromium.chrome.browser.profiles.ProfileProvider;
 +import org.chromium.chrome.browser.flags.ChromeFeatureList;
  import org.chromium.chrome.browser.tab.Tab;
+ import org.chromium.chrome.browser.tab.TabId;
  import org.chromium.chrome.browser.toolbar.menu_button.MenuButtonCoordinator;
- import org.chromium.chrome.browser.ui.bottombar.BottomBarConfigUtils;
-@@ -204,7 +206,11 @@ public class HubManagerImpl implements HubManager, HubController {
+@@ -249,10 +251,14 @@ public class HubManagerImpl implements HubManager, HubController {
          LayoutParams params = (LayoutParams) mHubContainerView.getLayoutParams();
          assert params != null : "HubContainerView should always have layout params.";
          boolean isVerticalTabsOn = VerticalTabUtils.isVerticalTabsEnabled(mActivity);
--        params.topMargin = mStatusIndicatorHeight + (isVerticalTabsOn ? 0 : mAppHeaderHeight);
+-        params.topMargin =
 +        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
 +            params.bottomMargin = mStatusIndicatorHeight + (isVerticalTabsOn ? 0 : mAppHeaderHeight);
 +        } else {
-+            params.topMargin = mStatusIndicatorHeight + (isVerticalTabsOn ? 0 : mAppHeaderHeight);
++            params.topMargin =
+                 mStatusIndicatorHeight
+                         + mEdgeToEdgeTopInset
+                         + (isVerticalTabsOn ? 0 : mAppHeaderHeight);
 +        }
          mHubContainerView.setLayoutParams(params);
          mHubContainerView.setPadding(0, isVerticalTabsOn ? mAppHeaderHeight : 0, 0, 0);
      }
-@@ -364,7 +370,9 @@ public class HubManagerImpl implements HubManager, HubController {
+@@ -417,7 +423,9 @@ public class HubManagerImpl implements HubManager, HubController {
          mHasSnackbarOverride = true;
          mSnackbarManager.pushParentViewOverride(
                  ParentOverrideSlot.HUB,
@@ -2414,7 +2417,7 @@ diff --git a/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.x
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2249,7 +2249,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2619,7 +2619,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
        prefs::kAppRatingPromptShown, false,
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
    registry->RegisterBooleanPref(prefs::kVirtualKeyboardResizesLayoutByDefault,
@@ -2432,9 +2435,9 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
  import android.graphics.drawable.Drawable;
 +import android.os.Build;
  import android.os.SystemClock;
+ import android.text.TextUtils;
  import android.view.Gravity;
- import android.view.KeyEvent;
-@@ -45,6 +46,7 @@ import org.chromium.build.annotations.NullMarked;
+@@ -47,6 +48,7 @@ import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  import org.chromium.build.annotations.RequiresNonNull;
  import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
@@ -2442,9 +2445,9 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
  import org.chromium.chrome.browser.ui.appmenu.internal.R;
  import org.chromium.components.browser_ui.styles.SemanticColorUtils;
  import org.chromium.components.browser_ui.widget.chips.ChipView;
-@@ -399,6 +401,11 @@ class AppMenu implements OnKeyListener {
-             mListView.setVerticalScrollBarEnabled(false);
-         }
+@@ -430,6 +432,11 @@ class AppMenu implements OnKeyListener {
+         View contentView = createAppMenuContentView(context, addTopPaddingBeforeFirstRow);
+         mListView = contentView.findViewById(R.id.app_menu_list);
  
 +        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
 +            mListView.setTranscriptMode(ListView.TRANSCRIPT_MODE_ALWAYS_SCROLL);
@@ -2454,7 +2457,7 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
          if (SysUtils.isLowEndDevice()) {
              var sharedDrawable = AppCompatResources.getDrawable(context, R.drawable.popup_bg_8dp);
              if (sharedDrawable != null) {
-@@ -511,6 +518,9 @@ class AppMenu implements OnKeyListener {
+@@ -560,6 +567,9 @@ class AppMenu implements OnKeyListener {
  
          int popupHeight = calculateMenuHeight();
          popup.setHeight(popupHeight);
@@ -2464,7 +2467,7 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
  
          int[] popupPosition =
                  getPopupPosition(
-@@ -723,6 +733,12 @@ class AppMenu implements OnKeyListener {
+@@ -773,6 +783,12 @@ class AppMenu implements OnKeyListener {
              if (positionBelowAnchor) {
                  offsets[1] = anchorView.getHeight() - padding.top;
              } else {
@@ -2477,7 +2480,7 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
                  offsets[1] = -negativeSoftwareVerticalOffset;
              }
              if (viewLayoutDirection != View.LAYOUT_DIRECTION_RTL) {
-@@ -864,7 +880,13 @@ class AppMenu implements OnKeyListener {
+@@ -947,7 +963,13 @@ class AppMenu implements OnKeyListener {
                          - mMenuSpec.footerHeight
                          - mMenuSpec.headerHeight
                          - anchorViewImpactHeight;
@@ -2490,8 +2493,8 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
 +            }
 +        }
          if (mIsByPermanentButton) availableScreenSpace -= mMenuSpec.padding.top;
-         if (availableScreenSpace <= 0 && sExceptionReporter != null) {
-             String logMessage =
+         int uncappedScreenSpace = availableScreenSpace;
+         if (mMenuSpec.reservedTopSpace > 0) {
 diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl.java b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl.java
 --- a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl.java
 +++ b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl.java
@@ -2503,7 +2506,7 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
  import org.chromium.build.annotations.MonotonicNonNull;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
-@@ -337,7 +338,16 @@ class AppMenuHandlerImpl
+@@ -338,7 +339,16 @@ class AppMenuHandlerImpl
          assert !(isByPermanentButton && startDragging);
  
          mModelList = mDelegate.getMenuItems();
@@ -2523,26 +2526,26 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
 diff --git a/chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java b/chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java
 --- a/chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java
 +++ b/chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java
-@@ -811,6 +811,7 @@ public class EdgeToEdgeControllerImpl
+@@ -916,6 +916,7 @@ public class EdgeToEdgeControllerImpl
       * the system insets due to the keyboard or the bottom controls being visible.
       */
      private boolean shouldPadAdjusters() {
 +        if ((true)) return false;
-         // Never pad the adjusters if the keyboard is visible.
-         if (mKeyboardInsets != null && mKeyboardInsets.bottom > 0) return false;
+         // Never pad the adjusters if the keyboard is visible above the navigation bar.
+         if (isKeyboardInsetTallerThanNavBar()) return false;
  
 diff --git a/chrome/browser/ui/android/edge_to_edge/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeUtils.java b/chrome/browser/ui/android/edge_to_edge/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeUtils.java
 --- a/chrome/browser/ui/android/edge_to_edge/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeUtils.java
 +++ b/chrome/browser/ui/android/edge_to_edge/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeUtils.java
-@@ -111,6 +111,7 @@ public class EdgeToEdgeUtils {
+@@ -189,6 +189,7 @@ public class EdgeToEdgeUtils {
       * being attached to the window.
       */
-     public static boolean isEdgeToEdgeBottomChinEnabled(Activity activity) {
+     public static boolean isEdgeToEdgeBottomChinSupportedByDevice(Activity activity) {
 +        if ((true)) return false;
          // Make sure we test SDK version before checking the Feature so Field Trials only collect
          // from qualifying devices.
          if (!EdgeToEdgeFieldTrialImpl.getBottomChinOverrides().isEnabledForManufacturerVersion()) {
-@@ -372,6 +373,7 @@ public class EdgeToEdgeUtils {
+@@ -588,6 +589,7 @@ public class EdgeToEdgeUtils {
       */
      @Deprecated
      static boolean hasTappableNavigationBar(Window window) {
@@ -2589,7 +2592,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarCoordinator.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarCoordinator.java
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarCoordinator.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarCoordinator.java
-@@ -369,6 +369,7 @@ public class LocationBarCoordinator
+@@ -360,6 +360,7 @@ public class LocationBarCoordinator
                                          ? ControlsPosition.TOP
                                          : mBrowserControlsStateProvider.getControlsPosition(),
                          mDeferredIMEWindowInsetApplicationCallback::getCurrentKeyboardHeight,
@@ -2600,7 +2603,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarFocusScrimHandler.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarFocusScrimHandler.java
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarFocusScrimHandler.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarFocusScrimHandler.java
-@@ -81,6 +81,10 @@ public class LocationBarFocusScrimHandler {
+@@ -108,6 +108,10 @@ public class LocationBarFocusScrimHandler {
                  };
  
          int topMargin = tabStripHeightSupplier.get();
@@ -2614,15 +2617,15 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java
-@@ -16,6 +16,7 @@ import android.view.ViewTreeObserver.OnGlobalLayoutListener;
- import android.view.WindowInsets;
+@@ -17,6 +17,7 @@ import android.view.WindowInsets;
  
+ import androidx.annotation.Px;
  import androidx.core.graphics.Insets;
 +import androidx.core.view.ViewCompat;
  import androidx.core.view.WindowInsetsCompat;
  
  import org.chromium.base.Callback;
-@@ -59,6 +60,7 @@ class OmniboxSuggestionsDropdownEmbedderImpl
+@@ -64,6 +65,7 @@ class OmniboxSuggestionsDropdownEmbedderImpl
      private final boolean mForcePhoneStyleOmnibox;
      private final Supplier<@ControlsPosition Integer> mControlsPositionSupplier;
      private final Supplier<Integer> mKeyboardHeightSupplier;
@@ -2630,7 +2633,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
      private final Supplier<Integer> mBottomWindowPaddingSupplier;
      private final Context mContext;
      private final TopInsetProvider mTopInsetProvider;
-@@ -116,6 +118,7 @@ class OmniboxSuggestionsDropdownEmbedderImpl
+@@ -130,6 +132,7 @@ class OmniboxSuggestionsDropdownEmbedderImpl
              @Nullable View baseChromeLayout,
              Supplier<@ControlsPosition Integer> controlsPositionSupplier,
              Supplier<Integer> keyboardHeightSupplier,
@@ -2638,7 +2641,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
              Supplier<Integer> bottomWindowPaddingSupplier,
              Supplier<@FuseboxState Integer> fuseboxStateSupplier,
              Supplier<@FuseboxLayoutMode Integer> fuseboxLayoutModeSupplier,
-@@ -129,6 +132,7 @@ class OmniboxSuggestionsDropdownEmbedderImpl
+@@ -145,6 +148,7 @@ class OmniboxSuggestionsDropdownEmbedderImpl
          mForcePhoneStyleOmnibox = forcePhoneStyleOmnibox;
          mControlsPositionSupplier = controlsPositionSupplier;
          mKeyboardHeightSupplier = keyboardHeightSupplier;
@@ -2646,7 +2649,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
          mBottomWindowPaddingSupplier = bottomWindowPaddingSupplier;
          mContext = mAnchorView.getContext();
          mContext.registerComponentCallbacks(this);
-@@ -156,6 +160,11 @@ class OmniboxSuggestionsDropdownEmbedderImpl
+@@ -197,6 +201,11 @@ class OmniboxSuggestionsDropdownEmbedderImpl
          mOmniboxAlignmentSupplier.removeObserver(obs);
      }
  
@@ -2658,7 +2661,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
      @Override
      public OmniboxAlignment getCurrentAlignment() {
          return assertNonNull(mOmniboxAlignmentSupplier.get());
-@@ -186,6 +195,10 @@ class OmniboxSuggestionsDropdownEmbedderImpl
+@@ -227,6 +236,10 @@ class OmniboxSuggestionsDropdownEmbedderImpl
  
      @Override
      public void onDetachedFromWindow() {
@@ -2669,7 +2672,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
          mAnchorView.removeOnLayoutChangeListener(this);
          mAlignmentView.removeOnLayoutChangeListener(this);
          mAnchorView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-@@ -294,6 +307,9 @@ class OmniboxSuggestionsDropdownEmbedderImpl
+@@ -335,6 +348,9 @@ class OmniboxSuggestionsDropdownEmbedderImpl
          } else {
              ViewUtils.getRelativeLayoutPosition(contentView, mAnchorView, mPositionArray);
              top = mPositionArray[1] + mAnchorView.getMeasuredHeight() - contentView.getPaddingTop();
@@ -2679,7 +2682,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
          }
  
          if (isPhoneStyleWindow()) {
-@@ -425,6 +441,17 @@ class OmniboxSuggestionsDropdownEmbedderImpl
+@@ -467,6 +483,17 @@ class OmniboxSuggestionsDropdownEmbedderImpl
              height = Math.min(windowSpace, contentSpace) - top;
          }
  
@@ -2696,8 +2699,8 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
 +
          // TODO(pnoland@, https://crbug.com/40257117): avoid pushing changes that are identical to
          // the previous alignment value.
-         OmniboxAlignment omniboxAlignment =
-@@ -467,6 +494,14 @@ class OmniboxSuggestionsDropdownEmbedderImpl
+         int paddingTop = controlsPosition == ControlsPosition.BOTTOM ? mTopPaddingForEdgeToEdge : 0;
+@@ -509,6 +536,14 @@ class OmniboxSuggestionsDropdownEmbedderImpl
          return result;
      }
  
@@ -2715,7 +2718,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/AutocompleteMediator.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/AutocompleteMediator.java
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/AutocompleteMediator.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/AutocompleteMediator.java
-@@ -104,6 +104,8 @@ import org.chromium.ui.modelutil.PropertyModel;
+@@ -110,6 +110,8 @@ import org.chromium.ui.modelutil.PropertyModel;
  import org.chromium.ui.mojom.WindowOpenDisposition;
  import org.chromium.url.GURL;
  
@@ -2724,13 +2727,13 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
  import java.util.List;
  import java.util.function.Supplier;
  
-@@ -1967,7 +1969,9 @@ class AutocompleteMediator
+@@ -2114,7 +2116,9 @@ class AutocompleteMediator
      public void onSuggestionDropdownScroll() {
          if (mAutocompleteInput == null) return;
          mAutocompleteInput.setSuggestionsListScrolled();
--        mDelegate.setKeyboardVisibility(false, false);
+-        mDelegate.setKeyboardVisibility(false);
 +        if (!ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
-+            mDelegate.setKeyboardVisibility(false, false);
++            mDelegate.setKeyboardVisibility(false);
 +        }
      }
  
@@ -2754,9 +2757,9 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
  import org.chromium.chrome.browser.omnibox.OmniboxMetrics;
  import org.chromium.chrome.browser.omnibox.R;
  import org.chromium.chrome.browser.omnibox.suggestions.OmniboxSuggestionsDropdownEmbedder.OmniboxAlignment;
-@@ -140,6 +142,11 @@ public class OmniboxSuggestionsContainer extends FrameLayout {
-         if (layoutParams != null && layoutParams instanceof ViewGroup.MarginLayoutParams) {
-             ((ViewGroup.MarginLayoutParams) layoutParams).topMargin = topMargin;
+@@ -156,6 +158,11 @@ public class OmniboxSuggestionsContainer extends FrameLayout {
+         if (getLayoutParams() instanceof ViewGroup.MarginLayoutParams marginLayoutParams) {
+             marginLayoutParams.topMargin = topMargin;
          }
 +        if (ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
 +            var params = (FrameLayout.LayoutParams) mDropdown.getLayoutParams();
@@ -2777,7 +2780,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
  import org.chromium.chrome.browser.omnibox.OmniboxMetrics;
  import org.chromium.chrome.browser.omnibox.R;
  import org.chromium.chrome.browser.omnibox.styles.OmniboxResourceProvider;
-@@ -122,6 +123,10 @@ public class OmniboxSuggestionsDropdown extends RecyclerView {
+@@ -125,6 +126,10 @@ public class OmniboxSuggestionsDropdown extends RecyclerView {
          public SuggestionLayoutScrollListener(Context context) {
              super(context);
              mIsScrolledToTop = true;
@@ -2788,7 +2791,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
          }
  
          @Override
-@@ -219,6 +224,8 @@ public class OmniboxSuggestionsDropdown extends RecyclerView {
+@@ -222,6 +227,8 @@ public class OmniboxSuggestionsDropdown extends RecyclerView {
              // - requestedDeltaY <= 0
              // - Math.abs(resultingDeltaY) < Math.abs(requestedDeltaY)
              boolean newIsScrolledToTop = resultingDeltaY > requestedDeltaY;
@@ -2829,7 +2832,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/base/BaseSuggestionViewBinder.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/base/BaseSuggestionViewBinder.java
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/base/BaseSuggestionViewBinder.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/base/BaseSuggestionViewBinder.java
-@@ -29,6 +29,7 @@ import androidx.core.widget.ImageViewCompat;
+@@ -25,6 +25,7 @@ import androidx.core.widget.ImageViewCompat;
  import org.chromium.base.Callback;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
@@ -2837,7 +2840,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
  import org.chromium.chrome.browser.omnibox.R;
  import org.chromium.chrome.browser.omnibox.styles.OmniboxDrawableState;
  import org.chromium.chrome.browser.omnibox.styles.OmniboxResourceProvider;
-@@ -361,6 +362,9 @@ public abstract class BaseSuggestionViewBinder<T extends View>
+@@ -444,6 +445,9 @@ public abstract class BaseSuggestionViewBinder<T extends View>
                  (roundSides == RoundSides.TOP_AND_BOTTOM || roundSides == RoundSides.BOTTOM_ONLY)
                          && (positionalMode == PositionalMode.BOTTOM
                                  || positionalMode == PositionalMode.SINGLE);
@@ -2850,7 +2853,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -1552,6 +1552,12 @@ Your Google account may have other forms of browsing history like searches and a
+@@ -1668,6 +1668,12 @@ Your Google account may have other forms of browsing history like searches and a
        <message name="IDS_FORCE_TABLET_UI_TITLE" desc="Title of the preference that allows the user to update force tablet UI settings.">
          Force Tablet Mode
        </message>
@@ -2874,7 +2877,7 @@ diff --git a/chrome/browser/ui/android/theme/java/src/org/chromium/chrome/browse
  import org.chromium.chrome.browser.tabmodel.IncognitoStateProvider;
  import org.chromium.chrome.browser.tabmodel.IncognitoStateProvider.IncognitoStateObserver;
  import org.chromium.chrome.browser.theme.ThemeColorProvider.ThemeColorObserver;
-@@ -151,7 +152,7 @@ public class BottomUiThemeColorProvider extends ThemeColorProvider
+@@ -152,7 +153,7 @@ public class BottomUiThemeColorProvider extends ThemeColorProvider
              // BottomControlsStacker should provide a separate API to return the correct tint.
              ColorStateList tint = getTintForTopAnchoredToolbar();
              updateTint(tint, tint, getBrandedColorSchemeForTopAnchoredToolbar());
@@ -2886,7 +2889,7 @@ diff --git a/chrome/browser/ui/android/theme/java/src/org/chromium/chrome/browse
 diff --git a/chrome/browser/ui/android/toolbar/BUILD.gn b/chrome/browser/ui/android/toolbar/BUILD.gn
 --- a/chrome/browser/ui/android/toolbar/BUILD.gn
 +++ b/chrome/browser/ui/android/toolbar/BUILD.gn
-@@ -332,6 +332,7 @@ android_library("core_java") {
+@@ -341,6 +341,7 @@ android_library("core_java") {
      "//google_apis/gaia/android:java",
      "//third_party/android_deps:material_design_java",
      "//third_party/androidx:androidx_annotation_annotation_experimental_java",
@@ -2897,26 +2900,28 @@ diff --git a/chrome/browser/ui/android/toolbar/BUILD.gn b/chrome/browser/ui/andr
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarLongPressMenuHandler.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarLongPressMenuHandler.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarLongPressMenuHandler.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarLongPressMenuHandler.java
-@@ -240,14 +240,6 @@ public class ToolbarLongPressMenuHandler implements ConfigurationChangedObserver
+@@ -239,16 +239,6 @@ public class ToolbarLongPressMenuHandler implements ConfigurationChangedObserver
      @VisibleForTesting
      ModelList buildMenuItems(boolean onTop) {
          ModelList itemList = new ModelList();
--        itemList.add(
--                new ListItemBuilder()
--                        .withTitleRes(
--                                onTop
--                                        ? R.string.toolbar_move_to_the_bottom
--                                        : R.string.toolbar_move_to_the_top)
--                        .withMenuId(MenuItemType.MOVE_ADDRESS_BAR_TO)
--                        .build());
+-        if (mIsBottomToolbarEnabled) {
+-            itemList.add(
+-                    new ListItemBuilder()
+-                            .withTitleRes(
+-                                    onTop
+-                                            ? R.string.toolbar_move_to_the_bottom
+-                                            : R.string.toolbar_move_to_the_top)
+-                            .withMenuId(MenuItemType.MOVE_ADDRESS_BAR_TO)
+-                            .build());
+-        }
          itemList.add(
                  new ListItemBuilder()
                          .withTitleRes(R.string.toolbar_copy_link)
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsContentDelegate.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsContentDelegate.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsContentDelegate.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsContentDelegate.java
-@@ -12,6 +12,10 @@ import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.browser.browser_controls.BottomControlsStacker.LayerScrollBehavior;
+@@ -13,6 +13,10 @@ import org.chromium.chrome.browser.browser_controls.BottomControlsStacker.LayerS
+ import org.chromium.chrome.browser.toolbar.bottom.BottomControlsCoordinator.BottomControlsVisibilityController;
  import org.chromium.components.browser_ui.widget.gesture.BackPressHandler;
  
 +import org.chromium.base.supplier.NullableObservableSupplier;
@@ -2926,10 +2931,10 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  /**
   * Interface for the bottom controls content UI. This UI delegates various operations to the
   * implementation. This UI manages its own visibility through {@link
-@@ -27,7 +31,9 @@ public interface BottomControlsContentDelegate extends BackPressHandler {
+@@ -28,7 +32,9 @@ public interface BottomControlsContentDelegate extends BackPressHandler {
       */
      void initializeWithNative(
-             BottomControlsCoordinator.BottomControlsVisibilityController visibilityController,
+             BottomControlsVisibilityController visibilityController,
 -            Callback<Object> onModelTokenChange);
 +            Callback<Object> onModelTokenChange,
 +            ToolbarThemeColorProvider toolbarThemeColorProvider,
@@ -2940,15 +2945,15 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java
-@@ -41,6 +41,7 @@ import org.chromium.ui.modelutil.PropertyModelChangeProcessor;
+@@ -43,6 +43,7 @@ import org.chromium.ui.modelutil.PropertyModelChangeProcessor;
  import org.chromium.ui.resources.ResourceManager;
  import org.chromium.ui.resources.dynamics.ViewResourceAdapter;
  import org.chromium.ui.widget.Toast;
 +import org.chromium.chrome.browser.theme.ToolbarThemeColorProvider;
  
- import java.util.HashSet;
  import java.util.Set;
-@@ -118,7 +119,8 @@ public class BottomControlsCoordinator implements BackPressHandler {
+ import java.util.function.Supplier;
+@@ -125,7 +126,8 @@ public class BottomControlsCoordinator implements BackPressHandler {
              TabObscuringHandler tabObscuringHandler,
              NonNullObservableSupplier<@PanelState Integer> overlayPanelStateSupplier,
              NullableObservableSupplier<@BrowserControlsState Integer> constraintsSupplier,
@@ -2958,8 +2963,8 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          mRootFrameLayout = root;
          mResourceManager = resourceManager;
          root.setConstraintsSupplier(constraintsSupplier);
-@@ -183,7 +185,8 @@ public class BottomControlsCoordinator implements BackPressHandler {
-                                     mMediator.setBottomControlsVisible(isVisible);
+@@ -203,7 +205,8 @@ public class BottomControlsCoordinator implements BackPressHandler {
+                                     mMediator.setBottomControlsHeight(height);
                                  }
                              },
 -                            root::onModelTokenChange);
@@ -2971,7 +2976,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsMediator.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsMediator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsMediator.java
-@@ -40,6 +40,7 @@ import org.chromium.ui.KeyboardVisibilityDelegate;
+@@ -46,6 +46,7 @@ import org.chromium.ui.KeyboardVisibilityDelegate.KeyboardVisibilityListener;
  import org.chromium.ui.base.WindowAndroid;
  import org.chromium.ui.edge_to_edge.EdgeToEdgeSupplier.ChangeObserver;
  import org.chromium.ui.modelutil.PropertyModel;
@@ -2979,7 +2984,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  
  import java.util.function.Supplier;
  
-@@ -209,6 +210,12 @@ class BottomControlsMediator
+@@ -256,6 +257,12 @@ class BottomControlsMediator
  
      void setBottomControlsVisible(boolean visible) {
          boolean visibilityChanged = mIsBottomControlsVisible != visible;
@@ -2992,7 +2997,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          mIsBottomControlsVisible = visible;
          updateCompositedViewVisibility();
          updateAndroidViewVisibility();
-@@ -243,6 +250,20 @@ class BottomControlsMediator
+@@ -299,6 +306,20 @@ class BottomControlsMediator
          mTabObscuringHandler.removeObserver(this);
      }
  
@@ -3013,15 +3018,15 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      @Override
      public void onBottomControlsHeightChanged(
              int bottomControlsHeight, int bottomControlsMinHeight) {
-@@ -367,6 +388,7 @@ class BottomControlsMediator
-                                         && ((BrowserControlsVisibilityManager) getBrowserControls())
-                                                 .offsetOverridden()));
+@@ -488,6 +509,7 @@ class BottomControlsMediator
+             return;
+         }
          if (visible) {
 +          if (!ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
              // Translate view so that its bottom is aligned with the "base" y_offset, or the
              // y_offset when the bottom controls aren't offset.
              int translationY;
-@@ -384,6 +406,7 @@ class BottomControlsMediator
+@@ -505,6 +527,7 @@ class BottomControlsMediator
                                  + getBrowserControls().getBottomControlOffset();
              }
              mModel.set(BottomControlsProperties.ANDROID_VIEW_TRANSLATE_Y, translationY);
@@ -3042,18 +3047,18 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      /** Whether the Android view version of the bottom controls component is visible. */
      static final WritableBooleanPropertyKey ANDROID_VIEW_VISIBLE = new WritableBooleanPropertyKey();
  
-@@ -57,6 +60,7 @@ class BottomControlsProperties {
+@@ -56,6 +59,7 @@ class BottomControlsProperties {
                  COMPOSITED_VIEW_VISIBLE,
                  IS_OBSCURED,
                  OFFSET_TAG,
 +                TOPCONTROLSMINHEIGHT_OFFSET,
-                 SHOW_SHADOW
-             };
- }
+                 SHOW_SHADOW,
+                 Y_OFFSET
+                 // go/keep-sorted end
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsViewBinder.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsViewBinder.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsViewBinder.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsViewBinder.java
-@@ -49,6 +49,8 @@ class BottomControlsViewBinder {
+@@ -52,6 +52,8 @@ class BottomControlsViewBinder {
              view.sceneLayer.setYOffset(model.get(BottomControlsProperties.Y_OFFSET));
          } else if (BottomControlsProperties.ANDROID_VIEW_TRANSLATE_Y == propertyKey) {
              view.root.setTranslationY(model.get(BottomControlsProperties.ANDROID_VIEW_TRANSLATE_Y));
@@ -3065,7 +3070,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java
-@@ -18,6 +18,8 @@ import org.chromium.chrome.browser.layouts.scene_layer.SceneOverlayLayer;
+@@ -24,6 +24,8 @@ import org.chromium.chrome.browser.layouts.scene_layer.SceneOverlayLayer;
  import org.chromium.components.browser_ui.widget.ViewResourceFrameLayout;
  import org.chromium.ui.resources.ResourceManager;
  
@@ -3074,7 +3079,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  /**
   * A composited view that sits at the bottom of the screen and listens to changes in the browser
   * controls. When visible, the view will mimic the behavior of the top browser controls when
-@@ -38,6 +40,9 @@ public class ScrollingBottomViewSceneLayer extends SceneOverlayLayer implements
+@@ -47,6 +49,9 @@ public class ScrollingBottomViewSceneLayer extends SceneOverlayLayer implements
      /** The current Y offset of the bottom view in px. */
      private int mCurrentYOffsetPx;
  
@@ -3084,7 +3089,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      /** The current X offset of the bottom view in px. */
      private int mCurrentXOffsetPx;
  
-@@ -107,6 +112,13 @@ public class ScrollingBottomViewSceneLayer extends SceneOverlayLayer implements
+@@ -116,6 +121,13 @@ public class ScrollingBottomViewSceneLayer extends SceneOverlayLayer implements
          mOffsetTag = offsetTag;
      }
  
@@ -3098,7 +3103,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      /**
       * @param visible Whether this {@link SceneLayer} is visible.
       */
-@@ -151,6 +163,11 @@ public class ScrollingBottomViewSceneLayer extends SceneOverlayLayer implements
+@@ -169,6 +181,11 @@ public class ScrollingBottomViewSceneLayer extends SceneOverlayLayer implements
      @Override
      public SceneOverlayLayer getUpdatedSceneOverlayTree(
              RectF viewport, RectF visibleViewport, ResourceManager resourceManager) {
@@ -3109,8 +3114,8 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 +        }
          ScrollingBottomViewSceneLayerJni.get()
                  .updateScrollingBottomViewLayer(
-                         mNativePtr,
-@@ -158,7 +175,7 @@ public class ScrollingBottomViewSceneLayer extends SceneOverlayLayer implements
+                         assumeNonNull(mNativePtr),
+@@ -176,7 +193,7 @@ public class ScrollingBottomViewSceneLayer extends SceneOverlayLayer implements
                          mResourceId,
                          mTopShadowHeightPx,
                          mCurrentXOffsetPx,
@@ -3133,7 +3138,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
-@@ -92,6 +92,10 @@ import java.util.List;
+@@ -92,6 +92,10 @@ import java.util.function.BiConsumer;
  import java.util.function.BooleanSupplier;
  import java.util.function.Supplier;
  
@@ -3144,7 +3149,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  /** Layout for the browser controls (omnibox, menu, tab strip, etc..). */
  @NullMarked
  public class ToolbarControlContainer extends OptimizedFrameLayout
-@@ -235,6 +239,11 @@ public class ToolbarControlContainer extends OptimizedFrameLayout
+@@ -265,6 +269,11 @@ public class ToolbarControlContainer extends OptimizedFrameLayout
                  Resources res = getContext().getResources();
                  setMinimumHeight((int) res.getDimension(toolbarLayoutHeightResId));
              }
@@ -3159,7 +3164,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
-@@ -1176,7 +1176,7 @@ public class TopToolbarCoordinator implements Toolbar, TopControlLayer {
+@@ -1254,7 +1254,7 @@ public class TopToolbarCoordinator implements Toolbar, TopControlLayer {
                              + ", finalYOffset="
                              + finalYOffset);
          }
@@ -3187,7 +3192,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  @NullMarked
  public class TopToolbarOverlayCoordinator implements SceneOverlay {
 @@ -76,6 +79,12 @@ public class TopToolbarOverlayCoordinator implements SceneOverlay {
-                                 browserControlsStateProvider.getContentOffset())
+                                 browserControlsVisibilityManager.getContentOffset())
                          .with(TopToolbarOverlayProperties.ANONYMIZE, false)
                          .with(TopToolbarOverlayProperties.SHOW_SHADOW, true)
 +                        .with(TopToolbarOverlayProperties.VIEWPORT_HEIGHT, 0)
@@ -3208,7 +3213,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          mMediator.setYOffset(yOffset);
      }
  
-@@ -158,6 +167,7 @@ public class TopToolbarOverlayCoordinator implements SceneOverlay {
+@@ -160,6 +169,7 @@ public class TopToolbarOverlayCoordinator implements SceneOverlay {
      @Override
      public SceneOverlayLayer getUpdatedSceneOverlayTree(
              RectF viewport, RectF visibleViewport, ResourceManager resourceManager) {
@@ -3280,7 +3285,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml b/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
 --- a/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
 +++ b/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
-@@ -76,4 +76,12 @@ found in the LICENSE file.
+@@ -73,4 +73,12 @@ found in the LICENSE file.
          app:featureName="disable-pull-to-refresh-effect"
          app:needRestart="true" />
  
@@ -3296,7 +3301,7 @@ diff --git a/components/browser_ui/accessibility/android/java/res/xml/accessibil
 diff --git a/components/browser_ui/accessibility/android/java/src/org/chromium/components/browser_ui/accessibility/AccessibilitySettings.java b/components/browser_ui/accessibility/android/java/src/org/chromium/components/browser_ui/accessibility/AccessibilitySettings.java
 --- a/components/browser_ui/accessibility/android/java/src/org/chromium/components/browser_ui/accessibility/AccessibilitySettings.java
 +++ b/components/browser_ui/accessibility/android/java/src/org/chromium/components/browser_ui/accessibility/AccessibilitySettings.java
-@@ -91,6 +91,11 @@ public class AccessibilitySettings extends ChromeBaseSettingsFragment
+@@ -90,6 +90,11 @@ public class AccessibilitySettings extends ChromeBaseSettingsFragment
      private BooleanPreferenceDelegate mForceTabletUIDelegate;
      static final String PREF_FORCE_TABLET_UI = "force_tablet_ui";
  
@@ -3308,7 +3313,7 @@ diff --git a/components/browser_ui/accessibility/android/java/src/org/chromium/c
      private PageZoomPreference mPageZoomDefaultZoomPref;
      private ChromeSwitchPreference mPageZoomIncludeOSAdjustment;
      private ChromeSwitchPreference mPageZoomAlwaysShowPref;
-@@ -112,6 +117,10 @@ public class AccessibilitySettings extends ChromeBaseSettingsFragment
+@@ -110,6 +115,10 @@ public class AccessibilitySettings extends ChromeBaseSettingsFragment
          mDelegate = delegate;
      }
  
@@ -3319,7 +3324,7 @@ diff --git a/components/browser_ui/accessibility/android/java/src/org/chromium/c
      @Override
      public MonotonicObservableSupplier<String> getPageTitle() {
          return mPageTitle;
-@@ -182,6 +191,18 @@ public class AccessibilitySettings extends ChromeBaseSettingsFragment
+@@ -165,6 +174,18 @@ public class AccessibilitySettings extends ChromeBaseSettingsFragment
          forceTabletUiPref.setChecked(mForceTabletUIDelegate.getValue());
          forceTabletUiPref.setOnPreferenceChangeListener(this);
  
@@ -3338,7 +3343,7 @@ diff --git a/components/browser_ui/accessibility/android/java/src/org/chromium/c
          Preference captions = findPreference(PREF_CAPTIONS);
          captions.setOnPreferenceClickListener(
                  preference -> {
-@@ -321,6 +342,12 @@ public class AccessibilitySettings extends ChromeBaseSettingsFragment
+@@ -304,6 +325,12 @@ public class AccessibilitySettings extends ChromeBaseSettingsFragment
                      mDelegate.getBrowserContextHandle(), (Integer) newValue);
          } else if (PREF_PAGE_ZOOM_ALWAYS_SHOW.equals(preference.getKey())) {
              PageZoomUtils.setShouldAlwaysShowZoomMenuItem((Boolean) newValue);
@@ -3350,20 +3355,19 @@ diff --git a/components/browser_ui/accessibility/android/java/src/org/chromium/c
 +            mDelegate.requestRestart(getActivity());
          } else if (PREF_PAGE_ZOOM_INCLUDE_OS_ADJUSTMENT.equals(preference.getKey())) {
              // TODO(mschillaci): Implement the override behavior for OS level.
-         } else if (OmniboxFeatures.KEY_JUMP_START_OMNIBOX.equals(preference.getKey())) {
+         } else if (PREF_CARET_BROWSING.equals(preference.getKey())) {
 diff --git a/components/browser_ui/accessibility/android/java/src/org/chromium/components/browser_ui/accessibility/AccessibilitySettingsDelegate.java b/components/browser_ui/accessibility/android/java/src/org/chromium/components/browser_ui/accessibility/AccessibilitySettingsDelegate.java
 --- a/components/browser_ui/accessibility/android/java/src/org/chromium/components/browser_ui/accessibility/AccessibilitySettingsDelegate.java
 +++ b/components/browser_ui/accessibility/android/java/src/org/chromium/components/browser_ui/accessibility/AccessibilitySettingsDelegate.java
-@@ -4,6 +4,8 @@
+@@ -4,6 +4,7 @@
  
  package org.chromium.components.browser_ui.accessibility;
  
 +import android.app.Activity;
-+
+ import android.content.Context;
+ 
  import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
- import org.chromium.components.browser_ui.settings.SettingsNavigation;
-@@ -38,6 +40,11 @@ public interface AccessibilitySettingsDelegate {
+@@ -40,6 +41,11 @@ public interface AccessibilitySettingsDelegate {
          void setValue(boolean value);
      }
  
@@ -3515,7 +3519,7 @@ diff --git a/components/page_info/android/java/src/org/chromium/components/page_
 diff --git a/components/viz/common/features.cc b/components/viz/common/features.cc
 --- a/components/viz/common/features.cc
 +++ b/components/viz/common/features.cc
-@@ -34,6 +34,7 @@
+@@ -31,6 +31,7 @@
  namespace features {
  
  #if BUILDFLAG(IS_ANDROID)
@@ -3534,13 +3538,13 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_android.cc b/
  #include "cc/base/math_util.h"
  #include "cc/slim/layer.h"
  #include "components/input/cursor_manager.h"
-@@ -963,6 +964,8 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
+@@ -980,6 +981,8 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
    // factor. Thus, |top_content_offset| in CSS pixels is also in DIPs.
-   float top_content_offset =
-       metadata.top_controls_height * metadata.top_controls_shown_ratio;
+   const ClampedBrowserControls controls =
+       ClampBrowserControls(metadata.browser_controls_metadata);
 +  if (base::FeatureList::IsEnabled(::features::kMoveTopToolbarToBottom))
 +    top_content_offset = 0;
-   float top_shown_pix = top_content_offset;
+   const float top_content_offset = controls.top_content_offset;
  
    if (ime_adapter_android_) {
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Move-navigation-bar-to-bottom.inc b/cromite_flags/chrome/browser/about_flags_cc/Move-navigation-bar-to-bottom.inc

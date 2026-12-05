@@ -10,13 +10,14 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
  .../java/templates/BuildConfig.template       |   2 +
  build/config/android/rules.gni                |   3 +
- chrome/android/chrome_java_sources.gni        |   2 +
+ chrome/android/BUILD.gn                       |   2 +-
+ chrome/android/chrome_java_sources.gni        |   3 +
  .../java/res/xml/about_chrome_preferences.xml |   5 +
  .../about_settings/AboutChromeSettings.java   |  28 +-
  .../omaha/CromiteUpdateStatusProvider.java    |  42 +++
- .../chrome/browser/omaha/OmahaBase.java       |   7 +-
- .../browser/omaha/UpdateMenuItemHelper.java   |  89 +++++-
  .../inline/BromiteInlineUpdateController.java | 285 ++++++++++++++++++
+ chrome/android/javatests/BUILD.gn             |   2 -
+ chrome/android/junit/BUILD.gn                 |   1 -
  chrome/browser/BUILD.gn                       |   2 +
  chrome/browser/endpoint_fetcher/BUILD.gn      |  32 ++
  chrome/browser/endpoint_fetcher/DEPS          |   3 +
@@ -28,9 +29,11 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../flags/android/chrome_feature_list.cc      |   1 +
  .../browser/flags/ChromeFeatureList.java      |   1 +
  .../access_code_cast_discovery_interface.cc   |   2 +-
- chrome/browser/omaha/android/BUILD.gn         |   3 +
+ chrome/browser/omaha/android/BUILD.gn         |  26 +-
+ .../chrome/browser/omaha/OmahaBase.java       |   7 +-
  .../chrome/browser/omaha/OmahaPrefUtils.java  |  52 +++-
  .../chrome/browser/omaha/UpdateConfigs.java   |  27 +-
+ .../browser/omaha/UpdateMenuItemHelper.java   |  91 +++++-
  .../browser/omaha/UpdateStatusProvider.java   | 168 +++++++----
  .../browser/omaha/VersionNumberGetter.java    |   4 +-
  .../omaha/inline/InlineUpdateController.java  |  57 ++++
@@ -49,7 +52,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../notebooks_network_service_impl.cc         |   2 +-
  .../Bromite-auto-updater.inc                  |   3 +
  .../Bromite-auto-updater.inc                  |   1 +
- 41 files changed, 1151 insertions(+), 105 deletions(-)
+ 44 files changed, 1154 insertions(+), 133 deletions(-)
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/omaha/CromiteUpdateStatusProvider.java
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java
  create mode 100644 chrome/browser/endpoint_fetcher/BUILD.gn
@@ -66,7 +69,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/build/android/java/templates/BuildConfig.template b/build/android/java/templates/BuildConfig.template
 --- a/build/android/java/templates/BuildConfig.template
 +++ b/build/android/java/templates/BuildConfig.template
-@@ -83,6 +83,8 @@ public class BuildConfig {
+@@ -76,6 +76,8 @@ public class BuildConfig {
      public static boolean CRONET_FOR_AOSP_BUILD;
  #endif
  
@@ -78,7 +81,7 @@ diff --git a/build/android/java/templates/BuildConfig.template b/build/android/j
 diff --git a/build/config/android/rules.gni b/build/config/android/rules.gni
 --- a/build/config/android/rules.gni
 +++ b/build/config/android/rules.gni
-@@ -1990,6 +1990,9 @@ if (!is_robolectric && enable_java_templates) {
+@@ -2119,6 +2119,9 @@ if (!is_robolectric && enable_java_templates) {
        sources = [ "//build/android/java/templates/BuildConfig.template" ]
        defines = []
  
@@ -88,18 +91,38 @@ diff --git a/build/config/android/rules.gni b/build/config/android/rules.gni
        if ((defined(invoker.assertions_implicitly_enabled) &&
             invoker.assertions_implicitly_enabled) || enable_java_asserts) {
          defines += [ "_ENABLE_ASSERTS" ]
+diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
+--- a/chrome/android/BUILD.gn
++++ b/chrome/android/BUILD.gn
+@@ -441,7 +441,6 @@ if (_is_default_toolchain) {
+       "//chrome/browser/ntp_customization:java",
+       "//chrome/browser/ntp_customization:public_java",
+       "//chrome/browser/omaha/android:java",
+-      "//chrome/browser/omaha/android:ui_java",
+       "//chrome/browser/open_in_app/android:java",
+       "//chrome/browser/optimization_guide/android:java",
+       "//chrome/browser/page_content_annotations:java",
+@@ -582,6 +581,7 @@ if (_is_default_toolchain) {
+       "//chrome/browser/ui/android/tabstrip:java",
+       "//chrome/browser/ui/android/theme:java",
+       "//chrome/browser/ui/android/toolbar:adaptive_features_java",
++      "//chrome/browser/ui/android/toolbar:core_java",
+       "//chrome/browser/ui/android/toolbar:java",
+       "//chrome/browser/ui/android/toolbar:optional_button_java",
+       "//chrome/browser/ui/android/web_app_header:java",
 diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
-@@ -941,6 +941,8 @@ chrome_java_sources = [
-   "java/src/org/chromium/chrome/browser/omaha/OmahaBase.java",
-   "java/src/org/chromium/chrome/browser/omaha/OmahaDelegate.java",
-   "java/src/org/chromium/chrome/browser/omaha/OmahaDelegateBase.java",
+@@ -934,6 +934,9 @@ chrome_java_sources = [
+   "java/src/org/chromium/chrome/browser/offlinepages/indicator/OfflineIndicatorInProductHelpController.java",
+   "java/src/org/chromium/chrome/browser/offlinepages/indicator/OfflineIndicatorMetricsDelegate.java",
+   "java/src/org/chromium/chrome/browser/offlinepages/measurements/OfflineMeasurementsBackgroundTask.java",
 +  "java/src/org/chromium/chrome/browser/omaha/CromiteUpdateStatusProvider.java",
 +  "java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java",
-   "java/src/org/chromium/chrome/browser/omaha/OmahaService.java",
-   "java/src/org/chromium/chrome/browser/omaha/RequestData.java",
-   "java/src/org/chromium/chrome/browser/omaha/RequestGenerator.java",
++  "//chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java",
+   "java/src/org/chromium/chrome/browser/page_info/ChromePageInfo.java",
+   "java/src/org/chromium/chrome/browser/page_info/ChromePageInfoControllerDelegate.java",
+   "java/src/org/chromium/chrome/browser/page_info/PageInfoAboutThisSiteController.java",
 diff --git a/chrome/android/java/res/xml/about_chrome_preferences.xml b/chrome/android/java/res/xml/about_chrome_preferences.xml
 --- a/chrome/android/java/res/xml/about_chrome_preferences.xml
 +++ b/chrome/android/java/res/xml/about_chrome_preferences.xml
@@ -224,178 +247,6 @@ new file mode 100644
 +        mInlineController.setEnabled(hasActiveActivity);
 +    }
 +}
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java b/chrome/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
-@@ -149,7 +149,8 @@ public class OmahaBase {
-     }
- 
-     static boolean isDisabled() {
--        return sDisabledForTesting;
-+        // do not enable version control via Omaha Update Server
-+        return true;
-     }
- 
-     /**
-@@ -593,6 +594,10 @@ public class OmahaBase {
-     /** Sends the request to the server and returns the response. */
-     static String sendRequestToServer(HttpURLConnection urlConnection, String request)
-             throws RequestFailureException {
-+        if ((true)) {
-+            throw new RequestFailureException("Requests to Omaha server are forbidden.",
-+                        RequestFailureException.ERROR_CONNECTIVITY);
-+        }
-         try {
-             OutputStream out = new BufferedOutputStream(urlConnection.getOutputStream());
-             OutputStreamWriter writer = new OutputStreamWriter(out);
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java b/chrome/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
-@@ -9,6 +9,7 @@ import android.content.ActivityNotFoundException;
- import android.content.res.Resources;
- import android.text.TextUtils;
- import android.view.Choreographer;
-+import androidx.annotation.StringRes;
- 
- import org.chromium.base.ApkInfo;
- import org.chromium.base.Callback;
-@@ -23,6 +24,7 @@ import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.R;
- import org.chromium.chrome.browser.omaha.UpdateStatusProvider.UpdateState;
- import org.chromium.chrome.browser.omaha.UpdateStatusProvider.UpdateStatus;
-+import org.chromium.chrome.browser.omaha.CromiteUpdateStatusProvider;
- import org.chromium.chrome.browser.preferences.Pref;
- import org.chromium.chrome.browser.profiles.Profile;
- import org.chromium.chrome.browser.profiles.ProfileKeyedMap;
-@@ -115,7 +117,7 @@ public class UpdateMenuItemHelper {
-             return;
-         }
- 
--        UpdateStatusProvider.getInstance().addObserver(mUpdateCallback);
-+        CromiteUpdateStatusProvider.getInstance().addObserver(mUpdateCallback);
-     }
- 
-     /** Unregisters {@code observer} from menu state changes. */
-@@ -140,14 +142,27 @@ public class UpdateMenuItemHelper {
-                 if (TextUtils.isEmpty(mStatus.updateUrl)) return;
- 
-                 try {
--                    UpdateStatusProvider.getInstance()
-+                    CromiteUpdateStatusProvider.getInstance()
-                             .startIntentUpdate(activity, /* newTask= */ false);
-                 } catch (ActivityNotFoundException e) {
-                     Log.e(TAG, "Failed to launch Activity for: %s", mStatus.updateUrl);
-                 }
-                 break;
-+            case UpdateState.VULNERABLE_VERSION:
-+            // Intentional fall through.
-+            case UpdateState.INLINE_UPDATE_AVAILABLE:
-+                CromiteUpdateStatusProvider.getInstance().startInlineUpdate(activity);
-+                break;
-+            case UpdateState.INLINE_UPDATE_READY:
-+                CromiteUpdateStatusProvider.getInstance().finishInlineUpdate();
-+                break;
-+            case UpdateState.INLINE_UPDATE_FAILED:
-+                CromiteUpdateStatusProvider.getInstance().retryInlineUpdate(activity);
-+                break;
-             case UpdateState.UNSUPPORTED_OS_VERSION:
-                 // Intentional fall through.
-+            case UpdateState.INLINE_UPDATE_DOWNLOADING:
-+            // Intentional fall through.
-             default:
-                 return;
-         }
-@@ -183,7 +198,7 @@ public class UpdateMenuItemHelper {
-         if (mStatus == null) return;
-         if (mStatus.updateState != UpdateState.UNSUPPORTED_OS_VERSION) return;
- 
--        UpdateStatusProvider.getInstance().updateLatestUnsupportedVersion();
-+        CromiteUpdateStatusProvider.getInstance().updateLatestUnsupportedVersion();
-     }
- 
-     private void handleStateChanged() {
-@@ -196,7 +211,7 @@ public class UpdateMenuItemHelper {
- 
-         mMenuUiState = new MenuUiState();
-         switch (mStatus.updateState) {
--            case UpdateState.UPDATE_AVAILABLE:
-+            case UpdateState.UPDATE_AVAILABLE: // this is not used in Bromite
-                 // The badge is hidden if the update menu item has been clicked until there is an
-                 // even newer version of Chrome available.
-                 showBadge |=
-@@ -254,6 +269,72 @@ public class UpdateMenuItemHelper {
-                 mMenuUiState.itemState.icon = R.drawable.ic_error_24dp_filled;
-                 mMenuUiState.itemState.enabled = false;
-                 break;
-+            case UpdateState.VULNERABLE_VERSION:
-+            // Intentional fall through.
-+            case UpdateState.INLINE_UPDATE_AVAILABLE:
-+                // The badge is hidden if the update menu item has been clicked until there is an
-+                // even newer version of Chrome available.
-+                @StringRes int defaultUpdateSummary = R.string.menu_update_summary_default;
-+                if (mStatus.updateState == UpdateState.VULNERABLE_VERSION) {
-+                    // always show badge in case of vulnerable version
-+                    showBadge = true;
-+                    mMenuUiState.buttonState = new MenuButtonState();
-+                    mMenuUiState.buttonState.menuContentDescription = R.string.accessibility_toolbar_btn_menu_update;
-+                    mMenuUiState.buttonState.darkBadgeIcon =
-+                            R.drawable.ic_error_grey800_24dp_filled;
-+                    mMenuUiState.buttonState.lightBadgeIcon = R.drawable.ic_error_white_24dp_filled;
-+                    mMenuUiState.buttonState.adaptiveBadgeIcon = R.drawable.ic_error_24dp_filled;
-+                    defaultUpdateSummary = R.string.menu_update_summary_vulnerable;
-+                } else {
-+                    showBadge |= !TextUtils.equals(
-+                        getPrefService().getString(
-+                                Pref.LATEST_VERSION_WHEN_CLICKED_UPDATE_MENU_ITEM),
-+                        mStatus.latestUnsupportedVersion);
-+                    if (showBadge) {
-+                        mMenuUiState.buttonState = new MenuButtonState();
-+                        mMenuUiState.buttonState.menuContentDescription = R.string.accessibility_toolbar_btn_menu_update;
-+                        mMenuUiState.buttonState.darkBadgeIcon = R.drawable.badge_update_dark;
-+                        mMenuUiState.buttonState.lightBadgeIcon = R.drawable.badge_update_light;
-+                        mMenuUiState.buttonState.adaptiveBadgeIcon = R.drawable.badge_update;
-+                    }
-+                }
-+
-+                mMenuUiState.itemState = new MenuItemState();
-+                mMenuUiState.itemState.title = R.string.menu_update;
-+                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
-+                mMenuUiState.itemState.summary = UpdateConfigs.getCustomSummary();
-+                if (TextUtils.isEmpty(mMenuUiState.itemState.summary)) {
-+                    mMenuUiState.itemState.summary =
-+                            resources.getString(defaultUpdateSummary);
-+                }
-+                mMenuUiState.itemState.icon = R.drawable.ic_history_24dp;
-+                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
-+                mMenuUiState.itemState.enabled = true;
-+                break;
-+            case UpdateState.INLINE_UPDATE_DOWNLOADING:
-+                mMenuUiState.itemState = new MenuItemState();
-+                mMenuUiState.itemState.title = R.string.menu_inline_update_downloading;
-+                mMenuUiState.itemState.titleColorId = R.color.default_text_color_secondary_dark;
-+                break;
-+            case UpdateState.INLINE_UPDATE_READY:
-+                mMenuUiState.itemState = new MenuItemState();
-+                mMenuUiState.itemState.title = R.string.menu_inline_update_ready;
-+                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
-+                mMenuUiState.itemState.summary =
-+                        resources.getString(R.string.menu_inline_update_ready_summary);
-+                mMenuUiState.itemState.icon = R.drawable.chrome_logo_blue;
-+                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
-+                mMenuUiState.itemState.enabled = true;
-+                break;
-+            case UpdateState.INLINE_UPDATE_FAILED:
-+                mMenuUiState.itemState = new MenuItemState();
-+                mMenuUiState.itemState.title = R.string.menu_inline_update_failed;
-+                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
-+                mMenuUiState.itemState.summary = resources.getString(R.string.try_again);
-+                mMenuUiState.itemState.icon = R.drawable.ic_history_24dp;
-+                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
-+                mMenuUiState.itemState.enabled = true;
-+                break;
-             case UpdateState.NONE:
-                 // Intentional fall through.
-             default:
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java b/chrome/android/java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java
 new file mode 100644
 --- /dev/null
@@ -686,25 +537,55 @@ new file mode 100644
 +        PostTask.postTask(TaskTraits.UI_DEFAULT, mCallback);
 +    }
 +}
+diff --git a/chrome/android/javatests/BUILD.gn b/chrome/android/javatests/BUILD.gn
+--- a/chrome/android/javatests/BUILD.gn
++++ b/chrome/android/javatests/BUILD.gn
+@@ -127,7 +127,6 @@ android_library("chrome_test_java_helper") {
+     "//chrome/browser/notifications:java",
+     "//chrome/browser/notifications:test_support_java",
+     "//chrome/browser/omaha/android:java",
+-    "//chrome/browser/omaha/android:ui_java",
+     "//chrome/browser/optimization_guide/android:java",
+     "//chrome/browser/page_load_metrics:java",
+     "//chrome/browser/paint_preview/android:java",
+@@ -1913,7 +1912,6 @@ android_library("chrome_test_java_various") {
+     "//chrome/browser/glic/android:jni_headers_java",
+     "//chrome/browser/gsa:java",
+     "//chrome/browser/ntp_customization:java",
+-    "//chrome/browser/omaha/android:ui_java",
+     "//chrome/browser/settings:settings_in_tab_java",
+     "//chrome/browser/ui/android/bottombar:java",
+     "//chrome/browser/ui/android/logo:utils_java",
+diff --git a/chrome/android/junit/BUILD.gn b/chrome/android/junit/BUILD.gn
+--- a/chrome/android/junit/BUILD.gn
++++ b/chrome/android/junit/BUILD.gn
+@@ -148,7 +148,6 @@ if (is_android) {
+       "//chrome/browser/notifications:java",
+       "//chrome/browser/ntp_customization:java",
+       "//chrome/browser/omaha/android:java",
+-      "//chrome/browser/omaha/android:ui_java",
+       "//chrome/browser/omaha/android:update_proto_java",
+       "//chrome/browser/open_in_app/android:java",
+       "//chrome/browser/optimization_guide/android:java",
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1645,6 +1645,7 @@ source_set("core") {
+@@ -1483,6 +1483,7 @@ source_set("core") {
        "commerce/android/price_tracking_utils_android.cc",
        "commerce/android/shopping_service_factory_android.cc",
        "composeplate/android/composeplate_utils.cc",
 +      "endpoint_fetcher/endpoint_fetcher_android.cc",
        "icon_loader_android.cc",
        "incognito/android/incognito_utils_android.cc",
-       "memory_details_android.cc",
-@@ -1663,6 +1664,7 @@ source_set("core") {
+       "incognito/android/incognito_utils_android.h",
+@@ -1502,6 +1503,7 @@ source_set("core") {
        "//chrome/browser/commerce",
        "//chrome/browser/commerce/android:shopping_service_jni",
        "//chrome/browser/composeplate/android:jni_headers",
 +      "//chrome/browser/endpoint_fetcher:jni_headers",
        "//chrome/browser/dev_ui",
-       "//chrome/browser/facilitated_payments",
        "//chrome/browser/feed",
+       "//chrome/browser/finds/core",
 diff --git a/chrome/browser/endpoint_fetcher/BUILD.gn b/chrome/browser/endpoint_fetcher/BUILD.gn
 new file mode 100644
 --- /dev/null
@@ -1012,29 +893,29 @@ new file mode 100644
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -404,6 +404,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -457,6 +457,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
      &kInlinePdfV2,
      &kInlinePdfV2Download,
      &kInlinePdfV2Incognito,
 +    &kInlineUpdateFlow,
      &kKeyboardEscBackNavigation,
-     &kLaunchCauseScreenOffFix,
-     &kLensOnQuickActionSearchWidget,
+     &kLinkHoverStatusBar,
+     &kLoadAllTabsAtStartup,
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -602,6 +602,7 @@ public abstract class ChromeFeatureList {
+@@ -714,6 +714,7 @@ public abstract class ChromeFeatureList {
      public static final String INLINE_PDF_V2 = "InlinePdfV2";
      public static final String INLINE_PDF_V2_DOWNLOAD = "InlinePdfV2Download";
      public static final String INLINE_PDF_V2_INCOGNITO = "InlinePdfV2Incognito";
 +    public static final String INLINE_UPDATE_FLOW = "InlineUpdateFlow";
+     public static final String IN_APP_UPDATE_FLOW = "InAppUpdateFlow";
      public static final String IN_APP_WINDOW_MANAGER_DEPRECATION = "InAppWindowManagerDeprecation";
-     public static final String KEYBOARD_ESC_BACK_NAVIGATION = "KeyboardEscBackNavigation";
-     public static final String LAUNCH_CAUSE_SCREEN_OFF_FIX = "LaunchCauseScreenOffFix";
+     public static final String IPH_BOOKMARK_BAR_VISIBILITY = "IPH_BookmarkBarVisibility";
 diff --git a/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc b/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc
 --- a/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc
 +++ b/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc
-@@ -265,7 +265,7 @@ AccessCodeCastDiscoveryInterface::CreateEndpointFetcher(
+@@ -266,7 +266,7 @@ AccessCodeCastDiscoveryInterface::CreateEndpointFetcher(
            .SetTimeout(kTimeout)
            .SetUrl(GURL(base::StrCat({GetDiscoveryUrl(), "/", access_code})))
            .SetPostData(kEmptyPostData)
@@ -1046,7 +927,7 @@ diff --git a/chrome/browser/media/router/discovery/access_code/access_code_cast_
 diff --git a/chrome/browser/omaha/android/BUILD.gn b/chrome/browser/omaha/android/BUILD.gn
 --- a/chrome/browser/omaha/android/BUILD.gn
 +++ b/chrome/browser/omaha/android/BUILD.gn
-@@ -19,6 +19,9 @@ android_library("java") {
+@@ -31,6 +31,9 @@ android_library("java") {
      "java/src/org/chromium/chrome/browser/omaha/metrics/TrackingProvider.java",
      "java/src/org/chromium/chrome/browser/omaha/metrics/UpdateSuccessMetrics.java",
    ]
@@ -1055,7 +936,58 @@ diff --git a/chrome/browser/omaha/android/BUILD.gn b/chrome/browser/omaha/androi
 +  ]
    deps = [
      ":update_proto_java",
-     "//base:base_java",
+     "$google_play_services_package:google_play_services_tasks_java",
+@@ -65,26 +68,3 @@ proto_java_library("update_proto_java") {
+   proto_path = "java/src/org/chromium/chrome/browser/omaha/metrics"
+   sources = [ "$proto_path/update_success_tracking.proto" ]
+ }
+-
+-android_library("ui_java") {
+-  resources_package = "org.chromium.chrome"
+-  sources =
+-      [ "java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java" ]
+-  deps = [
+-    ":java",
+-    "//base:base_java",
+-    "//chrome/android:chrome_app_java_resources",
+-    "//chrome/browser/flags:java",
+-    "//chrome/browser/preferences:java",
+-    "//chrome/browser/profiles/android:java",
+-    "//chrome/browser/ui/android/actions:java",
+-    "//chrome/browser/ui/android/toolbar:core_java",
+-    "//chrome/browser/ui/android/toolbar:java_resources",
+-    "//components/browser_ui/styles/android:java_resources",
+-    "//components/prefs/android:java",
+-    "//components/user_prefs/android:java",
+-    "//content/public/android:content_full_java",
+-    "//third_party/androidx:androidx_annotation_annotation_java",
+-    "//ui/android:ui_java_resources",
+-  ]
+-}
+diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
+--- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
++++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
+@@ -149,7 +149,8 @@ public class OmahaBase {
+     }
+ 
+     static boolean isDisabled() {
+-        return sDisabledForTesting;
++        // do not enable version control via Omaha Update Server
++        return true;
+     }
+ 
+     /**
+@@ -609,6 +610,10 @@ public class OmahaBase {
+     /** Sends the request to the server and returns the response. */
+     static String sendRequestToServer(HttpURLConnection urlConnection, String request)
+             throws RequestFailureException {
++        if ((true)) {
++            throw new RequestFailureException("Requests to Omaha server are forbidden.",
++                        RequestFailureException.ERROR_CONNECTIVITY);
++        }
+         try {
+             OutputStream out = new BufferedOutputStream(urlConnection.getOutputStream());
+             OutputStreamWriter writer = new OutputStreamWriter(out);
 diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaPrefUtils.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaPrefUtils.java
 --- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaPrefUtils.java
 +++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaPrefUtils.java
@@ -1193,6 +1125,163 @@ diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/o
 +        return UpdateFlowConfiguration.NEVER_SHOW;
 +    }
  }
+diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
+--- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
++++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateMenuItemHelper.java
+@@ -9,6 +9,7 @@ import android.content.ActivityNotFoundException;
+ import android.content.res.Resources;
+ import android.text.TextUtils;
+ import android.view.Choreographer;
++import androidx.annotation.StringRes;
+ 
+ import org.chromium.base.ApkInfo;
+ import org.chromium.base.Callback;
+@@ -24,6 +25,7 @@ import org.chromium.chrome.R;
+ import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.chrome.browser.omaha.UpdateStatusProvider.UpdateState;
+ import org.chromium.chrome.browser.omaha.UpdateStatusProvider.UpdateStatus;
++import org.chromium.chrome.browser.omaha.CromiteUpdateStatusProvider;
+ import org.chromium.chrome.browser.omaha.inline.InAppUpdateController;
+ import org.chromium.chrome.browser.preferences.Pref;
+ import org.chromium.chrome.browser.profiles.Profile;
+@@ -117,7 +119,7 @@ public class UpdateMenuItemHelper {
+             return;
+         }
+ 
+-        UpdateStatusProvider.getInstance().addObserver(mUpdateCallback);
++        CromiteUpdateStatusProvider.getInstance().addObserver(mUpdateCallback);
+     }
+ 
+     /** Unregisters {@code observer} from menu state changes. */
+@@ -171,14 +173,27 @@ public class UpdateMenuItemHelper {
+                     return;
+                 }
+                 try {
+-                    UpdateStatusProvider.getInstance()
++                    CromiteUpdateStatusProvider.getInstance()
+                             .startIntentUpdate(activity, /* newTask= */ false);
+                 } catch (ActivityNotFoundException e) {
+                     Log.e(TAG, "Failed to launch Activity for: %s", updateUrl);
+                 }
+                 break;
++            case UpdateState.VULNERABLE_VERSION:
++            // Intentional fall through.
++            case UpdateState.INLINE_UPDATE_AVAILABLE:
++                CromiteUpdateStatusProvider.getInstance().startInlineUpdate(activity);
++                break;
++            case UpdateState.INLINE_UPDATE_READY:
++                CromiteUpdateStatusProvider.getInstance().finishInlineUpdate();
++                break;
++            case UpdateState.INLINE_UPDATE_FAILED:
++                CromiteUpdateStatusProvider.getInstance().retryInlineUpdate(activity);
++                break;
+             case UpdateState.UNSUPPORTED_OS_VERSION:
+             // Intentional fall through.
++            case UpdateState.INLINE_UPDATE_DOWNLOADING:
++            // Intentional fall through.
+             default:
+                 return;
+         }
+@@ -210,7 +225,7 @@ public class UpdateMenuItemHelper {
+         if (mStatus == null) return;
+         if (mStatus.updateState != UpdateState.UNSUPPORTED_OS_VERSION) return;
+ 
+-        UpdateStatusProvider.getInstance().updateLatestUnsupportedVersion();
++        CromiteUpdateStatusProvider.getInstance().updateLatestUnsupportedVersion();
+     }
+ 
+     private void handleStateChanged() {
+@@ -223,7 +238,7 @@ public class UpdateMenuItemHelper {
+ 
+         mMenuUiState = new MenuUiState();
+         switch (mStatus.updateState) {
+-            case UpdateState.UPDATE_AVAILABLE:
++            case UpdateState.UPDATE_AVAILABLE: // this is not used in Bromite
+                 // The badge is hidden if the update menu item has been clicked until there is an
+                 // even newer version of Chrome available.
+                 showBadge |=
+@@ -281,6 +296,72 @@ public class UpdateMenuItemHelper {
+                 mMenuUiState.itemState.icon = R.drawable.ic_error_24dp_filled;
+                 mMenuUiState.itemState.enabled = false;
+                 break;
++            case UpdateState.VULNERABLE_VERSION:
++            // Intentional fall through.
++            case UpdateState.INLINE_UPDATE_AVAILABLE:
++                // The badge is hidden if the update menu item has been clicked until there is an
++                // even newer version of Chrome available.
++                @StringRes int defaultUpdateSummary = R.string.menu_update_summary_default;
++                if (mStatus.updateState == UpdateState.VULNERABLE_VERSION) {
++                    // always show badge in case of vulnerable version
++                    showBadge = true;
++                    mMenuUiState.buttonState = new MenuButtonState();
++                    mMenuUiState.buttonState.menuContentDescription = R.string.accessibility_toolbar_btn_menu_update;
++                    mMenuUiState.buttonState.darkBadgeIcon =
++                            R.drawable.ic_error_grey800_24dp_filled;
++                    mMenuUiState.buttonState.lightBadgeIcon = R.drawable.ic_error_white_24dp_filled;
++                    mMenuUiState.buttonState.adaptiveBadgeIcon = R.drawable.ic_error_24dp_filled;
++                    defaultUpdateSummary = R.string.menu_update_summary_vulnerable;
++                } else {
++                    showBadge |= !TextUtils.equals(
++                        getPrefService().getString(
++                                Pref.LATEST_VERSION_WHEN_CLICKED_UPDATE_MENU_ITEM),
++                        mStatus.latestUnsupportedVersion);
++                    if (showBadge) {
++                        mMenuUiState.buttonState = new MenuButtonState();
++                        mMenuUiState.buttonState.menuContentDescription = R.string.accessibility_toolbar_btn_menu_update;
++                        mMenuUiState.buttonState.darkBadgeIcon = R.drawable.badge_update_dark;
++                        mMenuUiState.buttonState.lightBadgeIcon = R.drawable.badge_update_light;
++                        mMenuUiState.buttonState.adaptiveBadgeIcon = R.drawable.badge_update;
++                    }
++                }
++
++                mMenuUiState.itemState = new MenuItemState();
++                mMenuUiState.itemState.title = R.string.menu_update;
++                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
++                mMenuUiState.itemState.summary = UpdateConfigs.getCustomSummary();
++                if (TextUtils.isEmpty(mMenuUiState.itemState.summary)) {
++                    mMenuUiState.itemState.summary =
++                            resources.getString(defaultUpdateSummary);
++                }
++                mMenuUiState.itemState.icon = R.drawable.ic_history_24dp;
++                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
++                mMenuUiState.itemState.enabled = true;
++                break;
++            case UpdateState.INLINE_UPDATE_DOWNLOADING:
++                mMenuUiState.itemState = new MenuItemState();
++                mMenuUiState.itemState.title = R.string.menu_inline_update_downloading;
++                mMenuUiState.itemState.titleColorId = R.color.default_text_color_secondary_dark;
++                break;
++            case UpdateState.INLINE_UPDATE_READY:
++                mMenuUiState.itemState = new MenuItemState();
++                mMenuUiState.itemState.title = R.string.menu_inline_update_ready;
++                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
++                mMenuUiState.itemState.summary =
++                        resources.getString(R.string.menu_inline_update_ready_summary);
++                mMenuUiState.itemState.icon = R.drawable.chrome_logo_blue;
++                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
++                mMenuUiState.itemState.enabled = true;
++                break;
++            case UpdateState.INLINE_UPDATE_FAILED:
++                mMenuUiState.itemState = new MenuItemState();
++                mMenuUiState.itemState.title = R.string.menu_inline_update_failed;
++                mMenuUiState.itemState.titleColorId = R.color.default_text_color_blue_dark;
++                mMenuUiState.itemState.summary = resources.getString(R.string.try_again);
++                mMenuUiState.itemState.icon = R.drawable.ic_history_24dp;
++                mMenuUiState.itemState.iconTintId = R.color.default_icon_color_blue_light;
++                mMenuUiState.itemState.enabled = true;
++                break;
+             case UpdateState.NONE:
+             // Intentional fall through.
+             default:
+@@ -302,7 +383,7 @@ public class UpdateMenuItemHelper {
+         // TODO(crbug.com/553918188): Remove logging once in-app update flow stabilizes.
+         Log.i(TAG, "InAppUpdate: Falling back to startIntentUpdate for URL: %s", updateUrl);
+         try {
+-            UpdateStatusProvider.getInstance().startIntentUpdate(activity, /* newTask= */ false);
++            CromiteUpdateStatusProvider.getInstance().startIntentUpdate(activity, /* newTask= */ false);
+         } catch (ActivityNotFoundException e) {
+             Log.e(TAG, "Failed to launch Activity for: %s", updateUrl);
+         }
 diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
 --- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
 +++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
@@ -1613,7 +1702,7 @@ diff --git a/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/save_to_drive/drive_uploader.cc b/chrome/browser/save_to_drive/drive_uploader.cc
 --- a/chrome/browser/save_to_drive/drive_uploader.cc
 +++ b/chrome/browser/save_to_drive/drive_uploader.cc
-@@ -290,7 +290,7 @@ DriveUploader::CreateEndpointFetcher(
+@@ -291,7 +291,7 @@ DriveUploader::CreateEndpointFetcher(
    return std::make_unique<endpoint_fetcher::EndpointFetcher>(
        /*url_loader_factory=*/url_loader_factory_.get(),
        /*identity_manager=*/identity_manager_,
@@ -1625,7 +1714,7 @@ diff --git a/chrome/browser/save_to_drive/drive_uploader.cc b/chrome/browser/sav
 diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -2343,6 +2343,12 @@ Your Google account may have other forms of browsing history like searches and a
+@@ -2428,6 +2428,12 @@ Your Google account may have other forms of browsing history like searches and a
        <message name="IDS_DEPRECATION_WARNING" desc="Warning about Chrome updates no longer being supported">
          Chrome updates are no longer supported for this version of Android
        </message>
@@ -1638,7 +1727,7 @@ diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chro
  
        <!-- Account management UI strings. -->
        <message name="IDS_ACCOUNT_MANAGEMENT_TITLE" desc="Header title for the account management screen. [CHAR_LIMIT=32]">
-@@ -4409,7 +4415,10 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
+@@ -4563,7 +4569,10 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
  
        <!-- Main menu items -->
        <message name="IDS_MENU_UPDATE" desc="Menu item for updating chrome. [CHAR_LIMIT=24]">
@@ -1650,7 +1739,7 @@ diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chro
        </message>
        <message name="IDS_MENU_UPDATE_SUMMARY_DEFAULT" desc="Summary string for update menu item explaining that a newer version of Chrome is available. [CHAR_LIMIT=30]">
          Newer version is available
-@@ -4420,6 +4429,18 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
+@@ -4574,6 +4583,18 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
        <message name="IDS_MENU_UPDATE_UNSUPPORTED_SUMMARY_DEFAULT" desc="Summary string for update menu item explaining that the Android version on the device is unsupported. [CHAR_LIMIT=30]">
          Android version is unsupported
        </message>
@@ -1666,13 +1755,13 @@ diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chro
 +      <message name="IDS_MENU_INLINE_UPDATE_READY_SUMMARY" desc="Summary text that is shown when Chrome has downloaded an update for itself and is ready to be restarted, which will apply the update.  This lets the user know the update will restart. [CHAR_LIMIT=24]">
 +        Restart Bromite
 +      </message>
-       <message name="IDS_MENU_NEW_WINDOW" desc="Menu item for opening a new window. [CHAR_LIMIT=27]">
-         New window
-       </message>
+       <!-- In-app update flow snackbars -->
+       <message name="IDS_IN_APP_UPDATE_DISCOVERY_TITLE" desc="Snackbar text informing the user that an update is available.">
+         A new version of Chrome is available
 diff --git a/chrome/browser/ui/lens/lens_overlay_query_controller.cc b/chrome/browser/ui/lens/lens_overlay_query_controller.cc
 --- a/chrome/browser/ui/lens/lens_overlay_query_controller.cc
 +++ b/chrome/browser/ui/lens/lens_overlay_query_controller.cc
-@@ -714,7 +714,7 @@ LensOverlayQueryController::CreateEndpointFetcher(
+@@ -744,7 +744,7 @@ LensOverlayQueryController::CreateEndpointFetcher(
            .SetTimeout(timeout)
            .SetUrl(fetch_url)
            .SetUploadProgressCallback(std::move(upload_progress_callback))
@@ -1684,9 +1773,9 @@ diff --git a/chrome/browser/ui/lens/lens_overlay_query_controller.cc b/chrome/br
 diff --git a/components/commerce/core/account_checker.cc b/components/commerce/core/account_checker.cc
 --- a/components/commerce/core/account_checker.cc
 +++ b/components/commerce/core/account_checker.cc
-@@ -326,7 +326,7 @@ std::unique_ptr<EndpointFetcher> AccountChecker::CreateEndpointFetcher(
+@@ -308,7 +308,7 @@ std::unique_ptr<EndpointFetcher> AccountChecker::CreateEndpointFetcher(
+       .SetTimeout(timeout)
        .SetPostData(post_data);
-   MaybeUseAlternateShoppingServer(request_params);
    return std::make_unique<EndpointFetcher>(
 -      url_loader_factory_, identity_manager_, request_params.Build());
 +      url_loader_factory_, identity_manager_, request_params.Build(), annotation_tag);
@@ -1696,9 +1785,9 @@ diff --git a/components/commerce/core/account_checker.cc b/components/commerce/c
 diff --git a/components/commerce/core/subscriptions/subscriptions_server_proxy.cc b/components/commerce/core/subscriptions/subscriptions_server_proxy.cc
 --- a/components/commerce/core/subscriptions/subscriptions_server_proxy.cc
 +++ b/components/commerce/core/subscriptions/subscriptions_server_proxy.cc
-@@ -302,7 +302,7 @@ SubscriptionsServerProxy::CreateEndpointFetcher(
+@@ -300,7 +300,7 @@ SubscriptionsServerProxy::CreateEndpointFetcher(
+       .SetTimeout(base::Milliseconds(kTimeoutMs.Get()))
        .SetPostData(post_data);
-   MaybeUseAlternateShoppingServer(request_params);
    return std::make_unique<EndpointFetcher>(
 -      url_loader_factory_, identity_manager_, request_params.Build());
 +      url_loader_factory_, identity_manager_, request_params.Build(), annotation_tag);
@@ -1708,7 +1797,7 @@ diff --git a/components/commerce/core/subscriptions/subscriptions_server_proxy.c
 diff --git a/components/contextual_search/internal/composebox_query_controller.cc b/components/contextual_search/internal/composebox_query_controller.cc
 --- a/components/contextual_search/internal/composebox_query_controller.cc
 +++ b/components/contextual_search/internal/composebox_query_controller.cc
-@@ -1450,7 +1450,7 @@ ComposeboxQueryController::CreateEndpointFetcher(
+@@ -1651,7 +1651,7 @@ ComposeboxQueryController::CreateEndpointFetcher(
            .SetTimeout(timeout)
            .SetUploadProgressCallback(std::move(upload_progress_callback))
            .SetUrl(fetch_url)
@@ -1720,7 +1809,7 @@ diff --git a/components/contextual_search/internal/composebox_query_controller.c
 diff --git a/components/data_sharing/internal/data_sharing_network_loader_impl.cc b/components/data_sharing/internal/data_sharing_network_loader_impl.cc
 --- a/components/data_sharing/internal/data_sharing_network_loader_impl.cc
 +++ b/components/data_sharing/internal/data_sharing_network_loader_impl.cc
-@@ -63,7 +63,7 @@ DataSharingNetworkLoaderImpl::CreateEndpointFetcher(
+@@ -376,7 +376,7 @@ DataSharingNetworkLoaderImpl::CreateEndpointFetcher(
            .SetUrl(url)
            .SetOAuthConsumerId(signin::OAuthConsumerId::kDataSharingAndroid)
            .SetPostData(post_data)
@@ -1732,7 +1821,7 @@ diff --git a/components/data_sharing/internal/data_sharing_network_loader_impl.c
 diff --git a/components/data_sharing/internal/preview_server_proxy.cc b/components/data_sharing/internal/preview_server_proxy.cc
 --- a/components/data_sharing/internal/preview_server_proxy.cc
 +++ b/components/data_sharing/internal/preview_server_proxy.cc
-@@ -336,7 +336,7 @@ std::unique_ptr<EndpointFetcher> PreviewServerProxy::CreateEndpointFetcher(
+@@ -337,7 +337,7 @@ std::unique_ptr<EndpointFetcher> PreviewServerProxy::CreateEndpointFetcher(
            .SetContentType(kContentType)
            .SetTimeout(kTimeout)
            .SetUrl(url)
@@ -1825,24 +1914,27 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoi
  EndpointFetcher::~EndpointFetcher() = default;
  
  void EndpointFetcher::Fetch(EndpointFetcherCallback endpoint_fetcher_callback) {
-@@ -212,13 +248,10 @@ void EndpointFetcher::PerformHttpRequest(
+@@ -212,16 +248,13 @@ void EndpointFetcher::PerformHttpRequest(
    auto resource_request = std::make_unique<network::ResourceRequest>();
    resource_request->method = GetHttpMethodString(request_params_.http_method());
    resource_request->url = request_params_.url();
 -  resource_request->credentials_mode = GetCredentialsMode();
--
++  resource_request->credentials_mode = network::mojom::CredentialsMode::kOmit;
+   if (request_params_.redirect_mode.has_value()) {
+     resource_request->redirect_mode = *request_params_.redirect_mode;
+   }
+ 
 -  if (GetSetSiteForCookies()) {
 -    resource_request->site_for_cookies =
 -        net::SiteForCookies::FromUrl(request_params_.url());
 -  }
-+  resource_request->credentials_mode = network::mojom::CredentialsMode::kOmit;
- 
+-
 +  resource_request->load_flags = net::LOAD_BYPASS_CACHE | net::LOAD_DISABLE_CACHE
 +                                  | net::LOAD_DO_NOT_SAVE_COOKIES;
    // Add Content-Type header if post data is present.
    bool has_body_content = (request_params_.http_method() == HttpMethod::kPost ||
                             request_params_.http_method() == HttpMethod::kPut) &&
-@@ -259,8 +292,23 @@ void EndpointFetcher::PerformHttpRequest(
+@@ -262,8 +295,23 @@ void EndpointFetcher::PerformHttpRequest(
        break;
    }
  
@@ -1866,7 +1958,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoi
  
    if (has_body_content) {
      simple_url_loader_->AttachStringForUpload(
-@@ -273,9 +321,18 @@ void EndpointFetcher::PerformHttpRequest(
+@@ -276,9 +324,18 @@ void EndpointFetcher::PerformHttpRequest(
  
    simple_url_loader_->SetRetryOptions(GetMaxRetries(),
                                        network::SimpleURLLoader::RETRY_ON_5XX);
@@ -1888,7 +1980,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoi
    network::SimpleURLLoader::BodyAsStringCallback body_as_string_callback =
        base::BindOnce(&EndpointFetcher::OnResponseFetched,
                       weak_ptr_factory_.GetWeakPtr(),
-@@ -334,21 +391,6 @@ void EndpointFetcher::OnResponseFetched(
+@@ -336,21 +393,6 @@ void EndpointFetcher::OnResponseFetched(
    std::move(endpoint_fetcher_callback).Run(std::move(response));
  }
  
@@ -1910,7 +2002,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.cc b/components/endpoi
  int EndpointFetcher::GetMaxRetries() const {
    return request_params_.max_retries.value_or(kNumRetries);
  }
-@@ -366,4 +408,39 @@ std::string EndpointFetcher::GetUrlForTesting() {
+@@ -368,4 +410,39 @@ std::string EndpointFetcher::GetUrlForTesting() {
    return request_params_.url().spec();
  }
  
@@ -1980,7 +2072,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.h b/components/endpoin
    int http_status_code{-1};
    std::optional<FetchErrorType> error_type;
    scoped_refptr<net::HttpResponseHeaders> headers;
-@@ -300,7 +306,16 @@ class EndpointFetcher {
+@@ -311,7 +317,16 @@ class EndpointFetcher {
    EndpointFetcher(
        const scoped_refptr<network::SharedURLLoaderFactory>& url_loader_factory,
        signin::IdentityManager* identity_manager,
@@ -1998,7 +2090,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.h b/components/endpoin
  
    EndpointFetcher(const EndpointFetcher& endpoint_fetcher) = delete;
    EndpointFetcher& operator=(const EndpointFetcher& endpoint_fetcher) = delete;
-@@ -333,11 +348,17 @@ class EndpointFetcher {
+@@ -344,11 +359,17 @@ class EndpointFetcher {
  
    void OnResponseFetched(EndpointFetcherCallback callback,
                           std::optional<std::string> response_body);
@@ -2016,7 +2108,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.h b/components/endpoin
  
    // Members set in constructor
    const scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory_;
-@@ -348,6 +369,8 @@ class EndpointFetcher {
+@@ -359,6 +380,8 @@ class EndpointFetcher {
    // SingleClientSharedTabGroupVersioningSyncTest.ShouldShowVersioningMessagesAfterRestart/kSyncTransportOnly
    const raw_ptr<signin::IdentityManager, DanglingUntriaged> identity_manager_;
  
@@ -2025,7 +2117,7 @@ diff --git a/components/endpoint_fetcher/endpoint_fetcher.h b/components/endpoin
    // The complete definition of the specific network request to be performed.
    // Contains authentication details and response handling preferences.
    const RequestParams request_params_;
-@@ -357,6 +380,9 @@ class EndpointFetcher {
+@@ -368,6 +391,9 @@ class EndpointFetcher {
        access_token_fetcher_;
    std::unique_ptr<network::SimpleURLLoader> simple_url_loader_;
  
@@ -2050,7 +2142,7 @@ diff --git a/components/manta/base_provider.cc b/components/manta/base_provider.
 @@ -158,7 +158,7 @@ std::unique_ptr<EndpointFetcher> BaseProvider::CreateEndpointFetcherForDemoMode(
            .SetTimeout(timeout)
            .SetPostData(post_data)
-           .SetChannel(version_info::Channel::STABLE)
+           .SetChannel(provider_params_.chrome_channel)
 -          .Build());
 +          .Build(), annotation_tag);
  }
@@ -2059,7 +2151,7 @@ diff --git a/components/manta/base_provider.cc b/components/manta/base_provider.
 diff --git a/components/notebooks/internal/notebooks_network_service_impl.cc b/components/notebooks/internal/notebooks_network_service_impl.cc
 --- a/components/notebooks/internal/notebooks_network_service_impl.cc
 +++ b/components/notebooks/internal/notebooks_network_service_impl.cc
-@@ -235,7 +235,7 @@ NotebooksNetworkServiceImpl::CreateEndpointFetcher(
+@@ -129,7 +129,7 @@ NotebooksNetworkServiceImpl::CreateEndpointFetcher(
            .SetUrl(url)
            .SetOAuthConsumerId(signin::OAuthConsumerId::kNotebooksService)
            .SetPostData(post_data)

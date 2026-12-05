@@ -1,5 +1,5 @@
 From: csagan5 <32685696+csagan5@users.noreply.github.com>
-Date: Mon, 12 Feb 2018 21:30:30 +0100
+Date: Sat, 5 Dec 2026 20:43:53 +0000
 Subject: ungoogled-chromium: Disable intranet detector
 
 Disables the intranet redirect detector. It generates extra DNS requests and the functionality using this is disabled.
@@ -23,6 +23,6 @@ diff --git a/chrome/browser/intranet_redirect_detector.cc b/chrome/browser/intra
 -    return;
 +  return;
  
-   DCHECK(simple_loaders_.empty() && resulting_origins_.empty());
- 
+   CHECK(simple_loaders_.empty() && resulting_origins_.empty(),
+         base::NotFatalUntil::M162);
 --

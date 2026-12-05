@@ -27,7 +27,7 @@ you can remove the message by going to chrome://flags/#no-hw-aes-warning
 diff --git a/base/base_switches.h b/base/base_switches.h
 --- a/base/base_switches.h
 +++ b/base/base_switches.h
-@@ -135,6 +135,8 @@ inline constexpr char kWaitForDebugger[] = "wait-for-debugger";
+@@ -132,6 +132,8 @@ inline constexpr char kWaitForDebugger[] = "wait-for-debugger";
  // See flag_descriptions.cc for more details.
  inline constexpr char kEnableBenchmarking[] = "enable-benchmarking";
  
@@ -39,15 +39,15 @@ diff --git a/base/base_switches.h b/base/base_switches.h
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
-@@ -469,6 +469,7 @@ if (is_win) {
-         "//components/webapps/isolated_web_apps:scheme",
-         "//content/public/app",
-         "//crypto",
-+        "//third_party/boringssl",
-         "//net:net_resources",
-         "//sandbox/win:sandbox",
-         "//third_party/cld_3/src/src:cld_3",
-@@ -1833,6 +1834,8 @@ if (is_android) {
+@@ -462,6 +462,7 @@ if (is_win) {
+       "//components/webapps/isolated_web_apps:scheme",
+       "//content/public/app",
+       "//crypto",
++      "//third_party/boringssl",
+       "//net:net_resources",
+       "//sandbox/win:sandbox",
+       "//third_party/cld_3/src/src:cld_3",
+@@ -1840,6 +1841,8 @@ if (is_android) {
        "//chrome/common/profiler",
        "//chrome/gpu",
        "//chrome/renderer",
@@ -67,7 +67,7 @@ diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegat
  #include "base/check.h"
  #include "base/command_line.h"
  #include "base/compiler_specific.h"
-@@ -79,6 +80,7 @@
+@@ -81,6 +82,7 @@
  #include "content/public/common/main_function_params.h"
  #include "content/public/common/profiling.h"
  #include "content/public/common/url_constants.h"
@@ -75,7 +75,7 @@ diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegat
  #include "extensions/buildflags/buildflags.h"
  #include "net/http/http_cache.h"
  #include "net/url_request/url_request.h"
-@@ -86,6 +88,7 @@
+@@ -88,6 +90,7 @@
  #include "printing/buildflags/buildflags.h"
  #include "services/tracing/public/cpp/stack_sampling/tracing_sampler_profiler.h"
  #include "third_party/blink/public/common/features.h"
@@ -83,15 +83,15 @@ diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegat
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/resource/resource_bundle.h"
  #include "ui/base/resource/scoped_startup_resource_bundle.h"
-@@ -115,7 +118,6 @@
+@@ -104,7 +107,6 @@
  
  #include <algorithm>
  
 -#include "base/base_switches.h"
  #include "base/files/important_file_writer_cleaner.h"
+ #include "base/process/launch.h"
  #include "base/process/process_handle.h"
- #include "base/win/current_module.h"
-@@ -1163,6 +1165,12 @@ std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
+@@ -1279,6 +1281,12 @@ std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
    }
  #endif
  
@@ -107,21 +107,21 @@ diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegat
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -7202,6 +7202,10 @@ Keep your key file in a safe place. You will need it to create new versions of y
-         Chrome is loading flags from a command-line file. Stability and security may be affected.
+@@ -6909,6 +6909,10 @@ Keep your key file in a safe place. You will need it to create new versions of y
+         You are using an unsupported command-line flag: <ph name="BAD_FLAG">$1<ex>--no-sandbox</ex></ph>. Stability and security will suffer.
        </message>
  
 +      <message name="IDS_UNSUPPORTED_AES_HARDWARE" desc="Message shown when an unsupported hardware">
 +        Your device does not support hardware aes, so it is easier to track you at the network level.
 +      </message>
 +
-       <!-- Bad Environment Variables Infobar-->
-       <message name="IDS_BAD_ENVIRONMENT_VARIABLES_WARNING_MESSAGE" desc="Message shown when an unsupported environment variable is used [Keep it short so it fits in the infobar.]">
-         You are using an unsupported environment variable: <ph name="BAD_VAR">$1<ex>SSLKEYLOGFILE</ex></ph>. Stability and security will suffer.
+       <!-- Bad Feature Flags Infobar-->
+       <message name="IDS_BAD_FEATURES_WARNING_MESSAGE" desc="Message shown when an unsupported feature flag is used. [Keep it short so it fits in the infobar.]">
+         You are using an unsupported feature flag: <ph name="BAD_FLAG">$1<ex>SignedHTTPExchange</ex></ph>. Stability and security will suffer.
 diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/startup/bad_flags_prompt.cc
 --- a/chrome/browser/ui/startup/bad_flags_prompt.cc
 +++ b/chrome/browser/ui/startup/bad_flags_prompt.cc
-@@ -318,6 +318,15 @@ void ShowBadFlagsPrompt(content::WebContents* web_contents) {
+@@ -360,6 +360,15 @@ void ShowBadFlagsPrompt(content::WebContents* web_contents) {
        return;
      }
    }
@@ -140,7 +140,7 @@ diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/s
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -4022,6 +4022,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
+@@ -4126,6 +4126,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
        switches::kSchedulerBoostUrgent,
  #endif
      switches::kDesktopModeViewportMetaEnabled,

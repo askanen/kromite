@@ -700,7 +700,7 @@ Based on Chromium 133.0.6943.49
 diff --git a/DEPS b/DEPS
 --- a/DEPS
 +++ b/DEPS
-@@ -320,6 +320,7 @@ vars = {
+@@ -305,6 +305,7 @@ vars = {
    'download_libvpx_testdata': False,
  
    'android_git': 'https://android.googlesource.com',
@@ -708,10 +708,10 @@ diff --git a/DEPS b/DEPS
    'aomedia_git': 'https://aomedia.googlesource.com',
    'boringssl_git': 'https://boringssl.googlesource.com',
    'chrome_git': 'https://chrome-internal.googlesource.com',
-@@ -550,6 +551,12 @@ vars = {
+@@ -557,6 +558,12 @@ vars = {
    # the commit queue can handle CLs rolling clusterfuzz-data
    # and whatever else without interference from each other.
-   'clusterfuzz_data_revision':'85d23a9833c8194f6e1fe49235570e892aba87c8',
+   'clusterfuzz_data_revision':'db1fa22b3f283ddc2cbe9263651ba48fa5625d8e',
 +
 +  # Three lines of non-changing comments so that
 +  # the commit queue can handle CLs rolling feed
@@ -721,7 +721,7 @@ diff --git a/DEPS b/DEPS
    # Three lines of non-changing comments so that
    # the commit queue can handle CLs rolling agents-internal
    # and whatever else without interference from each other.
-@@ -1742,6 +1749,10 @@ deps = {
+@@ -1772,6 +1779,10 @@ deps = {
      'condition': 'checkout_android and checkout_src_internal',
    },
  
@@ -730,7 +730,7 @@ diff --git a/DEPS b/DEPS
 +  },
 +
    'src/docs/website': {
-     'url': Var('chromium_git') + '/website.git' + '@' + 'ebebad7d52ad3d28f5a21a75561e9bc2b496e472',
+     'url': Var('chromium_git') + '/website.git' + '@' + 'd8303f620f61ba5c155466d46501d1c3e096c699',
    },
 diff --git a/LICENSE b/LICENSE
 --- a/LICENSE
@@ -797,7 +797,7 @@ diff --git a/base/threading/thread_restrictions.h b/base/threading/thread_restri
  namespace ash {
  class LoginEventRecorder;
  class StartupCustomizationDocument;
-@@ -678,6 +685,8 @@ class BASE_EXPORT ScopedAllowBlocking {
+@@ -682,6 +689,8 @@ class BASE_EXPORT ScopedAllowBlocking {
    friend class ::ProfileIOSDirectoryBuilder;
  #endif
  
@@ -820,7 +820,7 @@ diff --git a/base/trace_event/builtin_categories.h b/base/trace_event/builtin_ca
 diff --git a/components/BUILD.gn b/components/BUILD.gn
 --- a/components/BUILD.gn
 +++ b/components/BUILD.gn
-@@ -1168,6 +1168,7 @@ if (use_blink) {
+@@ -1173,6 +1173,7 @@ if (use_blink) {
      deps = [
        "//base",
        "//base/test:test_support",
@@ -50212,15 +50212,15 @@ new file mode 100644
 diff --git a/content/browser/loader/navigation_url_loader_impl.cc b/content/browser/loader/navigation_url_loader_impl.cc
 --- a/content/browser/loader/navigation_url_loader_impl.cc
 +++ b/content/browser/loader/navigation_url_loader_impl.cc
-@@ -1593,7 +1593,7 @@ void NavigationURLLoaderImpl::OnReceiveRedirect(
-   if (url_.SchemeIsBlob()) {
-     // Loading a blob URL never produces a redirect.
-     error = net::ERR_UNSAFE_REDIRECT;
--  } else if (!bypass_redirect_checks &&
-+  } else if (!bypass_redirect_checks && !redirect_info.bypass_redirect_checks &&
-              !IsSafeRedirectTarget(url_, redirect_info.new_url)) {
-     error = net::ERR_UNSAFE_REDIRECT;
-   } else if (--redirect_limit_ == 0) {
+@@ -1680,7 +1680,7 @@ void NavigationURLLoaderImpl::OnReceiveRedirect(
+       bypass_redirect_checks = bypass_redirect_checks_;
+     }
+ 
+-    if (!bypass_redirect_checks &&
++    if (!bypass_redirect_checks && !redirect_info.bypass_redirect_checks &&
+         !IsSafeRedirectTarget(url_, redirect_info.new_url)) {
+       error = net::ERR_UNSAFE_REDIRECT;
+     } else if (--redirect_limit_ == 0) {
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
@@ -50235,7 +50235,7 @@ diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/b
  
  #include "content/browser/renderer_host/render_frame_host_impl.h"
  
-@@ -3889,6 +3893,12 @@ void RenderFrameHostImpl::ExecuteJavaScriptMethod(
+@@ -3985,6 +3989,12 @@ void RenderFrameHostImpl::ExecuteJavaScriptMethod(
        std::move(callback));
  }
  
@@ -50262,7 +50262,7 @@ diff --git a/content/browser/renderer_host/render_frame_host_impl.h b/content/br
  
  #ifndef CONTENT_BROWSER_RENDERER_HOST_RENDER_FRAME_HOST_IMPL_H_
  #define CONTENT_BROWSER_RENDERER_HOST_RENDER_FRAME_HOST_IMPL_H_
-@@ -532,6 +536,8 @@ class CONTENT_EXPORT RenderFrameHostImpl
+@@ -529,6 +533,8 @@ class CONTENT_EXPORT RenderFrameHostImpl
                                 const std::u16string& method_name,
                                 base::ListValue arguments,
                                 JavaScriptResultCallback callback) override;
@@ -50285,7 +50285,7 @@ diff --git a/content/public/browser/render_frame_host.h b/content/public/browser
  
  #ifndef CONTENT_PUBLIC_BROWSER_RENDER_FRAME_HOST_H_
  #define CONTENT_PUBLIC_BROWSER_RENDER_FRAME_HOST_H_
-@@ -586,6 +590,9 @@ class CONTENT_EXPORT RenderFrameHost : public IPC::Listener {
+@@ -610,6 +614,9 @@ class CONTENT_EXPORT RenderFrameHost : public IPC::Listener {
    virtual void AddMessageToConsole(blink::mojom::ConsoleMessageLevel level,
                                     const std::string& message) = 0;
  
@@ -50334,7 +50334,7 @@ diff --git a/content/public/test/fake_local_frame.cc b/content/public/test/fake_
  
  #include "content/public/test/fake_local_frame.h"
  
-@@ -103,6 +107,9 @@ void FakeLocalFrame::RequestVideoFrameAtWithBoundsHint(
+@@ -105,6 +109,9 @@ void FakeLocalFrame::RequestVideoFrameAtWithBoundsHint(
  void FakeLocalFrame::PluginActionAt(const gfx::Point& location,
                                      blink::mojom::PluginActionType action) {}
  
@@ -50358,7 +50358,7 @@ diff --git a/content/public/test/fake_local_frame.h b/content/public/test/fake_l
  
  #ifndef CONTENT_PUBLIC_TEST_FAKE_LOCAL_FRAME_H_
  #define CONTENT_PUBLIC_TEST_FAKE_LOCAL_FRAME_H_
-@@ -87,6 +91,7 @@ class FakeLocalFrame : public blink::mojom::LocalFrame {
+@@ -89,6 +93,7 @@ class FakeLocalFrame : public blink::mojom::LocalFrame {
        RequestVideoFrameAtWithBoundsHintCallback callback) override;
    void PluginActionAt(const gfx::Point& location,
                        blink::mojom::PluginActionType action) override;
@@ -50398,16 +50398,16 @@ diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
    }
  
    if (is_mac) {
-@@ -331,6 +339,8 @@ static_library("content_shell_lib") {
-     ":shell_controller_mojom",
+@@ -332,6 +340,8 @@ static_library("content_shell_lib") {
      "//base",
      "//base:base_static",
+     "//base:i18n",
 +    "//components/adblock/content:browser",
 +    "//components/adblock/core/common",
      "//components/cdm/renderer",
      "//components/custom_handlers",
      "//components/custom_handlers:test_support",
-@@ -350,6 +360,7 @@ static_library("content_shell_lib") {
+@@ -351,6 +361,7 @@ static_library("content_shell_lib") {
      "//components/services/storage/test_api",
      "//components/surface_embed/renderer",
      "//components/url_formatter",
@@ -50415,7 +50415,7 @@ diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
      "//components/variations/service",
      "//components/web_cache/renderer",
      "//content:content_resources",
-@@ -441,6 +452,7 @@ static_library("content_shell_lib") {
+@@ -443,6 +454,7 @@ static_library("content_shell_lib") {
        "//mojo/public/java/system:test_support",
        "//ui/android",
      ]
@@ -50423,7 +50423,7 @@ diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
    }
  
    if (shell_use_toolkit_views) {
-@@ -531,6 +543,8 @@ repack("pak") {
+@@ -529,6 +541,8 @@ repack("pak") {
  
    sources = [
      "$root_gen_dir/base/tracing/protos/tracing_proto_resources.pak",
@@ -50432,7 +50432,7 @@ diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
      "$root_gen_dir/components/ukm_resources.pak",
      "$root_gen_dir/content/browser/resources/media/media_internals_resources.pak",
      "$root_gen_dir/content/browser/webrtc/resources/webrtc_internals_resources.pak",
-@@ -562,6 +576,8 @@ repack("pak") {
+@@ -560,6 +574,8 @@ repack("pak") {
    deps = [
      ":resources",
      "//base/tracing/protos:chrome_track_event_resources",
@@ -50668,7 +50668,7 @@ new file mode 100644
 diff --git a/content/shell/browser/shell.cc b/content/shell/browser/shell.cc
 --- a/content/shell/browser/shell.cc
 +++ b/content/shell/browser/shell.cc
-@@ -21,6 +21,8 @@
+@@ -24,6 +24,8 @@
  #include "base/strings/string_util.h"
  #include "base/strings/utf_string_conversions.h"
  #include "build/build_config.h"
@@ -50677,7 +50677,7 @@ diff --git a/content/shell/browser/shell.cc b/content/shell/browser/shell.cc
  #include "components/custom_handlers/protocol_handler.h"
  #include "components/custom_handlers/protocol_handler_registry.h"
  #include "components/custom_handlers/simple_protocol_handler_registry_factory.h"
-@@ -41,6 +43,7 @@
+@@ -44,6 +46,7 @@
  #include "content/public/browser/web_contents.h"
  #include "content/public/common/content_switches.h"
  #include "content/shell/app/resource.h"
@@ -50685,9 +50685,9 @@ diff --git a/content/shell/browser/shell.cc b/content/shell/browser/shell.cc
  #include "content/shell/browser/shell_content_browser_client.h"
  #include "content/shell/browser/shell_devtools_frontend.h"
  #include "content/shell/browser/shell_javascript_dialog_manager.h"
-@@ -87,6 +90,12 @@ Shell::Shell(std::unique_ptr<WebContents> web_contents,
- 
-   windows_.push_back(this);
+@@ -107,6 +110,12 @@ Shell::Shell(std::unique_ptr<WebContents> web_contents,
+   }
+   g_windows->push_back(this);
  
 +  content::BrowserContext* browser_context =
 +      ShellContentBrowserClient::Get()->browser_context();
@@ -50695,9 +50695,9 @@ diff --git a/content/shell/browser/shell.cc b/content/shell/browser/shell.cc
 +  adblock::RegisterAdblockWebContentObserver<
 +      adblock::AdblockWebContentObserver>(web_contents_.get(), browser_context);
 +
-   if (shell_created_callback_)
-     std::move(shell_created_callback_).Run(this);
- }
+   if (g_shell_created_callback) {
+     base::OnceCallback<void(Shell*)> callback =
+         std::move(*g_shell_created_callback);
 diff --git a/content/shell/browser/shell_browser_context.h b/content/shell/browser/shell_browser_context.h
 --- a/content/shell/browser/shell_browser_context.h
 +++ b/content/shell/browser/shell_browser_context.h
@@ -50751,7 +50751,7 @@ diff --git a/content/shell/browser/shell_browser_main_parts.cc b/content/shell/b
  #include "components/performance_manager/embedder/graph_features.h"
  #include "components/performance_manager/embedder/performance_manager_lifetime.h"
  #include "content/public/browser/browser_thread.h"
-@@ -30,6 +35,7 @@
+@@ -29,6 +34,7 @@
  #include "content/public/common/result_codes.h"
  #include "content/public/common/url_constants.h"
  #include "content/shell/android/shell_descriptors.h"
@@ -50759,7 +50759,7 @@ diff --git a/content/shell/browser/shell_browser_main_parts.cc b/content/shell/b
  #include "content/shell/browser/shell.h"
  #include "content/shell/browser/shell_browser_context.h"
  #include "content/shell/browser/shell_devtools_manager_delegate.h"
-@@ -138,7 +144,7 @@ int ShellBrowserMainParts::PreEarlyInitialization() {
+@@ -137,7 +143,7 @@ int ShellBrowserMainParts::PreEarlyInitialization() {
  }
  
  void ShellBrowserMainParts::InitializeBrowserContexts() {
@@ -50791,7 +50791,7 @@ diff --git a/extensions/browser/api/web_request/web_request_proxying_url_loader_
  #include "extensions/browser/api/web_request/web_request_proxying_url_loader_factory.h"
  
  #include <memory>
-@@ -484,7 +488,7 @@ void WebRequestProxyingURLLoaderFactory::InProgressRequest::OnReceiveRedirect(
+@@ -515,7 +519,7 @@ void WebRequestProxyingURLLoaderFactory::InProgressRequest::OnReceiveRedirect(
      AuthorizeBypassRedirectChecks();
    }
  
@@ -50861,7 +50861,7 @@ diff --git a/third_party/blink/public/mojom/frame/frame.mojom b/third_party/blin
  
  module blink.mojom;
  
-@@ -1004,6 +1008,10 @@ interface LocalFrame {
+@@ -989,6 +993,10 @@ interface LocalFrame {
    PluginActionAt(
        gfx.mojom.Point location, blink.mojom.PluginActionType action);
  
@@ -50886,7 +50886,7 @@ diff --git a/third_party/blink/public/web/web_document.h b/third_party/blink/pub
  #ifndef THIRD_PARTY_BLINK_PUBLIC_WEB_WEB_DOCUMENT_H_
  #define THIRD_PARTY_BLINK_PUBLIC_WEB_WEB_DOCUMENT_H_
  
-@@ -161,6 +165,14 @@ class BLINK_EXPORT WebDocument : public WebNode {
+@@ -155,6 +159,14 @@ class BLINK_EXPORT WebDocument : public WebNode {
        WebCssOrigin = WebCssOrigin::kAuthor,
        BackForwardCacheAware = BackForwardCacheAware::kAllow);
  
@@ -50915,7 +50915,7 @@ diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_
  #include "third_party/blink/renderer/core/dom/events/event_target.h"
  
  #include <memory>
-@@ -854,7 +858,10 @@ bool EventTarget::dispatchEventForBindings(Event* event,
+@@ -871,7 +875,10 @@ bool EventTarget::dispatchEventForBindings(Event* event,
    if (!GetExecutionContext())
      return false;
  
@@ -50930,7 +50930,7 @@ diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_
 diff --git a/third_party/blink/renderer/core/exported/web_document.cc b/third_party/blink/renderer/core/exported/web_document.cc
 --- a/third_party/blink/renderer/core/exported/web_document.cc
 +++ b/third_party/blink/renderer/core/exported/web_document.cc
-@@ -307,6 +307,56 @@ WebStyleSheetKey WebDocument::InsertStyleSheet(
+@@ -301,6 +301,56 @@ WebStyleSheetKey WebDocument::InsertStyleSheet(
    return injection_key;
  }
  
@@ -51001,8 +51001,8 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc b
  
  #include "third_party/blink/renderer/core/frame/local_frame_mojo_handler.h"
  
-@@ -358,6 +362,14 @@ LocalFrameMojoHandler::LocalFrameMojoHandler(blink::LocalFrame& frame)
-                     WrapWeakPersistent(this)));
+@@ -376,6 +380,14 @@ LocalFrameMojoHandler::LocalFrameMojoHandler(blink::LocalFrame& frame)
+       WrapWeakPersistent(this)));
  }
  
 +void LocalFrameMojoHandler::InsertAbpElemhideStylesheet(
@@ -51030,7 +51030,7 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame_mojo_handler.h b/
  
  #ifndef THIRD_PARTY_BLINK_RENDERER_CORE_FRAME_LOCAL_FRAME_MOJO_HANDLER_H_
  #define THIRD_PARTY_BLINK_RENDERER_CORE_FRAME_LOCAL_FRAME_MOJO_HANDLER_H_
-@@ -111,6 +115,7 @@ class LocalFrameMojoHandler
+@@ -118,6 +122,7 @@ class LocalFrameMojoHandler
    void AddMessageToConsole(mojom::blink::ConsoleMessageLevel level,
                             const String& message,
                             bool discard_duplicates) final;
@@ -51041,7 +51041,7 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame_mojo_handler.h b/
 diff --git a/third_party/blink/renderer/core/html/html_element.cc b/third_party/blink/renderer/core/html/html_element.cc
 --- a/third_party/blink/renderer/core/html/html_element.cc
 +++ b/third_party/blink/renderer/core/html/html_element.cc
-@@ -3625,7 +3625,13 @@ void HTMLElement::setSpellcheck(bool enable) {
+@@ -3802,7 +3802,13 @@ void HTMLElement::setSpellcheck(bool enable) {
  }
  
  void HTMLElement::click() {
@@ -51720,7 +51720,7 @@ diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_
  # This file is used to assign starting resource ids for resources and strings
  # used by Chromium.  This is done to ensure that resource ids are unique
  # across all the grd files.  If you are adding a new grd file, please add
-@@ -1412,6 +1416,14 @@
+@@ -1427,6 +1431,14 @@
    "components/user_scripts/browser/resources/browser_resources.grd": {
      "includes": [7625],
    },
@@ -51749,7 +51749,7 @@ diff --git a/tools/metrics/histograms/metadata/extensions/enums.xml b/tools/metr
  -->
  
  <!--
-@@ -219,7 +223,7 @@ Called by update_extension_histograms.py.-->
+@@ -215,7 +219,7 @@ Called by update_extension_histograms.py.-->
    <int value="19" label="APP_WINDOW_ON_MAXIMIZED"/>
    <int value="20" label="APP_WINDOW_ON_MINIMIZED"/>
    <int value="21" label="APP_WINDOW_ON_RESTORED"/>
@@ -51758,10 +51758,10 @@ diff --git a/tools/metrics/histograms/metadata/extensions/enums.xml b/tools/metr
    <int value="23" label="DELETED_AUDIO_MODEM_ON_TRANSMIT_FAIL"/>
    <int value="24" label="DELETED_AUDIO_ON_DEVICE_CHANGED"/>
    <int value="25" label="AUDIO_ON_DEVICES_CHANGED"/>
-@@ -3322,6 +3326,8 @@ Called by update_extension_permission.py.-->
-   <int value="271" label="kBluetoothLowEnergy"/>
-   <int value="272" label="kBluetoothPeripheral"/>
+@@ -3348,6 +3352,8 @@ Called by update_extension_permission.py.-->
    <int value="273" label="kPublicSuffix"/>
+   <int value="274" label="kEnterpriseWebrtc"/>
+   <int value="275" label="kMimeTypesHandlerPdf"/>
 +  <int value="999" label="kAdblockPrivate"/>
 +  <int value="1000" label="kEyeoFilteringPrivate"/>
  </enum>

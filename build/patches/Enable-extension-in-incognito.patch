@@ -6,15 +6,16 @@ Full activation of incognito mode in experimental extension
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
- .../chrome/browser/ChromeTabbedActivity.java  |  10 +-
- .../chrome/browser/app/ChromeActivity.java    |  40 ++++-
+ .../chrome/browser/ChromeTabbedActivity.java  |  12 +-
+ .../chrome/browser/app/ChromeActivity.java    |  42 ++++-
  ...StripLayoutTrailingButtonsCoordinator.java |   2 +-
  .../customtabs/BaseCustomTabActivity.java     |   3 +-
  .../CustomTabIntentDataProvider.java          |   3 +
- .../tabbed_mode/TabbedRootUiCoordinator.java  |   2 +-
+ .../tabbed_mode/TabbedRootUiCoordinator.java  |   4 +-
  .../browser/tabmodel/TabModelJniBridge.java   |   3 +-
  .../tabmodel/TabModelSelectorBase.java        |  14 ++
  .../browser/toolbar/ToolbarManager.java       |  37 ++--
+ .../ContextualTasksBridgeRegistrar.java       |   2 +-
  .../developer_private_functions.cc            |   3 +-
  .../browser/extensions/extension_tab_util.cc  |   2 +-
  .../page_live_state_decorator_helper.cc       |  17 ++
@@ -22,12 +23,12 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../tabmodel/IncognitoTabModelObserver.java   |   3 +
  .../extension_action_delegate_android.cc      |   1 +
  .../extension_action_delegate_android.h       |   2 +-
- .../extensions/extension_actions_bridge.cc    |  23 ++-
+ .../extensions/extension_actions_bridge.cc    |  21 ++-
  .../extensions/extension_actions_bridge.h     |   4 +-
- .../extensions_menu_delegate_android.cc       |   1 +
- .../ui/extensions/ExtensionActionsBridge.java |  56 +++++-
- .../ui/extensions/ExtensionsMenuBridge.java   | 127 ++++++++++----
- .../extensions/ExtensionsToolbarBridge.java   | 165 ++++++++++++------
+ .../extensions_menu_delegate_android.cc       |   4 +-
+ .../ui/extensions/ExtensionActionsBridge.java |  61 +++++--
+ .../ui/extensions/ExtensionsMenuBridge.java   | 129 ++++++++++----
+ .../extensions/ExtensionsToolbarBridge.java   | 162 ++++++++++++------
  .../ui/android/tab_model/tab_model_list.cc    |   6 +
  .../ui/android/tab_model/tab_model_list.h     |   1 +
  .../tab_model/tab_model_list_observer.h       |   2 +
@@ -39,23 +40,24 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../ExtensionsToolbarCoordinator.java         |   4 +
  .../ExtensionsToolbarCoordinatorImpl.java     |  34 ++--
  .../browser/toolbar/top/ToolbarPhone.java     |  19 ++
- .../browser_window/ChromeAndroidTaskImpl.java |  53 ++++--
+ .../WebAppHeaderLayoutCoordinator.java        |   3 +-
+ .../browser_window/ChromeAndroidTaskImpl.java |  38 +++-
  .../ChromeAndroidTaskFeature.java             |   2 +-
  .../ChromeAndroidTaskFeatureKey.java          |  15 +-
  .../extensions/extensions_menu_view_model.cc  |   7 +-
  .../extensions/extensions_menu_view_model.h   |   6 +-
- .../SidePanelContainerCoordinatorImpl.java    |   4 +-
+ .../SidePanelNativeBridgeSelector.java        |   4 +-
  .../dev/SidePanelDevFeatureFactory.java       |   2 +-
  components/tabs/impl/tab_collection.cc        |  19 ++
  components/tabs/impl/tab_strip_collection.cc  |   4 +-
  .../chromium/ui/listmenu/ListMenuHost.java    |   4 +
  .../ui/widget/AnchoredPopupWindow.java        |   7 +
- 44 files changed, 606 insertions(+), 193 deletions(-)
+ 46 files changed, 613 insertions(+), 187 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -128,6 +128,7 @@ import org.chromium.chrome.browser.contextmenu.ChromeContextMenuPopulator;
+@@ -141,6 +141,7 @@ import org.chromium.chrome.browser.contextmenu.ChromeContextMenuPopulator;
  import org.chromium.chrome.browser.contextmenu.ChromeContextMenuPopulatorFactory;
  import org.chromium.chrome.browser.cookies.CookiesFetcher;
  import org.chromium.chrome.browser.crypto.CipherFactory;
@@ -63,7 +65,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
  import org.chromium.chrome.browser.data_sharing.DataSharingIntentUtils;
  import org.chromium.chrome.browser.data_sharing.DataSharingTabGroupUtils;
  import org.chromium.chrome.browser.data_sharing.DataSharingTabManager;
-@@ -1054,15 +1055,18 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1083,15 +1084,18 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
      @Override
      protected void addWindowingFeatures(
@@ -82,8 +84,17 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
 +                        /* tabModel */ null,
                          /* activityWindowAndroid= */ null),
                  () -> TabbedWindowStateTracker.create(mWindowId));
+ 
+@@ -1105,7 +1109,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+                     new ChromeAndroidTaskFeatureKey(
+                             BrowserInstantControllerBridge.class,
+                             profile.getOriginalProfile(),
+-                            activityWindowAndroid),
++                            activityWindowAndroid, /*destructionOrder*/ 10),
+                     BrowserInstantControllerBridgeFactory::create);
+         }
      }
-@@ -4543,6 +4547,10 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -4871,6 +4875,10 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
              coordinator.showExtensionsMenu();
              RecordUserAction.record("MobileMenuExtensionsMenu");
          } else if (id == R.id.manage_extensions_menu_id) {
@@ -97,25 +108,25 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
-@@ -205,6 +205,7 @@ import org.chromium.chrome.browser.tab.TabSelectionType;
+@@ -216,6 +216,7 @@ import org.chromium.chrome.browser.tab.TabSelectionType;
  import org.chromium.chrome.browser.tab.TabState;
  import org.chromium.chrome.browser.tab.TabUtils;
  import org.chromium.chrome.browser.tab_ui.TabContentManager;
 +import org.chromium.chrome.browser.tabmodel.IncognitoTabModelObserver;
+ import org.chromium.chrome.browser.tabmodel.PinnedTabClosureManagerFactory;
  import org.chromium.chrome.browser.tabmodel.SupportedProfileType;
- import org.chromium.chrome.browser.tabmodel.TabCreator;
- import org.chromium.chrome.browser.tabmodel.TabCreatorManager;
-@@ -236,6 +237,9 @@ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskTrackerFac
- import org.chromium.chrome.browser.ui.device_lock.MissingDeviceLockLauncher;
- import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeController;
+ import org.chromium.chrome.browser.tabmodel.TabClosingSource;
+@@ -252,6 +253,9 @@ import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeController;
  import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeUtils;
+ import org.chromium.chrome.browser.ui.extensions.browser_window_helper.ExtensionBrowserWindowHelperBridge;
+ import org.chromium.chrome.browser.ui.extensions.browser_window_helper.ExtensionBrowserWindowHelperBridgeFactory;
 +import org.chromium.chrome.browser.ui.extensions.ExtensionActionsBridge;
 +import org.chromium.chrome.browser.ui.extensions.ExtensionsMenuBridge;
 +import org.chromium.chrome.browser.ui.extensions.ExtensionsToolbarBridge;
  import org.chromium.chrome.browser.ui.extensions.windowing.ExtensionWindowControllerBridge;
  import org.chromium.chrome.browser.ui.extensions.windowing.ExtensionWindowControllerBridgeFactory;
  import org.chromium.chrome.browser.ui.messages.snackbar.Snackbar;
-@@ -1180,10 +1184,24 @@ public abstract class ChromeActivity extends AsyncInitializationActivity
+@@ -1220,10 +1224,24 @@ public abstract class ChromeActivity extends AsyncInitializationActivity
              // TODO(crbug.com/491791326): Handle multiple profiles for mobile.
              Profile profile = tabModelSelector.getCurrentModel().getProfile();
              assert profile != null;
@@ -141,7 +152,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActiv
          }
      }
  
-@@ -1197,13 +1215,31 @@ public abstract class ChromeActivity extends AsyncInitializationActivity
+@@ -1237,17 +1255,35 @@ public abstract class ChromeActivity extends AsyncInitializationActivity
       * ChromeAndroidTask}.
       */
      protected void addWindowingFeatures(
@@ -150,6 +161,11 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActiv
              Profile profile,
 +            @Nullable TabModel tabModel,
              ActivityWindowAndroid activityWindowAndroid) {
+         chromeAndroidTask.addFeature(
+                 new ChromeAndroidTaskFeatureKey(
+-                        ExtensionBrowserWindowHelperBridge.class, profile, activityWindowAndroid),
++                        ExtensionBrowserWindowHelperBridge.class, profile, activityWindowAndroid, /*destructionOrder*/ 10),
+                 ExtensionBrowserWindowHelperBridgeFactory::create);
          chromeAndroidTask.addFeature(
                  new ChromeAndroidTaskFeatureKey(
 -                        ExtensionWindowControllerBridge.class, profile, activityWindowAndroid),
@@ -177,7 +193,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActiv
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutTrailingButtonsCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutTrailingButtonsCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutTrailingButtonsCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutTrailingButtonsCoordinator.java
-@@ -560,7 +560,7 @@ public class StripLayoutTrailingButtonsCoordinator {
+@@ -639,7 +639,7 @@ public class StripLayoutTrailingButtonsCoordinator {
              if (task != null) {
                  task.addFeature(
                          new ChromeAndroidTaskFeatureKey(
@@ -189,7 +205,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/BaseCustomTabActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/BaseCustomTabActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/BaseCustomTabActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/BaseCustomTabActivity.java
-@@ -1139,7 +1139,7 @@ public abstract class BaseCustomTabActivity extends ChromeActivity {
+@@ -1237,7 +1237,7 @@ public abstract class BaseCustomTabActivity extends ChromeActivity {
              @SupportedProfileType
              int supportedProfileType =
                      isOffTheRecord
@@ -198,7 +214,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Base
                              : SupportedProfileType.REGULAR;
              initializeChromeAndroidTask(
                      browserWindowType,
-@@ -1857,6 +1857,7 @@ public abstract class BaseCustomTabActivity extends ChromeActivity {
+@@ -2028,6 +2028,7 @@ public abstract class BaseCustomTabActivity extends ChromeActivity {
          @CustomTabsUiType int type = mIntentDataProvider.getUiType();
          switch (type) {
              case CustomTabsUiType.DEFAULT:
@@ -209,23 +225,23 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Base
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabIntentDataProvider.java b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabIntentDataProvider.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabIntentDataProvider.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabIntentDataProvider.java
-@@ -366,6 +366,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+@@ -351,6 +351,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+     private @Nullable Set<Origin> mAllTrustedWebActivityOrigins;
+     private @Nullable String mUrlToLoad;
  
-     private final boolean mEnableUrlBarHiding;
-     private boolean mInteractWithBackground;
 +    private boolean mIsExtension = false;
      private List<CustomButtonParams> mCustomButtonParams;
      private @Nullable Drawable mCloseButtonIcon;
-     private final boolean mIsCloseButtonEnabled;
-@@ -774,6 +775,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
-         mSideSheetRoundedCornersPosition =
-                 getActivitySideSheetRoundedCornersPositionFromIntent(intent);
+     private final List<Pair<String, PendingIntent>> mMenuEntries = new ArrayList<>();
+@@ -798,6 +799,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+         updateExtraMenuItems(menuItems);
+         maybeAddShareOption(intent, context);
  
 +        mIsExtension = getUrlToLoad().startsWith(UrlConstants.CHROME_EXTENSIONS_URL);
          logCustomTabFeatures(intent, colorScheme);
-         String packageName = getClientPackageNameFromSessionOrCallingActivity(mIntent, mSession);
-         RecordHistogram.recordBooleanHistogram(
-@@ -1423,6 +1425,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+     }
+ 
+@@ -1461,6 +1463,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
  
      @Override
      public @CustomTabProfileType int getCustomTabMode() {
@@ -236,32 +252,41 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
-@@ -1478,7 +1478,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
-                                 new ChromeAndroidTaskFeatureKey(
-                                         ContextualTasksBridge.class,
-                                         originalProfile,
--                                        mWindowAndroid),
-+                                        mWindowAndroid, /*destructionOrder*/ 9),
-                                 () -> mContextualTasksBridge);
-             }
+@@ -1683,7 +1683,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+                             new ChromeAndroidTaskFeatureKey(
+                                     AiOverlayDialogBridge.class,
+                                     currentlySelectedProfile,
+-                                    mWindowAndroid),
++                                    mWindowAndroid, /*destructionOrder*/ 10),
+                             AiOverlayDialogBridge::new);
          }
+     }
+@@ -2615,7 +2615,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+                     new ChromeAndroidTaskFeatureKey(
+                             ExtensionSidePanelManagerBridge.class,
+                             currentlySelectedProfile,
+-                            mWindowAndroid),
++                            mWindowAndroid, /*destructionOrder*/ 10),
+                     ExtensionSidePanelManagerBridgeFactory::create);
+ 
+             // TODO(crbug.com/489548570): Remove SidePanelDevFeature when it's not needed.
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabModelJniBridge.java b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabModelJniBridge.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabModelJniBridge.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabModelJniBridge.java
-@@ -167,8 +167,7 @@ public abstract class TabModelJniBridge implements TabModelInternal {
+@@ -181,8 +181,7 @@ public abstract class TabModelJniBridge implements TabModelInternal {
  
      @Override
      public void dissociateWithBrowserWindow() {
 -        assert mNativeAndroidBrowserWindow != 0;
 -
-+        if (mNativeTabModelJniBridge == 0 || mNativeAndroidBrowserWindow == 0) return;
-         TabModelJniBridgeJni.get().dissociateWithBrowserWindow(mNativeTabModelJniBridge);
++        if (mNativeTabModelJniBridge == null || mNativeAndroidBrowserWindow == 0) return;
+         TabModelJniBridgeJni.get()
+                 .dissociateWithBrowserWindow(assertNonNull(mNativeTabModelJniBridge));
          mNativeAndroidBrowserWindow = 0;
-     }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabModelSelectorBase.java b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabModelSelectorBase.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabModelSelectorBase.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabModelSelectorBase.java
-@@ -460,6 +460,20 @@ public abstract class TabModelSelectorBase
+@@ -426,6 +426,20 @@ public abstract class TabModelSelectorBase
          }
      }
  
@@ -285,7 +310,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabMod
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-@@ -176,6 +176,7 @@ import org.chromium.chrome.browser.toolbar.bottom.BottomBarConstraintsSupplier;
+@@ -200,6 +200,7 @@ import org.chromium.chrome.browser.toolbar.bottom.BottomBarConstraintsSupplier;
  import org.chromium.chrome.browser.toolbar.bottom.BottomControlsContentDelegate;
  import org.chromium.chrome.browser.toolbar.bottom.BottomControlsCoordinator;
  import org.chromium.chrome.browser.toolbar.bottom.ScrollingBottomViewResourceFrameLayout;
@@ -293,15 +318,15 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
  import org.chromium.chrome.browser.toolbar.extensions.ExtensionsToolbarCoordinator;
  import org.chromium.chrome.browser.toolbar.forward_button.ForwardButtonCoordinator;
  import org.chromium.chrome.browser.toolbar.home_button.HomeButtonCoordinator;
-@@ -427,6 +428,7 @@ public class ToolbarManager
+@@ -464,6 +465,7 @@ public class ToolbarManager
      private @MonotonicNonNull BackButtonCoordinator mBackButtonCoordinator;
      private @MonotonicNonNull ForwardButtonCoordinator mForwardButtonCoordinator;
      private @Nullable ExtensionsToolbarCoordinator mExtensionsToolbarCoordinator;
 +    private Runnable mInitExtensionsToolbarCoordinator;
  
-     private final BrowserStateBrowserControlsVisibilityDelegate mControlsVisibilityDelegate;
-     private int mFullscreenFocusToken = TokenHolder.INVALID_TOKEN;
-@@ -2682,8 +2684,6 @@ public class ToolbarManager
+     private @Nullable DownloadStateModel mDownloadStateModel;
+     private @Nullable DownloadToolbarButtonController mDownloadToolbarButtonController;
+@@ -2825,8 +2827,6 @@ public class ToolbarManager
              ChromeAndroidTask task = mChromeAndroidTaskSupplier.get();
              // ChromeAndroidTask is available only on Desktop Android.
              if (task != null) {
@@ -310,7 +335,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                  // Register as an Activity-scoped feature of {@link ChromeAndroidTask}. This ensures
                  // its C++ UnownedUserData objects are destroyed prior to the host (BWI) when a
                  // Profile is destroyed on mobile Android. Explicit destruction in
-@@ -2695,17 +2695,20 @@ public class ToolbarManager
+@@ -2838,17 +2838,20 @@ public class ToolbarManager
                              }
                              mExtensionsToolbarCoordinator = null;
                          };
@@ -336,18 +361,20 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                                                          mWindowAndroid,
                                                          task,
                                                          tabModelProfile,
-@@ -2717,10 +2720,21 @@ public class ToolbarManager
+@@ -2860,12 +2863,23 @@ public class ToolbarManager
                                                          selectionDropdownMenuDelegate,
                                                          mTabModelSelector,
                                                          mModalDialogManagerSupplier.get(),
--                                                        cleanup));
--                if (mExtensionsToolbarCoordinator != null) {
--                    mToolbar.setExtensionsToolbarCoordinator(mExtensionsToolbarCoordinator);
--                }
 +                                                        AlwaysIncognitoLinkInterceptor.isAlwaysIncognito()
 +                                                                ? (url) -> CustomTabActivity.showInfoPage(mActivity, url)
 +                                                                : null,
-+                                                        cleanup);
+                                                         cleanup,
+                                                         this::enterDraftingNoFocusOrEndInput,
+-                                                        /* isWebApp= */ false));
+-                if (mExtensionsToolbarCoordinator != null) {
+-                    mToolbar.setExtensionsToolbarCoordinator(mExtensionsToolbarCoordinator);
+-                }
++                                                        /* isWebApp= */ false);
 +                                                if (mExtensionsToolbarCoordinator == null) {
 +                                                    mExtensionsToolbarCoordinator = coordinator;
 +                                                    mToolbar.setExtensionsToolbarCoordinator(coordinator);
@@ -362,7 +389,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
              }
          }
  
-@@ -3995,6 +4009,7 @@ public class ToolbarManager
+@@ -4202,6 +4216,7 @@ public class ToolbarManager
       *     if extensions are not supported on this build.
       */
      public @Nullable ExtensionsToolbarCoordinator getExtensionsToolbarCoordinator() {
@@ -370,10 +397,22 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          return mExtensionsToolbarCoordinator;
      }
  
+diff --git a/chrome/browser/contextual_tasks/android/java/src/org/chromium/chrome/browser/contextual_tasks/ContextualTasksBridgeRegistrar.java b/chrome/browser/contextual_tasks/android/java/src/org/chromium/chrome/browser/contextual_tasks/ContextualTasksBridgeRegistrar.java
+--- a/chrome/browser/contextual_tasks/android/java/src/org/chromium/chrome/browser/contextual_tasks/ContextualTasksBridgeRegistrar.java
++++ b/chrome/browser/contextual_tasks/android/java/src/org/chromium/chrome/browser/contextual_tasks/ContextualTasksBridgeRegistrar.java
+@@ -94,7 +94,7 @@ public class ContextualTasksBridgeRegistrar {
+                         ContextualTasksBridge.class,
+                         profile,
+                         mWindowAndroid,
+-                        isOffTheRecord ? mTabModelSelector.getModel(/* incognito= */ true) : null),
++                        isOffTheRecord ? mTabModelSelector.getModel(/* incognito= */ true) : null, /*destructionOrder*/ 9),
+                 () -> new ContextualTasksBridge(profile, mWindowAndroid));
+     }
+ }
 diff --git a/chrome/browser/extensions/api/developer_private/developer_private_functions.cc b/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
 --- a/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
 +++ b/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
-@@ -1779,7 +1779,8 @@ DeveloperPrivateDismissSafetyHubExtensionsMenuNotificationFunction::Run() {
+@@ -1823,7 +1823,8 @@ DeveloperPrivateDismissSafetyHubExtensionsMenuNotificationFunction::Run() {
    }
  
    Profile* profile = Profile::FromBrowserContext(browser_context());
@@ -386,7 +425,7 @@ diff --git a/chrome/browser/extensions/api/developer_private/developer_private_f
 diff --git a/chrome/browser/extensions/extension_tab_util.cc b/chrome/browser/extensions/extension_tab_util.cc
 --- a/chrome/browser/extensions/extension_tab_util.cc
 +++ b/chrome/browser/extensions/extension_tab_util.cc
-@@ -1155,7 +1155,7 @@ bool ExtensionTabUtil::OpenOptionsPageFromWebContents(
+@@ -1227,7 +1227,7 @@ bool ExtensionTabUtil::OpenOptionsPageFromWebContents(
    if (!url) {
      return false;
    }
@@ -394,11 +433,11 @@ diff --git a/chrome/browser/extensions/extension_tab_util.cc b/chrome/browser/ex
 +  const bool open_in_tab = false; //ShouldOpenInTab(extension);
    BrowserWindowInterface* browser =
        browser_window_util::GetBrowserForTabContents(*web_contents);
-   CHECK(browser);
+   if (!browser) {
 diff --git a/chrome/browser/performance_manager/decorators/helpers/page_live_state_decorator_helper.cc b/chrome/browser/performance_manager/decorators/helpers/page_live_state_decorator_helper.cc
 --- a/chrome/browser/performance_manager/decorators/helpers/page_live_state_decorator_helper.cc
 +++ b/chrome/browser/performance_manager/decorators/helpers/page_live_state_decorator_helper.cc
-@@ -84,6 +84,14 @@ class ActiveTabTracker : public TabModelObserver {
+@@ -83,6 +83,14 @@ class ActiveTabTracker : public TabModelObserver {
        }
        active_tab_ = nullptr;
      }
@@ -413,7 +452,7 @@ diff --git a/chrome/browser/performance_manager/decorators/helpers/page_live_sta
    }
  
   private:
-@@ -123,6 +131,15 @@ class ActiveTabObserver : public TabModelListObserver {
+@@ -122,6 +130,15 @@ class ActiveTabObserver : public TabModelListObserver {
      tracker_map_.erase(tab_model);
    }
  
@@ -450,9 +489,9 @@ diff --git a/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browse
 +        }
 +
          mDelegateModel = EmptyTabModel.getInstance(true);
-         for (Callback<TabModelInternal> delegateModelObserver : mDelegateModelObservers) {
-             delegateModelObserver.onResult(mDelegateModel);
-@@ -204,6 +208,10 @@ class IncognitoTabModelImpl implements IncognitoTabModelInternal {
+     }
+ 
+@@ -201,6 +205,10 @@ class IncognitoTabModelImpl implements IncognitoTabModelInternal {
          assert mNativeAndroidBrowserWindow == 0;
          mNativeAndroidBrowserWindow = nativeAndroidBrowserWindow;
          mDelegateModel.associateWithBrowserWindow(nativeAndroidBrowserWindow);
@@ -522,7 +561,7 @@ diff --git a/chrome/browser/ui/android/extensions/extension_actions_bridge.cc b/
        java_object_(java_object) {}
  
  ExtensionActionsBridge::~ExtensionActionsBridge() = default;
-@@ -51,6 +52,16 @@ void ExtensionActionsBridge::ClearExtensionData(JNIEnv* env) {
+@@ -51,12 +52,22 @@ void ExtensionActionsBridge::ClearExtensionData(JNIEnv* env) {
          install_directory, install_updacked_directory));
  }
  
@@ -536,20 +575,14 @@ diff --git a/chrome/browser/ui/android/extensions/extension_actions_bridge.cc b/
 +  }
 +}
 +
- void ExtensionActionsBridge::Destroy(JNIEnv* env) {
-   delete this;
- }
-@@ -58,11 +69,9 @@ void ExtensionActionsBridge::Destroy(JNIEnv* env) {
- static int64_t JNI_ExtensionActionsBridge_Init(
+ static jni_zero::JniUniquePtr<ExtensionActionsBridge>
+ JNI_ExtensionActionsBridge_Init(
      JNIEnv* env,
      const base::android::JavaRef<jobject>& java_object,
--    int64_t j_browser_window_interface) {
--  BrowserWindowInterface* browser =
--      reinterpret_cast<BrowserWindowInterface*>(j_browser_window_interface);
+-    BrowserWindowInterface* browser) {
+-  return jni_zero::MakeUnique<ExtensionActionsBridge>(browser, java_object);
 +    Profile* profile) {
-   return reinterpret_cast<int64_t>(
--      new ExtensionActionsBridge(browser, java_object));
-+      new ExtensionActionsBridge(profile, java_object));
++  return jni_zero::MakeUnique<ExtensionActionsBridge>(profile, java_object);
  }
  
  static bool JNI_ExtensionActionsBridge_ExtensionsEnabled(JNIEnv* env,
@@ -565,12 +598,11 @@ diff --git a/chrome/browser/ui/android/extensions/extension_actions_bridge.h b/c
                           const base::android::JavaRef<jobject>& java_object);
    ExtensionActionsBridge(const ExtensionActionsBridge&) = delete;
    ExtensionActionsBridge& operator=(const ExtensionActionsBridge&) = delete;
-@@ -27,10 +27,10 @@ class ExtensionActionsBridge {
+@@ -27,9 +27,9 @@ class ExtensionActionsBridge {
  
    // JNI implementations.
    void ClearExtensionData(JNIEnv* env);
 +  void CloseBackgroundHosts(JNIEnv* env);
-   void Destroy(JNIEnv* env);
  
   private:
 -  const raw_ptr<BrowserWindowInterface> browser_;
@@ -580,19 +612,22 @@ diff --git a/chrome/browser/ui/android/extensions/extension_actions_bridge.h b/c
 diff --git a/chrome/browser/ui/android/extensions/extensions_menu_delegate_android.cc b/chrome/browser/ui/android/extensions/extensions_menu_delegate_android.cc
 --- a/chrome/browser/ui/android/extensions/extensions_menu_delegate_android.cc
 +++ b/chrome/browser/ui/android/extensions/extensions_menu_delegate_android.cc
-@@ -85,6 +85,7 @@ ExtensionsMenuDelegateAndroid::ExtensionsMenuDelegateAndroid(
- ExtensionsMenuDelegateAndroid::~ExtensionsMenuDelegateAndroid() = default;
- 
- void ExtensionsMenuDelegateAndroid::Destroy(JNIEnv* env) {
-+  menu_model_->DestroyActionModels();
-   delete this;
+@@ -83,7 +83,9 @@ ExtensionsMenuDelegateAndroid::ExtensionsMenuDelegateAndroid(
+   menu_model_observation_.Observe(menu_model_.get());
  }
  
+-ExtensionsMenuDelegateAndroid::~ExtensionsMenuDelegateAndroid() = default;
++ExtensionsMenuDelegateAndroid::~ExtensionsMenuDelegateAndroid() {
++  menu_model_->DestroyActionModels();
++}
+ 
+ void ExtensionsMenuDelegateAndroid::ExecuteAction(
+     JNIEnv* env,
 diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionActionsBridge.java b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionActionsBridge.java
 --- a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionActionsBridge.java
 +++ b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionActionsBridge.java
-@@ -8,24 +8,35 @@ import org.jni_zero.JNINamespace;
- import org.jni_zero.JniType;
+@@ -11,28 +11,38 @@ import org.jni_zero.JniTypeToken;
+ import org.jni_zero.JniUniquePtr;
  import org.jni_zero.NativeMethods;
  
 -import org.chromium.base.lifetime.Destroyable;
@@ -602,6 +637,7 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
  import org.chromium.chrome.browser.profiles.Profile;
 +import org.chromium.chrome.browser.tabmodel.TabModel;
  import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
+-import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask.NativeBrowserWindowInterface;
 +import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature;
 +import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature.InitInfo;
  
@@ -610,8 +646,12 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
  @JNINamespace("extensions")
 -public class ExtensionActionsBridge implements Destroyable {
 +public class ExtensionActionsBridge implements ChromeAndroidTaskFeature {
+     @JniType("::extensions::ExtensionActionsBridge")
+     interface NativeExtensionActionsBridge extends JniTypeToken {}
+ 
      private final @Nullable LifetimeAssert mLifetimeAssert = LifetimeAssert.create(this);
-     private long mNativeExtensionActionsBridge;
+-    private final JniUniquePtr<NativeExtensionActionsBridge> mNative;
++    private @Nullable JniUniquePtr<NativeExtensionActionsBridge> mNative;
 +    private static ExtensionActionsBridge currentExtensionActionsBridge;
 +    private final Profile mProfile;
 +    private final ChromeAndroidTask mTask;
@@ -624,19 +664,19 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 +
 +    @Override
 +    public void onAddedToTask(InitInfo initInfo) {
-         mNativeExtensionActionsBridge =
+         mNative =
                  ExtensionActionsBridgeJni.get()
--                        .init(this, task.getOrCreateNativeBrowserWindowPtr(profile));
+-                        .init(this, task.getOrCreateNativeBrowserWindow(profile));
 +                        .init(this, mProfile);
      }
  
      /** Returns whether extensions are enabled for the profile. */
-@@ -33,27 +44,56 @@ public class ExtensionActionsBridge implements Destroyable {
+@@ -40,24 +50,55 @@ public class ExtensionActionsBridge implements Destroyable {
          return ExtensionActionsBridgeJni.get().extensionsEnabled(profile);
      }
  
 -    public void clearExtensionData() {
--        ExtensionActionsBridgeJni.get().clearExtensionData(mNativeExtensionActionsBridge);
+-        ExtensionActionsBridgeJni.get().clearExtensionData(mNative);
 +    @Override
 +    public void onFeatureRemoved() {
 +        destroy();
@@ -646,7 +686,7 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 -    public void destroy() {
 +    public void onTabModelSelected(ChromeAndroidTask task, TabModel tabModel) {
 +        if (mTask == task && tabModel.getProfile() == mProfile) {
-+            Instance().mNativeExtensionActionsBridge = mNativeExtensionActionsBridge;
++            Instance().mNative = mNative;
 +        }
 +    }
 +
@@ -662,43 +702,42 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 +
 +    void destroy() {
 +        closeBackgroundHosts();
-         assert mNativeExtensionActionsBridge != 0;
-         ExtensionActionsBridgeJni.get().destroy(mNativeExtensionActionsBridge);
-         mNativeExtensionActionsBridge = 0;
++        assert mNative != null;
+         mNative.destroy();
++        mNative = null;
          LifetimeAssert.destroy(mLifetimeAssert);
      }
  
 +    public void clearExtensionData() {
-+        ExtensionActionsBridgeJni.get().clearExtensionData(Instance().mNativeExtensionActionsBridge);
++        ExtensionActionsBridgeJni.get().clearExtensionData(Instance().mNative);
 +    }
 +
 +    private void closeBackgroundHosts() {
 +        if (mProfile.isIncognitoBranded())
-+            ExtensionActionsBridgeJni.get().closeBackgroundHosts(mNativeExtensionActionsBridge);
++            ExtensionActionsBridgeJni.get().closeBackgroundHosts(mNative);
 +    }
 +
      @NativeMethods
-     public interface Natives {
+     interface Natives {
  
          boolean extensionsEnabled(@JniType("Profile*") Profile profile);
  
--        long init(ExtensionActionsBridge bridge, long browserWindowInterfacePtr);
-+        long init(ExtensionActionsBridge bridge, @JniType("Profile*") Profile profile);
+         JniUniquePtr<NativeExtensionActionsBridge> init(
+-                ExtensionActionsBridge bridge, JniPtr<NativeBrowserWindowInterface> browserWindow);
++                ExtensionActionsBridge bridge, @JniType("Profile*") Profile profile);
  
-         void clearExtensionData(long nativeExtensionActionsBridge);
- 
-+        void closeBackgroundHosts(long nativeExtensionActionsBridge);
+         void clearExtensionData(JniPtr<NativeExtensionActionsBridge> self);
 +
-         void destroy(long nativeExtensionActionsBridge);
++        void closeBackgroundHosts(JniPtr<NativeExtensionActionsBridge> self);
      }
  }
 diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionsMenuBridge.java b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionsMenuBridge.java
 --- a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionsMenuBridge.java
 +++ b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionsMenuBridge.java
-@@ -17,34 +17,77 @@ import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.browser.profiles.Profile;
+@@ -22,38 +22,83 @@ import org.chromium.chrome.browser.profiles.Profile;
  import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
+ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask.NativeBrowserWindowInterface;
+ import org.chromium.chrome.browser.ui.extensions.ExtensionsToolbarBridge.NativeExtensionsToolbarAndroid;
 +import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature;
 +import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature.InitInfo;
 +import org.chromium.chrome.browser.tabmodel.TabModel;
@@ -713,24 +752,27 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
  @JNINamespace("extensions")
 -public class ExtensionsMenuBridge implements Destroyable {
 +public class ExtensionsMenuBridge implements ChromeAndroidTaskFeature {
+     @JniType("::extensions::ExtensionsMenuDelegateAndroid")
+     public interface NativeExtensionsMenuDelegateAndroid extends JniTypeToken {}
+ 
      private final @Nullable LifetimeAssert mLifetimeAssert = LifetimeAssert.create(this);
  
-     private long mNativeExtensionsMenuDelegateAndroid;
+-    private final JniUniquePtr<NativeExtensionsMenuDelegateAndroid> mNative;
 -    private final Observer mObserver;
--
--    public ExtensionsMenuBridge(
--            ChromeAndroidTask task,
--            Profile profile,
--            ExtensionsToolbarBridge toolbarBridge,
--            Observer observer) {
--        mObserver = observer;
++    private @Nullable JniUniquePtr<NativeExtensionsMenuDelegateAndroid> mNative;
 +    private Observer mObserver;
 +    private static ExtensionsMenuBridge sInstance;
 +    private final Map<ChromeAndroidTask, Observer> mObservers = new ArrayMap<>();
 +    private final ChromeAndroidTask mTask;
 +    private final Profile mProfile;
 +    private final ExtensionsToolbarBridge mToolbarBridge;
-+
+ 
+-    public ExtensionsMenuBridge(
+-            ChromeAndroidTask task,
+-            Profile profile,
+-            ExtensionsToolbarBridge toolbarBridge,
+-            Observer observer) {
+-        mObserver = observer;
 +    private ExtensionsMenuBridge(
 +            ChromeAndroidTask task, Profile profile, ExtensionsToolbarBridge toolbarBridge) {
 +        mTask = task;
@@ -754,13 +796,13 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 +
 +    @Override
 +    public void onAddedToTask(InitInfo initInfo) {
-         mNativeExtensionsMenuDelegateAndroid =
+         mNative =
                  ExtensionsMenuBridgeJni.get()
                          .init(
                                  this,
--                                task.getOrCreateNativeBrowserWindowPtr(profile),
+-                                task.getOrCreateNativeBrowserWindow(profile),
 -                                toolbarBridge.getNativePtr());
-+                                mTask.getOrCreateNativeBrowserWindowPtr(mProfile),
++                                mTask.getOrCreateNativeBrowserWindow(mProfile),
 +                                mToolbarBridge.getNativePtr());
      }
  
@@ -777,141 +819,138 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 +    @Override
 +    public void onTabModelSelected(ChromeAndroidTask task, TabModel tabModel) {
 +        if (mTask == task && tabModel.getProfile() == mProfile) {
-+            Instance().mNativeExtensionsMenuDelegateAndroid = mNativeExtensionsMenuDelegateAndroid;
++            Instance().mNative = mNative;
 +            Instance().mObserver = Instance().mObservers.get(mTask);
 +        }
 +    }
 +    private void destroy() {
-         assert mNativeExtensionsMenuDelegateAndroid != 0;
-         ExtensionsMenuBridgeJni.get().destroy(mNativeExtensionsMenuDelegateAndroid);
-         mNativeExtensionsMenuDelegateAndroid = 0;
-@@ -58,13 +101,13 @@ public class ExtensionsMenuBridge implements Destroyable {
++        assert mNative != null;
+         mNative.destroy();
++        mNative = null;
+         LifetimeAssert.destroy(mLifetimeAssert);
+     }
+ 
+@@ -63,12 +108,12 @@ public class ExtensionsMenuBridge implements Destroyable {
+      * @param extensionId The ID of the extension to execute.
       */
      public void executeAction(String extensionId) {
-         ExtensionsMenuBridgeJni.get()
--                .executeAction(mNativeExtensionsMenuDelegateAndroid, extensionId);
-+                .executeAction(Instance().mNativeExtensionsMenuDelegateAndroid, extensionId);
+-        ExtensionsMenuBridgeJni.get().executeAction(mNative, extensionId);
++        ExtensionsMenuBridgeJni.get().executeAction(Instance().mNative, extensionId);
      }
  
      /** Returns the icon for the given extension index from native. */
      public @Nullable Bitmap getActionIcon(int actionIndex) {
-         return ExtensionsMenuBridgeJni.get()
--                .getActionIcon(mNativeExtensionsMenuDelegateAndroid, actionIndex);
-+                .getActionIcon(Instance().mNativeExtensionsMenuDelegateAndroid, actionIndex);
+-        return ExtensionsMenuBridgeJni.get().getActionIcon(mNative, actionIndex);
++        return ExtensionsMenuBridgeJni.get().getActionIcon(Instance().mNative, actionIndex);
      }
  
      /** Returns the extension site permissions state from native. */
-@@ -77,7 +120,7 @@ public class ExtensionsMenuBridge implements Destroyable {
+@@ -79,7 +124,7 @@ public class ExtensionsMenuBridge implements Destroyable {
  
      /** Returns the list of menu entries with their states from native. */
      public List<ExtensionsMenuTypes.MenuEntryState> getMenuEntries() {
--        return ExtensionsMenuBridgeJni.get().getMenuEntries(mNativeExtensionsMenuDelegateAndroid);
-+        return ExtensionsMenuBridgeJni.get().getMenuEntries(Instance().mNativeExtensionsMenuDelegateAndroid);
+-        return ExtensionsMenuBridgeJni.get().getMenuEntries(mNative);
++        return ExtensionsMenuBridgeJni.get().getMenuEntries(Instance().mNative);
      }
  
      /**
-@@ -87,12 +130,12 @@ public class ExtensionsMenuBridge implements Destroyable {
+@@ -88,12 +133,12 @@ public class ExtensionsMenuBridge implements Destroyable {
+      * @param actionIndex The index of the extension in the menu.
       */
      public ExtensionsMenuTypes.MenuEntryState getMenuEntry(int actionIndex) {
-         return ExtensionsMenuBridgeJni.get()
--                .getMenuEntry(mNativeExtensionsMenuDelegateAndroid, actionIndex);
-+                .getMenuEntry(Instance().mNativeExtensionsMenuDelegateAndroid, actionIndex);
+-        return ExtensionsMenuBridgeJni.get().getMenuEntry(mNative, actionIndex);
++        return ExtensionsMenuBridgeJni.get().getMenuEntry(Instance().mNative, actionIndex);
      }
  
      /** Returns the site settings state from native. */
      public ExtensionsMenuTypes.SiteSettingsState getSiteSettingsState() {
--        return ExtensionsMenuBridgeJni.get().getSiteSettings(mNativeExtensionsMenuDelegateAndroid);
-+        return ExtensionsMenuBridgeJni.get().getSiteSettings(Instance().mNativeExtensionsMenuDelegateAndroid);
+-        return ExtensionsMenuBridgeJni.get().getSiteSettings(mNative);
++        return ExtensionsMenuBridgeJni.get().getSiteSettings(Instance().mNative);
      }
  
      /**
-@@ -139,42 +182,42 @@ public class ExtensionsMenuBridge implements Destroyable {
+@@ -134,37 +179,37 @@ public class ExtensionsMenuBridge implements Destroyable {
+      * @param isChecked Whether the toggle is checked.
       */
      public void onSiteSettingsToggleChanged(boolean isChecked) {
-         ExtensionsMenuBridgeJni.get()
--                .onSiteSettingsToggleChanged(mNativeExtensionsMenuDelegateAndroid, isChecked);
-+                .onSiteSettingsToggleChanged(Instance().mNativeExtensionsMenuDelegateAndroid, isChecked);
+-        ExtensionsMenuBridgeJni.get().onSiteSettingsToggleChanged(mNative, isChecked);
++        ExtensionsMenuBridgeJni.get().onSiteSettingsToggleChanged(Instance().mNative, isChecked);
      }
  
      /** Returns the optional section to display in the menu. */
      public int getOptionalSection() {
-         return ExtensionsMenuBridgeJni.get()
--                .getOptionalSection(mNativeExtensionsMenuDelegateAndroid);
-+                .getOptionalSection(Instance().mNativeExtensionsMenuDelegateAndroid);
+-        return ExtensionsMenuBridgeJni.get().getOptionalSection(mNative);
++        return ExtensionsMenuBridgeJni.get().getOptionalSection(Instance().mNative);
      }
  
      /** Returns the list of host access requests. */
      public List<ExtensionsMenuTypes.HostAccessRequest> getHostAccessRequests() {
-         return ExtensionsMenuBridgeJni.get()
--                .getHostAccessRequests(mNativeExtensionsMenuDelegateAndroid);
-+                .getHostAccessRequests(Instance().mNativeExtensionsMenuDelegateAndroid);
+-        return ExtensionsMenuBridgeJni.get().getHostAccessRequests(mNative);
++        return ExtensionsMenuBridgeJni.get().getHostAccessRequests(Instance().mNative);
      }
  
      /** Called when a host access request for `extension_id` is allowed. */
      public void onAllowExtensionClicked(String extensionId) {
-         ExtensionsMenuBridgeJni.get()
--                .onAllowExtensionClicked(mNativeExtensionsMenuDelegateAndroid, extensionId);
-+                .onAllowExtensionClicked(Instance().mNativeExtensionsMenuDelegateAndroid, extensionId);
+-        ExtensionsMenuBridgeJni.get().onAllowExtensionClicked(mNative, extensionId);
++        ExtensionsMenuBridgeJni.get().onAllowExtensionClicked(Instance().mNative, extensionId);
      }
  
      /** Called when a host access request for `extension_id` is dismissed. */
      public void onDismissExtensionClicked(String extensionId) {
-         ExtensionsMenuBridgeJni.get()
--                .onDismissExtensionClicked(mNativeExtensionsMenuDelegateAndroid, extensionId);
-+                .onDismissExtensionClicked(Instance().mNativeExtensionsMenuDelegateAndroid, extensionId);
+-        ExtensionsMenuBridgeJni.get().onDismissExtensionClicked(mNative, extensionId);
++        ExtensionsMenuBridgeJni.get().onDismissExtensionClicked(Instance().mNative, extensionId);
      }
  
      /** Called when the reload page button is clicked. */
      public void onReloadPageButtonClicked() {
-         ExtensionsMenuBridgeJni.get()
--                .onReloadPageButtonClicked(mNativeExtensionsMenuDelegateAndroid);
-+                .onReloadPageButtonClicked(Instance().mNativeExtensionsMenuDelegateAndroid);
+-        ExtensionsMenuBridgeJni.get().onReloadPageButtonClicked(mNative);
++        ExtensionsMenuBridgeJni.get().onReloadPageButtonClicked(Instance().mNative);
      }
  
      /** Returns whether the native menu model is ready. */
      public boolean isReady() {
--        return ExtensionsMenuBridgeJni.get().isReady(mNativeExtensionsMenuDelegateAndroid);
-+        return ExtensionsMenuBridgeJni.get().isReady(Instance().mNativeExtensionsMenuDelegateAndroid);
+-        return ExtensionsMenuBridgeJni.get().isReady(mNative);
++        return ExtensionsMenuBridgeJni.get().isReady(Instance().mNative);
      }
  
      /**
-@@ -184,7 +227,10 @@ public class ExtensionsMenuBridge implements Destroyable {
+@@ -174,7 +219,10 @@ public class ExtensionsMenuBridge implements Destroyable {
       */
      @CalledByNative
      public void onActionAdded(int actionIndex) {
 -        mObserver.onActionAdded(actionIndex);
-+        if (Instance().mNativeExtensionsMenuDelegateAndroid != mNativeExtensionsMenuDelegateAndroid) return;
++        if (Instance().mNative != mNative) return;
 +        if (Instance().mObserver != null) {
 +            Instance().mObserver.onActionAdded(actionIndex);
 +        }
      }
  
      /**
-@@ -195,7 +241,10 @@ public class ExtensionsMenuBridge implements Destroyable {
+@@ -185,7 +233,10 @@ public class ExtensionsMenuBridge implements Destroyable {
       */
      @CalledByNative
      public void onActionIconUpdated(int actionIndex) {
 -        mObserver.onActionIconUpdated(actionIndex);
-+        if (Instance().mNativeExtensionsMenuDelegateAndroid != mNativeExtensionsMenuDelegateAndroid) return;
++        if (Instance().mNative != mNative) return;
 +        if (Instance().mObserver != null) {
 +            Instance().mObserver.onActionIconUpdated(actionIndex);
 +        }
      }
  
      /**
-@@ -206,7 +255,10 @@ public class ExtensionsMenuBridge implements Destroyable {
+@@ -196,7 +247,10 @@ public class ExtensionsMenuBridge implements Destroyable {
       */
      @CalledByNative
      public void onActionRemoved(int actionIndex) {
 -        mObserver.onActionRemoved(actionIndex);
-+        if (Instance().mNativeExtensionsMenuDelegateAndroid != mNativeExtensionsMenuDelegateAndroid) return;
++        if (Instance().mNative != mNative) return;
 +        if (Instance().mObserver != null) {
 +            Instance().mObserver.onActionRemoved(actionIndex);
 +        }
      }
  
      /**
-@@ -217,13 +269,13 @@ public class ExtensionsMenuBridge implements Destroyable {
+@@ -207,13 +261,13 @@ public class ExtensionsMenuBridge implements Destroyable {
       */
      @CalledByNative
      public void onActionUpdated(int actionIndex) {
@@ -927,7 +966,7 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
      }
  
      /**
-@@ -232,40 +284,41 @@ public class ExtensionsMenuBridge implements Destroyable {
+@@ -222,40 +276,41 @@ public class ExtensionsMenuBridge implements Destroyable {
       */
      @CalledByNative
      public void onReady() {
@@ -939,7 +978,7 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
      private void onModelChanged() {
 -        if (mObserver != null) {
 -            mObserver.onModelChanged();
-+        if (Instance().mNativeExtensionsMenuDelegateAndroid != mNativeExtensionsMenuDelegateAndroid) return;
++        if (Instance().mNative != mNative) return;
 +        if (Instance().mObserver != null) {
 +            Instance().mObserver.onModelChanged();
          }
@@ -980,10 +1019,10 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionsToolbarBridge.java b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionsToolbarBridge.java
 --- a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionsToolbarBridge.java
 +++ b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionsToolbarBridge.java
-@@ -19,61 +19,112 @@ import org.chromium.build.annotations.NullMarked;
- import org.chromium.build.annotations.Nullable;
+@@ -23,59 +23,114 @@ import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.browser.profiles.Profile;
  import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
+ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask.NativeBrowserWindowInterface;
 +import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature;
 +import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature.InitInfo;
 +import org.chromium.chrome.browser.tabmodel.TabModel;
@@ -998,8 +1037,12 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
  @JNINamespace("extensions")
 -public class ExtensionsToolbarBridge implements Destroyable {
 +public class ExtensionsToolbarBridge implements ChromeAndroidTaskFeature {
+     @JniType("::extensions::ExtensionsToolbarAndroid")
+     interface NativeExtensionsToolbarAndroid extends JniTypeToken {}
+ 
      private final @Nullable LifetimeAssert mLifetimeAssert = LifetimeAssert.create(this);
-     private long mNativeExtensionsToolbarAndroid;
+-    private final JniUniquePtr<NativeExtensionsToolbarAndroid> mNative;
++    private @Nullable JniUniquePtr<NativeExtensionsToolbarAndroid> mNative;
      private final ObserverList<Observer> mObservers = new ObserverList<>();
 -
 -    // The delegates are set via setters because of bidirectional dependencies.
@@ -1030,40 +1073,40 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 +
 +    @Override
 +    public void onAddedToTask(InitInfo initInfo) {
-         mNativeExtensionsToolbarAndroid =
+         mNative =
                  ExtensionsToolbarBridgeJni.get()
--                        .init(this, task.getOrCreateNativeBrowserWindowPtr(profile));
-+                        .init(this, mTask.getOrCreateNativeBrowserWindowPtr(mProfile));
-+        if (Instance().mNativeExtensionsToolbarAndroid == 0) {
-+            Instance().mNativeExtensionsToolbarAndroid = mNativeExtensionsToolbarAndroid;
+-                        .init(this, task.getOrCreateNativeBrowserWindow(profile));
++                        .init(this, mTask.getOrCreateNativeBrowserWindow(mProfile));
++        if (Instance().mNative == null) {
++            Instance().mNative = mNative;
 +        }
-+    }
-+
-+    @Override
-+    public void onFeatureRemoved() {
-+        destroy();
      }
  
      @Override
 -    public void destroy() {
++    public void onFeatureRemoved() {
++        destroy();
++    }
++
++    @Override
 +    public void onTaskBoundsChanged(int displayId, Rect newBoundsInDp, Rect newBoundsInPx) {}
 +
 +    @Override
 +    public void onTabModelSelected(ChromeAndroidTask task, TabModel tabModel) {
 +        if (mTask == task && tabModel.getProfile() == mProfile) {
-+            Instance().mNativeExtensionsToolbarAndroid = mNativeExtensionsToolbarAndroid;
++            Instance().mNative = mNative;
 +            Instance().mActionListDelegate = Instance().mActionListDelegates.get(mTask);
 +            Instance().mMenuDelegate = Instance().mMenuDelegates.get(mTask);
 +        }
 +    }
 +
 +    private void destroy() {
-         assert mNativeExtensionsToolbarAndroid != 0;
-         ExtensionsToolbarBridgeJni.get().destroy(mNativeExtensionsToolbarAndroid);
-+        if (Instance().mNativeExtensionsToolbarAndroid == mNativeExtensionsToolbarAndroid) {
-+            Instance().mNativeExtensionsToolbarAndroid = 0;
++        assert mNative != null;
+         mNative.destroy();
++        if (Instance().mNative == mNative) {
++            Instance().mNative = null;
 +        }
-         mNativeExtensionsToolbarAndroid = 0;
++        mNative = null;
          LifetimeAssert.destroy(mLifetimeAssert);
      }
 -
@@ -1093,80 +1136,65 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 +        Instance().mMenuDelegate = delegate;
      }
  
-     public long getNativePtr() {
--        assert mNativeExtensionsToolbarAndroid != 0;
--        return mNativeExtensionsToolbarAndroid;
-+        assert Instance().mNativeExtensionsToolbarAndroid != 0;
-+        return Instance().mNativeExtensionsToolbarAndroid;
+     JniPtr<NativeExtensionsToolbarAndroid> getNativePtr() {
+-        return mNative;
++        assert Instance().mNative != null;
++        return Instance().mNative;
      }
  
      @Nullable
      public ExtensionAction getAction(String actionId, @Nullable WebContents webContents) {
--        assert mNativeExtensionsToolbarAndroid != 0;
-+        if (Instance().mNativeExtensionsToolbarAndroid == 0) return null;
-         return ExtensionsToolbarBridgeJni.get()
--                .getAction(mNativeExtensionsToolbarAndroid, actionId, webContents);
-+                .getAction(Instance().mNativeExtensionsToolbarAndroid, actionId, webContents);
+-        return ExtensionsToolbarBridgeJni.get().getAction(mNative, actionId, webContents);
++        if (Instance().mNative == null) return null;
++        return ExtensionsToolbarBridgeJni.get().getAction(Instance().mNative, actionId, webContents);
      }
  
      @Nullable
-@@ -95,58 +146,58 @@ public class ExtensionsToolbarBridge implements Destroyable {
+@@ -91,62 +146,71 @@ public class ExtensionsToolbarBridge implements Destroyable {
      }
  
      public String[] getAllActionIds() {
--        assert mNativeExtensionsToolbarAndroid != 0;
--        return ExtensionsToolbarBridgeJni.get().getAllActionIds(mNativeExtensionsToolbarAndroid);
-+        if (Instance().mNativeExtensionsToolbarAndroid == 0) return new String[] {};
-+        return ExtensionsToolbarBridgeJni.get().getAllActionIds(Instance().mNativeExtensionsToolbarAndroid);
+-        return ExtensionsToolbarBridgeJni.get().getAllActionIds(mNative);
++        if (Instance().mNative == null) return new String[] {};
++        return ExtensionsToolbarBridgeJni.get().getAllActionIds(Instance().mNative);
      }
  
      public String[] getPinnedActionIds() {
--        assert mNativeExtensionsToolbarAndroid != 0;
--        return ExtensionsToolbarBridgeJni.get().getPinnedActionIds(mNativeExtensionsToolbarAndroid);
-+        if (Instance().mNativeExtensionsToolbarAndroid == 0) return new String[] {};
-+        return ExtensionsToolbarBridgeJni.get().getPinnedActionIds(Instance().mNativeExtensionsToolbarAndroid);
+-        return ExtensionsToolbarBridgeJni.get().getPinnedActionIds(mNative);
++        if (Instance().mNative == null) return new String[] {};
++        return ExtensionsToolbarBridgeJni.get().getPinnedActionIds(Instance().mNative);
      }
  
      public boolean isActionDraggable(String actionId) {
--        assert mNativeExtensionsToolbarAndroid != 0;
-+        assert Instance().mNativeExtensionsToolbarAndroid != 0;
-         return ExtensionsToolbarBridgeJni.get()
--                .isActionDraggable(mNativeExtensionsToolbarAndroid, actionId);
-+                .isActionDraggable(Instance().mNativeExtensionsToolbarAndroid, actionId);
+-        return ExtensionsToolbarBridgeJni.get().isActionDraggable(mNative, actionId);
++        assert Instance().mNative != null;
++        return ExtensionsToolbarBridgeJni.get().isActionDraggable(Instance().mNative, actionId);
      }
  
      public void executeUserAction(String actionId, @InvocationSource int source) {
--        assert mNativeExtensionsToolbarAndroid != 0;
-+        assert Instance().mNativeExtensionsToolbarAndroid != 0;
-         ExtensionsToolbarBridgeJni.get()
--                .executeUserAction(mNativeExtensionsToolbarAndroid, actionId, source);
-+                .executeUserAction(Instance().mNativeExtensionsToolbarAndroid, actionId, source);
+-        ExtensionsToolbarBridgeJni.get().executeUserAction(mNative, actionId, source);
++        assert Instance().mNative != null;
++        ExtensionsToolbarBridgeJni.get().executeUserAction(Instance().mNative, actionId, source);
      }
  
      public void movePinnedAction(String actionId, int targetIndex) {
--        assert mNativeExtensionsToolbarAndroid != 0;
-+        assert Instance().mNativeExtensionsToolbarAndroid != 0;
-         ExtensionsToolbarBridgeJni.get()
--                .movePinnedAction(mNativeExtensionsToolbarAndroid, actionId, targetIndex);
-+                .movePinnedAction(Instance().mNativeExtensionsToolbarAndroid, actionId, targetIndex);
+-        ExtensionsToolbarBridgeJni.get().movePinnedAction(mNative, actionId, targetIndex);
++        assert Instance().mNative != null;
++        ExtensionsToolbarBridgeJni.get().movePinnedAction(Instance().mNative, actionId, targetIndex);
      }
  
-     public void onRequestAccessButtonClicked(WebContents webContents) {
--        assert mNativeExtensionsToolbarAndroid != 0;
-+        assert Instance().mNativeExtensionsToolbarAndroid != 0;
-         ExtensionsToolbarBridgeJni.get()
--                .onRequestAccessButtonClicked(mNativeExtensionsToolbarAndroid, webContents);
-+                .onRequestAccessButtonClicked(Instance().mNativeExtensionsToolbarAndroid, webContents);
+     public boolean onRequestAccessButtonClicked(WebContents webContents) {
+-        return ExtensionsToolbarBridgeJni.get().onRequestAccessButtonClicked(mNative, webContents);
++        assert Instance().mNative != null;
++        return ExtensionsToolbarBridgeJni.get().onRequestAccessButtonClicked(Instance().mNative, webContents);
      }
  
 -    public RequestAccessButtonParams getRequestAccessButtonParams(WebContents webContents) {
--        assert mNativeExtensionsToolbarAndroid != 0;
 +    public RequestAccessButtonParams getNullableRequestAccessButtonParams(WebContents webContents) {
-+        if (Instance().mNativeExtensionsToolbarAndroid == 0) return null;
++        if (Instance().mNative == null) return null;
          RequestAccessButtonParams params =
-                 ExtensionsToolbarBridgeJni.get()
--                        .getRequestAccessButtonParams(mNativeExtensionsToolbarAndroid, webContents);
-+                        .getRequestAccessButtonParams(Instance().mNativeExtensionsToolbarAndroid, webContents);
+-                ExtensionsToolbarBridgeJni.get().getRequestAccessButtonParams(mNative, webContents);
++                ExtensionsToolbarBridgeJni.get().getRequestAccessButtonParams(Instance().mNative, webContents);
          assert params != null;
          return params;
      }
@@ -1178,21 +1206,18 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
              int canvasHeightDp,
              float scaleFactor,
              int color) {
--        assert mNativeExtensionsToolbarAndroid != 0;
-+        if (Instance().mNativeExtensionsToolbarAndroid == 0) return null;
++        if (Instance().mNative == null) return null;
          return ExtensionsToolbarBridgeJni.get()
                  .getMenuButtonState(
--                        mNativeExtensionsToolbarAndroid,
-+                        Instance().mNativeExtensionsToolbarAndroid,
-                         webContents,
-                         canvasWidthDp,
-                         canvasHeightDp,
-@@ -158,12 +209,12 @@ public class ExtensionsToolbarBridge implements Destroyable {
+-                        mNative, webContents, canvasWidthDp, canvasHeightDp, scaleFactor, color);
++                        Instance().mNative, webContents, canvasWidthDp, canvasHeightDp, scaleFactor, color);
+     }
+ 
+     /** Handles the key down event and returns the result. */
      public boolean handleKeyDownEvent(KeyEvent event) {
-         assert mNativeExtensionsToolbarAndroid != 0;
-         return ExtensionsToolbarBridgeJni.get()
--                .handleKeyDownEvent(mNativeExtensionsToolbarAndroid, event);
-+                .handleKeyDownEvent(Instance().mNativeExtensionsToolbarAndroid, event);
+-        return ExtensionsToolbarBridgeJni.get().handleKeyDownEvent(mNative, event);
++        assert mNative != null;
++        return ExtensionsToolbarBridgeJni.get().handleKeyDownEvent(Instance().mNative, event);
      }
  
      @CalledByNative
@@ -1202,15 +1227,23 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
              observer.showManageExtensionsIPH();
          }
      }
-@@ -182,30 +233,30 @@ public class ExtensionsToolbarBridge implements Destroyable {
+ 
+     @CalledByNative
+     public void showPinnedByDefaultIPH(@JniType("std::string") String extensionId) {
+-        for (Observer observer : mObservers) {
++        for (Observer observer : Instance().mObservers) {
+             observer.showPinnedByDefaultIPH(extensionId);
+         }
+     }
+@@ -158,30 +222,30 @@ public class ExtensionsToolbarBridge implements Destroyable {
              boolean inspectWithDevTools) {
          // {@link mActionListDelegate} should be set in {@code ExtensionActionListMediator}'s
          // constructor.
 -        assert mActionListDelegate != null;
 +        assert Instance().mActionListDelegate != null;
  
--        mActionListDelegate.triggerPopup(actionId, nativeHostPtr, inspectWithDevTools);
-+        Instance().mActionListDelegate.triggerPopup(actionId, nativeHostPtr, inspectWithDevTools);
+-        mActionListDelegate.triggerPopup(actionId, popupContents, inspectWithDevTools);
++        Instance().mActionListDelegate.triggerPopup(actionId, popupContents, inspectWithDevTools);
      }
  
      @CalledByNative
@@ -1239,7 +1272,7 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
              observer.onToolbarControlStateUpdated();
          }
      }
-@@ -214,75 +265,75 @@ public class ExtensionsToolbarBridge implements Destroyable {
+@@ -190,68 +254,68 @@ public class ExtensionsToolbarBridge implements Destroyable {
      public boolean hasPoppedOutAction() {
          // {@link mActionListDelegate} should be set in {@code ExtensionActionListMediator}'s
          // constructor.
@@ -1321,9 +1354,10 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
              observer.onPinnedActionsChanged();
          }
      }
- 
+@@ -259,7 +323,7 @@ public class ExtensionsToolbarBridge implements Destroyable {
      @CalledByNative
-     public void onActiveWebContentsChanged(WebContents webContents) {
+     public void onActiveWebContentsChanged(
+             @JniType("content::WebContents*") @Nullable WebContents webContents) {
 -        for (Observer observer : mObservers) {
 +        for (Observer observer : Instance().mObservers) {
              observer.onActiveWebContentsChanged(webContents);
@@ -1332,34 +1366,34 @@ diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/b
 diff --git a/chrome/browser/ui/android/tab_model/tab_model_list.cc b/chrome/browser/ui/android/tab_model/tab_model_list.cc
 --- a/chrome/browser/ui/android/tab_model/tab_model_list.cc
 +++ b/chrome/browser/ui/android/tab_model/tab_model_list.cc
-@@ -44,6 +44,12 @@ void TabModelList::RemoveTabModel(TabModel* tab_model) {
-   }
+@@ -274,6 +274,12 @@ void TabModelList::RemoveGlobalObserver(TabModelListObserver* observer) {
+   GetStorage().global_observers.RemoveObserver(observer);
  }
  
 +void TabModelList::FinishingTabClosure() {
-+  for (TabModelListObserver& observer : GetInstance().observers_) {
++  for (TabModelListObserver& observer : GetStorage().global_observers) {
 +    observer.OnFinishingTabClosure();
 +  }
 +}
 +
  void TabModelList::AddObserver(TabModelListObserver* observer) {
-   GetInstance().observers_.AddObserver(observer);
+   AddGlobalObserver(observer);
  }
 diff --git a/chrome/browser/ui/android/tab_model/tab_model_list.h b/chrome/browser/ui/android/tab_model/tab_model_list.h
 --- a/chrome/browser/ui/android/tab_model/tab_model_list.h
 +++ b/chrome/browser/ui/android/tab_model/tab_model_list.h
-@@ -36,6 +36,7 @@ class TabModelList {
-   static void HandlePopupNavigation(NavigateParams* params);
+@@ -40,6 +40,7 @@ class TabModelList {
+   // Profile is destroyed.
    static void AddTabModel(TabModel* tab_model);
    static void RemoveTabModel(TabModel* tab_model);
 +  static void FinishingTabClosure();
  
-   static void AddObserver(TabModelListObserver* observer);
-   static void RemoveObserver(TabModelListObserver* observer);
+   // Profile-scoped iteration and observer APIs. Matches by exact `Profile*`
+   // (an off-the-record `Profile*` is distinct from its original regular
 diff --git a/chrome/browser/ui/android/tab_model/tab_model_list_observer.h b/chrome/browser/ui/android/tab_model/tab_model_list_observer.h
 --- a/chrome/browser/ui/android/tab_model/tab_model_list_observer.h
 +++ b/chrome/browser/ui/android/tab_model/tab_model_list_observer.h
-@@ -17,6 +17,8 @@ class TabModelListObserver {
+@@ -20,6 +20,8 @@ class TabModelListObserver {
  
    // Called after a TabModel is removed.
    virtual void OnTabModelRemoved(TabModel* tab_model) = 0;
@@ -1371,7 +1405,7 @@ diff --git a/chrome/browser/ui/android/tab_model/tab_model_list_observer.h b/chr
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionAccessControlButtonMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionAccessControlButtonMediator.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionAccessControlButtonMediator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionAccessControlButtonMediator.java
-@@ -103,7 +103,8 @@ class ExtensionAccessControlButtonMediator implements Destroyable {
+@@ -106,7 +106,8 @@ class ExtensionAccessControlButtonMediator implements Destroyable {
  
      private void refreshRequestAccessButtonWithWebContents(WebContents webContents) {
          RequestAccessButtonParams params =
@@ -1405,8 +1439,8 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
              WindowAndroid windowAndroid,
              ChromeAndroidTask task,
              Profile profile,
-@@ -69,6 +72,8 @@ public class ExtensionActionListCoordinator implements Destroyable {
-             ModalDialogManager modalDialogManager) {
+@@ -70,6 +73,8 @@ public class ExtensionActionListCoordinator implements Destroyable {
+             Runnable clearOmniboxFocus) {
          mContext = context;
          mContainer = container;
 +        mExtensionsMenuButton = extensionsMenuButton;
@@ -1414,15 +1448,15 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  
          mModels = new ModelList();
          mMediator =
-@@ -83,6 +88,7 @@ public class ExtensionActionListCoordinator implements Destroyable {
+@@ -84,6 +89,7 @@ public class ExtensionActionListCoordinator implements Destroyable {
                          extensionsToolbarBridge,
                          contextMenuPopulatorFactory,
                          selectionDropdownMenuDelegate,
 +                        extensionsMenuButton,
                          tabModelSelector,
-                         modalDialogManager);
- 
-@@ -140,6 +146,10 @@ public class ExtensionActionListCoordinator implements Destroyable {
+                         modalDialogManager,
+                         clearOmniboxFocus);
+@@ -142,6 +148,10 @@ public class ExtensionActionListCoordinator implements Destroyable {
          LifetimeAssert.setSafeToGc(mLifetimeAssert, true);
      }
  
@@ -1436,7 +1470,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
-@@ -129,11 +129,11 @@ class ExtensionActionListMediator implements Destroyable {
+@@ -130,11 +130,11 @@ class ExtensionActionListMediator implements Destroyable {
      private final WindowAndroid mWindowAndroid;
      private final ModelList mModels;
      private final ChromeAndroidTask mTask;
@@ -1448,15 +1482,16 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 +    private final ListMenuButton mExtensionsMenuButton;
      private final TabModelSelector mTabModelSelector;
      private final Handler mHandler = new Handler(Looper.getMainLooper());
- 
-@@ -182,23 +182,24 @@ class ExtensionActionListMediator implements Destroyable {
+     private final Runnable mClearOmniboxFocus;
+@@ -184,6 +184,7 @@ class ExtensionActionListMediator implements Destroyable {
              ExtensionsToolbarBridge extensionsToolbarBridge,
              @Nullable ContextMenuPopulatorFactory contextMenuPopulatorFactory,
              @Nullable SelectionDropdownMenuDelegate selectionDropdownMenuDelegate,
 +            ListMenuButton extensionsMenuButton,
              TabModelSelector tabModelSelector,
-             ModalDialogManager modalDialogManager) {
-         mContext = context;
+             ModalDialogManager modalDialogManager,
+             Runnable clearOmniboxFocus) {
+@@ -191,18 +192,18 @@ class ExtensionActionListMediator implements Destroyable {
          mWindowAndroid = windowAndroid;
          mModels = models;
          mTask = task;
@@ -1469,6 +1504,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 +        mExtensionsMenuButton = extensionsMenuButton;
          mTabModelSelector = tabModelSelector;
          mModalDialogManager = modalDialogManager;
+         mClearOmniboxFocus = clearOmniboxFocus;
          mModalDialogManager.addObserver(mModalDialogManagerObserver);
  
 -        mExtensionsToolbarBridge.setActionListDelegate(mToolbarDelegate);
@@ -1476,7 +1512,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          mExtensionsToolbarBridge.addObserver(mToolbarObserver);
          reconcileActionItems();
      }
-@@ -220,7 +221,7 @@ class ExtensionActionListMediator implements Destroyable {
+@@ -224,7 +225,7 @@ class ExtensionActionListMediator implements Destroyable {
  
          mModalDialogManager.removeObserver(mModalDialogManagerObserver);
          mExtensionsToolbarBridge.removeObserver(mToolbarObserver);
@@ -1485,26 +1521,26 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          LifetimeAssert.setSafeToGc(mLifetimeAssert, true);
      }
  
-@@ -618,7 +619,8 @@ class ExtensionActionListMediator implements Destroyable {
+@@ -622,7 +623,8 @@ class ExtensionActionListMediator implements Destroyable {
          }
      }
  
 -    private void onPrimaryClick(String actionId) {
 +    public void onPrimaryClick(String actionId) {
 +        if (!mTask.isActive()) return;
+         mClearOmniboxFocus.run();
          if (mActionState instanceof ActionState.PopupActive activeState) {
              boolean closeOnly = activeState.getActionId().equals(actionId);
-             closePopup();
-@@ -694,7 +696,7 @@ class ExtensionActionListMediator implements Destroyable {
-                         ExtensionActionPopupContents.create(nativeHostPtr, inspectWithDevTools),
-                         inspectWithDevTools);
+@@ -697,7 +699,7 @@ class ExtensionActionListMediator implements Destroyable {
+ 
+         mActionState = new ActionState.PopupPending(actionId, popupContents, inspectWithDevTools);
  
 -        requestActionVisibility(actionId, () -> showPopupOnAnchor());
 +        showPopupOnAnchor();
      }
  
      private void showPopupOnAnchor() {
-@@ -710,10 +712,7 @@ class ExtensionActionListMediator implements Destroyable {
+@@ -713,10 +715,7 @@ class ExtensionActionListMediator implements Destroyable {
          ListMenuButton buttonView =
                  (ListMenuButton) mRecyclerViewDelegate.getButtonViewForId(actionId);
          if (buttonView == null) {
@@ -1516,7 +1552,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          }
  
          Activity activity = mWindowAndroid.getActivity().get();
-@@ -818,7 +817,7 @@ class ExtensionActionListMediator implements Destroyable {
+@@ -822,7 +821,7 @@ class ExtensionActionListMediator implements Destroyable {
          }
          ExtensionActionContextMenuBridge bridge =
                  new ExtensionActionContextMenuBridge(
@@ -1525,7 +1561,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          ExtensionActionContextMenuUtils.showContextMenu(
                  mContext,
                  buttonView,
-@@ -851,7 +850,7 @@ class ExtensionActionListMediator implements Destroyable {
+@@ -855,7 +854,7 @@ class ExtensionActionListMediator implements Destroyable {
  
      /** Updates the list of displayed actions to fit within the provided width constraint. */
      public void fitActionsWithinWidth(int availableWidth) {
@@ -1537,7 +1573,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java
-@@ -103,6 +103,7 @@ public class ExtensionsMenuCoordinator
+@@ -102,6 +102,7 @@ public class ExtensionsMenuCoordinator
                  }
              };
      private final ModalDialogManager mModalDialogManager;
@@ -1545,20 +1581,20 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      private final Callback<@Nullable Tab> mTabSupplierObserver =
              (tab) -> updateButtonState(tab != null ? tab.getWebContents() : null);
  
-@@ -136,7 +137,8 @@ public class ExtensionsMenuCoordinator
-             TabCreator tabCreator,
-             ExtensionsToolbarBridge extensionsToolbarBridge,
+@@ -142,7 +143,8 @@ public class ExtensionsMenuCoordinator
              MenuButtonPinningDelegate menuButtonPinningDelegate,
--            ModalDialogManager modalDialogManager) {
-+            ModalDialogManager modalDialogManager,
+             ModalDialogManager modalDialogManager,
+             Runnable clearOmniboxFocus,
+-            boolean isWebApp) {
++            boolean isWebApp,
 +            @Nullable Callback<String> openUrlInCustomTab) {
          mContext = context;
          mCurrentTabSupplier = currentTabSupplier;
          mProfile = profile;
-@@ -146,8 +148,9 @@ public class ExtensionsMenuCoordinator
-         mExtensionsToolbarBridge = extensionsToolbarBridge;
-         mMenuButtonPinningDelegate = menuButtonPinningDelegate;
+@@ -154,8 +156,9 @@ public class ExtensionsMenuCoordinator
          mModalDialogManager = modalDialogManager;
+         mClearOmniboxFocus = clearOmniboxFocus;
+         mIsWebApp = isWebApp;
 +        mOpenUrlInCustomTab = openUrlInCustomTab;
  
 -        mExtensionsToolbarBridge.setMenuDelegate(this);
@@ -1566,19 +1602,19 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  
          mContentView = LayoutInflater.from(mContext).inflate(R.layout.extensions_menu, null, false);
  
-@@ -202,6 +205,11 @@ public class ExtensionsMenuCoordinator
+@@ -211,6 +214,11 @@ public class ExtensionsMenuCoordinator
  
          mExtensionsMenuButton.addPopupListener(
-                 new ListMenuHost.PopupMenuShownListener() {
+                 new PopupMenuShownListener() {
 +                    @Override
 +                    public void onPreparePopupMenuShow(AnchoredPopupWindow popupWindow) {
 +                        popupWindow.disableDismissOnRectHidden();
 +                    }
 +
                      @Override
-                     public void onPopupMenuShown() {}
- 
-@@ -275,7 +283,8 @@ public class ExtensionsMenuCoordinator
+                     public void onPopupMenuShown() {
+                         mIsMenuOpen = true;
+@@ -287,7 +295,8 @@ public class ExtensionsMenuCoordinator
                          /* onDismissMenu= */ mExtensionsMenuButton::dismiss,
                          /* onReady= */ () -> {
                              mExtensionsMenuButton.showMenu();
@@ -1588,7 +1624,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      }
  
      /**
-@@ -473,8 +482,9 @@ public class ExtensionsMenuCoordinator
+@@ -483,8 +492,9 @@ public class ExtensionsMenuCoordinator
                                  / density);
  
          ExtensionsMenuButtonState state =
@@ -1616,9 +1652,9 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  import org.chromium.chrome.browser.ui.extensions.ExtensionActionContextMenuBridge;
 +import org.chromium.base.Callback;
  import org.chromium.chrome.browser.ui.extensions.ExtensionsMenuBridge;
- import org.chromium.chrome.browser.ui.extensions.ExtensionsMenuTypes;
- import org.chromium.chrome.browser.ui.extensions.ExtensionsToolbarBridge;
-@@ -50,8 +52,8 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
+ import org.chromium.chrome.browser.ui.extensions.ExtensionsMenuTypes.ControlState;
+ import org.chromium.chrome.browser.ui.extensions.ExtensionsMenuTypes.ExtensionSitePermissionsState;
+@@ -54,8 +56,8 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
      private final Runnable mOnReady;
      private final Runnable mOnDismissMenu;
      private final ChromeAndroidTask mTask;
@@ -1628,7 +1664,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  
      /**
       * @param context The context to use.
-@@ -76,17 +78,18 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
+@@ -80,17 +82,18 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
              PropertyModel mainPageModel,
              PropertyModel sitePermissionsPropertyModel,
              Runnable onDismissMenu,
@@ -1651,7 +1687,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  
          mMainPageModel = mainPageModel;
          mSitePermissionsPageModel = sitePermissionsPropertyModel;
-@@ -115,7 +118,7 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
+@@ -119,7 +122,7 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
  
          ExtensionActionContextMenuBridge contextMenuBridge =
                  new ExtensionActionContextMenuBridge(
@@ -1660,7 +1696,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  
          ExtensionActionContextMenuUtils.showContextMenu(
                  mContext,
-@@ -178,7 +181,7 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
+@@ -182,7 +185,7 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
      /** Destroys the mediator. */
      @Override
      public void destroy() {
@@ -1669,7 +1705,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      }
  
      /**
-@@ -286,6 +289,7 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
+@@ -290,6 +293,7 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
                      break;
                  }
              }
@@ -1677,7 +1713,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
              assert oldIndex != -1
                      : "Action model with ID " + entry.id + " should exist in mActionModels.";
  
-@@ -444,6 +448,14 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
+@@ -448,6 +452,14 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
      private void openUrlFromMenu(String url) {
          mOnDismissMenu.run();
  
@@ -1692,7 +1728,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          LoadUrlParams params = new LoadUrlParams(url, PageTransition.AUTO_TOPLEVEL);
          mTabCreator.createNewTab(params, TabLaunchType.FROM_CHROME_UI, null);
      }
-@@ -591,7 +603,7 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
+@@ -597,7 +609,7 @@ class ExtensionsMenuMediator implements Destroyable, ExtensionsMenuBridge.Observ
              // open web store button present in the zero state view.
              mMainPageModel.set(ExtensionsMenuProperties.DISCOVER_EXTENSIONS_VISIBLE, false);
          } else {
@@ -1717,25 +1753,25 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
              TabModelSelector tabModelSelector,
              ModalDialogManager modalDialogManager,
 +            @Nullable Callback<String> openUrlInCustomTab,
-             @Nullable Runnable onFeatureRemoved) {
-         // Check if the extension UI is enabled first.
-         if (!ExtensionUi.isEnabled(profile)) {
-@@ -84,6 +86,7 @@ public interface ExtensionsToolbarCoordinator extends ChromeAndroidTaskFeature,
+             @Nullable Runnable onFeatureRemoved,
+             Runnable clearOmniboxFocus,
+             boolean isWebApp) {
+@@ -86,6 +88,7 @@ public interface ExtensionsToolbarCoordinator extends ChromeAndroidTaskFeature,
                  selectionDropdownMenuDelegate,
                  tabModelSelector,
                  modalDialogManager,
 +                openUrlInCustomTab,
-                 onFeatureRemoved);
-         return coordinator;
-     }
-@@ -109,6 +112,7 @@ public interface ExtensionsToolbarCoordinator extends ChromeAndroidTaskFeature,
+                 onFeatureRemoved,
+                 clearOmniboxFocus,
+                 isWebApp);
+@@ -113,6 +116,7 @@ public interface ExtensionsToolbarCoordinator extends ChromeAndroidTaskFeature,
              @Nullable SelectionDropdownMenuDelegate selectionDropdownMenuDelegate,
              TabModelSelector tabModelSelector,
              ModalDialogManager modalDialogManager,
 +            @Nullable Callback<String> openUrlInCustomTab,
-             @Nullable Runnable onFeatureRemoved);
- 
-     /**
+             @Nullable Runnable onFeatureRemoved,
+             Runnable clearOmniboxFocus,
+             boolean isWebApp);
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
@@ -1773,12 +1809,15 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  
      private final MenuButtonWidthConsumer mMenuButtonWidthConsumer = new MenuButtonWidthConsumer();
      private final RequestAccessButtonWidthConsumer mRequestAccessButtonWidthConsumer =
-@@ -124,17 +130,24 @@ public class ExtensionsToolbarCoordinatorImpl
+@@ -125,20 +131,27 @@ public class ExtensionsToolbarCoordinatorImpl
              @Nullable SelectionDropdownMenuDelegate selectionDropdownMenuDelegate,
              TabModelSelector tabModelSelector,
              ModalDialogManager modalDialogManager,
 +            @Nullable Callback<String> openUrlInCustomTab,
-             @Nullable Runnable onFeatureRemoved) {
+             @Nullable Runnable onFeatureRemoved,
+             Runnable clearOmniboxFocus,
+             boolean isWebApp) {
+         mIsWebApp = isWebApp;
 -        mBridge = new ExtensionActionsBridge(task, profile);
 +        mBridge = ExtensionActionsBridge.Instance();
          mWindowAndroid = windowAndroid;
@@ -1802,17 +1841,17 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          mExtensionsToolbarBridge.addObserver(mExtensionsToolbarBridgeObserver);
  
          mPrefService = UserPrefs.get(profile);
-@@ -173,7 +186,8 @@ public class ExtensionsToolbarCoordinatorImpl
-                         tabCreator,
-                         mExtensionsToolbarBridge,
+@@ -180,7 +193,8 @@ public class ExtensionsToolbarCoordinatorImpl
                          mMenuButtonPinningDelegate,
--                        modalDialogManager);
-+                        modalDialogManager,
+                         modalDialogManager,
+                         clearOmniboxFocus,
+-                        mIsWebApp);
++                        mIsWebApp,
 +                        openUrlInCustomTab);
  
          mExtensionAccessControlButtonCoordinator =
                  new ExtensionAccessControlButtonCoordinator(
-@@ -250,8 +264,6 @@ public class ExtensionsToolbarCoordinatorImpl
+@@ -259,8 +273,6 @@ public class ExtensionsToolbarCoordinatorImpl
          mExtensionAccessControlButtonCoordinator.destroy();
          mExtensionsMenuCoordinator.destroy();
          mExtensionActionListCoordinator.destroy();
@@ -1821,7 +1860,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          mCurrentTabSupplier = null;
  
          LifetimeAssert.setSafeToGc(mLifetimeAssert, true);
-@@ -304,6 +316,8 @@ public class ExtensionsToolbarCoordinatorImpl
+@@ -313,6 +325,8 @@ public class ExtensionsToolbarCoordinatorImpl
          mToolbarModel.set(
                  ExtensionsToolbarProperties.EXTENSIONS_MENU_BUTTON_DEFAULT_BACKGROUND,
                  backgroundResource);
@@ -1830,7 +1869,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      }
  
      @Override
-@@ -457,6 +471,8 @@ public class ExtensionsToolbarCoordinatorImpl
+@@ -464,6 +478,8 @@ public class ExtensionsToolbarCoordinatorImpl
              mExtensionsMenuCoordinator.setMenuButtonPinned(isMenuButtonPinned());
          }
  
@@ -1839,7 +1878,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
          // Trigger layout and wait for the toolbar to provide us with width allocation.
          ViewUtils.requestLayout(
                  mContainer, "ExtensionsToolbarCoordinatorImpl.updateMenuButtonPinState()");
-@@ -478,9 +494,7 @@ public class ExtensionsToolbarCoordinatorImpl
+@@ -488,9 +504,7 @@ public class ExtensionsToolbarCoordinatorImpl
      }
  
      private boolean shouldShowMenuIcon() {
@@ -1853,10 +1892,10 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
-@@ -68,6 +68,7 @@ import org.chromium.build.annotations.Nullable;
+@@ -67,6 +67,7 @@ import org.chromium.build.annotations.NullUnmarked;
+ import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
  import org.chromium.chrome.browser.flags.ChromeFeatureList;
- import org.chromium.chrome.browser.flags.cromite.sTabSwitcherListMode;
 +import org.chromium.chrome.browser.layouts.toolbar.ToolbarWidthConsumer;
  import org.chromium.chrome.browser.ntp.NewTabPageUtils;
  import org.chromium.chrome.browser.ntp_customization.NtpCustomizationUtils;
@@ -1867,9 +1906,9 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
  import org.chromium.chrome.browser.toolbar.ToolbarVariationUtils;
 +import org.chromium.chrome.browser.toolbar.extensions.ExtensionsToolbarCoordinator;
  import org.chromium.chrome.browser.toolbar.back_button.BackButtonCoordinator;
+ import org.chromium.chrome.browser.toolbar.download_button.DownloadButtonCoordinator;
  import org.chromium.chrome.browser.toolbar.forward_button.ForwardButtonCoordinator;
- import org.chromium.chrome.browser.toolbar.home_button.HomeButtonCoordinator;
-@@ -318,6 +320,8 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -319,6 +321,8 @@ public class ToolbarPhone extends ToolbarLayout
  
      private boolean mDropdownListScrolled;
  
@@ -1878,7 +1917,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      // If we're in a layout transition, between startHiding to doneShowing.
      private boolean mInLayoutTransition;
  
-@@ -521,6 +525,17 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -528,6 +532,17 @@ public class ToolbarPhone extends ToolbarLayout
          }
      }
  
@@ -1896,7 +1935,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      @Override
      public void destroy() {
          cancelAnimations();
-@@ -2990,6 +3005,10 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -2988,6 +3003,10 @@ public class ToolbarPhone extends ToolbarLayout
          mHomeButton.setBackgroundResource(toolbarIconRippleId);
          getMenuButtonCoordinator().updateButtonBackground(toolbarIconRippleId);
          mLocationBar.updateButtonBackground(omniboxIconRippleId);
@@ -1907,14 +1946,33 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
      }
  
      private static boolean isVisualStateValidForBrandColorTransition(@VisualState int state) {
+diff --git a/chrome/browser/ui/android/web_app_header/java/src/org/chromium/chrome/browser/ui/web_app_header/WebAppHeaderLayoutCoordinator.java b/chrome/browser/ui/android/web_app_header/java/src/org/chromium/chrome/browser/ui/web_app_header/WebAppHeaderLayoutCoordinator.java
+--- a/chrome/browser/ui/android/web_app_header/java/src/org/chromium/chrome/browser/ui/web_app_header/WebAppHeaderLayoutCoordinator.java
++++ b/chrome/browser/ui/android/web_app_header/java/src/org/chromium/chrome/browser/ui/web_app_header/WebAppHeaderLayoutCoordinator.java
+@@ -623,7 +623,7 @@ public class WebAppHeaderLayoutCoordinator
+                                             new ChromeAndroidTaskFeatureKey(
+                                                     ExtensionsToolbarCoordinator.class,
+                                                     profile,
+-                                                    (ActivityWindowAndroid) mActivityWindowAndroid),
++                                                    (ActivityWindowAndroid) mActivityWindowAndroid, /*destructionOrder*/ 9),
+                                             () ->
+                                                     ExtensionsToolbarCoordinator.maybeCreate(
+                                                             mActivity,
+@@ -639,6 +639,7 @@ public class WebAppHeaderLayoutCoordinator
+                                                             /* selectionDropdownMenuDelegate= */ null,
+                                                             mTabModelSelector,
+                                                             mModalDialogManager,
++                                                            /* openUrlInCustomTab= */ null,
+                                                             cleanup,
+                                                             /* clearOmniboxFocus= */ CallbackUtils
+                                                                     .emptyRunnable(),
 diff --git a/chrome/browser/ui/browser_window/internal/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskImpl.java b/chrome/browser/ui/browser_window/internal/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskImpl.java
 --- a/chrome/browser/ui/browser_window/internal/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskImpl.java
 +++ b/chrome/browser/ui/browser_window/internal/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskImpl.java
-@@ -460,6 +460,14 @@ final class ChromeAndroidTaskImpl
-             mChromeAndroidTaskImpl.mAndroidBrowserWindowObserverNotifier.updateActiveBrowserWindow(
+@@ -443,6 +443,14 @@ final class ChromeAndroidTaskImpl
                      mChromeAndroidTaskImpl.getActiveBrowserWindow());
          }
-+
+ 
 +        @Override
 +        public void didDestroyed() {
 +            var incognitoModel =
@@ -1922,10 +1980,11 @@ diff --git a/chrome/browser/ui/browser_window/internal/android/java/src/org/chro
 +                            .getModel(/* incognito= */ true);
 +            mChromeAndroidTaskImpl.removeAllFeaturesForTabModel(incognitoModel);
 +        }
-     }
- 
-     private @Nullable Integer mId;
-@@ -769,7 +777,7 @@ final class ChromeAndroidTaskImpl
++
+         @Override
+         public void didBecomeEmpty() {
+             // It is possible that the profile will start destruction shortly after this happens. In
+@@ -789,7 +797,7 @@ final class ChromeAndroidTaskImpl
                          ? null
                          : topActivityScopedObjects.mTabModelSelector;
          if (tabModelSelector != null) {
@@ -1934,7 +1993,7 @@ diff --git a/chrome/browser/ui/browser_window/internal/android/java/src/org/chro
          }
  
          return feature;
-@@ -1212,6 +1220,14 @@ final class ChromeAndroidTaskImpl
+@@ -1278,6 +1286,14 @@ final class ChromeAndroidTaskImpl
          for (var feature : mFeatures.values()) {
              feature.onTaskFocusChanged(isTopResumedActivity);
          }
@@ -1949,65 +2008,20 @@ diff --git a/chrome/browser/ui/browser_window/internal/android/java/src/org/chro
  
          mAndroidBrowserWindowObserverNotifier.updateActiveBrowserWindow(getActiveBrowserWindow());
      }
-@@ -1636,29 +1652,31 @@ final class ChromeAndroidTaskImpl
-     }
- 
-     private void removeAllFeaturesForActivityInternal(ActivityWindowAndroid activityWindowAndroid) {
-+        List<ChromeAndroidTaskFeatureKey> keysToRemove = new ArrayList<>();
-         Iterator<Entry<ChromeAndroidTaskFeatureKey, ChromeAndroidTaskFeature>> iterator =
-                 mFeatures.entrySet().iterator();
-         while (iterator.hasNext()) {
-             Entry<ChromeAndroidTaskFeatureKey, ChromeAndroidTaskFeature> entry = iterator.next();
-             ChromeAndroidTaskFeatureKey key = entry.getKey();
-             if (activityWindowAndroid == key.mActivityWindowAndroid) {
--                entry.getValue().onFeatureRemoved();
--                iterator.remove();
-+                keysToRemove.add(key);
-             }
+@@ -1695,15 +1711,25 @@ final class ChromeAndroidTaskImpl
+         if (mFeatures.isEmpty()) {
+             return;
          }
-+        removeByKey(keysToRemove);
-     }
- 
-     private void removeAllFeaturesForTabModel(TabModel tabModel) {
 +        List<ChromeAndroidTaskFeatureKey> keysToRemove = new ArrayList<>();
-         Iterator<Entry<ChromeAndroidTaskFeatureKey, ChromeAndroidTaskFeature>> iterator =
-                 mFeatures.entrySet().iterator();
-         while (iterator.hasNext()) {
-             Entry<ChromeAndroidTaskFeatureKey, ChromeAndroidTaskFeature> entry = iterator.next();
+         var entries = new ArrayList<>(mFeatures.entrySet());
+         for (int i = entries.size() - 1; i >= 0; i--) {
+             var entry = entries.get(i);
              ChromeAndroidTaskFeatureKey key = entry.getKey();
-             if (tabModel == key.mTabModel) {
--                entry.getValue().onFeatureRemoved();
--                iterator.remove();
-+                keysToRemove.add(key);
-             }
-         }
-+        removeByKey(keysToRemove);
-     }
- 
-     private void removeAllActivityScopedObjects() {
-@@ -1701,24 +1719,39 @@ final class ChromeAndroidTaskImpl
-     }
- 
-     private void removeAllFeatures() {
--        for (var feature : mFeatures.values()) {
--            feature.onFeatureRemoved();
-+        List<ChromeAndroidTaskFeatureKey> keysToRemove = new ArrayList<>();
-+        for (var key : mFeatures.keySet()) {
-+            keysToRemove.add(key);
-         }
-+        removeByKey(keysToRemove);
-         mFeatures.clear();
-     }
- 
-     private void removeAllFeaturesForProfile(Profile profile) {
-+        List<ChromeAndroidTaskFeatureKey> keysToRemove = new ArrayList<>();
-         var iterator = mFeatures.entrySet().iterator();
-         while (iterator.hasNext()) {
-             var entry = iterator.next();
-             ChromeAndroidTaskFeatureKey key = entry.getKey();
-             if (profile.equals(key.mProfile)) {
--                entry.getValue().onFeatureRemoved();
--                iterator.remove();
+             if (filter.test(key)) {
+-                ChromeAndroidTaskFeature feature = mFeatures.remove(key);
+-                if (feature != null) {
+-                    feature.onFeatureRemoved();
+-                }
 +                keysToRemove.add(key);
 +            }
 +        }
@@ -2024,12 +2038,7 @@ diff --git a/chrome/browser/ui/browser_window/internal/android/java/src/org/chro
              }
          }
      }
- 
-+
-     private void assertAlive() {
-         assert mState == State.IDLE || mState == State.PENDING_UPDATE : "This Task is not alive.";
-     }
-@@ -1869,7 +1902,7 @@ final class ChromeAndroidTaskImpl
+@@ -1961,7 +1987,7 @@ final class ChromeAndroidTaskImpl
  
      private void onTabModelSelected(TabModel tabModel) {
          for (var feature : mFeatures.values()) {
@@ -2041,7 +2050,7 @@ diff --git a/chrome/browser/ui/browser_window/internal/android/java/src/org/chro
 diff --git a/chrome/browser/ui/browser_window/public/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskFeature.java b/chrome/browser/ui/browser_window/public/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskFeature.java
 --- a/chrome/browser/ui/browser_window/public/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskFeature.java
 +++ b/chrome/browser/ui/browser_window/public/android/java/src/org/chromium/chrome/browser/ui/browser_window/ChromeAndroidTaskFeature.java
-@@ -121,5 +121,5 @@ public interface ChromeAndroidTaskFeature {
+@@ -138,5 +138,5 @@ public interface ChromeAndroidTaskFeature {
       *
       * @param tabModel The selected {@link TabModel}.
       */
@@ -2101,7 +2110,7 @@ diff --git a/chrome/browser/ui/browser_window/public/android/java/src/org/chromi
 diff --git a/chrome/browser/ui/extensions/extensions_menu_view_model.cc b/chrome/browser/ui/extensions/extensions_menu_view_model.cc
 --- a/chrome/browser/ui/extensions/extensions_menu_view_model.cc
 +++ b/chrome/browser/ui/extensions/extensions_menu_view_model.cc
-@@ -971,6 +971,7 @@ ExtensionsMenuViewModel::GetMenuEntryState(
+@@ -930,6 +930,7 @@ ExtensionsMenuViewModel::GetMenuEntryState(
    content::WebContents* web_contents = GetActiveWebContents();
  
    MenuEntryState entry_state;
@@ -2109,7 +2118,7 @@ diff --git a/chrome/browser/ui/extensions/extensions_menu_view_model.cc b/chrome
    entry_state.extension_id = extension_id;
    entry_state.action_button =
        GetActionButtonState(extension_id, action_icon_size);
-@@ -1472,5 +1473,9 @@ content::WebContents* ExtensionsMenuViewModel::GetActiveWebContents() {
+@@ -1461,5 +1462,9 @@ content::WebContents* ExtensionsMenuViewModel::GetActiveWebContents() {
      return nullptr;
    }
    auto* tab = tab_list->GetActiveTab();
@@ -2123,7 +2132,7 @@ diff --git a/chrome/browser/ui/extensions/extensions_menu_view_model.cc b/chrome
 diff --git a/chrome/browser/ui/extensions/extensions_menu_view_model.h b/chrome/browser/ui/extensions/extensions_menu_view_model.h
 --- a/chrome/browser/ui/extensions/extensions_menu_view_model.h
 +++ b/chrome/browser/ui/extensions/extensions_menu_view_model.h
-@@ -205,7 +205,7 @@ class ExtensionsMenuViewModel : public extensions::PermissionsManager::Observer,
+@@ -210,7 +210,7 @@ class ExtensionsMenuViewModel : public extensions::PermissionsManager::Observer,
      std::u16string label;
      // Whether to show a tooltip explaining why the setting is in its current
      // state (e.g. if controlled by enterprise policy).
@@ -2132,7 +2141,7 @@ diff --git a/chrome/browser/ui/extensions/extensions_menu_view_model.h b/chrome/
      // The state of the site settings toggle.
      ControlState toggle;
    };
-@@ -230,7 +230,7 @@ class ExtensionsMenuViewModel : public extensions::PermissionsManager::Observer,
+@@ -235,7 +235,7 @@ class ExtensionsMenuViewModel : public extensions::PermissionsManager::Observer,
      // The state for the site permissions button.
      ControlState site_permissions_button;
      // Whether the extension is installed from an enterprise policy.
@@ -2141,7 +2150,7 @@ diff --git a/chrome/browser/ui/extensions/extensions_menu_view_model.h b/chrome/
      // The origin that was active when this state was computed.
      url::Origin origin;
    };
-@@ -331,6 +331,8 @@ class ExtensionsMenuViewModel : public extensions::PermissionsManager::Observer,
+@@ -336,6 +336,8 @@ class ExtensionsMenuViewModel : public extensions::PermissionsManager::Observer,
      return action_models_;
    }
  
@@ -2150,27 +2159,27 @@ diff --git a/chrome/browser/ui/extensions/extensions_menu_view_model.h b/chrome/
    // Returns the id's of the extensions that have valid host access requests for
    // the current site.
    const std::vector<extensions::ExtensionId>& host_access_requests() {
-diff --git a/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/SidePanelContainerCoordinatorImpl.java b/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/SidePanelContainerCoordinatorImpl.java
---- a/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/SidePanelContainerCoordinatorImpl.java
-+++ b/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/SidePanelContainerCoordinatorImpl.java
-@@ -141,7 +141,7 @@ final class SidePanelContainerCoordinatorImpl
-         // BrowserWindowInterfaces, one for each tab model's profile.
-         chromeAndroidTask.addFeature(
-                 new ChromeAndroidTaskFeatureKey(
--                        WindowScopedSidePanelRegistryBridge.class, profile, windowAndroid),
-+                        WindowScopedSidePanelRegistryBridge.class, profile, windowAndroid, /*destructionOrder*/ 10),
-                 WindowScopedSidePanelRegistryBridge::new);
-         mSidePanelCoordinatorAndroidBridge =
+diff --git a/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/SidePanelNativeBridgeSelector.java b/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/SidePanelNativeBridgeSelector.java
+--- a/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/SidePanelNativeBridgeSelector.java
++++ b/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/SidePanelNativeBridgeSelector.java
+@@ -386,7 +386,7 @@ final class SidePanelNativeBridgeSelector {
+                         WindowScopedSidePanelRegistryBridge.class,
+                         profile,
+                         mWindowAndroid,
+-                        mTabModelSelector.getModel(isIncognito));
++                        mTabModelSelector.getModel(isIncognito), /*destructionOrder*/ 10);
+         var windowScopedRegistryBridge =
+                 (WindowScopedSidePanelRegistryBridge)
+                         assertNonNull(
+@@ -399,7 +399,7 @@ final class SidePanelNativeBridgeSelector {
+                         SidePanelCoordinatorAndroidBridge.class,
+                         profile,
+                         mWindowAndroid,
+-                        mTabModelSelector.getModel(isIncognito));
++                        mTabModelSelector.getModel(isIncognito), /*destructionOrder*/ 10);
+         var coordinatorBridge =
                  (SidePanelCoordinatorAndroidBridge)
-@@ -149,7 +149,7 @@ final class SidePanelContainerCoordinatorImpl
-                                 new ChromeAndroidTaskFeatureKey(
-                                         SidePanelCoordinatorAndroidBridge.class,
-                                         profile,
--                                        windowAndroid),
-+                                        windowAndroid, /*destructionOrder*/ 10),
-                                 () -> new SidePanelCoordinatorAndroidBridge(this));
-         assert mSidePanelCoordinatorAndroidBridge != null;
-         mSidePanelCoordinatorAndroidBridge.init();
+                         assertNonNull(
 diff --git a/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/dev/SidePanelDevFeatureFactory.java b/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/dev/SidePanelDevFeatureFactory.java
 --- a/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/dev/SidePanelDevFeatureFactory.java
 +++ b/chrome/browser/ui/side_panel/internal/android/java/src/org/chromium/chrome/browser/ui/side_panel/dev/SidePanelDevFeatureFactory.java
@@ -2197,7 +2206,7 @@ diff --git a/components/tabs/impl/tab_collection.cc b/components/tabs/impl/tab_c
  namespace tabs {
  
  DEFINE_HANDLE_FACTORY(TabCollection);
-@@ -195,6 +199,21 @@ TabCollection::TabCollection(Type type,
+@@ -198,6 +202,21 @@ TabCollection::TabCollection(Type type,
  
  TabCollection::~TabCollection() {
    DispatchPendingNotifications();
@@ -2249,7 +2258,7 @@ diff --git a/ui/android/java/src/org/chromium/ui/listmenu/ListMenuHost.java b/ui
          void onPopupMenuShown();
  
          default void onPopupMenuDismissed() {}
-@@ -195,6 +196,9 @@ public class ListMenuHost
+@@ -197,6 +198,9 @@ public class ListMenuHost
          FlyoutController<AnchoredPopupWindow> controller =
                  getHierarchicalMenuControllerInternal().getFlyoutController();
          assert controller != null;
@@ -2262,7 +2271,7 @@ diff --git a/ui/android/java/src/org/chromium/ui/listmenu/ListMenuHost.java b/ui
 diff --git a/ui/android/java/src/org/chromium/ui/widget/AnchoredPopupWindow.java b/ui/android/java/src/org/chromium/ui/widget/AnchoredPopupWindow.java
 --- a/ui/android/java/src/org/chromium/ui/widget/AnchoredPopupWindow.java
 +++ b/ui/android/java/src/org/chromium/ui/widget/AnchoredPopupWindow.java
-@@ -1118,8 +1118,15 @@ public class AnchoredPopupWindow implements OnTouchListener, RectProvider.Observ
+@@ -1135,8 +1135,15 @@ public class AnchoredPopupWindow implements OnTouchListener, RectProvider.Observ
          updatePopupLayout();
      }
  

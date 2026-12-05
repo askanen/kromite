@@ -15,8 +15,8 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../api/settings_private/prefs_util.cc        |  4 ++
  .../history/history_service_factory.cc        |  2 +
  chrome/browser/profiles/profile_impl.cc       |  1 +
- .../settings/privacy_page/privacy_page.html   |  9 +++
- .../settings/privacy_page/privacy_page.ts     | 20 ++++++
+ .../privacy_page/privacy_page.html.ts         |  9 +++
+ .../settings/privacy_page/privacy_page.ts     | 13 ++++
  .../strings/android_chrome_strings.grd        | 12 ++++
  .../settings_localized_strings_provider.cc    |  5 ++
  .../preference_spinner_single_line.xml        | 26 ++++++--
@@ -33,16 +33,15 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../history/core/browser/history_service.h    |  8 +++
  components/history/core/common/pref_names.cc  |  4 ++
  components/history/core/common/pref_names.h   |  1 +
- .../history_embeddings/core/sql_database.cc   |  2 +-
  .../omnibox/browser/shortcuts_backend.cc      |  4 +-
  .../utility/safari_data_importer.cc           |  2 +-
- 26 files changed, 266 insertions(+), 17 deletions(-)
+ 25 files changed, 258 insertions(+), 16 deletions(-)
  create mode 100644 components/cromite_components_strings_grd/History-number-of-days-privacy-setting.grdp
 
 diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
 --- a/chrome/android/java/res/xml/privacy_preferences.xml
 +++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -119,6 +119,12 @@ found in the LICENSE file.
+@@ -123,6 +123,12 @@ found in the LICENSE file.
          android:key="javascript_optimizer"
          android:title="@string/website_settings_privacy_and_security_javascript_optimizer_row_label"
          android:fragment="org.chromium.components.browser_ui.site_settings.SingleCategorySettings" />
@@ -58,7 +57,7 @@ diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/androi
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-@@ -66,6 +66,7 @@ import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
+@@ -67,6 +67,7 @@ import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
  import org.chromium.components.browser_ui.settings.SettingsFragment;
  import org.chromium.components.browser_ui.settings.SettingsNavigation;
  import org.chromium.components.browser_ui.settings.SettingsUtils;
@@ -66,9 +65,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
  import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
  import org.chromium.components.browser_ui.site_settings.ContentSettingsResources;
  import org.chromium.components.browser_ui.site_settings.SingleCategorySettings;
-@@ -100,6 +101,9 @@ import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
- import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
- import org.chromium.components.browser_ui.settings.ManagedPreferenceDelegate;
+@@ -101,6 +102,9 @@ import android.text.TextUtils;
+ import org.chromium.base.IntentUtils;
+ import org.chromium.base.PackageManagerUtils;
  
 +import java.util.ArrayList;
 +import java.util.List;
@@ -76,7 +75,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
  /** Fragment to keep track of the all the privacy related preferences. */
  @NullMarked
  public class PrivacySettings extends ChromeBaseSettingsFragment
-@@ -170,6 +174,8 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+@@ -172,6 +176,8 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
      private ChromeSwitchPreference allowCustomTabIntentsPref;
      private ChromeSwitchPreference openExternalLinksPref;
  
@@ -85,7 +84,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
      @Override
      public void onCreatePreferencesCromite(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
          mPageTitle.set(getString(R.string.prefs_privacy_security));
-@@ -291,6 +297,40 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+@@ -293,6 +299,40 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
          Preference syncAndServicesLink = findPreference(PREF_SYNC_AND_SERVICES_LINK);
          syncAndServicesLink.setSummary(buildFooterString());
  
@@ -126,7 +125,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
          Preference thirdPartyCookies = findPreference(PREF_THIRD_PARTY_COOKIES);
          if (thirdPartyCookies != null) {
              thirdPartyCookies
-@@ -653,6 +693,29 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+@@ -674,6 +714,29 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
          builder.append(text, new ChromeBulletSpan(context), 0);
      }
  
@@ -159,15 +158,15 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -48,6 +48,7 @@
+@@ -47,6 +47,7 @@
+ #include "components/contextual_search/pref_names.h"
  #include "components/contextual_tasks/public/prefs.h"
- #include "components/dom_distiller/core/pref_names.h"
  #include "components/drive/drive_pref_names.h"
 +#include "components/history/core/common/pref_names.h"
  #include "components/embedder_support/pref_names.h"
  #include "components/language/core/browser/pref_names.h"
  #include "components/live_caption/pref_names.h"
-@@ -309,6 +310,9 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -316,6 +317,9 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    (*s_allowlist)[::prefs::kSplitViewDragAndDropEnabled] =
        settings_api::PrefType::kBoolean;
  
@@ -180,10 +179,10 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/history/history_service_factory.cc b/chrome/browser/history/history_service_factory.cc
 --- a/chrome/browser/history/history_service_factory.cc
 +++ b/chrome/browser/history/history_service_factory.cc
-@@ -29,6 +29,8 @@ std::unique_ptr<KeyedService> BuildHistoryService(
-           context->GetPath(), chrome::GetChannel()))) {
-     return nullptr;
-   }
+@@ -27,6 +27,8 @@ std::unique_ptr<KeyedService> BuildHistoryService(
+       /*device_info_tracker=*/nullptr, /*local_device_info_provider=*/nullptr);
+   history_service->Init(history::HistoryDatabaseParamsForPath(
+       context->GetPath(), chrome::GetChannel()));
 +  Profile* profile = Profile::FromBrowserContext(context);
 +  history_service->InitFromPreferences(profile->GetPrefs());
    return history_service;
@@ -192,7 +191,7 @@ diff --git a/chrome/browser/history/history_service_factory.cc b/chrome/browser/
 diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/profile_impl.cc
 --- a/chrome/browser/profiles/profile_impl.cc
 +++ b/chrome/browser/profiles/profile_impl.cc
-@@ -397,6 +397,7 @@ std::unique_ptr<Profile> Profile::CreateProfile(const base::FilePath& path,
+@@ -403,6 +403,7 @@ std::unique_ptr<Profile> Profile::CreateProfile(const base::FilePath& path,
  void ProfileImpl::RegisterProfilePrefs(
      user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterBooleanPref(prefs::kSavingBrowserHistoryDisabled, false);
@@ -200,53 +199,50 @@ diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/p
    registry->RegisterBooleanPref(prefs::kAllowDeletingBrowserHistory, true);
    registry->RegisterBooleanPref(policy::policy_prefs::kForceGoogleSafeSearch,
                                  false);
-diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/chrome/browser/resources/settings/privacy_page/privacy_page.html
---- a/chrome/browser/resources/settings/privacy_page/privacy_page.html
-+++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-@@ -43,6 +43,15 @@
-         sub-label="$i18n{siteSettingsSublabel}"
-         on-click="onSiteSettingsLinkRowClick_"
-         role-description="$i18n{subpageArrowRoleDescription}"></cr-link-row>
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+@@ -50,6 +50,15 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+       @click="${this.onSiteSettingsLinkRowClick_}"
+       role-description="$i18n{subpageArrowRoleDescription}">
+   </cr-link-row>
 +    <div class="cr-row">
 +      <div class="flex cr-padded-text" aria-hidden="true">
 +        $i18n{expireHistory}
 +      </div>
 +      <settings-dropdown-menu id="expireDaysThreshold" label="$i18n{expireHistory}"
-+          pref="{{prefs.history.expire_days_threshold}}"
-+          menu-options="[[historyExpireDaysThresholdOptions_]]">
++          pref-key="history.expire_days_threshold"
++          .menuOptions="${this.historyExpireDaysThresholdOptions_}">
 +      </settings-dropdown-menu>
 +    </div>
-     <cr-toast id="deleteBrowsingDataToast" duration="5000">
-       <div>[[dbdDeletionConfirmationToastLabel_]]</div>
-     </cr-toast>
+   <cr-toast id="deleteBrowsingDataToast" duration="5000">
+     <div>${this.dbdDeletionConfirmationToastLabel_}</div>
+   </cr-toast>
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -8,6 +8,7 @@
+@@ -7,6 +7,7 @@
+  * 'settings-privacy-page' is the settings page containing privacy and
   * security settings.
   */
- import '/shared/settings/prefs/prefs.js';
 +import '../controls/settings_dropdown_menu.js';
  import 'chrome://resources/cr_elements/icons.html.js';
  import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
- import 'chrome://resources/cr_elements/cr_shared_style.css.js';
-@@ -25,6 +26,7 @@ import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js';
- import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
- import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
- import {afterNextRender, PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-+import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+ import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
+@@ -71,6 +72,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
- import type {MetricsBrowserProxy} from '../metrics_browser_proxy.js';
- import {MetricsBrowserProxyImpl, PrivacyGuideInteractions} from '../metrics_browser_proxy.js';
-@@ -61,6 +63,23 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
- 
-   static get properties() {
+   static override get properties() {
      return {
-+      historyExpireDaysThresholdOptions_: {
-+        readOnly: true,
-+        type: Array,
-+        value() {
-+          return [
++      historyExpireDaysThresholdOptions_: {type: Array},
++
+       showClearBrowsingDataDialog_: {type: Boolean},
+       showPrivacyGuideDialog_: {type: Boolean},
+ 
+@@ -84,6 +87,16 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+     };
+   }
+ 
++  protected accessor historyExpireDaysThresholdOptions_: object[] = [
 +            {value: 0, name: loadTimeData.getString('noHistory')},
 +            {value: 1, name: "1 " + loadTimeData.getString('dayHistory')},
 +            {value: 7, name: "7 " + loadTimeData.getString('daysHistory')},
@@ -256,24 +252,13 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
 +            {value: 90, name: "90 " + loadTimeData.getString('daysHistory')},
 +            {value: 0xFFFF, name: loadTimeData.getString('foreverHistory')},
 +          ];
-+        },
-+      },
-+
-       showClearBrowsingDataDialog_: Boolean,
-       showPrivacyGuideDialog_: Boolean,
- 
-@@ -78,6 +97,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
-     };
-   }
- 
-+  declare private historyExpireDaysThresholdOptions_: object[];
-   declare private showClearBrowsingDataDialog_: boolean;
-   declare private showPrivacyGuideDialog_: boolean;
-   declare private dbdDeletionConfirmationToastLabel_: string;
+   protected accessor showClearBrowsingDataDialog_: boolean = false;
+   protected accessor showPrivacyGuideDialog_: boolean = false;
+   protected accessor dbdDeletionConfirmationToastLabel_: string = '';
 diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -1260,6 +1260,18 @@ Your Google account may have other forms of browsing history like searches and a
+@@ -1376,6 +1376,18 @@ Your Google account may have other forms of browsing history like searches and a
        <message name="IDS_CLEAR_HISTORY_TITLE" desc="Title for Clear History in Clear Browsing Data dialog">
          Browsing history
        </message>
@@ -295,7 +280,7 @@ diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chro
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2614,6 +2614,11 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2756,6 +2756,11 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
         IDS_SETTINGS_SAFEBROWSING_ENHANCED_THINGS_TO_CONSIDER_BULLET_THREE},
        {"safeBrowsingStandard", IDS_SETTINGS_SAFEBROWSING_STANDARD},
        {"safeBrowsingStandardDesc", IDS_SETTINGS_SAFEBROWSING_STANDARD_DESC},
@@ -434,7 +419,7 @@ new file mode 100644
 diff --git a/components/history/core/browser/browsing_history_service.cc b/components/history/core/browser/browsing_history_service.cc
 --- a/components/history/core/browser/browsing_history_service.cc
 +++ b/components/history/core/browser/browsing_history_service.cc
-@@ -803,7 +803,7 @@ void BrowsingHistoryService::QueryComplete(
+@@ -906,7 +906,7 @@ void BrowsingHistoryService::QueryComplete(
      // Exhausted the local results; continue querying to get remote results.
      // Start querying at the point where local history ends.
      base::Time expiry_treshold =
@@ -443,19 +428,19 @@ diff --git a/components/history/core/browser/browsing_history_service.cc b/compo
      if (state->remote_end_time_for_continuation.is_null()) {
        state->remote_end_time_for_continuation = base::Time::Max();
      }
-@@ -888,7 +888,7 @@ void BrowsingHistoryService::RecordResultsMetrics(
+@@ -1057,7 +1057,7 @@ void BrowsingHistoryService::RecordResultsMetrics(
    // Count the number of local, remote, and combined entries, each split by
    // entries before vs after the local expiry threshold (90 days).
    const base::Time local_expiry_threshold =
--      clock_->Now() - base::Days(HistoryBackend::kExpireDaysThreshold);
-+      clock_->Now() - base::Days(90); // dont care
+-      now - base::Days(HistoryBackend::kExpireDaysThreshold);
++      now - base::Days(90); // dont care
    base::flat_map<HistoryEntry::EntryType, size_t> pre_expiry_counts;
    base::flat_map<HistoryEntry::EntryType, size_t> post_expiry_counts;
    for (const HistoryEntry& entry : results) {
 diff --git a/components/history/core/browser/expire_history_backend.cc b/components/history/core/browser/expire_history_backend.cc
 --- a/components/history/core/browser/expire_history_backend.cc
 +++ b/components/history/core/browser/expire_history_backend.cc
-@@ -391,7 +391,7 @@ const ExpiringVisitsReader*
+@@ -403,7 +403,7 @@ ExpireHistoryBackend::GetAutoSubframeVisitsReader() {
  
  void ExpireHistoryBackend::StartExpiringOldStuff(
      base::TimeDelta expiration_threshold) {
@@ -464,7 +449,7 @@ diff --git a/components/history/core/browser/expire_history_backend.cc b/compone
  
    // Remove all readers, just in case this was method was called before.
    readers_.clear();
-@@ -407,6 +407,11 @@ void ExpireHistoryBackend::StartExpiringOldStuff(
+@@ -419,6 +419,11 @@ void ExpireHistoryBackend::StartExpiringOldStuff(
    ScheduleExpire();
  }
  
@@ -474,9 +459,9 @@ diff --git a/components/history/core/browser/expire_history_backend.cc b/compone
 +}
 +
  void ExpireHistoryBackend::DeleteFaviconsIfPossible(DeleteEffects* effects) {
-   if (!favicon_db_)
+   if (!favicon_db_) {
      return;
-@@ -655,6 +660,12 @@ void ExpireHistoryBackend::DoExpireIteration() {
+@@ -675,6 +680,12 @@ void ExpireHistoryBackend::DoExpireIteration() {
      return;
    }
  
@@ -487,12 +472,12 @@ diff --git a/components/history/core/browser/expire_history_backend.cc b/compone
 +    return;
 +
    const ExpiringVisitsReader* reader = work_queue_.front();
-   bool more_to_expire = ExpireSomeOldHistory(
-       GetCurrentExpirationTime(), reader, kNumExpirePerIteration);
+   bool more_to_expire = ExpireSomeOldHistory(GetCurrentExpirationTime(), reader,
+                                              kNumExpirePerIteration);
 diff --git a/components/history/core/browser/expire_history_backend.h b/components/history/core/browser/expire_history_backend.h
 --- a/components/history/core/browser/expire_history_backend.h
 +++ b/components/history/core/browser/expire_history_backend.h
-@@ -82,6 +82,8 @@ class ExpireHistoryBackend {
+@@ -84,6 +84,8 @@ class ExpireHistoryBackend {
    // will continue until the object is deleted.
    void StartExpiringOldStuff(base::TimeDelta expiration_threshold);
  
@@ -504,7 +489,7 @@ diff --git a/components/history/core/browser/expire_history_backend.h b/componen
 diff --git a/components/history/core/browser/history_backend.cc b/components/history/core/browser/history_backend.cc
 --- a/components/history/core/browser/history_backend.cc
 +++ b/components/history/core/browser/history_backend.cc
-@@ -168,6 +168,10 @@ const int kCommitIntervalSeconds = 10;
+@@ -174,6 +174,10 @@ const int kCommitIntervalSeconds = 10;
  // deleting some.
  const int kMaxRedirectCount = 32;
  
@@ -515,7 +500,7 @@ diff --git a/components/history/core/browser/history_backend.cc b/components/his
  // The maximum number of days for which domain visit metrics are computed
  // each time HistoryBackend::GetDomainDiversity() is called.
  constexpr int kDomainDiversityMaxBacktrackedDays = 7;
-@@ -1356,6 +1360,19 @@ void HistoryBackend::InitImpl(
+@@ -1374,6 +1378,19 @@ void HistoryBackend::InitImpl(
    expirer_.StartExpiringOldStuff(base::Days(kExpireDaysThreshold));
  }
  
@@ -538,7 +523,7 @@ diff --git a/components/history/core/browser/history_backend.cc b/components/his
 diff --git a/components/history/core/browser/history_backend.h b/components/history/core/browser/history_backend.h
 --- a/components/history/core/browser/history_backend.h
 +++ b/components/history/core/browser/history_backend.h
-@@ -203,10 +203,6 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
+@@ -206,10 +206,6 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
    // Check if the transition should increment the typed_count of a visit.
    static bool IsTypedIncrement(ui::PageTransition transition);
  
@@ -546,10 +531,10 @@ diff --git a/components/history/core/browser/history_backend.h b/components/hist
 -  // and is deleted.
 -  static constexpr int kExpireDaysThreshold = 90;
 -
-   // Init must be called to complete object creation. This object can be
-   // constructed on any thread, but all other functions including Init() must
-   // be called on the history thread.
-@@ -234,6 +230,8 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
+   // The maximum redirect chain depth to traverse before stopping. Prevents
+   // quadratic sql query floods on unbounded client-redirect chains.
+   static constexpr size_t kMaxRedirectChainLength = 30;
+@@ -250,6 +246,8 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
    void Init(bool force_fail,
              const HistoryDatabaseParams& history_database_params);
  
@@ -561,7 +546,7 @@ diff --git a/components/history/core/browser/history_backend.h b/components/hist
 diff --git a/components/history/core/browser/history_service.cc b/components/history/core/browser/history_service.cc
 --- a/components/history/core/browser/history_service.cc
 +++ b/components/history/core/browser/history_service.cc
-@@ -38,6 +38,9 @@
+@@ -41,6 +41,9 @@
  #include "base/time/time.h"
  #include "base/trace_event/trace_event.h"
  #include "build/build_config.h"
@@ -571,7 +556,7 @@ diff --git a/components/history/core/browser/history_service.cc b/components/his
  #include "components/history/core/browser/download_row.h"
  #include "components/history/core/browser/features.h"
  #include "components/history/core/browser/history_backend.h"
-@@ -513,6 +516,33 @@ base::CancelableTaskTracker::TaskId HistoryService::ScheduleDBTask(
+@@ -565,6 +568,33 @@ base::CancelableTaskTracker::TaskId HistoryService::ScheduleDBTask(
    return task_id;
  }
  
@@ -605,7 +590,7 @@ diff --git a/components/history/core/browser/history_service.cc b/components/his
  void HistoryService::ScheduleDBTaskForUI(
      base::OnceCallback<void(HistoryBackend*, URLDatabase*)> callback) {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-@@ -1442,6 +1472,9 @@ void HistoryService::Cleanup() {
+@@ -1538,6 +1568,9 @@ void HistoryService::Cleanup() {
      return;
    }
  
@@ -618,16 +603,16 @@ diff --git a/components/history/core/browser/history_service.cc b/components/his
 diff --git a/components/history/core/browser/history_service.h b/components/history/core/browser/history_service.h
 --- a/components/history/core/browser/history_service.h
 +++ b/components/history/core/browser/history_service.h
-@@ -37,6 +37,8 @@
+@@ -38,6 +38,8 @@
  #include "components/favicon_base/favicon_callback.h"
  #include "components/favicon_base/favicon_types.h"
  #include "components/favicon_base/favicon_usage_data.h"
 +#include "components/prefs/pref_service.h"
 +#include "components/prefs/pref_change_registrar.h"
  #include "components/history/core/browser/history_types.h"
+ #include "components/history/core/browser/journeys/journey.h"
  #include "components/history/core/browser/keyword_id.h"
- #include "components/history/core/browser/url_row.h"
-@@ -119,6 +121,8 @@ class HistoryService : public KeyedService,
+@@ -121,6 +123,8 @@ class HistoryService : public KeyedService,
    // Returns the directory containing the History databases.
    const base::FilePath& history_dir() const { return history_dir_; }
  
@@ -636,7 +621,7 @@ diff --git a/components/history/core/browser/history_service.h b/components/hist
    // Triggers the backend to load if it hasn't already, and then returns whether
    // it's finished loading.
    // Note: Virtual needed for mocking.
-@@ -1181,6 +1185,10 @@ class HistoryService : public KeyedService,
+@@ -1257,6 +1261,10 @@ class HistoryService : public KeyedService,
    raw_ptr<syncer::LocalDeviceInfoProvider> local_device_info_provider_ =
        nullptr;
  
@@ -672,22 +657,10 @@ diff --git a/components/history/core/common/pref_names.h b/components/history/co
  extern const char kAllowDeletingBrowserHistory[];
  
  }  // namespace prefs
-diff --git a/components/history_embeddings/core/sql_database.cc b/components/history_embeddings/core/sql_database.cc
---- a/components/history_embeddings/core/sql_database.cc
-+++ b/components/history_embeddings/core/sql_database.cc
-@@ -184,7 +184,7 @@ sql::InitStatus SqlDatabase::InitInternal(const base::FilePath& storage_dir,
-   // Chrome is running, but it's possible to miss events or start Chrome after
-   // some down time, so this prevents long term accidental retention edge cases.
-   DeleteExpiredData(/*expiration_time=*/base::Time::Now() -
--                    base::Days(history::HistoryBackend::kExpireDaysThreshold));
-+                    base::Days(/*kExpireDaysThreshold*/ 90));
- 
-   // It's possible to get here without `embedder_metadata_` if forcing for
-   // data deletion. In that case, don't check or change meta table.
 diff --git a/components/omnibox/browser/shortcuts_backend.cc b/components/omnibox/browser/shortcuts_backend.cc
 --- a/components/omnibox/browser/shortcuts_backend.cc
 +++ b/components/omnibox/browser/shortcuts_backend.cc
-@@ -556,7 +556,7 @@ void ShortcutsBackend::ComputeDatabaseMetrics() {
+@@ -560,7 +560,7 @@ void ShortcutsBackend::ComputeDatabaseMetrics() {
    const base::Time now(base::Time::Now());
    for (const auto& shortcut_pair : shortcuts_map_) {
      if (now - shortcut_pair.second.last_access_time >
@@ -696,7 +669,7 @@ diff --git a/components/omnibox/browser/shortcuts_backend.cc b/components/omnibo
        num_old_shortcuts++;
      }
    }
-@@ -726,7 +726,7 @@ ShortcutsDatabase::ShortcutIDs ShortcutsBackend::GetShortcutsWithExpiredTime()
+@@ -730,7 +730,7 @@ ShortcutsDatabase::ShortcutIDs ShortcutsBackend::GetShortcutsWithExpiredTime()
    const base::Time now(base::Time::Now());
    for (const auto& guid_pair : guid_map_) {
      if (now - guid_pair.second->second.last_access_time >

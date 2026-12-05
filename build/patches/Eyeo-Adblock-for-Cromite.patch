@@ -20,6 +20,7 @@ suit Cromite logic.
  .../settings/AdblockFilterListsAdapter.java   |    6 +
  .../settings/AdblockFilterListsFragment.java  |    8 +-
  .../settings/AdblockSettingsFragment.java     |   98 +-
+ chrome/browser/android/tab_features.cc        |    4 +-
  .../browser/chrome_content_browser_client.cc  |    6 +-
  .../browser/chrome_content_browser_client.h   |    6 +-
  .../adblock_private/adblock_private_api.cc    |   76 +-
@@ -29,15 +30,15 @@ suit Cromite logic.
  ...hrome_browser_main_extra_parts_profiles.cc |    2 -
  chrome/browser/resources/settings/BUILD.gn    |    2 +
  .../settings/adblock_page/adblock_page.html   |  218 +
- .../settings/adblock_page/adblock_page.ts     |  319 +
+ .../settings/adblock_page/adblock_page.ts     |  323 +
  .../resources/settings/page_visibility.ts     |    1 +
  chrome/browser/resources/settings/route.ts    |    4 +
  chrome/browser/resources/settings/router.ts   |    1 +
  chrome/browser/resources/settings/settings.ts |    1 +
- .../settings/settings_main/settings_main.html |    7 +
+ .../settings_main/settings_main.html.ts       |    6 +
  .../settings/settings_main/settings_main.ts   |    1 +
- .../settings/settings_menu/settings_menu.html |    5 +
- chrome/browser/ui/tab_helpers.cc              |    4 +-
+ .../settings_menu/settings_menu.html.ts       |    5 +
+ chrome/browser/ui/tabs/tab_features.cc        |    8 +-
  .../extensions/api/_permission_features.json  |   14 -
  .../common/extensions/api/adblock_private.idl |    8 +
  .../adblock/android/adblock_controller_jni.cc |   85 +-
@@ -132,7 +133,7 @@ suit Cromite logic.
  .../renderer/core/exported/web_document.cc    |   13 +-
  .../blink/renderer/core/html/html_element.cc  |    8 +-
  .../definitions/adblock_private.d.ts          |   14 +
- 127 files changed, 9452 insertions(+), 713 deletions(-)
+ 128 files changed, 9461 insertions(+), 715 deletions(-)
  rename chrome/browser/adblock/android/java/res/xml/{adblock_preferences.xml => eyeo_adblock_preferences.xml} (59%)
  create mode 100644 chrome/browser/resources/settings/adblock_page/adblock_page.html
  create mode 100644 chrome/browser/resources/settings/adblock_page/adblock_page.ts
@@ -162,19 +163,19 @@ diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/j
  <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
      xmlns:app="http://schemas.android.com/apk/res-auto"
      android:orderingFromXml="false">
-@@ -88,11 +79,6 @@ Use of this source code is governed by the GPLv3 that can be found in the compon
-     <org.chromium.components.browser_ui.settings.ChromeBasePreference
-         android:key="autofill_options"
-         android:order="17" />
+@@ -64,11 +55,6 @@ Use of this source code is governed by the GPLv3 that can be found in the compon
+         android:key="autofill_and_passwords"
+         android:order="11"
+         android:title="@string/autofill_and_passwords_settings_title"/>
 -    <Preference
 -        android:fragment="org.chromium.chrome.browser.adblock.settings.AdblockSettingsFragment"
 -        android:key="adblock"
 -        android:order="17"
 -        android:title="@string/adblock_settings_title" />
  
-     <PreferenceCategory
+     <org.chromium.components.browser_ui.settings.ChromeBasePreferenceCategory
          android:key="advanced_section"
-@@ -114,6 +100,11 @@ Use of this source code is governed by the GPLv3 that can be found in the compon
+@@ -90,6 +76,11 @@ Use of this source code is governed by the GPLv3 that can be found in the compon
          android:key="adblock"
          android:order="13"
          android:title="@string/prefs_adblock"/>
@@ -885,10 +886,24 @@ diff --git a/chrome/browser/adblock/android/java/src/org/chromium/chrome/browser
          }
          return true;
      }
+diff --git a/chrome/browser/android/tab_features.cc b/chrome/browser/android/tab_features.cc
+--- a/chrome/browser/android/tab_features.cc
++++ b/chrome/browser/android/tab_features.cc
+@@ -273,7 +273,9 @@ TabFeatures::TabFeatures(content::WebContents* web_contents, Profile* profile) {
+   auto* original_profile = profile->GetOriginalProfile();
+   adblock::EnsureBackgroundServicesStarted(original_profile);
+   adblock::RegisterAdblockWebContentObserver<
+-      adblock::AdblockWebContentObserver>(web_contents, original_profile);
++      adblock::AdblockWebContentObserver>(
++      web_contents, original_profile,
++      HostContentSettingsMapFactory::GetForProfile(profile));
+ 
+   autofill::AutofillClientProvider& autofill_client_provider =
+       autofill::AutofillClientProviderFactory::GetForProfile(profile);
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -6766,7 +6766,9 @@ ChromeContentBrowserClient::
+@@ -7155,7 +7155,9 @@ ChromeContentBrowserClient::
  }
  
  bool ChromeContentBrowserClient::WillInterceptWebSocket(
@@ -899,7 +914,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    if (!frame) {
      return false;
-@@ -6804,9 +6806,11 @@ ChromeContentBrowserClient::GetWebSocketOptions(
+@@ -7190,9 +7192,11 @@ ChromeContentBrowserClient::GetWebSocketOptions(
  }
  
  void ChromeContentBrowserClient::CreateWebSocket(
@@ -914,7 +929,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
 diff --git a/chrome/browser/chrome_content_browser_client.h b/chrome/browser/chrome_content_browser_client.h
 --- a/chrome/browser/chrome_content_browser_client.h
 +++ b/chrome/browser/chrome_content_browser_client.h
-@@ -710,13 +710,17 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
+@@ -752,13 +752,17 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
        int64_t navigation_id,
        scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
        override;
@@ -1176,14 +1191,14 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 @@ -37,6 +37,7 @@
- #include "chrome/common/chrome_features.h"
+ #include "chrome/browser/ui/toolbar/toolbar_pref_names.h"
  #include "chrome/common/extensions/api/settings_private.h"
  #include "chrome/common/pref_names.h"
 +#include "components/adblock/core/common/adblock_prefs.h"
  #include "components/autofill/core/common/autofill_prefs.h"
  #include "components/bookmarks/common/bookmark_pref_names.h"
  #include "components/browsing_data/core/pref_names.h"
-@@ -220,6 +221,19 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -224,6 +225,19 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    }
    s_allowlist = new PrefsUtil::TypedPrefMap();
  
@@ -1206,7 +1221,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -298,7 +298,6 @@
+@@ -303,7 +303,6 @@
  #include "chrome/common/buildflags.h"
  #include "chrome/common/chrome_features.h"
  #include "components/adblock/content/browser/factories/adblock_request_throttle_factory.h"
@@ -1214,7 +1229,7 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
  #include "components/adblock/content/browser/factories/content_security_policy_injector_factory.h"
  #include "components/adblock/content/browser/factories/element_hider_factory.h"
  #include "components/adblock/content/browser/factories/resource_classification_runner_factory.h"
-@@ -1086,7 +1085,6 @@ void ChromeBrowserMainExtraPartsProfiles::
+@@ -1057,7 +1056,6 @@ void ChromeBrowserMainExtraPartsProfiles::
    FederatedIdentityApiPermissionContextFactory::GetInstance();
    FederatedIdentityAutoReauthnPermissionContextFactory::GetInstance();
    FederatedIdentityPermissionContextFactory::GetInstance();
@@ -1225,15 +1240,15 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -64,6 +64,7 @@ build_webui("build") {
-     "ai_page/inline_cue_menu_page.ts",
-     "ai_page/offer_writing_help_page.ts",
-     "ai_page/skills_page.ts",
+@@ -51,6 +51,7 @@ build_webui("build") {
+ 
+   # -----------------web_component_files start ---------------------------------
+   web_component_files = [
 +    "adblock_page/adblock_page.ts",
-     "autofill_page/account_card.ts",
-     "autofill_page/autofill_ai_add_or_edit_dialog.ts",
-     "autofill_page/autofill_ai_entries_list.ts",
-@@ -544,6 +545,7 @@ build_webui("build") {
+     "privacy_page/privacy_page_index.ts",
+     "site_settings/ads_page.ts",
+     "site_settings/all_sites.ts",
+@@ -802,6 +803,7 @@ build_webui("build") {
    ts_definitions = [
      "//tools/typescript/definitions/autofill_private.d.ts",
      "//tools/typescript/definitions/chrome_event.d.ts",
@@ -1278,14 +1293,14 @@ new file mode 100644
 +</style>
 +
 +<settings-section page-title="Adblock" section="adblock">
-+    <settings-toggle-button class="hr" pref="{{prefs.adblock.enabled}}"
++    <settings-toggle-button class="hr" pref-key="adblock.enabled"
 +                            on-change="onAdblockEnabled_"
 +                            label="Enable Adblock Plus" data-qa="adblock-toogle"
 +                            sub-label-icon="[[additionalMessageIcon]]"
 +                            sub-label="[[additionalMessage]]">
 +    </settings-toggle-button>
 +
-+    <div hidden$="[[!prefs.adblock.enabled.value]]">
++    <div hidden$="[[!adblockEnabledPref_.value]]">
 +
 +        <div class="cr-row first">
 +            <div class="flex cr-padded-text">
@@ -1468,7 +1483,7 @@ diff --git a/chrome/browser/resources/settings/adblock_page/adblock_page.ts b/ch
 new file mode 100644
 --- /dev/null
 +++ b/chrome/browser/resources/settings/adblock_page/adblock_page.ts
-@@ -0,0 +1,319 @@
+@@ -0,0 +1,323 @@
 +/*
 +    This file is part of Bromite.
 +
@@ -1504,7 +1519,7 @@ new file mode 100644
 +import {BaseMixin} from '../base_mixin.js';
 +import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
 +import {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js';
-+import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
++import {PrefServiceObserverMixin} from '/shared/settings/prefs2/pref_service_observer_mixin.js';
 +import {CrCheckboxElement} from 'chrome://resources/cr_elements/cr_checkbox/cr_checkbox.js';
 +import {getTemplate} from './adblock_page.html.js';
 +import {getToastManager} from 'chrome://resources/cr_elements/cr_toast/cr_toast_manager.js';
@@ -1512,7 +1527,7 @@ new file mode 100644
 +import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
 +
 +const SettingsAdblockPageElementBase =
-+   I18nMixin(PrefsMixin(BaseMixin((PolymerElement))));
++   I18nMixin(PrefServiceObserverMixin(BaseMixin((PolymerElement))));
 +
 +interface Subscription {
 +   url: string;
@@ -1537,6 +1552,7 @@ new file mode 100644
 +
 +   static get properties() {
 +      return {
++         adblockEnabledPref_: Object,
 +         customSubscriptionInput: String,
 +         customFilterInput: String,
 +         allowedDomainInput: String,
@@ -1553,6 +1569,7 @@ new file mode 100644
 +   }
 +
 +   // input fields updated by html
++   declare private adblockEnabledPref_: chrome.settingsPrivate.PrefObject<boolean>;
 +   declare private customSubscriptionInput: string;
 +   declare private customFilterInput: string;
 +   declare private allowedDomainInput: string;
@@ -1670,6 +1687,8 @@ new file mode 100644
 +
 +   public override ready() {
 +      super.ready();
++
++      this.mirrorPref('adblock.enabled', 'adblockEnabledPref_');
 +
 +      this.syncSubscriptions();
 +      this.syncCustomFilters();
@@ -1802,7 +1821,7 @@ diff --git a/chrome/browser/resources/settings/page_visibility.ts b/chrome/brows
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -259,6 +259,10 @@ function createRoutes(): SettingsRoutes {
+@@ -299,6 +299,10 @@ function createRoutes(): SettingsRoutes {
          '/onStartup', 'onStartup', loadTimeData.getString('onStartup'));
    }
  
@@ -1827,35 +1846,34 @@ diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resour
 diff --git a/chrome/browser/resources/settings/settings.ts b/chrome/browser/resources/settings/settings.ts
 --- a/chrome/browser/resources/settings/settings.ts
 +++ b/chrome/browser/resources/settings/settings.ts
-@@ -77,6 +77,7 @@ export {PasswordCheckReferrer, PasswordManagerImpl, PasswordManagerPage} from '.
- export type {PasswordManagerProxy} from './autofill_page/password_manager_proxy.js';
- export {SettingsAutofillPageElement} from './autofill_page/autofill_page.js';
- export {SettingsAutofillPageIndexElement} from './autofill_page/autofill_page_index.js';
+@@ -77,6 +77,7 @@ export {SettingsAutofillPageV2Element} from './autofill_page/autofill_page_v2.js
+ export {CollapsibleAutofillSettingsCardElement} from './autofill_page/collapsible_autofill_settings_card.js';
+ export {PasswordManagerImpl, PasswordManagerPage} from './autofill_page/passwords/password_manager_proxy.js';
+ export type {PasswordManagerProxy} from './autofill_page/passwords/password_manager_proxy.js';
 +export {SettingsAdblockPageElement} from './adblock_page/adblock_page.js';
  export {BaseMixin} from './base_mixin.js';
  // <if expr="not is_chromeos">
  export {DefaultBrowserBrowserProxyImpl} from './default_browser_page/default_browser_browser_proxy.js';
-diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html b/chrome/browser/resources/settings/settings_main/settings_main.html
---- a/chrome/browser/resources/settings/settings_main/settings_main.html
-+++ b/chrome/browser/resources/settings/settings_main/settings_main.html
-@@ -183,6 +183,13 @@
+diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html.ts b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
+--- a/chrome/browser/resources/settings/settings_main/settings_main.html.ts
++++ b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
+@@ -163,6 +163,12 @@ ${this.showResetProfileBanner_ ? html`
      </div>
-   </template>
+   ` : ''}
  
 +  <div slot="view" id="adblock">
-+    <template is="dom-if" if="[[renderPlugin_(
-+        routes_.ADBLOCK, lastRoute_, inSearchMode_)]]">
-+      <settings-adblock-page prefs="{{prefs}}"></settings-adblock-page>
-+    </template>
++    ${this.renderPlugin_(this.routes_.ADBLOCK) ? html`
++      <settings-adblock-page></settings-adblock-page>
++    ` : ''}
 +  </div>
 +
  <if expr="not is_chromeos">
-   <template is="dom-if" if="[[showPage_(pageVisibility_.system)]]">
-     <div slot="view" id="system">
+   ${!this.settingsRefresh2026Enabled_ &&
+           this.showPage_(this.pageVisibility_?.system) ?
 diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/chrome/browser/resources/settings/settings_main/settings_main.ts
 --- a/chrome/browser/resources/settings/settings_main/settings_main.ts
 +++ b/chrome/browser/resources/settings/settings_main/settings_main.ts
-@@ -20,6 +20,7 @@ import '../performance_page/performance_page_index.js';
+@@ -19,6 +19,7 @@ import '../performance_page/performance_page_index.js';
  import '../privacy_page/privacy_page_index.js';
  import '../reset_page/reset_profile_banner.js';
  import '../search_page/search_page_index.js';
@@ -1863,39 +1881,50 @@ diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/
  // <if expr="not is_chromeos">
  import '../default_browser_page/default_browser_page.js';
  
-diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html b/chrome/browser/resources/settings/settings_menu/settings_menu.html
---- a/chrome/browser/resources/settings/settings_menu/settings_menu.html
-+++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html
-@@ -148,6 +148,11 @@
-           $i18n{a11yPageTitle}
-           <cr-ripple></cr-ripple>
-         </a>
-+        <a role="menuitem" id="adblock" href="/adblock" class="cr-nav-menu-item" hidden="[[!pageVisibility.adblock]]">
-+          <cr-icon icon="settings:block"></cr-icon>
-+          Adblock
-+          <cr-ripple></cr-ripple>
-+        </a>
- <if expr="not is_chromeos">
-         <a role="menuitem" id="system" href="/system" class="cr-nav-menu-item"
-             hidden="[[!pageVisibility_.system]]">
-diff --git a/chrome/browser/ui/tab_helpers.cc b/chrome/browser/ui/tab_helpers.cc
---- a/chrome/browser/ui/tab_helpers.cc
-+++ b/chrome/browser/ui/tab_helpers.cc
-@@ -370,7 +370,9 @@ void TabHelpers::AttachTabHelpers(WebContents* web_contents,
+diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+--- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
++++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+@@ -115,6 +115,11 @@ export function getHtml(this: SettingsMenuElement) {
+       <span class="menu-label">$i18n{a11yPageTitle}</span>
+       <cr-ripple></cr-ripple>
+     </a>
++    <a role="menuitem" id="adblock" href="/adblock" class="cr-nav-menu-item" ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.adblock)}">
++      <cr-icon icon="settings:block"></cr-icon>
++      Adblock
++      <cr-ripple></cr-ripple>
++    </a>
+     ${this.settingsRefresh2026Enabled_ ? html`
+       <a role="menuitem" id="search" href="/search" class="cr-nav-menu-item">
+         <cr-icon icon="settings:search"></cr-icon>
+diff --git a/chrome/browser/ui/tabs/tab_features.cc b/chrome/browser/ui/tabs/tab_features.cc
+--- a/chrome/browser/ui/tabs/tab_features.cc
++++ b/chrome/browser/ui/tabs/tab_features.cc
+@@ -450,7 +450,9 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
    auto* original_profile = profile->GetOriginalProfile();
    adblock::EnsureBackgroundServicesStarted(original_profile);
    adblock::RegisterAdblockWebContentObserver<
--      adblock::AdblockWebContentObserver>(web_contents, original_profile);
+-      adblock::AdblockWebContentObserver>(tab.GetContents(), original_profile);
 +      adblock::AdblockWebContentObserver>(
-+      web_contents, original_profile,
++      tab.GetContents(), original_profile,
 +      HostContentSettingsMapFactory::GetForProfile(profile));
  
-   // AutofillClientProvider initializes ContentAutofillClient for web_contents,
-   // which is gated by enable_browser_autofill.
+   autofill::AutofillClientProvider& autofill_client_provider =
+       autofill::AutofillClientProviderFactory::GetForProfile(profile);
+@@ -1541,7 +1543,9 @@ void TabFeatures::WillDiscardContents(tabs::TabInterface* tab,
+   auto* original_profile = profile->GetOriginalProfile();
+   adblock::EnsureBackgroundServicesStarted(original_profile);
+   adblock::RegisterAdblockWebContentObserver<
+-      adblock::AdblockWebContentObserver>(new_contents, original_profile);
++      adblock::AdblockWebContentObserver>(
++      new_contents, original_profile,
++      HostContentSettingsMapFactory::GetForProfile(profile));
+ 
+   autofill::AutofillClientProvider& autofill_client_provider =
+       autofill::AutofillClientProviderFactory::GetForProfile(profile);
 diff --git a/chrome/common/extensions/api/_permission_features.json b/chrome/common/extensions/api/_permission_features.json
 --- a/chrome/common/extensions/api/_permission_features.json
 +++ b/chrome/common/extensions/api/_permission_features.json
-@@ -64,13 +64,6 @@
+@@ -61,13 +61,6 @@
        "5107DE9024C329EEA9C9A72D94C16723790C6422"   // Apps Developer Tool Dev.
      ]
    },
@@ -1909,7 +1938,7 @@ diff --git a/chrome/common/extensions/api/_permission_features.json b/chrome/com
    "autofillPrivate": {
      "channel": "trunk",
      "extension_types": ["extension", "platform_app"],
-@@ -578,13 +571,6 @@
+@@ -517,13 +510,6 @@
        ]
      }
    ],
@@ -13024,8 +13053,8 @@ diff --git a/components/adblock/features.gni b/components/adblock/features.gni
 diff --git a/components/blocked_content/popup_blocker.cc b/components/blocked_content/popup_blocker.cc
 --- a/components/blocked_content/popup_blocker.cc
 +++ b/components/blocked_content/popup_blocker.cc
-@@ -20,6 +20,11 @@
- #include "third_party/blink/public/mojom/frame/frame.mojom-shared.h"
+@@ -21,6 +21,11 @@
+ #include "ui/base/mojom/window_open_disposition.mojom.h"
  
  namespace blocked_content {
 +
@@ -13036,7 +13065,7 @@ diff --git a/components/blocked_content/popup_blocker.cc b/components/blocked_co
  namespace {
  
  content::Page& GetSourcePageForPopup(
-@@ -91,7 +96,9 @@ PopupBlockType ShouldBlockPopup(content::WebContents* web_contents,
+@@ -92,7 +97,9 @@ PopupBlockType ShouldBlockPopup(content::WebContents* web_contents,
            GetSourcePageForPopup(open_url_params, web_contents))) {
      return PopupBlockType::kAbusive;
    }
@@ -13057,7 +13086,7 @@ diff --git a/components/blocked_content/popup_blocker.h b/components/blocked_con
 +#include "base/feature_list.h"
  #include "components/content_settings/core/browser/host_content_settings_map.h"
  #include "third_party/blink/public/mojom/window_features/window_features.mojom-forward.h"
- #include "ui/base/window_open_disposition.h"
+ #include "ui/base/mojom/window_open_disposition.mojom.h"
 @@ -18,6 +19,8 @@ struct OpenURLParams;
  }  // namespace content
  
@@ -13118,9 +13147,9 @@ diff --git a/components/security_interstitials/core/browser/resources/interstiti
 diff --git a/content/browser/websockets/websocket_connector_impl.cc b/content/browser/websockets/websocket_connector_impl.cc
 --- a/content/browser/websockets/websocket_connector_impl.cc
 +++ b/content/browser/websockets/websocket_connector_impl.cc
-@@ -131,10 +131,12 @@ void WebSocketConnectorImpl::Connect(
+@@ -143,10 +143,12 @@ void WebSocketConnectorImpl::Connect(
        options.options, std::move(throttling_profile_id),
-       network_restrictions_id_, target_address_space);
+       network_restrictions_id_, target_address_space, target_network);
  
 -  if (GetContentClient()->browser()->WillInterceptWebSocket(frame)) {
 +  if (GetContentClient()->browser()->WillInterceptWebSocket(frame, process,
@@ -13137,7 +13166,7 @@ diff --git a/content/browser/websockets/websocket_connector_impl.cc b/content/br
 diff --git a/content/public/browser/content_browser_client.cc b/content/public/browser/content_browser_client.cc
 --- a/content/public/browser/content_browser_client.cc
 +++ b/content/public/browser/content_browser_client.cc
-@@ -1089,7 +1089,7 @@ void ContentBrowserClient::WillCreateURLLoaderFactory(
+@@ -1152,7 +1152,7 @@ void ContentBrowserClient::WillCreateURLLoaderFactory(
    DCHECK(browser_context);
  }
  
@@ -13146,7 +13175,7 @@ diff --git a/content/public/browser/content_browser_client.cc b/content/public/b
    return false;
  }
  
-@@ -1106,9 +1106,11 @@ ContentBrowserClient::GetWebSocketOptions(RenderFrameHost* frame) {
+@@ -1169,9 +1169,11 @@ ContentBrowserClient::GetWebSocketOptions(RenderFrameHost* frame) {
  }
  
  void ContentBrowserClient::CreateWebSocket(
@@ -13161,7 +13190,7 @@ diff --git a/content/public/browser/content_browser_client.cc b/content/public/b
 diff --git a/content/public/browser/content_browser_client.h b/content/public/browser/content_browser_client.h
 --- a/content/public/browser/content_browser_client.h
 +++ b/content/public/browser/content_browser_client.h
-@@ -1969,7 +1969,9 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -2066,7 +2066,9 @@ class CONTENT_EXPORT ContentBrowserClient {
        bool is_for_network_service);
  
    // Returns true when the embedder wants to intercept a websocket connection.
@@ -13172,7 +13201,7 @@ diff --git a/content/public/browser/content_browser_client.h b/content/public/br
  
    struct CONTENT_EXPORT WebSocketOptions {
      WebSocketOptions();
-@@ -2004,9 +2006,11 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -2101,9 +2103,11 @@ class CONTENT_EXPORT ContentBrowserClient {
    // Always called on the UI thread and only when the Network Service is
    // enabled.
    virtual void CreateWebSocket(
@@ -13218,8 +13247,8 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/css/style_engine.cc b/third_party/blink/renderer/core/css/style_engine.cc
 --- a/third_party/blink/renderer/core/css/style_engine.cc
 +++ b/third_party/blink/renderer/core/css/style_engine.cc
-@@ -656,6 +656,14 @@ void StyleEngine::PrepareUpdateActiveStyleSheetsInShadow(
-   collection->PrepareUpdateActiveStyleSheets(medium);
+@@ -657,6 +657,14 @@ void StyleEngine::PrepareUpdateActiveStyleSheetsInShadow(
+   collection->PrepareUpdateActiveStyleSheets();
  }
  
 +bool StyleEngine::ActiveUserStyleSheetsContainsKey(const StyleSheetKey& injection_key) {
@@ -13236,7 +13265,7 @@ diff --git a/third_party/blink/renderer/core/css/style_engine.cc b/third_party/b
 diff --git a/third_party/blink/renderer/core/css/style_engine.h b/third_party/blink/renderer/core/css/style_engine.h
 --- a/third_party/blink/renderer/core/css/style_engine.h
 +++ b/third_party/blink/renderer/core/css/style_engine.h
-@@ -292,6 +292,7 @@ class CORE_EXPORT StyleEngine final : public GarbageCollected<StyleEngine>,
+@@ -298,6 +298,7 @@ class CORE_EXPORT StyleEngine final : public GarbageCollected<StyleEngine>,
        const ComputedStyle* embedder_style) const;
    void ViewportStyleSettingChanged();
  
@@ -13247,7 +13276,7 @@ diff --git a/third_party/blink/renderer/core/css/style_engine.h b/third_party/bl
 diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_party/blink/renderer/core/dom/events/event_target.cc
 --- a/third_party/blink/renderer/core/dom/events/event_target.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_target.cc
-@@ -858,10 +858,7 @@ bool EventTarget::dispatchEventForBindings(Event* event,
+@@ -875,10 +875,7 @@ bool EventTarget::dispatchEventForBindings(Event* event,
    if (!GetExecutionContext())
      return false;
  
@@ -13262,7 +13291,7 @@ diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_
 diff --git a/third_party/blink/renderer/core/exported/web_document.cc b/third_party/blink/renderer/core/exported/web_document.cc
 --- a/third_party/blink/renderer/core/exported/web_document.cc
 +++ b/third_party/blink/renderer/core/exported/web_document.cc
-@@ -329,6 +329,16 @@ WebStyleSheetKey WebDocument::InsertAbpElemhideStylesheet(
+@@ -323,6 +323,16 @@ WebStyleSheetKey WebDocument::InsertAbpElemhideStylesheet(
    Document* document = Unwrap<Document>();
    DCHECK(document);
  
@@ -13279,7 +13308,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_document.cc b/third_pa
    auto* parsed_sheet = MakeGarbageCollected<StyleSheetContents>(
        MakeGarbageCollected<CSSParserContext>(*document));
    parsed_sheet->ParseString(source_code);
-@@ -350,9 +360,6 @@ WebStyleSheetKey WebDocument::InsertAbpElemhideStylesheet(
+@@ -344,9 +354,6 @@ WebStyleSheetKey WebDocument::InsertAbpElemhideStylesheet(
          {SchedulingPolicy::DisableBackForwardCache()});
    }
  
@@ -13292,7 +13321,7 @@ diff --git a/third_party/blink/renderer/core/exported/web_document.cc b/third_pa
 diff --git a/third_party/blink/renderer/core/html/html_element.cc b/third_party/blink/renderer/core/html/html_element.cc
 --- a/third_party/blink/renderer/core/html/html_element.cc
 +++ b/third_party/blink/renderer/core/html/html_element.cc
-@@ -3625,13 +3625,7 @@ void HTMLElement::setSpellcheck(bool enable) {
+@@ -3802,13 +3802,7 @@ void HTMLElement::setSpellcheck(bool enable) {
  }
  
  void HTMLElement::click() {

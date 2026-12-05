@@ -1,5 +1,5 @@
 From: uazo <uazo@users.noreply.github.com>
-Date: Sun, 7 May 2023 14:03:55 +0000
+Date: Sat, 5 Dec 2026 20:47:12 +0000
 Subject: WIN Disable updater
 
 ---
@@ -22,8 +22,8 @@ diff --git a/chrome/browser/active_use_util.h b/chrome/browser/active_use_util.h
 diff --git a/chrome/browser/updater/BUILD.gn b/chrome/browser/updater/BUILD.gn
 --- a/chrome/browser/updater/BUILD.gn
 +++ b/chrome/browser/updater/BUILD.gn
-@@ -40,20 +40,6 @@ source_set("updater") {
-       "//chrome/updater:browser_sources",
+@@ -41,20 +41,6 @@ source_set("updater") {
+       "//components/version_info",
      ]
  
 -    if (is_win) {

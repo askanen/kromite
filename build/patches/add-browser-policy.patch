@@ -1,5 +1,5 @@
 From: uazo <uazo@users.noreply.github.com>
-Date: Tue, 22 Nov 2022 16:49:58 +0000
+Date: Sat, 5 Dec 2026 20:47:31 +0000
 Subject: Add browser policy
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
@@ -19,7 +19,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../ui/webui/policy/policy_ui_handler.cc      | 104 ++++++++++++-
  .../ui/webui/policy/policy_ui_handler.h       |   2 +
  .../strings/android/browser_ui_strings.grd    |   2 +-
- .../commerce/core/commerce_feature_list.cc    |  61 +-------
+ .../commerce/core/commerce_feature_list.cc    |  56 +------
  .../core/browser/browser_policy_connector.cc  |   3 +
  .../common/command_line_policy_provider.cc    |   3 +
  .../core/common/policy_loader_command_line.cc | 138 ++++++++++++++++--
@@ -37,12 +37,12 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../gaia_cookie_manager_service.cc            |   4 +
  google_apis/gaia/gaia_auth_fetcher.cc         |   1 +
  net/socket/ssl_client_socket_impl.cc          |   1 +
- 33 files changed, 319 insertions(+), 164 deletions(-)
+ 33 files changed, 319 insertions(+), 159 deletions(-)
 
 diff --git a/base/win/win_util.cc b/base/win/win_util.cc
 --- a/base/win/win_util.cc
 +++ b/base/win/win_util.cc
-@@ -167,82 +167,17 @@ bool EnablePerMonitorV2() {
+@@ -168,82 +168,17 @@ bool EnablePerMonitorV2() {
  }
  
  bool* GetDomainEnrollmentStateStorage() {
@@ -131,8 +131,8 @@ diff --git a/base/win/win_util.cc b/base/win/win_util.cc
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
-@@ -81,9 +81,7 @@ by a child template that "extends" this file.
-     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:ignore="SystemPermissionTypo" />
+@@ -82,9 +82,7 @@ by a child template that "extends" this file.
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE" tools:ignore="SystemPermissionTypo" />
      <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
  
 -    <uses-permission android:name="android.permission.GET_ACCOUNTS"/>
@@ -141,7 +141,7 @@ diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/Andro
      <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
      <uses-permission android:name="android.permission.NFC"/>
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-@@ -101,7 +99,6 @@ by a child template that "extends" this file.
+@@ -104,7 +102,6 @@ by a child template that "extends" this file.
        resizeTo, moveBy}|).
      -->
      <uses-permission android:name="android.permission.REPOSITION_SELF_WINDOWS"/>
@@ -149,7 +149,7 @@ diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/Andro
      <uses-permission-sdk-23 android:name="android.permission.USE_BIOMETRIC"/>
      <uses-permission-sdk-23 android:name="android.permission.USE_FINGERPRINT"/>
      <uses-permission android:name="android.permission.VIBRATE"/>
-@@ -154,7 +151,6 @@ by a child template that "extends" this file.
+@@ -166,7 +163,6 @@ by a child template that "extends" this file.
      <uses-permission android:name="com.chrome.permission.DEVICE_EXTRAS" />
      <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT"/>
  
@@ -160,7 +160,7 @@ diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/Andro
 diff --git a/chrome/browser/android/preferences/privacy_preferences_manager_impl.cc b/chrome/browser/android/preferences/privacy_preferences_manager_impl.cc
 --- a/chrome/browser/android/preferences/privacy_preferences_manager_impl.cc
 +++ b/chrome/browser/android/preferences/privacy_preferences_manager_impl.cc
-@@ -48,6 +48,11 @@ static void JNI_PrivacyPreferencesManagerImpl_SetMetricsReportingEnabled(
+@@ -51,6 +51,11 @@ static void JNI_PrivacyPreferencesManagerImpl_SetMetricsReportingEnabled(
  static bool
  JNI_PrivacyPreferencesManagerImpl_IsMetricsReportingDisabledByPolicy() {
    const PrefService* local_state = g_browser_process->local_state();
@@ -175,16 +175,16 @@ diff --git a/chrome/browser/android/preferences/privacy_preferences_manager_impl
 diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/browser/metrics/chrome_feature_list_creator.cc
 --- a/chrome/browser/metrics/chrome_feature_list_creator.cc
 +++ b/chrome/browser/metrics/chrome_feature_list_creator.cc
-@@ -40,6 +40,8 @@
+@@ -42,6 +42,8 @@
  #include "services/network/public/cpp/network_switches.h"
  #include "services/network/public/cpp/shared_url_loader_factory.h"
  #include "ui/base/resource/resource_bundle.h"
 +#include "components/policy/core/common/policy_pref_names.h"
 +#include "components/policy/core/common/policy_switches.h"
  
- #if BUILDFLAG(IS_WIN)
- #include "chrome/installer/util/google_update_settings.h"
-@@ -146,6 +148,19 @@ void ChromeFeatureListCreator::CreatePrefService() {
+ #if BUILDFLAG(IS_ANDROID)
+ #include "components/variations/android/variations_seed_bridge.h"
+@@ -164,6 +166,19 @@ void ChromeFeatureListCreator::CreatePrefService() {
        read_error != JsonPrefStore::PREF_READ_ERROR_NO_FILE);
  
    if (read_error == JsonPrefStore::PREF_READ_ERROR_NONE) {
@@ -207,7 +207,7 @@ diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/brow
 diff --git a/chrome/browser/navigation_predictor/search_engine_preconnector.cc b/chrome/browser/navigation_predictor/search_engine_preconnector.cc
 --- a/chrome/browser/navigation_predictor/search_engine_preconnector.cc
 +++ b/chrome/browser/navigation_predictor/search_engine_preconnector.cc
-@@ -86,6 +86,9 @@ namespace features {
+@@ -149,6 +149,9 @@ namespace features {
  BASE_FEATURE(kPreconnectFromKeyedService, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kPreconnectToSearch, base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -220,7 +220,7 @@ diff --git a/chrome/browser/navigation_predictor/search_engine_preconnector.cc b
 diff --git a/chrome/browser/policy/chrome_browser_policy_connector.cc b/chrome/browser/policy/chrome_browser_policy_connector.cc
 --- a/chrome/browser/policy/chrome_browser_policy_connector.cc
 +++ b/chrome/browser/policy/chrome_browser_policy_connector.cc
-@@ -134,9 +134,6 @@ bool ChromeBrowserPolicyConnector::HasMachineLevelPolicies() {
+@@ -147,9 +147,6 @@ bool ChromeBrowserPolicyConnector::HasMachineLevelPolicies() {
      return true;
    }
  #endif  // !BUILDFLAG(IS_CHROMEOS)
@@ -233,7 +233,7 @@ diff --git a/chrome/browser/policy/chrome_browser_policy_connector.cc b/chrome/b
 diff --git a/chrome/browser/policy/configuration_policy_handler_list_factory.cc b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
 --- a/chrome/browser/policy/configuration_policy_handler_list_factory.cc
 +++ b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
-@@ -2600,9 +2600,9 @@ bool AreFuturePoliciesEnabledByDefault() {
+@@ -2614,9 +2614,9 @@ bool AreFuturePoliciesEnabledByDefault() {
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(switches::kTestType)) {
      return true;
    }
@@ -245,11 +245,11 @@ diff --git a/chrome/browser/policy/configuration_policy_handler_list_factory.cc 
 +  return true;
  }
  
- }  // namespace
+ bool AreCloudOnlyPoliciesAllowed() {
 diff --git a/chrome/browser/signin/account_consistency_mode_manager.cc b/chrome/browser/signin/account_consistency_mode_manager.cc
 --- a/chrome/browser/signin/account_consistency_mode_manager.cc
 +++ b/chrome/browser/signin/account_consistency_mode_manager.cc
-@@ -93,7 +93,8 @@ signin::AccountConsistencyMethod ComputeAccountConsistencyMethod(
+@@ -94,7 +94,8 @@ signin::AccountConsistencyMethod ComputeAccountConsistencyMethod(
  #endif
  
  #if BUILDFLAG(ENABLE_MIRROR)
@@ -259,7 +259,7 @@ diff --git a/chrome/browser/signin/account_consistency_mode_manager.cc b/chrome/
  #elif BUILDFLAG(ENABLE_DICE_SUPPORT)
    if (!profile->GetPrefs()->GetBoolean(prefs::kSigninAllowed)) {
      VLOG(1) << "Desktop Identity Consistency disabled as sign-in to Chrome "
-@@ -101,7 +102,7 @@ signin::AccountConsistencyMethod ComputeAccountConsistencyMethod(
+@@ -102,7 +103,7 @@ signin::AccountConsistencyMethod ComputeAccountConsistencyMethod(
      return AccountConsistencyMethod::kDisabled;
    }
  
@@ -268,7 +268,7 @@ diff --git a/chrome/browser/signin/account_consistency_mode_manager.cc b/chrome/
  #else
    NOTREACHED();
  #endif
-@@ -195,7 +196,7 @@ void AccountConsistencyModeManager::SetIgnoreMissingOAuthClientForTesting() {
+@@ -197,7 +198,7 @@ void AccountConsistencyModeManager::SetIgnoreMissingOAuthClientForTesting() {
  // static
  bool AccountConsistencyModeManager::ShouldBuildServiceForProfile(
      Profile* profile) {
@@ -331,7 +331,7 @@ diff --git a/chrome/browser/signin/bound_session_credentials/throttled_gaia_auth
 diff --git a/chrome/browser/signin/chrome_signin_client.cc b/chrome/browser/signin/chrome_signin_client.cc
 --- a/chrome/browser/signin/chrome_signin_client.cc
 +++ b/chrome/browser/signin/chrome_signin_client.cc
-@@ -312,7 +312,9 @@ void ChromeSigninClient::DoFinalInit() {
+@@ -325,7 +325,9 @@ void ChromeSigninClient::DoFinalInit() {
  bool ChromeSigninClient::ProfileAllowsSigninCookies(Profile* profile) {
    scoped_refptr<content_settings::CookieSettings> cookie_settings =
        CookieSettingsFactory::GetForProfile(profile);
@@ -342,7 +342,7 @@ diff --git a/chrome/browser/signin/chrome_signin_client.cc b/chrome/browser/sign
  }
  
  PrefService* ChromeSigninClient::GetPrefs() {
-@@ -430,6 +432,9 @@ bool ChromeSigninClient::AreNetworkCallsDelayed() {
+@@ -442,6 +444,9 @@ bool ChromeSigninClient::AreNetworkCallsDelayed() {
  }
  
  void ChromeSigninClient::DelayNetworkCall(base::OnceClosure callback) {
@@ -375,7 +375,7 @@ diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.cc b/chrome/browse
  #include "base/strings/utf_string_conversions.h"
  #include "base/task/task_traits.h"
  #include "base/task/thread_pool.h"
-@@ -72,6 +73,7 @@
+@@ -73,6 +74,7 @@
  #include "components/policy/core/common/policy_details.h"
  #include "components/policy/core/common/policy_logger.h"
  #include "components/policy/core/common/policy_pref_names.h"
@@ -383,7 +383,7 @@ diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.cc b/chrome/browse
  #include "components/policy/core/common/policy_scheduler.h"
  #include "components/policy/core/common/policy_types.h"
  #include "components/policy/core/common/policy_utils.h"
-@@ -274,6 +276,10 @@ void PolicyUIHandler::RegisterMessages() {
+@@ -273,6 +275,10 @@ void PolicyUIHandler::RegisterMessages() {
        "getPoliciesJson",
        base::BindRepeating(&PolicyUIHandler::HandleGetPoliciesJson,
                            base::Unretained(this)));
@@ -394,13 +394,14 @@ diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.cc b/chrome/browse
  #if !BUILDFLAG(IS_CHROMEOS)
    web_ui()->RegisterMessageCallback(
        "uploadReport", base::BindRepeating(&PolicyUIHandler::HandleUploadReport,
-@@ -524,8 +530,102 @@ void PolicyUIHandler::SendPolicies() {
-       "policies-updated",
-       base::Value(
-           policy_value_and_status_aggregator_->GetAggregatedPolicyNames()),
--      base::Value(
--          policy_value_and_status_aggregator_->GetAggregatedPolicyValues()));
-+      base::Value(GetPolicyValues()));
+@@ -567,9 +573,103 @@ void PolicyUIHandler::SendPolicies() {
+         "policies-updated",
+         base::Value(
+             policy_value_and_status_aggregator_->GetAggregatedPolicyNames()),
+-        base::Value(
+-            policy_value_and_status_aggregator_->GetAggregatedPolicyValues()));
++        base::Value(GetPolicyValues()));
++  }
 +}
 +
 +base::DictValue PolicyUIHandler::GetPolicyValues() {
@@ -444,7 +445,7 @@ diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.cc b/chrome/browse
 +        list->Set(name, std::move(value));
 +      }
 +    }
-+  }
+   }
 +  return policy;
 +}
 +
@@ -502,15 +503,15 @@ diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.cc b/chrome/browse
 diff --git a/chrome/browser/ui/webui/policy/policy_ui_handler.h b/chrome/browser/ui/webui/policy/policy_ui_handler.h
 --- a/chrome/browser/ui/webui/policy/policy_ui_handler.h
 +++ b/chrome/browser/ui/webui/policy/policy_ui_handler.h
-@@ -94,6 +94,8 @@ class PolicyUIHandler : public content::WebUIMessageHandler,
-                        GetPoliciesJsonCallback callback) override;
+@@ -102,6 +102,8 @@ class PolicyUIHandler : public content::WebUIMessageHandler,
+   void SendInitialState(const base::ListValue& args = base::ListValue());
  
   private:
 +  void HandleSetEnabledPolicy(const base::ListValue& args);
 +  base::DictValue GetPolicyValues();
-   void HandleListenPoliciesUpdates(const base::ListValue& args);
    void HandleReloadPolicies(const base::ListValue& args);
    void HandleSetLocalTestPolicies(const base::ListValue& args);
+   void HandleRevertLocalTestPolicies(const base::ListValue& args);
 diff --git a/components/browser_ui/strings/android/browser_ui_strings.grd b/components/browser_ui/strings/android/browser_ui_strings.grd
 --- a/components/browser_ui/strings/android/browser_ui_strings.grd
 +++ b/components/browser_ui/strings/android/browser_ui_strings.grd
@@ -526,7 +527,7 @@ diff --git a/components/browser_ui/strings/android/browser_ui_strings.grd b/comp
 diff --git a/components/commerce/core/commerce_feature_list.cc b/components/commerce/core/commerce_feature_list.cc
 --- a/components/commerce/core/commerce_feature_list.cc
 +++ b/components/commerce/core/commerce_feature_list.cc
-@@ -71,56 +71,6 @@ const CountryLocaleMap& GetAllowedCountryToLocaleMap() {
+@@ -70,51 +70,6 @@ const CountryLocaleMap& GetAllowedCountryToLocaleMap() {
    return *allowed_map;
  }
  
@@ -547,8 +548,6 @@ diff --git a/components/commerce/core/commerce_feature_list.cc b/components/comm
 -          .GetRuleDiscountPartnerMerchantPattern();
 -  if (pattern_from_component && kRulePartnerMerchantPattern.Get() ==
 -                                    kRulePartnerMerchantPattern.default_value) {
--    CommerceHeuristicsDataMetricsHelper::RecordPartnerMerchantPatternSource(
--        CommerceHeuristicsDataMetricsHelper::HeuristicsSource::FROM_COMPONENT);
 -    return *pattern_from_component;
 -  }
 -#endif  // !BUILDFLAG(IS_ANDROID)
@@ -556,9 +555,6 @@ diff --git a/components/commerce/core/commerce_feature_list.cc b/components/comm
 -  options.set_case_sensitive(false);
 -  static base::NoDestructor<re2::RE2> instance(
 -      kRulePartnerMerchantPattern.Get(), options);
--  CommerceHeuristicsDataMetricsHelper::RecordPartnerMerchantPatternSource(
--      CommerceHeuristicsDataMetricsHelper::HeuristicsSource::
--          FROM_FEATURE_PARAMETER);
 -  return *instance;
 -}
 -
@@ -583,7 +579,7 @@ diff --git a/components/commerce/core/commerce_feature_list.cc b/components/comm
  }  // namespace
  
  BASE_FEATURE(kCommerceAllowLocalImages, base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -239,16 +189,15 @@ const base::FeatureParam<bool> kRevertIconOnFailure{
+@@ -228,16 +183,15 @@ const base::FeatureParam<bool> kRevertIconOnFailure{
      &kShoppingList, kRevertIconOnFailureParam, false};
  
  bool IsPartnerMerchant(const GURL& url) {
@@ -603,7 +599,7 @@ diff --git a/components/commerce/core/commerce_feature_list.cc b/components/comm
  }
  
  bool IsCartDiscountFeatureEnabled() {
-@@ -300,6 +249,7 @@ bool IsEnabledForCountryAndLocale(const base::Feature& feature,
+@@ -289,6 +243,7 @@ bool IsEnabledForCountryAndLocale(const base::Feature& feature,
  bool IsRegionLockedFeatureEnabled(const base::Feature& feature,
                                    const std::string& country_code,
                                    const std::string& locale) {
@@ -611,7 +607,7 @@ diff --git a/components/commerce/core/commerce_feature_list.cc b/components/comm
    auto* feature_list = base::FeatureList::GetInstance();
  
    // If the feature has a server-side config, this check will ensure that
-@@ -332,6 +282,7 @@ base::TimeDelta GetDiscountFetchDelay() {
+@@ -321,6 +276,7 @@ base::TimeDelta GetDiscountFetchDelay() {
  }
  
  bool IsNoDiscountMerchant(const GURL& url) {
@@ -619,7 +615,7 @@ diff --git a/components/commerce/core/commerce_feature_list.cc b/components/comm
    auto* pattern_from_component =
        commerce_heuristics::CommerceHeuristicsData::GetInstance()
            .GetNoDiscountMerchantPattern();
-@@ -343,4 +294,6 @@ bool IsNoDiscountMerchant(const GURL& url) {
+@@ -332,4 +288,6 @@ bool IsNoDiscountMerchant(const GURL& url) {
    return RE2::PartialMatch(url.host(), *pattern_from_component);
  }
  #endif
@@ -629,7 +625,7 @@ diff --git a/components/commerce/core/commerce_feature_list.cc b/components/comm
 diff --git a/components/policy/core/browser/browser_policy_connector.cc b/components/policy/core/browser/browser_policy_connector.cc
 --- a/components/policy/core/browser/browser_policy_connector.cc
 +++ b/components/policy/core/browser/browser_policy_connector.cc
-@@ -155,6 +155,9 @@ void BrowserPolicyConnector::RegisterPrefs(PrefRegistrySimple* registry) {
+@@ -170,6 +170,9 @@ void BrowserPolicyConnector::RegisterPrefs(PrefRegistrySimple* registry) {
        CloudPolicyRefreshScheduler::kDefaultRefreshDelayMs);
    registry->RegisterBooleanPref(
        policy_prefs::kCloudManagementEnrollmentMandatory, false);
@@ -826,16 +822,16 @@ diff --git a/components/policy/core/common/policy_pref_names.h b/components/poli
 diff --git a/components/policy/core/common/policy_service_impl.cc b/components/policy/core/common/policy_service_impl.cc
 --- a/components/policy/core/common/policy_service_impl.cc
 +++ b/components/policy/core/common/policy_service_impl.cc
-@@ -55,6 +55,9 @@ namespace {
+@@ -56,6 +56,9 @@ namespace {
  // Metrics should not be enforced so if this policy is set as mandatory
  // downgrade it to a recommended level policy.
  void DowngradeMetricsReportingToRecommendedPolicy(PolicyMap* policies) {
 +  // skip the change to 'Recommended' if the MetricsReportingEnabled
 +  // policy is 'Mandatory'.
 +  if ((true)) return;
-   // Capture both the Chrome-only and device-level policies on Chrome OS.
-   const std::vector<const char*> metrics_keys = {
- #if BUILDFLAG(IS_CHROMEOS)
+   PolicyMap::Entry* policy =
+       policies->GetMutable(policy::key::kMetricsReportingEnabled);
+   if (policy && policy->level != POLICY_LEVEL_RECOMMENDED &&
 diff --git a/components/policy/core/common/policy_switches.cc b/components/policy/core/common/policy_switches.cc
 --- a/components/policy/core/common/policy_switches.cc
 +++ b/components/policy/core/common/policy_switches.cc
@@ -909,18 +905,18 @@ diff --git a/components/policy/resources/webui/policy_row.html.ts b/components/p
 diff --git a/components/policy/resources/webui/policy_row.ts b/components/policy/resources/webui/policy_row.ts
 --- a/components/policy/resources/webui/policy_row.ts
 +++ b/components/policy/resources/webui/policy_row.ts
-@@ -26,6 +26,7 @@ export interface ConflictItem {
- export interface Policy {
-   ignored?: boolean;
-   name: string;
-+  disabled: boolean;
-   level: string;
+@@ -24,6 +24,7 @@ export interface PolicyUiModel extends Policy {
    link?: string;
-   scope: string;
-@@ -101,6 +102,13 @@ export class PolicyRowElement extends CrLitElement {
+   isExtension?: boolean;
+   status?: string;
++  disabled?: boolean;
+ }
+ 
+ export interface ConflictItem {
+@@ -86,6 +87,13 @@ export class PolicyRowElement extends CrLitElement {
+       }
+     }
    }
- 
- 
 +  protected onEnabledChange(e: Event) {
 +    if (!this.policy) {
 +      return;
@@ -934,7 +930,7 @@ diff --git a/components/policy/resources/webui/policy_row.ts b/components/policy
 diff --git a/components/policy_strings.grdp b/components/policy_strings.grdp
 --- a/components/policy_strings.grdp
 +++ b/components/policy_strings.grdp
-@@ -708,8 +708,8 @@ Additional details:
+@@ -729,8 +729,8 @@ Additional details:
    <message name="IDS_POLICY_SOURCE_DEFAULT" desc="Indicates that a policy is set by default and can be overridden.">
      Default
    </message>
@@ -948,10 +944,10 @@ diff --git a/components/policy_strings.grdp b/components/policy_strings.grdp
 diff --git a/components/search/ntp_features.cc b/components/search/ntp_features.cc
 --- a/components/search/ntp_features.cc
 +++ b/components/search/ntp_features.cc
-@@ -97,6 +97,7 @@ BASE_FEATURE(kNtpChromeCartModule,
- #else
-              base::FEATURE_ENABLED_BY_DEFAULT);
- #endif
+@@ -101,6 +101,7 @@ BASE_FEATURE(kNtpChromeCartModule,
+ BASE_FEATURE(kNtpComponentExtension, base::FEATURE_DISABLED_BY_DEFAULT);
+ const base::FeatureParam<bool> kNtpComponentExtensionUseComponentUpdater{
+     &kNtpComponentExtension, "use_component_updater", true};
 +SET_CROMITE_FEATURE_DISABLED(kNtpChromeCartModule);
  
  // If enabled, customization of Chrome will be promoted on the NTP.
@@ -971,7 +967,7 @@ diff --git a/components/signin/features.gni b/components/signin/features.gni
 diff --git a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc b/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
 --- a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
 +++ b/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
-@@ -464,6 +464,8 @@ void GaiaCookieManagerService::RegisterPrefs(PrefRegistrySimple* registry) {
+@@ -466,6 +466,8 @@ void GaiaCookieManagerService::RegisterPrefs(PrefRegistrySimple* registry) {
  }
  
  void GaiaCookieManagerService::InitCookieListener() {
@@ -980,7 +976,7 @@ diff --git a/components/signin/internal/identity_manager/gaia_cookie_manager_ser
    DCHECK(!cookie_listener_receiver_.is_bound());
  
    network::mojom::CookieManager* cookie_manager =
-@@ -902,6 +904,8 @@ void GaiaCookieManagerService::OnSetAccountsFinished(
+@@ -956,6 +958,8 @@ void GaiaCookieManagerService::OnSetAccountsFinished(
  }
  
  void GaiaCookieManagerService::HandleNextRequest() {
@@ -1003,7 +999,7 @@ diff --git a/google_apis/gaia/gaia_auth_fetcher.cc b/google_apis/gaia/gaia_auth_
 diff --git a/net/socket/ssl_client_socket_impl.cc b/net/socket/ssl_client_socket_impl.cc
 --- a/net/socket/ssl_client_socket_impl.cc
 +++ b/net/socket/ssl_client_socket_impl.cc
-@@ -828,6 +828,7 @@ int SSLClientSocketImpl::Init() {
+@@ -825,6 +825,7 @@ int SSLClientSocketImpl::Init() {
      return ERR_UNEXPECTED;
    }
  

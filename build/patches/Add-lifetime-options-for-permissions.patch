@@ -142,7 +142,7 @@ diff --git a/chrome/browser/permissions/last_tab_standing_tracker.cc b/chrome/br
 diff --git a/chrome/browser/permissions/one_time_permissions_tracker.cc b/chrome/browser/permissions/one_time_permissions_tracker.cc
 --- a/chrome/browser/permissions/one_time_permissions_tracker.cc
 +++ b/chrome/browser/permissions/one_time_permissions_tracker.cc
-@@ -20,8 +20,34 @@
+@@ -23,6 +23,31 @@
  #include "components/permissions/permission_util.h"
  #include "content/public/browser/visibility.h"
  #include "url/gurl.h"
@@ -172,13 +172,19 @@ diff --git a/chrome/browser/permissions/one_time_permissions_tracker.cc b/chrome
 +  }
 +}
  
--OneTimePermissionsTracker::OneTimePermissionsTracker() = default;
-+OneTimePermissionsTracker::OneTimePermissionsTracker(content::BrowserContext* context)
-+    : context_(context) {}
- OneTimePermissionsTracker::~OneTimePermissionsTracker() = default;
+ namespace {
  
- OneTimePermissionsTracker::OriginTrackEntry::OriginTrackEntry() = default;
-@@ -260,6 +286,12 @@ void OneTimePermissionsTracker::NotifyLastPageFromOriginClosed(
+@@ -40,7 +65,8 @@ class MultipleTrackerCondition : public OneTimePermissionsTracker::Condition {
+ 
+ }  // namespace
+ 
+-OneTimePermissionsTracker::OneTimePermissionsTracker() {
++OneTimePermissionsTracker::OneTimePermissionsTracker(content::BrowserContext* context)
++    : context_(context) {
+   active_page_tracker_factory_ =
+       std::make_unique<OneTimePermissionsConditionTracker::Factory>(
+           base::BindRepeating(
+@@ -144,6 +170,12 @@ void OneTimePermissionsTracker::NotifyLastPageFromOriginClosed(
    for (auto& observer : observer_list_) {
      observer.OnLastPageFromOriginClosed(origin);
    }
@@ -190,19 +196,19 @@ diff --git a/chrome/browser/permissions/one_time_permissions_tracker.cc b/chrome
 +  RemoveSessionSettings(content_settings, origin, ContentSettingsType::MEDIASTREAM_CAMERA);
  }
  
- bool OneTimePermissionsTracker::ShouldIgnoreOrigin(const url::Origin& origin) {
+ void OneTimePermissionsTracker::NotifyBackgroundTimerExpired(
 diff --git a/chrome/browser/permissions/one_time_permissions_tracker.h b/chrome/browser/permissions/one_time_permissions_tracker.h
 --- a/chrome/browser/permissions/one_time_permissions_tracker.h
 +++ b/chrome/browser/permissions/one_time_permissions_tracker.h
-@@ -13,6 +13,7 @@
- #include "base/timer/timer.h"
+@@ -16,6 +16,7 @@
+ #include "chrome/browser/permissions/one_time_permissions_condition_tracker.h"
  #include "chrome/browser/permissions/one_time_permissions_tracker_observer.h"
  #include "components/content_settings/core/common/content_settings_pattern.h"
 +#include "chrome/browser/profiles/profile.h"
  #include "components/content_settings/core/common/content_settings_types.h"
  #include "components/keyed_service/core/keyed_service.h"
- #include "content/public/browser/visibility.h"
-@@ -27,7 +28,7 @@ class OneTimePermissionsTracker : public KeyedService {
+ #include "url/origin.h"
+@@ -31,7 +32,7 @@ class OneTimePermissionsTracker : public KeyedService {
        void (OneTimePermissionsTracker::*)(const url::Origin&);
  
   public:
@@ -211,10 +217,10 @@ diff --git a/chrome/browser/permissions/one_time_permissions_tracker.h b/chrome/
    ~OneTimePermissionsTracker() override;
  
    OneTimePermissionsTracker(const OneTimePermissionsTracker&) = delete;
-@@ -148,7 +149,7 @@ class OneTimePermissionsTracker : public KeyedService {
-   base::ObserverList<OneTimePermissionsTrackerObserver> observer_list_;
- 
-   std::map<url::Origin, OriginTrackEntry> origin_tracker_;
+@@ -83,7 +84,7 @@ class OneTimePermissionsTracker : public KeyedService {
+       video_capturing_tracker_factory_;
+   std::unique_ptr<OneTimePermissionsConditionTracker::Factory>
+       audio_capturing_tracker_factory_;
 -
 +  raw_ptr<content::BrowserContext> context_;
    base::WeakPtrFactory<OneTimePermissionsTracker> weak_factory_{this};
@@ -233,7 +239,7 @@ diff --git a/chrome/browser/permissions/one_time_permissions_tracker_factory.cc 
 diff --git a/chrome/browser/ui/views/permissions/chip/chip_controller.cc b/chrome/browser/ui/views/permissions/chip/chip_controller.cc
 --- a/chrome/browser/ui/views/permissions/chip/chip_controller.cc
 +++ b/chrome/browser/ui/views/permissions/chip/chip_controller.cc
-@@ -214,7 +214,7 @@ void ChipController::OnWidgetDestroyed(views::Widget* widget) {
+@@ -219,7 +219,7 @@ void ChipController::OnWidgetDestroyed(views::Widget* widget) {
        break;
      case permissions::PermissionAction::GRANTED_ONCE:
        active_chip_permission_request_manager_.value()->AcceptThisTime(
@@ -245,7 +251,7 @@ diff --git a/chrome/browser/ui/views/permissions/chip/chip_controller.cc b/chrom
 diff --git a/chrome/browser/ui/views/permissions/embedded_permission_prompt.cc b/chrome/browser/ui/views/permissions/embedded_permission_prompt.cc
 --- a/chrome/browser/ui/views/permissions/embedded_permission_prompt.cc
 +++ b/chrome/browser/ui/views/permissions/embedded_permission_prompt.cc
-@@ -175,7 +175,7 @@ void EmbeddedPermissionPrompt::AllowThisTime() {
+@@ -174,7 +174,7 @@ void EmbeddedPermissionPrompt::AllowThisTime() {
    CHECK_NE(delegate()->Requests()[0]->GetContentSettingsType(),
             ContentSettingsType::GEOLOCATION_WITH_OPTIONS);
  
@@ -257,7 +263,7 @@ diff --git a/chrome/browser/ui/views/permissions/embedded_permission_prompt.cc b
 diff --git a/chrome/browser/ui/views/permissions/exclusive_access_permission_prompt_view.cc b/chrome/browser/ui/views/permissions/exclusive_access_permission_prompt_view.cc
 --- a/chrome/browser/ui/views/permissions/exclusive_access_permission_prompt_view.cc
 +++ b/chrome/browser/ui/views/permissions/exclusive_access_permission_prompt_view.cc
-@@ -114,7 +114,7 @@ void ExclusiveAccessPermissionPromptView::RunButtonCallback(int button_id) {
+@@ -115,7 +115,7 @@ void ExclusiveAccessPermissionPromptView::RunButtonCallback(int button_id) {
        request_type(), GetPermissionActionString(button),
        record_host_always_active_value());
    if (button == ButtonType::kAllowThisTime) {
@@ -269,7 +275,7 @@ diff --git a/chrome/browser/ui/views/permissions/exclusive_access_permission_pro
 diff --git a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 --- a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 +++ b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
-@@ -325,7 +325,7 @@ void PermissionPromptBubbleBaseView::RunButtonCallback(int button_id) {
+@@ -323,7 +323,7 @@ void PermissionPromptBubbleBaseView::RunButtonCallback(int button_id) {
        delegate_->Accept(/*prompt_options=*/std::monostate());
        return;
      case PermissionDialogButton::kAcceptOnce:
@@ -277,11 +283,11 @@ diff --git a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_v
 +      delegate_->AcceptThisTime(/*prompt_options=*/std::monostate(), content_settings::mojom::LifetimeMode::ONLY_THIS_TIME);
        return;
      case PermissionDialogButton::kDeny:
- #if BUILDFLAG(IS_CHROMEOS)
+ #if BUILDFLAG(ENABLE_SMART_CARD)
 diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SingleWebsiteSettings.java b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SingleWebsiteSettings.java
 --- a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SingleWebsiteSettings.java
 +++ b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SingleWebsiteSettings.java
-@@ -718,6 +718,13 @@ public class SingleWebsiteSettings extends BaseSiteSettingsFragment
+@@ -742,6 +742,13 @@ public class SingleWebsiteSettings extends BaseSiteSettingsFragment
      }
  
      @RequiresNonNull({"mSite"})
@@ -295,7 +301,7 @@ diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/c
      private void setUpClearDataPreference() {
          ClearWebsiteStorage preference = findPreference(PREF_CLEAR_DATA);
          long usage = mSite.getTotalUsage();
-@@ -1434,6 +1441,10 @@ public class SingleWebsiteSettings extends BaseSiteSettingsFragment
+@@ -1498,6 +1505,10 @@ public class SingleWebsiteSettings extends BaseSiteSettingsFragment
                  switchPreference.setBackgroundColor(getContext().getColor(mHighlightColor));
              }
          }
@@ -318,7 +324,7 @@ diff --git a/components/browser_ui/site_settings/android/website_preference_brid
 +    || info.metadata.session_model() == content_settings::mojom::SessionModel::USER_SESSION;
  
    return Java_PermissionSetting_Constructor(
-       env, j_geo_setting, jni_zero::ToJniType(env, c_setting), is_one_time);
+       env, j_geo_setting, jni_zero::ToJniType(env, c_setting), is_one_time,
 diff --git a/components/browser_ui/strings/android/browser_ui_strings.grd b/components/browser_ui/strings/android/browser_ui_strings.grd
 --- a/components/browser_ui/strings/android/browser_ui_strings.grd
 +++ b/components/browser_ui/strings/android/browser_ui_strings.grd
@@ -439,7 +445,7 @@ diff --git a/components/content_settings/core/common/content_settings_enums.mojo
 diff --git a/components/page_info/android/java/src/org/chromium/components/page_info/PageInfoController.java b/components/page_info/android/java/src/org/chromium/components/page_info/PageInfoController.java
 --- a/components/page_info/android/java/src/org/chromium/components/page_info/PageInfoController.java
 +++ b/components/page_info/android/java/src/org/chromium/components/page_info/PageInfoController.java
-@@ -403,9 +403,9 @@ public class PageInfoController
+@@ -412,9 +412,9 @@ public class PageInfoController
       */
      @CalledByNative
      private void addPermissionSection(
@@ -538,7 +544,7 @@ diff --git a/components/page_info/android/page_info_controller_android.cc b/comp
 diff --git a/components/page_info/page_info.cc b/components/page_info/page_info.cc
 --- a/components/page_info/page_info.cc
 +++ b/components/page_info/page_info.cc
-@@ -1301,6 +1301,8 @@ void PageInfo::PopulatePermissionInfo(PermissionInfo& permission_info,
+@@ -1339,6 +1339,8 @@ void PageInfo::PopulatePermissionInfo(PermissionInfo& permission_info,
    permission_info.is_one_time =
        (info.metadata.session_model() ==
         content_settings::mojom::SessionModel::ONE_TIME);
@@ -561,7 +567,7 @@ diff --git a/components/page_info/page_info.h b/components/page_info/page_info.h
 diff --git a/components/permissions/android/java/src/org/chromium/components/permissions/PermissionDialogDelegate.java b/components/permissions/android/java/src/org/chromium/components/permissions/PermissionDialogDelegate.java
 --- a/components/permissions/android/java/src/org/chromium/components/permissions/PermissionDialogDelegate.java
 +++ b/components/permissions/android/java/src/org/chromium/components/permissions/PermissionDialogDelegate.java
-@@ -17,6 +17,7 @@ import org.chromium.build.annotations.NullMarked;
+@@ -22,6 +22,7 @@ import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  import org.chromium.ui.base.DeviceFormFactor;
  import org.chromium.ui.base.WindowAndroid;
@@ -569,7 +575,7 @@ diff --git a/components/permissions/android/java/src/org/chromium/components/per
  
  import java.util.ArrayList;
  import java.util.List;
-@@ -68,6 +69,9 @@ public class PermissionDialogDelegate {
+@@ -76,6 +77,9 @@ public class PermissionDialogDelegate {
      // Prompt(screen) variant we want to display on the dialog.
      private @EmbeddedPromptVariant int mEmbeddedPromptVariant;
  
@@ -579,7 +585,7 @@ diff --git a/components/permissions/android/java/src/org/chromium/components/per
      /**
       * Defines a (potentially empty) list of ranges represented as pairs of <startIndex, endIndex>,
       * which shall be used by the UI to format the specified ranges as bold text.
-@@ -144,6 +148,15 @@ public class PermissionDialogDelegate {
+@@ -153,6 +157,15 @@ public class PermissionDialogDelegate {
          PermissionDialogDelegateJni.get().acceptThisTime(mNativeDelegatePtr);
      }
  
@@ -593,7 +599,7 @@ diff --git a/components/permissions/android/java/src/org/chromium/components/per
 +    }
 +
      public void onDeny() {
-         assert mNativeDelegatePtr != 0;
+         assert mNativeDelegatePtr != null;
          PermissionDialogDelegateJni.get().deny(mNativeDelegatePtr);
 diff --git a/components/permissions/android/java/src/org/chromium/components/permissions/PermissionDialogModelFactory.java b/components/permissions/android/java/src/org/chromium/components/permissions/PermissionDialogModelFactory.java
 --- a/components/permissions/android/java/src/org/chromium/components/permissions/PermissionDialogModelFactory.java
@@ -727,7 +733,7 @@ diff --git a/components/permissions/android/permission_prompt/embedded_permissio
 diff --git a/components/permissions/android/permission_prompt/permission_dialog_delegate.cc b/components/permissions/android/permission_prompt/permission_dialog_delegate.cc
 --- a/components/permissions/android/permission_prompt/permission_dialog_delegate.cc
 +++ b/components/permissions/android/permission_prompt/permission_dialog_delegate.cc
-@@ -137,6 +137,11 @@ void PermissionDialogJavaDelegate::UpdateDialog() {
+@@ -146,6 +146,11 @@ void PermissionDialogJavaDelegate::UpdateDialog() {
        static_cast<int>(permission_prompt_->GetEmbeddedPromptVariant()));
  }
  
@@ -739,7 +745,7 @@ diff --git a/components/permissions/android/permission_prompt/permission_dialog_
  // static
  std::unique_ptr<PermissionDialogDelegate> PermissionDialogDelegate::Create(
      content::WebContents* web_contents,
-@@ -165,12 +170,22 @@ PermissionDialogDelegate::CreateForTesting(
+@@ -174,12 +179,22 @@ PermissionDialogDelegate::CreateForTesting(
  
  void PermissionDialogDelegate::Accept(JNIEnv* env) {
    CHECK(permission_prompt_);
@@ -763,7 +769,7 @@ diff --git a/components/permissions/android/permission_prompt/permission_dialog_
  }
  
  void PermissionDialogDelegate::Acknowledge(JNIEnv* env) {
-@@ -180,6 +195,13 @@ void PermissionDialogDelegate::Acknowledge(JNIEnv* env) {
+@@ -189,6 +204,13 @@ void PermissionDialogDelegate::Acknowledge(JNIEnv* env) {
  
  void PermissionDialogDelegate::Deny(JNIEnv* env) {
    CHECK(permission_prompt_);
@@ -860,7 +866,7 @@ diff --git a/components/permissions/android/permissions_android_strings.grd b/co
 diff --git a/components/permissions/contexts/geolocation_permission_context_android.cc b/components/permissions/contexts/geolocation_permission_context_android.cc
 --- a/components/permissions/contexts/geolocation_permission_context_android.cc
 +++ b/components/permissions/contexts/geolocation_permission_context_android.cc
-@@ -211,6 +211,18 @@ void GeolocationPermissionContextAndroid::NotifyPermissionSet(
+@@ -254,6 +254,18 @@ void GeolocationPermissionContextAndroid::NotifyPermissionSet(
      bool persist,
      const content::PermissionResult* permission_result,
      const permissions::PermissionPromptDecision& decision) {
@@ -879,7 +885,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
    bool is_default_search =
        IsRequestingOriginDSE(request_data.requesting_origin);
    if (decision.overall_decision == PermissionDecision::kAllow &&
-@@ -229,7 +241,8 @@ void GeolocationPermissionContextAndroid::NotifyPermissionSet(
+@@ -272,7 +284,8 @@ void GeolocationPermissionContextAndroid::NotifyPermissionSet(
            // decision.
            /*permission_result=*/nullptr,
            permissions::PermissionPromptDecision{
@@ -889,7 +895,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
        return;
      }
  
-@@ -253,7 +266,8 @@ void GeolocationPermissionContextAndroid::NotifyPermissionSet(
+@@ -297,7 +310,8 @@ void GeolocationPermissionContextAndroid::NotifyPermissionSet(
            // changing the decision.
            /*permission_result=*/nullptr,
            permissions::PermissionPromptDecision{
@@ -899,7 +905,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
        return;
      }
  
-@@ -267,12 +281,12 @@ void GeolocationPermissionContextAndroid::NotifyPermissionSet(
+@@ -311,12 +325,12 @@ void GeolocationPermissionContextAndroid::NotifyPermissionSet(
              permission_result ? std::make_unique<content::PermissionResult>(
                                      *permission_result)
                                : nullptr,
@@ -914,7 +920,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
  }
  
  content::PermissionResult
-@@ -448,6 +462,7 @@ void GeolocationPermissionContextAndroid::OnLocationSettingsDialogShown(
+@@ -493,6 +507,7 @@ void GeolocationPermissionContextAndroid::OnLocationSettingsDialogShown(
      bool persist,
      std::unique_ptr<content::PermissionResult> permission_result,
      const permissions::PermissionPromptDecision& decision,
@@ -922,7 +928,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
      LocationSettingsDialogOutcome prompt_outcome) {
    bool is_default_search =
        IsRequestingOriginDSE(request_data.requesting_origin);
-@@ -470,7 +485,8 @@ void GeolocationPermissionContextAndroid::OnLocationSettingsDialogShown(
+@@ -516,7 +531,8 @@ void GeolocationPermissionContextAndroid::OnLocationSettingsDialogShown(
  
    FinishNotifyPermissionSet(request_data,
                              std::move(location_settings_dialog_callback_),
@@ -932,7 +938,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
  }
  
  void GeolocationPermissionContextAndroid::FinishNotifyPermissionSet(
-@@ -478,9 +494,11 @@ void GeolocationPermissionContextAndroid::FinishNotifyPermissionSet(
+@@ -524,9 +540,11 @@ void GeolocationPermissionContextAndroid::FinishNotifyPermissionSet(
      BrowserPermissionCallback callback,
      bool persist,
      const content::PermissionResult* permission_result,
@@ -950,7 +956,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
 diff --git a/components/permissions/contexts/geolocation_permission_context_android.h b/components/permissions/contexts/geolocation_permission_context_android.h
 --- a/components/permissions/contexts/geolocation_permission_context_android.h
 +++ b/components/permissions/contexts/geolocation_permission_context_android.h
-@@ -99,6 +99,13 @@ class GeolocationPermissionContextAndroid
+@@ -106,6 +106,13 @@ class GeolocationPermissionContextAndroid
        bool persist,
        const content::PermissionResult* permission_result,
        const permissions::PermissionPromptDecision& decision) override;
@@ -964,7 +970,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
    content::PermissionResult UpdatePermissionStatusWithDeviceStatus(
        content::WebContents* web_contents,
        content::PermissionResult result,
-@@ -143,6 +150,7 @@ class GeolocationPermissionContextAndroid
+@@ -155,6 +162,7 @@ class GeolocationPermissionContextAndroid
        bool persist,
        std::unique_ptr<content::PermissionResult> permission_result,
        const permissions::PermissionPromptDecision& decision,
@@ -972,7 +978,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
        LocationSettingsDialogOutcome prompt_outcome);
  
    void FinishNotifyPermissionSet(
-@@ -150,7 +158,8 @@ class GeolocationPermissionContextAndroid
+@@ -162,7 +170,8 @@ class GeolocationPermissionContextAndroid
        BrowserPermissionCallback callback,
        bool persist,
        const content::PermissionResult* permission_result,
@@ -985,7 +991,7 @@ diff --git a/components/permissions/contexts/geolocation_permission_context_andr
 diff --git a/components/permissions/permission_context_base.cc b/components/permissions/permission_context_base.cc
 --- a/components/permissions/permission_context_base.cc
 +++ b/components/permissions/permission_context_base.cc
-@@ -304,6 +304,17 @@ PermissionContextBase::CreatePermissionRequest(
+@@ -312,6 +312,17 @@ PermissionContextBase::CreatePermissionRequest(
        std::move(request_finished_callback), UsesAutomaticEmbargo());
  }
  
@@ -1003,7 +1009,7 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
  bool PermissionContextBase::UsesAutomaticEmbargo() const {
    return true;
  }
-@@ -661,7 +672,8 @@ void PermissionContextBase::DecidePermission(
+@@ -670,7 +681,8 @@ void PermissionContextBase::DecidePermission(
  
  void PermissionContextBase::PermissionDecided(
      const permissions::PermissionPromptDecision& decision,
@@ -1013,7 +1019,7 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
    UserMadePermissionDecision(request_data.id, request_data.requesting_origin,
                               request_data.embedding_origin,
                               decision.overall_decision);
-@@ -683,10 +695,11 @@ void PermissionContextBase::PermissionDecided(
+@@ -692,10 +704,11 @@ void PermissionContextBase::PermissionDecided(
    // Check if `request` has `BrowserPermissionCallback`. The call back might be
    // missing if a permission prompt was preignored and we already notified an
    // origin about it.
@@ -1027,7 +1033,7 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
  }
  
  content::BrowserContext* PermissionContextBase::browser_context() const {
-@@ -788,6 +801,30 @@ void PermissionContextBase::NotifyPermissionSet(
+@@ -797,6 +810,30 @@ void PermissionContextBase::NotifyPermissionSet(
      bool persist,
      const content::PermissionResult* permission_result,
      const permissions::PermissionPromptDecision& decision) {
@@ -1058,7 +1064,7 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
    DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
    content::PermissionResult new_permission_result =
        permission_result ? *permission_result
-@@ -795,10 +832,11 @@ void PermissionContextBase::NotifyPermissionSet(
+@@ -804,10 +841,11 @@ void PermissionContextBase::NotifyPermissionSet(
  
    if (persist) {
      CHECK(new_permission_result.retrieved_permission_setting.has_value());
@@ -1074,7 +1080,7 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
    }
  
    // Note that rfh may be null, see crbug.com/426909787.
-@@ -854,6 +892,16 @@ void PermissionContextBase::UpdateSetting(
+@@ -863,6 +901,16 @@ void PermissionContextBase::UpdateSetting(
      const PermissionRequestData& request_data,
      const PermissionSetting& setting,
      bool is_one_time) {
@@ -1091,7 +1097,7 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
    auto* info = content_settings::PermissionSettingsRegistry::GetInstance()->Get(
        content_settings_type_);
    CHECK(info);
-@@ -868,6 +916,8 @@ void PermissionContextBase::UpdateSetting(
+@@ -877,6 +925,8 @@ void PermissionContextBase::UpdateSetting(
    constraints.set_session_model(
        is_one_time ? content_settings::mojom::SessionModel::ONE_TIME
                    : content_settings::mojom::SessionModel::DURABLE);
@@ -1103,7 +1109,7 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
 diff --git a/components/permissions/permission_context_base.h b/components/permissions/permission_context_base.h
 --- a/components/permissions/permission_context_base.h
 +++ b/components/permissions/permission_context_base.h
-@@ -217,6 +217,22 @@ class PermissionContextBase : public content_settings::Observer {
+@@ -227,6 +227,22 @@ class PermissionContextBase : public content_settings::Observer {
        const PermissionRequestData& request_data,
        const permissions::PermissionPromptDecision& decision);
  
@@ -1126,7 +1132,7 @@ diff --git a/components/permissions/permission_context_base.h b/components/permi
    // Called when the permission decision has been made. Updates stored setting
    // if persist is set, updates tab indicators and runs the callback to finish
    // the request.
-@@ -244,6 +260,11 @@ class PermissionContextBase : public content_settings::Observer {
+@@ -254,6 +270,11 @@ class PermissionContextBase : public content_settings::Observer {
    virtual void UpdateSetting(const PermissionRequestData& request_data,
                               const PermissionSetting& setting,
                               bool is_one_time);
@@ -1138,7 +1144,7 @@ diff --git a/components/permissions/permission_context_base.h b/components/permi
  
    // Whether the permission should be restricted to secure origins.
    virtual bool IsRestrictedToSecureOrigins() const;
-@@ -270,6 +291,12 @@ class PermissionContextBase : public content_settings::Observer {
+@@ -280,6 +301,12 @@ class PermissionContextBase : public content_settings::Observer {
        PermissionRequest::PermissionDecidedCallback permission_decided_callback,
        base::OnceClosure request_finished_callback) const;
  
@@ -1151,7 +1157,7 @@ diff --git a/components/permissions/permission_context_base.h b/components/permi
    // Implementors can override this method to avoid using automatic embargo.
    virtual bool UsesAutomaticEmbargo() const;
  
-@@ -324,7 +351,8 @@ class PermissionContextBase : public content_settings::Observer {
+@@ -334,7 +361,8 @@ class PermissionContextBase : public content_settings::Observer {
    // This is the callback for PermissionRequest and is called once the user
    // allows/blocks/dismisses a permission prompt.
    void PermissionDecided(const permissions::PermissionPromptDecision& decision,
@@ -1186,7 +1192,7 @@ diff --git a/components/permissions/permission_prompt.h b/components/permissions
 diff --git a/components/permissions/permission_request.cc b/components/permissions/permission_request.cc
 --- a/components/permissions/permission_request.cc
 +++ b/components/permissions/permission_request.cc
-@@ -49,6 +49,16 @@ PermissionRequest::PermissionRequest(
+@@ -50,6 +50,16 @@ PermissionRequest::PermissionRequest(
        request_finished_callback_(std::move(request_finished_callback)),
        uses_automatic_embargo_(uses_automatic_embargo) {}
  
@@ -1203,7 +1209,7 @@ diff --git a/components/permissions/permission_request.cc b/components/permissio
  PermissionRequest::~PermissionRequest() {
    std::move(request_finished_callback_).Run();
  }
-@@ -505,7 +515,19 @@ PermissionRequest::GetGeolocationPromptType() const {
+@@ -518,7 +528,19 @@ PermissionRequest::GetGeolocationPromptType() const {
  }
  
  void PermissionRequest::PermissionGranted(const PromptOptions& prompt_options,
@@ -1224,7 +1230,7 @@ diff --git a/components/permissions/permission_request.cc b/components/permissio
    std::move(permission_decided_callback_)
        .Run(PermissionPromptDecision{.overall_decision =
                                          is_one_time
-@@ -516,7 +538,16 @@ void PermissionRequest::PermissionGranted(const PromptOptions& prompt_options,
+@@ -529,7 +551,16 @@ void PermissionRequest::PermissionGranted(const PromptOptions& prompt_options,
             /*request_data=*/*data_);
  }
  
@@ -1242,7 +1248,7 @@ diff --git a/components/permissions/permission_request.cc b/components/permissio
    std::move(permission_decided_callback_)
        .Run(PermissionPromptDecision{.overall_decision =
                                          PermissionDecision::kDeny,
-@@ -526,6 +557,14 @@ void PermissionRequest::PermissionDenied() {
+@@ -539,6 +570,14 @@ void PermissionRequest::PermissionDenied() {
  }
  
  void PermissionRequest::Cancelled(bool is_final_decision) {
@@ -1284,7 +1290,7 @@ diff --git a/components/permissions/permission_request.h b/components/permission
    PermissionRequest(const PermissionRequest&) = delete;
    PermissionRequest& operator=(const PermissionRequest&) = delete;
  
-@@ -189,10 +199,10 @@ class PermissionRequest {
+@@ -202,10 +212,10 @@ class PermissionRequest {
    // If |is_one_time| is true the permission will last until all tabs of
    // |origin| are closed or navigated away from, and then the permission will
    // automatically expire after 1 day.
@@ -1297,7 +1303,7 @@ diff --git a/components/permissions/permission_request.h b/components/permission
  
    // Called when the user has cancelled the permission request. This
    // corresponds to a denial, but is segregated in case the context needs to
-@@ -256,6 +266,9 @@ class PermissionRequest {
+@@ -269,6 +279,9 @@ class PermissionRequest {
    // Called once a decision is made about the permission.
    PermissionDecidedCallback permission_decided_callback_;
  
@@ -1310,7 +1316,7 @@ diff --git a/components/permissions/permission_request.h b/components/permission
 diff --git a/components/permissions/permission_request_manager.cc b/components/permissions/permission_request_manager.cc
 --- a/components/permissions/permission_request_manager.cc
 +++ b/components/permissions/permission_request_manager.cc
-@@ -222,12 +222,12 @@ void PermissionRequestManager::AddRequest(
+@@ -227,12 +227,12 @@ void PermissionRequestManager::AddRequest(
  
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(
            switches::kDenyPermissionPrompts)) {
@@ -1325,7 +1331,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
      return;
    }
  
-@@ -306,9 +306,9 @@ void PermissionRequestManager::AddRequest(
+@@ -323,9 +323,9 @@ void PermissionRequestManager::AddRequest(
                    .selected_accuracy = GeolocationAccuracy::kPrecise})
              : std::monostate();
      if (should_auto_approve_request == PermissionAction::GRANTED) {
@@ -1337,7 +1343,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
      }
      return;
    }
-@@ -653,7 +653,8 @@ void PermissionRequestManager::Accept(const PromptOptions& prompt_options) {
+@@ -738,7 +738,8 @@ void PermissionRequestManager::Accept(const PromptOptions& prompt_options) {
      StorePermissionActionForUMA(request->requesting_origin(),
                                  request->request_type(), action);
      PermissionGrantedIncludingDuplicates(request.get(), prompt_options,
@@ -1347,7 +1353,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
  
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
      std::optional<ContentSettingsType> content_settings_type =
-@@ -672,7 +673,8 @@ void PermissionRequestManager::Accept(const PromptOptions& prompt_options) {
+@@ -757,7 +758,8 @@ void PermissionRequestManager::Accept(const PromptOptions& prompt_options) {
  }
  
  void PermissionRequestManager::AcceptThisTime(
@@ -1357,7 +1363,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
    CHECK(requests_[0]->GetContentSettingsType() ==
              ContentSettingsType::GEOLOCATION_WITH_OPTIONS ||
          std::holds_alternative<std::monostate>(prompt_options))
-@@ -690,7 +692,7 @@ void PermissionRequestManager::AcceptThisTime(
+@@ -775,7 +777,7 @@ void PermissionRequestManager::AcceptThisTime(
      StorePermissionActionForUMA(request->requesting_origin(),
                                  request->request_type(), action);
      PermissionGrantedIncludingDuplicates(request.get(), prompt_options,
@@ -1366,7 +1372,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
    }
  
    NotifyRequestDecided(action);
-@@ -698,6 +700,18 @@ void PermissionRequestManager::AcceptThisTime(
+@@ -783,6 +785,18 @@ void PermissionRequestManager::AcceptThisTime(
  }
  
  void PermissionRequestManager::Deny(const PromptOptions& prompt_options) {
@@ -1385,7 +1391,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
    CHECK(requests_[0]->GetContentSettingsType() ==
              ContentSettingsType::GEOLOCATION_WITH_OPTIONS ||
          std::holds_alternative<std::monostate>(prompt_options))
-@@ -724,7 +738,7 @@ void PermissionRequestManager::Deny(const PromptOptions& prompt_options) {
+@@ -809,7 +823,7 @@ void PermissionRequestManager::Deny(const PromptOptions& prompt_options) {
    for (const auto& request : requests_) {
      StorePermissionActionForUMA(request->requesting_origin(),
                                  request->request_type(), action);
@@ -1394,7 +1400,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
    }
  
    NotifyRequestDecided(action);
-@@ -1561,32 +1575,33 @@ PermissionRequestManager::VisitDuplicateRequests(
+@@ -1659,32 +1673,33 @@ PermissionRequestManager::VisitDuplicateRequests(
  void PermissionRequestManager::PermissionGrantedIncludingDuplicates(
      PermissionRequest* request,
      const PromptOptions& prompt_options,
@@ -1438,8 +1444,8 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
        request);
  }
  
-@@ -1887,7 +1902,7 @@ void PermissionRequestManager::DoAutoResponseForTesting() {
-   }
+@@ -1980,7 +1995,7 @@ void PermissionRequestManager::LogWarningToConsole(const char* message) {
+ void PermissionRequestManager::DoAutoResponseForTesting() {
    switch (auto_response_for_test_) {
      case ACCEPT_ONCE:
 -      AcceptThisTime(auto_response_prompt_options_for_test_);
@@ -1450,7 +1456,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
 diff --git a/components/permissions/permission_request_manager.h b/components/permissions/permission_request_manager.h
 --- a/components/permissions/permission_request_manager.h
 +++ b/components/permissions/permission_request_manager.h
-@@ -191,8 +191,10 @@ class PermissionRequestManager
+@@ -199,8 +199,10 @@ class PermissionRequestManager
    GURL GetRequestingOrigin() const override;
    GURL GetEmbeddingOrigin() const override;
    void Accept(const PromptOptions& prompt_options) override;
@@ -1462,7 +1468,7 @@ diff --git a/components/permissions/permission_request_manager.h b/components/pe
    void Dismiss(const PromptOptions& prompt_options) override;
    void Ignore(const PromptOptions& prompt_options) override;
    void FinalizeCurrentRequests() override;
-@@ -458,9 +460,11 @@ class PermissionRequestManager
+@@ -480,9 +482,11 @@ class PermissionRequestManager
    // Calls PermissionGranted on a request and all its duplicates.
    void PermissionGrantedIncludingDuplicates(PermissionRequest* request,
                                              const PromptOptions& prompt_options,

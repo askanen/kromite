@@ -37,9 +37,9 @@ diff --git a/chrome/browser/net/secure_dns_util.cc b/chrome/browser/net/secure_d
          return country_codes::CountryId(country_code) == country_id;
        });
    if (matches) {
--    DCHECK(!entry->ui_name.empty());
-+    DCHECK(!entry->ui_name_cromite.empty());
-     DCHECK(!entry->privacy_policy.empty());
+-    CHECK(!entry->ui_name.empty(), base::NotFatalUntil::M161);
++    CHECK(!entry->ui_name_cromite.empty(), base::NotFatalUntil::M161);
+     CHECK(!entry->privacy_policy.empty(), base::NotFatalUntil::M161);
    }
    return matches;
 diff --git a/chrome/browser/net/stub_resolver_config_reader.cc b/chrome/browser/net/stub_resolver_config_reader.cc
@@ -53,7 +53,7 @@ diff --git a/chrome/browser/net/stub_resolver_config_reader.cc b/chrome/browser/
    return GetWinParentalControls().web_filter;
  }
  
-@@ -243,6 +244,7 @@ void StubResolverConfigReader::UpdateNetworkService(bool record_metrics) {
+@@ -246,6 +247,7 @@ void StubResolverConfigReader::UpdateNetworkService(bool record_metrics) {
  }
  
  bool StubResolverConfigReader::ShouldDisableDohForManaged() {
@@ -61,7 +61,7 @@ diff --git a/chrome/browser/net/stub_resolver_config_reader.cc b/chrome/browser/
  // This function ignores cloud policies which are loaded on a per-profile basis.
  #if BUILDFLAG(IS_ANDROID)
    // Check for MDM/management/owner apps. android_has_owner_ is true if either a
-@@ -271,6 +273,7 @@ bool StubResolverConfigReader::ShouldDisableDohForManaged() {
+@@ -274,6 +276,7 @@ bool StubResolverConfigReader::ShouldDisableDohForManaged() {
  }
  
  bool StubResolverConfigReader::ShouldDisableDohForParentalControls() {
@@ -69,7 +69,7 @@ diff --git a/chrome/browser/net/stub_resolver_config_reader.cc b/chrome/browser/
    if (parental_controls_testing_override_.has_value())
      return parental_controls_testing_override_.value();
  
-@@ -428,6 +431,10 @@ SecureDnsConfig StubResolverConfigReader::GetAndUpdateConfiguration(
+@@ -431,6 +434,10 @@ SecureDnsConfig StubResolverConfigReader::GetAndUpdateConfiguration(
    if (secure_dns_mode != net::SecureDnsMode::kOff) {
      doh_config = net::DnsOverHttpsConfig::FromStringLax(
          GetDnsOverHttpsConfigSource()->GetDnsOverHttpsTemplates());
@@ -107,7 +107,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_secure_dns_handler.cc b/c
 diff --git a/net/dns/dns_client.cc b/net/dns/dns_client.cc
 --- a/net/dns/dns_client.cc
 +++ b/net/dns/dns_client.cc
-@@ -329,7 +329,9 @@ class DnsClientImpl : public DnsClient {
+@@ -361,7 +361,9 @@ class DnsClientImpl : public DnsClient {
   private:
    DnsConfig BuildEffectiveConfig() const {
      DnsConfig config;
@@ -121,7 +121,7 @@ diff --git a/net/dns/dns_client.cc b/net/dns/dns_client.cc
 diff --git a/net/dns/host_resolver_manager.cc b/net/dns/host_resolver_manager.cc
 --- a/net/dns/host_resolver_manager.cc
 +++ b/net/dns/host_resolver_manager.cc
-@@ -689,6 +689,7 @@ void HostResolverManager::SetDnsConfigOverrides(DnsConfigOverrides overrides) {
+@@ -695,6 +695,7 @@ void HostResolverManager::SetDnsConfigOverrides(DnsConfigOverrides overrides) {
    bool changed = dns_client_->SetConfigOverrides(std::move(overrides));
  
    if (changed) {

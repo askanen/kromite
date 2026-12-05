@@ -10,7 +10,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../ReaderModeToolbarButtonController.java    |  5 +++--
  .../ContextualPageActionController.java       |  4 ++++
  .../TabbedAppMenuPropertiesDelegate.java      |  4 ----
- .../distiller_ui_handle_android.h             |  4 ++--
+ .../reader_mode_ui_handle_android.h           |  4 ++--
  .../segmentation_platform_config.cc           |  1 +
  .../strings/android_chrome_strings.grd        |  3 +++
  ...tton_group_adaptive_toolbar_preference.xml |  9 ++++++++
@@ -24,12 +24,12 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  14 files changed, 47 insertions(+), 20 deletions(-)
  create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Restore-adaptive-button-in-top-toolbar-customization.inc
 
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/dom_distiller/ReaderModeToolbarButtonController.java b/chrome/android/java/src/org/chromium/chrome/browser/dom_distiller/ReaderModeToolbarButtonController.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/dom_distiller/ReaderModeToolbarButtonController.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/dom_distiller/ReaderModeToolbarButtonController.java
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeToolbarButtonController.java b/chrome/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeToolbarButtonController.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeToolbarButtonController.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeToolbarButtonController.java
 @@ -4,6 +4,7 @@
  
- package org.chromium.chrome.browser.dom_distiller;
+ package org.chromium.chrome.browser.reader_mode;
  
 +import android.content.res.Resources;
  import android.content.Context;
@@ -50,7 +50,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/dom_distiller/R
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/segmentation_platform/ContextualPageActionController.java b/chrome/android/java/src/org/chromium/chrome/browser/segmentation_platform/ContextualPageActionController.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/segmentation_platform/ContextualPageActionController.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/segmentation_platform/ContextualPageActionController.java
-@@ -298,6 +298,10 @@ public class ContextualPageActionController {
+@@ -292,6 +292,10 @@ public class ContextualPageActionController {
                                              && mTabSupplier.get().getId() == tab.getId();
                              if (!isSameTab) return;
  
@@ -64,7 +64,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/segmentation_pl
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-@@ -1342,10 +1342,6 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
+@@ -1276,10 +1276,6 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
                                          /* showIcon= */ false));
                      }
  
@@ -75,11 +75,11 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
                      AppMenuItemUtils.maybeAddDividerLine(submenuItems, R.id.divider_line_id);
  
                      if (mMoreToolsItemBuilder.shouldShowNameWindowItem()) {
-diff --git a/chrome/browser/android/dom_distiller/distiller_ui_handle_android.h b/chrome/browser/android/dom_distiller/distiller_ui_handle_android.h
---- a/chrome/browser/android/dom_distiller/distiller_ui_handle_android.h
-+++ b/chrome/browser/android/dom_distiller/distiller_ui_handle_android.h
-@@ -26,12 +26,12 @@ class DistillerUIHandleAndroid : public DistillerUIHandle {
-   ~DistillerUIHandleAndroid() override = default;
+diff --git a/chrome/browser/android/reader_mode/reader_mode_ui_handle_android.h b/chrome/browser/android/reader_mode/reader_mode_ui_handle_android.h
+--- a/chrome/browser/android/reader_mode/reader_mode_ui_handle_android.h
++++ b/chrome/browser/android/reader_mode/reader_mode_ui_handle_android.h
+@@ -25,12 +25,12 @@ class ReaderModeUIHandleAndroid : public web_distiller::DistillerUIHandle {
+   ~ReaderModeUIHandleAndroid() override = default;
  
    void set_render_frame_host(content::RenderFrameHost* host) {
 -    render_frame_host_ = host;
@@ -92,7 +92,7 @@ diff --git a/chrome/browser/android/dom_distiller/distiller_ui_handle_android.h 
 +  // raw_ptr<content::RenderFrameHost> render_frame_host_ = nullptr;
  };
  
- }  // namespace android
+ }  // namespace reader_mode::android
 diff --git a/chrome/browser/segmentation_platform/segmentation_platform_config.cc b/chrome/browser/segmentation_platform/segmentation_platform_config.cc
 --- a/chrome/browser/segmentation_platform/segmentation_platform_config.cc
 +++ b/chrome/browser/segmentation_platform/segmentation_platform_config.cc
@@ -101,13 +101,13 @@ diff --git a/chrome/browser/segmentation_platform/segmentation_platform_config.c
  #if BUILDFLAG(IS_ANDROID)
  std::unique_ptr<Config> GetConfigForAdaptiveToolbar() {
 +  if ((true)) return nullptr;
-   if (!base::FeatureList::IsEnabled(
-           chrome::android::kAdaptiveButtonInTopToolbarCustomizationV2)) {
-     return nullptr;
+   auto config = std::make_unique<Config>();
+   config->segmentation_key = kAdaptiveToolbarSegmentationKey;
+   config->segmentation_uma_name = kAdaptiveToolbarUmaName;
 diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -5238,6 +5238,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
+@@ -5429,6 +5429,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
        <message name="IDS_READER_MODE_MESSAGE_BUTTON" desc="The label for the button to open the current page in reader mode.">
          View
        </message>
@@ -177,7 +177,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
-@@ -207,12 +207,12 @@ public class AdaptiveToolbarStatePredictor {
+@@ -194,12 +194,12 @@ public class AdaptiveToolbarStatePredictor {
              case AdaptiveToolbarButtonVariant.READ_ALOUD:
              case AdaptiveToolbarButtonVariant.OPEN_IN_BROWSER:
              case AdaptiveToolbarButtonVariant.GLIC:
@@ -191,7 +191,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
              case AdaptiveToolbarButtonVariant.PRICE_INSIGHTS:
              case AdaptiveToolbarButtonVariant.TAB_GROUPING:
                  return false;
-@@ -241,6 +241,10 @@ public class AdaptiveToolbarStatePredictor {
+@@ -228,6 +228,10 @@ public class AdaptiveToolbarStatePredictor {
       * @param callback A callback for results.
       */
      public void readFromSegmentationPlatform(Callback<List<Integer>> callback) {
@@ -306,5 +306,5 @@ new file mode 100644
 --- /dev/null
 +++ b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Restore-adaptive-button-in-top-toolbar-customization.inc
 @@ -0,0 +1 @@
-+SET_CROMITE_FEATURE_ENABLED(kAdaptiveButtonInTopToolbarCustomizationV2);
++// empty file
 --
