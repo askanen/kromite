@@ -348,3 +348,5 @@ Kromite-Disable-WebRTC-diagnostic-logging.patch
 Kromite-Disable-digital-credentials-creation.patch
 Kromite-Throttle-offscreen-canvas-to-60Hz.patch
 Kromite-Add-noise-to-shapeText.patch
+Kromite-Fix-crash-on-direct-launch-schemes.patch
+Kromite-Separate-system-directories.patch

@@ -37,8 +37,8 @@ Cromite's (GPL-2.0-or-later) and can be reused or merged freely.
 - **Cause:** the condition `if (initiator_document)` is replaced with `if ((true))`, but the block still calls
   `initiator_document->GetProcess()`. When such a URL comes from the operating system (command line or
   another application), there is no initiator document, so the browser process dereferences a null pointer.
-- **Expected fix:** keep rejecting the navigation, and only report the bad message when there is an initiator:
-  `if ((true)) { if (initiator_document) { bad_message::ReceivedBadMessage(...); } return false; }`.
+- **Fix:** `Kromite-Fix-crash-on-direct-launch-schemes.patch` keeps rejecting the navigation, and only
+  reports the bad message when there is an initiator document.
 
 ## Porting notes for Chromium 159
 

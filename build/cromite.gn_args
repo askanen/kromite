@@ -106,6 +106,9 @@ if (target_os == "android") {
   # do not split Developer UI split into a separate Dynamic Feature Module
   dfmify_dev_ui = false
 
+  # no ML Kit (forced as in Cromite 153; already the default)
+  use_mlkit_for_aicore = false
+
   if (getenv("USE_KEYSTORE") != "") {
     android_keystore_path = "/home/lg/working_dir/kromite.keystore"
     android_keystore_name = "kromite"

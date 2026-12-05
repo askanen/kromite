@@ -23,6 +23,7 @@ fillTextCluster() is unchanged.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
+ .../Multiple-fingerprinting-mitigations.inc   |  4 +--
  .../renderer/core/html/canvas/glyph_run.cc    |  5 ++-
  .../renderer/core/html/canvas/glyph_run.h     | 13 ++++++--
  .../renderer/core/html/canvas/shaped_text.cc  | 22 ++++++++++---
@@ -32,8 +33,22 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../renderer/core/html/canvas/text_metrics.cc |  2 +-
  .../renderer/core/html/canvas/text_metrics.h  |  2 ++
  .../canvas2d/base_rendering_context_2d.cc     | 31 ++++++++++++++-----
- 9 files changed, 82 insertions(+), 20 deletions(-)
+ 10 files changed, 84 insertions(+), 22 deletions(-)
 
+diff --git a/cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc b/cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc
+--- a/cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc
++++ b/cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc
+@@ -5,8 +5,8 @@
+      "Slightly modifies at most 20 pixels in Canvas image data extracted via JS APIs",
+      kOsAll, SINGLE_DISABLE_VALUE_TYPE(switches::kFingerprintingCanvasImageDataNoise)},
+     {"fingerprinting-canvas-measuretext-noise",
+-     "Disable Canvas::measureText() fingerprint deception",
+-     "Scale the output values of Canvas::measureText() with a randomly selected factor in the range -0.0003% to 0.0003%, which are recomputed on every document initialization.",
++     "Disable Canvas::measureText() and shapeText() fingerprint deception",
++     "Scale the output values of Canvas::measureText() and Canvas::shapeText() with a randomly selected factor in the range -0.0003% to 0.0003%, which are recomputed on every document initialization.",
+      kOsAll, SINGLE_DISABLE_VALUE_TYPE(switches::kFingerprintingCanvasMeasureTextNoise)},
+ 
+ #endif
 diff --git a/third_party/blink/renderer/core/html/canvas/glyph_run.cc b/third_party/blink/renderer/core/html/canvas/glyph_run.cc
 --- a/third_party/blink/renderer/core/html/canvas/glyph_run.cc
 +++ b/third_party/blink/renderer/core/html/canvas/glyph_run.cc
