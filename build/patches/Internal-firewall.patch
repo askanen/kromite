@@ -11,7 +11,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  chrome/browser/BUILD.gn                       |   1 +
  chrome/browser/about_flags.cc                 |   1 +
- .../download/android/download_controller.cc   |  31 +-
+ .../download/android/download_controller.cc   |  33 +-
  .../downloads/offline_page_download_bridge.cc |  32 +-
  .../content/internal/context_menu_download.cc |  32 +-
  .../internal/common/download_job_factory.cc   |   1 +
@@ -41,7 +41,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../loader/fetch/url_loader/url_loader.cc     |   4 +-
  .../scripts/auditor/auditor.py                |   1 +
  .../scripts/auditor/util.py                   |   1 +
- 32 files changed, 1654 insertions(+), 21 deletions(-)
+ 32 files changed, 1655 insertions(+), 22 deletions(-)
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Internal-firewall.inc
  create mode 100644 services/firewall/public/BUILD.gn
  create mode 100644 services/firewall/public/firewall_features.cc
@@ -127,6 +127,15 @@ diff --git a/chrome/browser/download/android/download_controller.cc b/chrome/bro
      dl_params->set_content_initiated(false);
      dl_params->set_download_source(download::DownloadSource::TOOLBAR_MENU);
      download_manager->DownloadUrl(std::move(dl_params));
+@@ -303,7 +332,7 @@ static void JNI_DownloadController_DownloadLocalFile(
+   std::unique_ptr<download::DownloadUrlParameters> dl_params =
+       content::DownloadRequestUtils::CreateDownloadForWebContentsMainFrame(
+           web_contents, gurl,
+-          TRAFFIC_ANNOTATION_WITHOUT_PROTO("Download via toolbar menu"));
++          traffic_annotation);
+   // The local file/URI was chosen by the browser, not by the frame's document,
+   // and `CreateDownloadForWebContentsMainFrame` is only used to associate the
+   // DownloadItem with `web_contents` (via `DownloadItemUtils::GetWebContents`).
 diff --git a/chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc b/chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc
 --- a/chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc
 +++ b/chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc

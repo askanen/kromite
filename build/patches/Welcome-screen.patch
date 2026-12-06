@@ -1238,8 +1238,8 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/signin/ChildAcc
       */
      public ChildAccountStatusSupplier(
              AccountManagerFacade accountManagerFacade, AppRestrictionSupplier appRestrictionInfo) {
-+        mHasRestriction = false;
-+        mChildAccountStatusFromAccountManagerFacade = false;
++        mHasRestriction = TriState.FALSE;
++        mChildAccountStatusFromAccountManagerFacade = TriState.FALSE;
          mChildAccountStatusStartTime = SystemClock.elapsedRealtime();
 +        mValue.set(false);
 +        if ((true)) return;

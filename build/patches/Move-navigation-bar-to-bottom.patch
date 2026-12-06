@@ -19,13 +19,13 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  ...owser_controls_offset_manager_interface.cc |   3 +
  cc/trees/layer_tree_host_impl.cc              |   3 +-
  .../tab_management/TabGroupUiCoordinator.java |   8 +-
- .../tab_management/TabGroupUiMediator.java    |  57 +++++++-
+ .../tab_management/TabGroupUiMediator.java    |  57 ++++++++-
  .../tab_management/TabGroupUiProperties.java  |   5 +
  .../tab_management/TabGroupUiToolbarView.java |  16 +++
  .../tab_management/TabGroupUiViewBinder.java  |   3 +
  .../TabListContainerViewBinder.java           |   2 +-
- .../tab_management/TabListCoordinator.java    | 131 +++++++++++++++++-
- .../TabListEmptyCoordinator.java              |  16 ++-
+ .../tab_management/TabListCoordinator.java    | 121 +++++++++++++++++-
+ .../TabListEmptyCoordinator.java              |  17 ++-
  .../tab_management/TabSwitcherPaneBase.java   |   9 ++
  .../browser/feed/FeedSurfaceCoordinator.java  |   4 +
  .../java/res/layout/search_activity.xml       |   1 -
@@ -97,7 +97,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../toolbar/ToolbarLongPressMenuHandler.java  |  10 --
  .../bottom/BottomControlsContentDelegate.java |   8 +-
  .../bottom/BottomControlsCoordinator.java     |   7 +-
- .../bottom/BottomControlsMediator.java        |  23 +++
+ .../bottom/BottomControlsMediator.java        |  23 ++++
  .../bottom/BottomControlsProperties.java      |   4 +
  .../bottom/BottomControlsViewBinder.java      |   2 +
  .../bottom/ScrollingBottomViewSceneLayer.java |  19 ++-
@@ -110,12 +110,12 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../res/xml/accessibility_preferences.xml     |   8 ++
  .../accessibility/AccessibilitySettings.java  |  27 ++++
  .../AccessibilitySettingsDelegate.java        |   6 +
- .../components/page_info/PageInfoDialog.java  | 120 ++++++++++++++++
+ .../components/page_info/PageInfoDialog.java  | 120 +++++++++++++++++
  components/viz/common/features.cc             |   1 +
- .../render_widget_host_view_android.cc        |   3 +
+ .../render_widget_host_view_android.cc        |   7 +-
  .../Move-navigation-bar-to-bottom.inc         |  17 +++
  .../renderer/core/frame/viewport_data.cc      |   1 +
- 102 files changed, 1169 insertions(+), 94 deletions(-)
+ 102 files changed, 1162 insertions(+), 96 deletions(-)
  create mode 100644 chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/ReversedLinearLayout.java
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Move-navigation-bar-to-bottom.inc
 
@@ -274,7 +274,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
  import org.chromium.chrome.browser.profiles.Profile;
  import org.chromium.chrome.browser.tab.Tab;
 +import org.chromium.chrome.browser.tab.CurrentTabObserver;
-+import org.chromium.chrome.browser.tab.EmptyTabObserver;
++import org.chromium.chrome.browser.tab.TabObserver;
  import org.chromium.chrome.browser.tab.TabCreationState;
  import org.chromium.chrome.browser.tab.TabLaunchType;
  import org.chromium.chrome.browser.tab.TabSelectionType;
@@ -339,7 +339,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
 +        mTabObserver =
 +                new CurrentTabObserver(
 +                        tabSupplier,
-+                        new EmptyTabObserver() {
++                        new TabObserver() {
 +                            @Override
 +                            public void onDidChangeThemeColor(Tab tab, int color) {
 +                                updateThemeColor(tab);
@@ -627,11 +627,12 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
      /**
       * Construct a coordinator for UI that shows a list of tabs.
       *
-@@ -402,6 +511,12 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
+@@ -402,6 +511,13 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
                                  checkAwaitingLayout();
                              }
                          };
-+                if (actionOnRelatedTabs && ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
++                if (layoutType == TabListLayoutType.GROUPED
++                        && ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled()) {
 +                    gridLayoutManager =
 +                        new GridLayoutManagerDockBottom(activity, GRID_LAYOUT_SPAN_COUNT_COMPACT);
 +                    ((GridLayoutManagerDockBottom)gridLayoutManager)
@@ -640,25 +641,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
                  mRecyclerView.setLayoutManager(gridLayoutManager);
                  mMediator.registerOrientationListener(gridLayoutManager);
                  mMediator.updateSpanCount(
-@@ -421,6 +536,17 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
-                             }
-                         };
-                 mRecyclerView.setLayoutManager(layoutManager);
-+            } else if (mMode == TabListMode.LIST) {
-+                LinearLayoutManager layout =
-+                    new LinearLayoutManager(activity, LinearLayoutManager.VERTICAL, false) {
-+                            @Override
-+                            public void onLayoutCompleted(RecyclerView.State state) {
-+                                super.onLayoutCompleted(state);
-+                                checkAwaitingLayout();
-+                            }
-+                        };
-+                layout.setStackFromEnd(ChromeFeatureList.sMoveTopToolbarToBottom.isEnabled());
-+                mRecyclerView.setLayoutManager(layout);
-             }
-             mMediator.setRecyclerViewItemAnimationToggle(mRecyclerView::setDisableItemAnimations);
-         }
-@@ -442,7 +568,7 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
+@@ -442,7 +558,7 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
                              mRecyclerView,
                              emptyViewParent,
                              mModelList,
@@ -667,7 +650,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
          }
          mTabListHighlighter = new TabListHighlighter(mModelList);
          mTabListMergeAnimationManager = new TabListMergeAnimationManager(mRecyclerView);
-@@ -778,6 +904,9 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
+@@ -778,6 +894,9 @@ public class TabListCoordinator implements PriceWelcomeMessageProvider, DestroyO
      void prepareTabListView() {
          registerLayoutChangeListener();
          mRecyclerView.setupCustomItemAnimator();
@@ -680,17 +663,18 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEmptyCoordinator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEmptyCoordinator.java
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEmptyCoordinator.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEmptyCoordinator.java
-@@ -15,7 +15,9 @@ import android.view.View.OnLayoutChangeListener;
+@@ -15,7 +15,10 @@ import android.view.View.OnLayoutChangeListener;
  import android.view.ViewGroup;
  import android.widget.ImageView;
  import android.widget.TextView;
 +import android.widget.FrameLayout;
  
 +import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
++import org.chromium.chrome.browser.flags.ChromeFeatureList;
  import androidx.annotation.DrawableRes;
  import androidx.annotation.Px;
  import androidx.annotation.StringRes;
-@@ -52,12 +54,14 @@ class TabListEmptyCoordinator {
+@@ -52,12 +55,14 @@ class TabListEmptyCoordinator {
      private ImageView mImageView;
      private boolean mIsTabSwitcherShowing;
      private boolean mIsListObserverAttached;
@@ -706,7 +690,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
          mRecyclerView = recyclerView;
          mRootView = rootView;
          mContext = rootView.getContext();
-@@ -65,6 +69,7 @@ class TabListEmptyCoordinator {
+@@ -65,6 +70,7 @@ class TabListEmptyCoordinator {
  
          // Observe TabListModel to determine when to add / remove empty state view.
          mModel = model;
@@ -714,7 +698,7 @@ diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser
          mListObserver =
                  new ListObserver<>() {
                      @Override
-@@ -185,6 +190,15 @@ class TabListEmptyCoordinator {
+@@ -185,6 +191,15 @@ class TabListEmptyCoordinator {
      public void attachEmptyView() {
          if (mEmptyView != null && mEmptyView.getParent() == null) {
              mRootView.addView(mEmptyView);
@@ -3197,7 +3181,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
                          .with(TopToolbarOverlayProperties.SHOW_SHADOW, true)
 +                        .with(TopToolbarOverlayProperties.VIEWPORT_HEIGHT, 0)
 +                        .with(TopToolbarOverlayProperties.TOOLBAR_HEIGHT,
-+                                browserControlsStateProvider.getTopControlsHeight()
++                                browserControlsVisibilityManager.getTopControlsHeight()
 +                                    + (DeviceFormFactor.isNonMultiDisplayContextOnTablet(context)
 +                                        ? context.getResources().getDimensionPixelSize(R.dimen.toolbar_hairline_height)
 +                                        : -context.getResources().getDimensionPixelSize(R.dimen.toolbar_hairline_height)))
@@ -3538,15 +3522,26 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_android.cc b/
  #include "cc/base/math_util.h"
  #include "cc/slim/layer.h"
  #include "components/input/cursor_manager.h"
-@@ -980,6 +981,8 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
+@@ -980,7 +981,9 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
    // factor. Thus, |top_content_offset| in CSS pixels is also in DIPs.
    const ClampedBrowserControls controls =
        ClampBrowserControls(metadata.browser_controls_metadata);
+-  const float top_content_offset = controls.top_content_offset;
++  float top_content_offset = controls.top_content_offset;
 +  if (base::FeatureList::IsEnabled(::features::kMoveTopToolbarToBottom))
 +    top_content_offset = 0;
-   const float top_content_offset = controls.top_content_offset;
  
    if (ime_adapter_android_) {
+     ime_adapter_android_->UpdateFrameInfo(metadata.selection.start, dip_scale,
+@@ -992,7 +995,7 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
+ 
+   input::ScopedInputDispatchPin pin(this);
+   UpdateTouchSelectionController(metadata.selection, metadata.page_scale_factor,
+-                                 top_content_offset,
++                                 controls.top_content_offset,
+                                  scrollable_viewport_size_dip);
+ 
+   // Abort if the view was destroyed during UpdateTouchSelectionController
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Move-navigation-bar-to-bottom.inc b/cromite_flags/chrome/browser/about_flags_cc/Move-navigation-bar-to-bottom.inc
 new file mode 100644
 --- /dev/null

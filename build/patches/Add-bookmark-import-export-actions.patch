@@ -11,19 +11,23 @@ Requires: Restore-BookmarkToolbar-setCurrentFolder.patch
 
 License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
+ chrome/android/chrome_java_sources.gni        |   1 +
  chrome/android/java/AndroidManifest.xml       |   1 -
  .../menu/bookmark_toolbar_menu_improved.xml   |  14 +
  .../browser/TabbedModeTabDelegateFactory.java |   7 +-
  .../app/bookmarks/BookmarkActivity.java       |  20 ++
+ .../bookmarks/BookmarkExportOpenerImpl.java   |  32 ++
  .../native_page/NativePageFactory.java        |   9 +-
  chrome/browser/BUILD.gn                       |   7 +
+ chrome/browser/bookmarks/android/BUILD.gn     |   2 +
  .../bookmarks/android/bookmark_bridge.cc      | 193 ++++++++++++
  .../bookmarks/android/bookmark_bridge.h       |  30 +-
  .../browser/bookmarks/BookmarkBridge.java     |  39 +++
  .../browser/bookmarks/BookmarkDelegate.java   |  10 +
- .../bookmarks/BookmarkManagerCoordinator.java |   8 +
- .../bookmarks/BookmarkManagerMediator.java    | 281 ++++++++++++++++++
- .../browser/bookmarks/BookmarkPage.java       |   8 +-
+ .../bookmarks/BookmarkExportOpener.java       |  19 ++
+ .../bookmarks/BookmarkManagerCoordinator.java |   7 +
+ .../bookmarks/BookmarkManagerMediator.java    | 275 ++++++++++++++++++
+ .../browser/bookmarks/BookmarkPage.java       |   5 +
  .../browser/bookmarks/BookmarkToolbar.java    |  27 ++
  .../bookmarks/BookmarkToolbarMediator.java    |   4 +
  .../bookmarks/BookmarkToolbarProperties.java  |   8 +-
@@ -51,11 +55,24 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  ui/shell_dialogs/select_file_dialog_linux.cc  |   4 +
  ui/shell_dialogs/select_file_dialog_linux.h   |   2 +
  ui/shell_dialogs/select_file_dialog_win.cc    |   5 +
- 40 files changed, 788 insertions(+), 24 deletions(-)
+ 44 files changed, 833 insertions(+), 23 deletions(-)
+ create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkExportOpenerImpl.java
+ create mode 100644 chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkExportOpener.java
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/add-bookmark-import-export-actions.inc
  create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/add-bookmark-import-export-actions.inc
  create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/add-bookmark-import-export-actions.inc
 
+diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
+--- a/chrome/android/chrome_java_sources.gni
++++ b/chrome/android/chrome_java_sources.gni
+@@ -86,6 +86,7 @@ chrome_java_sources = [
+   "java/src/org/chromium/chrome/browser/app/bluetooth/BluetoothNotificationServiceImpl.java",
+   "java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkActivity.java",
+   "java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkEditActivity.java",
++  "java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkExportOpenerImpl.java",
+   "java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java",
+   "java/src/org/chromium/chrome/browser/app/download/DownloadMessageUiDelegate.java",
+   "java/src/org/chromium/chrome/browser/app/download/home/DownloadActivity.java",
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
@@ -171,6 +188,43 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/B
      @Override
      protected ModalDialogManager createModalDialogManager() {
          return new ModalDialogManager(new AppModalPresenter(this), ModalDialogType.APP);
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkExportOpenerImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkExportOpenerImpl.java
+new file mode 100644
+--- /dev/null
++++ b/chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkExportOpenerImpl.java
+@@ -0,0 +1,32 @@
++// Part of the "Add bookmark import/export actions" patch, adapted to the
++// bookmarks module of Chromium 159.
++// License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
++
++package org.chromium.chrome.browser.app.bookmarks;
++
++import android.content.Intent;
++
++import org.chromium.base.ContextUtils;
++import org.chromium.build.annotations.NullMarked;
++import org.chromium.build.annotations.ServiceImpl;
++import org.chromium.chrome.browser.IntentHandler;
++import org.chromium.chrome.browser.bookmarks.BookmarkExportOpener;
++import org.chromium.chrome.browser.document.ChromeLauncherActivity;
++import org.chromium.ui.base.PageTransition;
++
++/** Opens the exported bookmarks file in a new tab, for the bookmark manager. */
++@NullMarked
++@ServiceImpl(BookmarkExportOpener.class)
++public class BookmarkExportOpenerImpl implements BookmarkExportOpener {
++    @Override
++    public void open(Intent intent) {
++        intent.putExtra(IntentHandler.EXTRA_PAGE_TRANSITION_TYPE, PageTransition.AUTO_BOOKMARK);
++
++        // If the bookmark manager is shown in a tab on a phone (rather than in a separate
++        // activity) the component name may be null. Send the intent through
++        // ChromeLauncherActivity instead to avoid crashing. See crbug.com/615012.
++        intent.setClass(ContextUtils.getApplicationContext(), ChromeLauncherActivity.class);
++
++        IntentHandler.startActivityForTrustedIntent(intent);
++    }
++}
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java
@@ -235,6 +289,25 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
    configs += [ "//build/config:precompiled_headers" ]
    defines = [ "ZLIB_CONST" ]
  
+diff --git a/chrome/browser/bookmarks/android/BUILD.gn b/chrome/browser/bookmarks/android/BUILD.gn
+--- a/chrome/browser/bookmarks/android/BUILD.gn
++++ b/chrome/browser/bookmarks/android/BUILD.gn
+@@ -63,6 +63,7 @@ android_library("java") {
+     "java/src/org/chromium/chrome/browser/bookmarks/BookmarkDesktopNavigationProperties.java",
+     "java/src/org/chromium/chrome/browser/bookmarks/BookmarkDesktopPopupMetrics.java",
+     "java/src/org/chromium/chrome/browser/bookmarks/BookmarkEditMetrics.java",
++    "java/src/org/chromium/chrome/browser/bookmarks/BookmarkExportOpener.java",
+     "java/src/org/chromium/chrome/browser/bookmarks/BookmarkFolderPickerCoordinator.java",
+     "java/src/org/chromium/chrome/browser/bookmarks/BookmarkFolderPickerMediator.java",
+     "java/src/org/chromium/chrome/browser/bookmarks/BookmarkFolderPickerMetrics.java",
+@@ -169,6 +170,7 @@ android_library("java") {
+     "//chrome/browser/browser_controls/android:java",
+     "//chrome/browser/commerce/android:java",
+     "//chrome/browser/commerce/price_tracking/android:java",
++    "//chrome/browser/download/android:java",
+     "//chrome/browser/feature_engagement:java",
+     "//chrome/browser/flags:java",
+     "//chrome/browser/fullscreen/android:java",
 diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.cc b/chrome/browser/bookmarks/android/bookmark_bridge.cc
 --- a/chrome/browser/bookmarks/android/bookmark_bridge.cc
 +++ b/chrome/browser/bookmarks/android/bookmark_bridge.cc
@@ -631,25 +704,41 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
      /** Add an observer to bookmark UI changes. */
      void addUiObserver(BookmarkUiObserver observer);
  
+diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkExportOpener.java b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkExportOpener.java
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkExportOpener.java
+@@ -0,0 +1,19 @@
++// Part of the "Add bookmark import/export actions" patch, adapted to the
++// bookmarks module of Chromium 159.
++// License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
++
++package org.chromium.chrome.browser.bookmarks;
++
++import android.content.Intent;
++
++import org.chromium.build.annotations.NullMarked;
++
++/**
++ * Opens the exported bookmarks file in a new tab. Implemented in chrome_java, which this module
++ * cannot depend on.
++ */
++@NullMarked
++public interface BookmarkExportOpener {
++    /** Starts {@code intent}, an ACTION_VIEW of the exported file, as a trusted intent. */
++    void open(Intent intent);
++}
 diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerCoordinator.java b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerCoordinator.java
 --- a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerCoordinator.java
 +++ b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerCoordinator.java
-@@ -66,6 +66,7 @@ import org.chromium.components.image_fetcher.ImageFetcherConfig;
- import org.chromium.components.image_fetcher.ImageFetcherFactory;
- import org.chromium.ui.KeyboardVisibilityDelegate;
- import org.chromium.ui.base.ActivityResultTracker;
-+import org.chromium.ui.base.ActivityWindowAndroid;
- import org.chromium.ui.base.Clipboard;
- import org.chromium.ui.base.ViewUtils;
- import org.chromium.ui.base.WindowAndroid;
-@@ -443,6 +444,13 @@ public class BookmarkManagerCoordinator
+@@ -443,6 +443,13 @@ public class BookmarkManagerCoordinator
  
      // Public API implementation.
  
 +    /**
 +     * Sets the Android window that is used by further intents created by the bookmark activity.
 +     */
-+    public void setWindow(ActivityWindowAndroid window, ModalDialogManager modalDialogManager) {
++    public void setWindow(WindowAndroid window, ModalDialogManager modalDialogManager) {
 +        mMediator.setWindow(window, modalDialogManager);
 +    }
 +
@@ -659,16 +748,15 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
 diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerMediator.java b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerMediator.java
 --- a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerMediator.java
 +++ b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerMediator.java
-@@ -74,6 +74,8 @@ import org.chromium.components.commerce.core.ShoppingService;
+@@ -74,6 +74,7 @@ import org.chromium.components.commerce.core.ShoppingService;
  import org.chromium.components.commerce.core.SubscriptionsObserver;
  import org.chromium.components.power_bookmarks.PowerBookmarkMeta;
  import org.chromium.components.power_bookmarks.PowerBookmarkType;
-+import org.chromium.ui.base.ActivityWindowAndroid;
 +import org.chromium.ui.modaldialog.ModalDialogManager;
  import org.chromium.ui.accessibility.AccessibilityState;
  import org.chromium.ui.base.Clipboard;
  import org.chromium.ui.base.DeviceFormFactor;
-@@ -97,6 +99,46 @@ import java.util.function.BooleanSupplier;
+@@ -97,6 +98,44 @@ import java.util.function.BooleanSupplier;
  import java.util.function.Consumer;
  import java.util.function.Predicate;
  
@@ -693,9 +781,7 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
 +import org.chromium.base.ContentUriUtils;
 +import org.chromium.base.shared_preferences.SharedPreferencesManager;
 +import org.chromium.base.task.AsyncTask;
-+import org.chromium.chrome.R;
-+import org.chromium.chrome.browser.document.ChromeLauncherActivity;
-+import org.chromium.chrome.browser.IntentHandler;
++import org.chromium.base.ServiceLoaderUtil;
 +import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
 +import org.chromium.chrome.browser.download.DownloadLocationDialogType;
 +import org.chromium.chrome.browser.download.dialogs.DownloadLocationDialogController;
@@ -715,24 +801,24 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
  /** Responsible for BookmarkManager business logic. */
  // TODO(crbug.com/40256938): Remove BookmarkDelegate if possible.
  @NullMarked
-@@ -108,6 +150,9 @@ class BookmarkManagerMediator
+@@ -108,6 +147,9 @@ class BookmarkManagerMediator
  
      private static boolean sPreventLoadingForTesting;
  
-+    private ActivityWindowAndroid mWindowAndroid;
++    private WindowAndroid mWindowAndroid;
 +    private ModalDialogManager mModalDialogManager;
 +
      /** Keeps track of whether drag is enabled / active for bookmark lists. */
      private class BookmarkDragStateDelegate implements DragStateDelegate {
          private BookmarkDelegate mBookmarkDelegate;
-@@ -673,6 +718,14 @@ class BookmarkManagerMediator
+@@ -673,6 +715,14 @@ class BookmarkManagerMediator
          mNativePage = nativePage;
      }
  
 +    /**
 +     * Sets the Android window that is used by further intents created by the bookmark activity.
 +     */
-+    public void setWindow(ActivityWindowAndroid window, ModalDialogManager modalDialogManager) {
++    public void setWindow(WindowAndroid window, ModalDialogManager modalDialogManager) {
 +        mWindowAndroid = window;
 +        mModalDialogManager = modalDialogManager;
 +    }
@@ -740,7 +826,7 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
      /** See BookmarkManager(Coordinator)#updateForUrl */
      void updateForUrl(String url) {
          // Bookmark model is null if the manager has been destroyed.
-@@ -861,6 +914,234 @@ class BookmarkManagerMediator
+@@ -861,6 +911,231 @@ class BookmarkManagerMediator
          }
      }
  
@@ -960,14 +1046,11 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
 +                    intent.putExtra(Browser.EXTRA_APPLICATION_ID,
 +                                    context.getPackageName());
 +                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-+                    intent.putExtra(IntentHandler.EXTRA_PAGE_TRANSITION_TYPE, PageTransition.AUTO_BOOKMARK);
-+
-+                    // If the bookmark manager is shown in a tab on a phone (rather than in a separate
-+                    // activity) the component name may be null. Send the intent through
-+                    // ChromeLauncherActivity instead to avoid crashing. See crbug.com/615012.
-+                    intent.setClass(context, ChromeLauncherActivity.class);
-+
-+                    IntentHandler.startActivityForTrustedIntent(intent);
++                    // The page transition, ChromeLauncherActivity and the trusted launch are in
++                    // chrome_java: see BookmarkExportOpenerImpl.
++                    BookmarkExportOpener opener =
++                            ServiceLoaderUtil.maybeCreate(BookmarkExportOpener.class);
++                    if (opener != null) opener.open(intent);
 +                }
 +            });
 +    }
@@ -978,30 +1061,20 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
 diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkPage.java b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkPage.java
 --- a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkPage.java
 +++ b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkPage.java
-@@ -23,6 +23,9 @@ import org.chromium.ui.base.ActivityResultTracker;
+@@ -23,6 +23,8 @@ import org.chromium.ui.base.ActivityResultTracker;
  import org.chromium.ui.base.WindowAndroid;
  
  import java.util.function.Supplier;
-+import org.chromium.chrome.browser.app.ChromeActivity;
 +import org.chromium.ui.modaldialog.ModalDialogManager;
 +import org.chromium.components.browser_ui.modaldialog.AppModalPresenter;
  
  /** A native page holding a {@link BookmarkManagerCoordinator} on _tablet_. */
  @NullMarked
-@@ -54,7 +57,7 @@ public class BookmarkPage extends BasicNativePage {
-      */
-     public BookmarkPage(
-             WindowAndroid windowAndroid,
--            Activity activity,
-+            ChromeActivity activity,
-             SnackbarManager snackbarManager,
-             Supplier<BottomSheetController> bottomSheetControllerSupplier,
-             ActivityResultTracker activityResultTracker,
-@@ -93,6 +96,9 @@ public class BookmarkPage extends BasicNativePage {
+@@ -93,6 +95,9 @@ public class BookmarkPage extends BasicNativePage {
                          deviceLockActivityLauncher);
  
          mBookmarkManagerCoordinator.setBasicNativePage(this);
-+        mBookmarkManagerCoordinator.setWindow(activity.getWindowAndroid(),
++        mBookmarkManagerCoordinator.setWindow(windowAndroid,
 +            new ModalDialogManager(
 +                new AppModalPresenter(activity), ModalDialogManager.ModalDialogType.APP));
          initWithView(mBookmarkManagerCoordinator.getView());

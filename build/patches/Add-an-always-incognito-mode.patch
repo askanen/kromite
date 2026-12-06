@@ -30,7 +30,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../ChromeContextMenuPopulator.java           |   5 +-
  .../CustomTabActivityLifecycleUmaTracker.java |   8 -
  .../CustomTabAppMenuPropertiesDelegate.java   |   5 +
- .../CustomTabIntentDataProvider.java          |  10 +
+ .../CustomTabIntentDataProvider.java          |  15 +-
  .../browser/download/DownloadUtils.java       |  13 +-
  .../history/HistoryContentManager.java        |  10 +-
  .../browser/history/HistoryManager.java       |  27 ++-
@@ -92,7 +92,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../add-an-always-incognito-mode.inc          |   3 +
  .../add-an-always-incognito-mode.inc          |   1 +
  .../webstore_private/webstore_private_api.cc  |  41 +++-
- 73 files changed, 863 insertions(+), 180 deletions(-)
+ 73 files changed, 863 insertions(+), 185 deletions(-)
  create mode 100644 chrome/android/java/res/xml/incognito_preferences.xml
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/AlwaysIncognitoLinkInterceptor.java
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/IncognitoSettings.java
@@ -467,6 +467,18 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
      @Override
      public boolean isPartialCustomTab() {
          return isPartialHeightCustomTab() || isPartialWidthCustomTab();
+@@ -2059,11 +2069,6 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+         return super.getFeatureIdForMetricsCollection();
+     }
+ 
+-    @Override
+-    public @CustomTabProfileType int getCustomTabMode() {
+-        return mDataHolder.mCustomTabMode;
+-    }
+-
+     @Override
+     public CustomTabIntentDataHolder getCustomTabIntentDataHolder() {
+         return mDataHolder;
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java

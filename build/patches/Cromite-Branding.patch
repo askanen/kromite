@@ -13525,7 +13525,7 @@ diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/brow
          // activators, including keyboard <Enter> key.
 -        super.onTouchEvent(event);
 -        return true;
-+        if (KeyboardUtils.isAndroidSoftKeyboardShowing(this)) {
++        if (KeyboardUtils.isAndroidSoftKeyboardObscuring(this)) {
 +            KeyboardUtils.hideAndroidSoftKeyboard(this);
 +            return true;
 +        }

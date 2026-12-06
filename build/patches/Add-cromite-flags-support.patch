@@ -18,6 +18,9 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../src/org/chromium/base/FeatureMap.java     |   5 +
  .../base/ImmutableFlagWithDefault.java        |  25 +++
  .../base/cached_flags/ValuesReturned.java     |   2 +-
+ .../android/java_flag_generator/cpp_parser.py |  10 +-
+ .../java_flag_generator/definition_files.py   |  19 ++
+ .../java_flag_generator.py                    |   7 +
  base/feature.h                                |  97 ++++++++++
  base/feature_list.cc                          |  92 +++++++++
  base/feature_list.h                           |   7 +
@@ -111,7 +114,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  third_party/blink/public/common/features.h    |   1 +
  ui/base/ui_base_features.cc                   |   1 +
  ui/base/ui_base_features.h                    |   1 +
- 98 files changed, 917 insertions(+), 29 deletions(-)
+ 101 files changed, 952 insertions(+), 30 deletions(-)
  create mode 100644 base/android/java/src/org/chromium/base/ImmutableFlagWithDefault.java
  create mode 100644 chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/include_all_directory.java
  create mode 100644 chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/java_template/CromiteCachedFlag.java.tmpl
@@ -247,6 +250,79 @@ diff --git a/base/android/java/src/org/chromium/base/cached_flags/ValuesReturned
  
      @GuardedBy("sStringValues")
      private static final Map<String, String> sStringValues = new HashMap<>();
+diff --git a/base/android/java_flag_generator/cpp_parser.py b/base/android/java_flag_generator/cpp_parser.py
+--- a/base/android/java_flag_generator/cpp_parser.py
++++ b/base/android/java_flag_generator/cpp_parser.py
+@@ -280,7 +280,12 @@ def _feature_definition_from_macro(
+ ) -> models.FeatureDefinition:
+     derived = identifier[1:]
+     where = f'{path}:{line}'
+-    if macro == 'BASE_FEATURE' or macro == 'BASE_RUNTIME_MUTABLE_FEATURE':
++    # Cromite: CROMITE_FEATURE(kFoo, "Foo", default_state), BASE_FEATURE_ENABLED
++    # and BASE_FEATURE_DISABLED (see //base/feature.h) name the feature like
++    # BASE_FEATURE.
++    if macro in ('BASE_FEATURE', 'BASE_RUNTIME_MUTABLE_FEATURE',
++                 'CROMITE_FEATURE', 'BASE_FEATURE_ENABLED',
++                 'BASE_FEATURE_DISABLED'):
+         if len(args) == 2:
+             return models.FeatureDefinition(
+                 path, line, namespace, identifier, macro, derived
+@@ -417,6 +422,9 @@ def parse_feature_definitions(
+             'FEATURE' in macro
+             and 'DECLARE' not in macro
+             and 'PARAM' not in macro
++            # Cromite: SET_CROMITE_FEATURE_* set the default state of a
++            # feature defined elsewhere.
++            and not macro.startswith('SET_CROMITE_FEATURE')
+         )
+ 
+     definitions = []
+diff --git a/base/android/java_flag_generator/definition_files.py b/base/android/java_flag_generator/definition_files.py
+--- a/base/android/java_flag_generator/definition_files.py
++++ b/base/android/java_flag_generator/definition_files.py
+@@ -48,6 +48,25 @@ def automatic_candidates(
+     return candidates
+ 
+ 
++def cromite_flags_files(paths: List[str], ctx: PathContext) -> List[str]:
++    """Cromite: the .inc files of //cromite_flags/<dir>/<name>_cc/, which add
++    features to <dir>/<name>.cc (see //cromite_flags/BUILD.gn).
++    """
++    found = []
++    for path in paths:
++        rel = os.path.relpath(path, ctx.source_root)
++        stem, ext = os.path.splitext(rel)
++        if rel.startswith('..') or ext != '.cc':
++            continue
++        inc_dir = os.path.join(ctx.source_root, 'cromite_flags', stem + '_cc')
++        if not os.path.isdir(inc_dir):
++            continue
++        for name in sorted(os.listdir(inc_dir)):
++            if name.endswith('.inc'):
++                found.append(os.path.normpath(os.path.join(inc_dir, name)))
++    return found
++
++
+ def resolve_directives(
+     source: models.ParsedSource, candidates: List[str], ctx: PathContext
+ ) -> List[Tuple[models.DefinitionDirective, str]]:
+diff --git a/base/android/java_flag_generator/java_flag_generator.py b/base/android/java_flag_generator/java_flag_generator.py
+--- a/base/android/java_flag_generator/java_flag_generator.py
++++ b/base/android/java_flag_generator/java_flag_generator.py
+@@ -110,6 +110,13 @@ def _resolve_source(
+         source, candidates, ctx
+     )
+     searched = candidates + [p for _, p in directive_files]
++    # Cromite: the features added by the .inc files of //cromite_flags.
++    candidates = candidates + [
++        p
++        for p in definition_files.cromite_flags_files(searched, ctx)
++        if p not in searched
++    ]
++    searched = candidates + [p for _, p in directive_files]
+     feature_definitions_by_file = {
+         p: cache.feature_definitions(p) for p in searched
+     }
 diff --git a/base/feature.h b/base/feature.h
 --- a/base/feature.h
 +++ b/base/feature.h

@@ -167,7 +167,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
 -                : CustomTabProfileType.REGULAR;
 +                : (ChromeFeatureList.sMayLaunchurlUsesSeparateStoragePartition.isEnabled()
 +                    ? CustomTabProfileType.EPHEMERAL
-+                    : CustomTabProfileType.REGULAR);
++                    : mDataHolder.mCustomTabMode);
      }
  
      @Override
@@ -421,7 +421,7 @@ diff --git a/components/content_relationship_verification/android/java/src/org/c
                          + "OriginVerifier#ctor or call initNativeOriginVerifier.";
 +        if ((true)) {
 +            PostTask.runOrPostTask(
-+                    TaskTraits.UI_DEFAULT, new VerifiedCallback(origin, false, null));
++                    TaskTraits.UI_DEFAULT, new VerifiedCallback(origin, false, TriState.NOT_SET));
 +            return;
 +        }
  

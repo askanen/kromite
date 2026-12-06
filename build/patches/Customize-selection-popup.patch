@@ -13,7 +13,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../chrome/browser/WebSearchDelegate.java     |  8 +-
  ...ActivityTabWebContentsDelegateAndroid.java |  7 ++
  .../compositor/layouts/LayoutManagerImpl.java |  9 +-
- .../TextSelectionActionMenuDelegate.java      |  8 +-
+ .../TextSelectionActionMenuDelegate.java      | 10 +--
  .../tab/TabContextMenuItemDelegate.java       |  7 +-
  .../chrome/browser/ui/RootUiCoordinator.java  |  1 +
  .../Customize-selection-popup.grdp            | 34 +++++++
@@ -26,7 +26,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../browser/SelectionMenuItem.java            | 88 ++++++++++++-------
  .../SelectionActionMenuDelegate.java          | 19 +++-
  .../SelectionDropdownMenuDelegate.java        |  2 +-
- 19 files changed, 210 insertions(+), 75 deletions(-)
+ 19 files changed, 211 insertions(+), 76 deletions(-)
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Customize-selection-popup.grdp
 
 diff --git a/android_webview/java/src/org/chromium/android_webview/selection/SamsungSelectionActionMenuDelegate.java b/android_webview/java/src/org/chromium/android_webview/selection/SamsungSelectionActionMenuDelegate.java
@@ -205,7 +205,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/selection/TextS
                              .setIsEnabled(isCopyLinkEnabled)
                              .build();
  
-@@ -298,9 +298,9 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
+@@ -298,12 +298,12 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
          // the primary assist slot ("assist", shown first) or the secondary assist section
          // ("secondary", shown after Web Search) instead.
          if (GlicContextMenuUtils.ASK_GEMINI_POSITION_ASSIST.equals(position)) {
@@ -216,7 +216,11 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/selection/TextS
 +            builder.setOrderAndCategory(0, ItemGroupOffset.SECONDARY_ASSIST_ITEMS());
          } else {
              builder.setOrderAndCategory(
-                     SelectionMenuItem.ItemOrder.ASK_GEMINI, ItemGroupOffset.DEFAULT_ITEMS);
+-                    SelectionMenuItem.ItemOrder.ASK_GEMINI, ItemGroupOffset.DEFAULT_ITEMS);
++                    SelectionMenuItem.ItemOrder.ASK_GEMINI, ItemGroupOffset.DEFAULT_ITEMS());
+         }
+     }
+ 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabContextMenuItemDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabContextMenuItemDelegate.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabContextMenuItemDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabContextMenuItemDelegate.java

@@ -32,9 +32,11 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../tracing/settings/DeveloperSettings.java   | 10 ++++
  .../OffscreenRenderingManager.java            |  4 +-
  .../android/compositor/tab_content_manager.cc |  6 ++-
+ .../compositor/tab_strip_ntb_webui_host.cc    |  2 +-
  .../overlay_panel/overlay_panel_content.cc    |  2 +-
  .../WebViewResizingHelper.java                |  2 +-
  .../browser/flags/cromite/sPixelPerfect.java  | 33 +++++++++++++
+ .../host/glic_no_webview_contents_manager.cc  |  3 +-
  .../settings/ChromeBaseSettingsFragment.java  |  4 ++
  .../Pixel-perfect-mode.grdp                   |  9 ++++
  components/input/BUILD.gn                     |  2 +
@@ -109,7 +111,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  ui/display/mojom/screen_info_mojom_traits.h   |  4 ++
  ui/display/screen_info.h                      |  1 +
  ui/events/blink/blink_event_util.cc           |  2 +-
- 99 files changed, 531 insertions(+), 138 deletions(-)
+ 101 files changed, 534 insertions(+), 140 deletions(-)
  create mode 100644 chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/sPixelPerfect.java
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Pixel-perfect-mode.grdp
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Pixel-perfect-mode.inc
@@ -673,6 +675,18 @@ diff --git a/chrome/browser/android/compositor/tab_content_manager.cc b/chrome/b
      gfx::Size thumbnail_size(
          gfx::ScaleToCeiledSize(view_size_in_pixels, thumbnail_scale_));
      rwhv->CopyFromSurface(source_rect, thumbnail_size, kTabReadbackTimeout,
+diff --git a/chrome/browser/android/compositor/tab_strip_ntb_webui_host.cc b/chrome/browser/android/compositor/tab_strip_ntb_webui_host.cc
+--- a/chrome/browser/android/compositor/tab_strip_ntb_webui_host.cc
++++ b/chrome/browser/android/compositor/tab_strip_ntb_webui_host.cc
+@@ -187,7 +187,7 @@ void TabStripNtbWebUiHost::Resize(int32_t width_px, int32_t height_px) {
+   }
+   ui::ViewAndroid* view = web_contents_->GetNativeView();
+   view->OnPhysicalBackingSizeChanged(gfx::Size(width_px, height_px));
+-  view->OnSizeChanged(width_px, height_px);
++  view->OnSizeChanged(width_px, height_px, width_px, height_px);
+ }
+ 
+ void TabStripNtbWebUiHost::SetButtonVisible(bool visible) {
 diff --git a/chrome/browser/android/overlay_panel/overlay_panel_content.cc b/chrome/browser/android/overlay_panel/overlay_panel_content.cc
 --- a/chrome/browser/android/overlay_panel/overlay_panel_content.cc
 +++ b/chrome/browser/android/overlay_panel/overlay_panel_content.cc
@@ -735,6 +749,19 @@ new file mode 100644
 +        return sInstance;
 +    }
 +}
+diff --git a/chrome/browser/glic/host/glic_no_webview_contents_manager.cc b/chrome/browser/glic/host/glic_no_webview_contents_manager.cc
+--- a/chrome/browser/glic/host/glic_no_webview_contents_manager.cc
++++ b/chrome/browser/glic/host/glic_no_webview_contents_manager.cc
+@@ -867,7 +867,8 @@ void GlicNoWebviewContentsManager::ApplySizeToGuest() {
+   if (gfx::NativeView native_view = guest_contents()->GetNativeView()) {
+     gfx::Size size_px =
+         gfx::ScaleToCeiledSize(target_size, native_view->GetDipScale());
+-    native_view->OnSizeChanged(size_px.width(), size_px.height());
++    native_view->OnSizeChanged(size_px.width(), size_px.height(),
++                               size_px.width(), size_px.height());
+     native_view->OnPhysicalBackingSizeChanged(size_px);
+   }
+ #else
 diff --git a/chrome/browser/settings/android/java/src/org/chromium/chrome/browser/settings/ChromeBaseSettingsFragment.java b/chrome/browser/settings/android/java/src/org/chromium/chrome/browser/settings/ChromeBaseSettingsFragment.java
 --- a/chrome/browser/settings/android/java/src/org/chromium/chrome/browser/settings/ChromeBaseSettingsFragment.java
 +++ b/chrome/browser/settings/android/java/src/org/chromium/chrome/browser/settings/ChromeBaseSettingsFragment.java
