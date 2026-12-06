@@ -19,10 +19,10 @@ based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [B
 </div>
 
 > [!NOTE]
-> **Status:** the Cromite patches have been rebased on Chromium 159.0.8154.59 and all of them apply cleanly,
-> together with the Kromite patches. The first Kromite builds are being prepared and are not published yet.
+> **Status:** the first Kromite release, based on Chromium 159.0.8154.59, is available for Android arm64 and
+> Linux x64. Windows x64 builds will follow.
 
-Kromite is available for **Android arm64-v8a** (Android 10 and above), **Windows x64** and **Linux x64**.
+Kromite is available for **Android arm64-v8a** (Android 10 and above) and **Linux x64**; **Windows x64** will follow.
 
 ## Goals
 
@@ -99,15 +99,17 @@ Each release contains the following files:
 |---|---|
 | Android arm64 | [arm64_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/arm64_ChromePublic.apk) |
 | Linux x64 | [chrome-lin64.tar.gz](https://github.com/askanen/kromite/releases/latest/download/chrome-lin64.tar.gz) |
-| Windows x64 | [chrome-win.zip](https://github.com/askanen/kromite/releases/latest/download/chrome-win.zip) |
+| Windows x64 | `chrome-win.zip` (not available yet) |
 
 And also:
 
-- `fonts_component.zip`: the fonts component used by the font fingerprinting protection (the same file as Cromite's,
-  signed by uazo);
-- `updateurl.txt`: the [chrlauncher](https://github.com/henrypp/chrlauncher) autoupdate file for Windows;
-- `arm64_ChromePublic.apk.mapping` and `arm64_symbols.zip`: debugging symbols and the proguard file for Java stack
-  trace deobfuscation.
+- `arm64_ChromePublic.apk.mapping`: the proguard file for Java stack trace deobfuscation;
+- `updateurl.txt`: the [chrlauncher](https://github.com/henrypp/chrlauncher) autoupdate file for Windows, once Windows
+  builds are available.
+
+The fonts component used by the font fingerprinting protection on Android (`fonts_component.zip`, the same file as
+Cromite's, signed by uazo) and the ad block filter lists are served from
+[askanen.github.io/kromite](https://askanen.github.io/kromite/components/query4_0.json), not attached to releases.
 
 Other targets built by Cromite (Android arm and x86_64, System WebView, Vanilla Chromium for tests) may be published
 later.
