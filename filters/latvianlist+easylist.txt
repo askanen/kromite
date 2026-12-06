@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: mP1C9Ty3JKn2jwxebJivrg
-! Version: 202612060122
+! Checksum: YF7pv7StzvR7ifULmnRTqg
+! Version: 202612060132
 ! Title: Latvian List+EasyList
-! Last modified: 06 Dec 2026 01:22 UTC
+! Last modified: 06 Dec 2026 01:32 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://forums.lanik.us/viewforum.php?f=99-latvian-list
 !
@@ -22648,6 +22648,7 @@ browsershots.org#@#.advert_area
 ||ccwsringers.cyou^
 ||ccxcgbntafhsv.website^
 ||ccyasvfuss.in^
+||ccyoqysilhgyd.site^
 ||cd2ef10dae.com^
 ||cda5e3eeec.com^
 ||cdahuceceqiqt.space^
@@ -56762,6 +56763,7 @@ browsershots.org#@#.advert_area
 ||warlowwrittenevang.cfd^
 ||warlybouffes.com^
 ||warm-candidate.com^
+||warmbird.mobi^
 ||warmerfut.com^
 ||warmingoperatingstool.com^
 ||warmmeadowroad.com^
