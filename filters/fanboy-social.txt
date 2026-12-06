@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: LYew3h1AYcWwLFNgjDyW5A
-! Version: 202612051122
+! Checksum: klLkVrDmwho+WW6gwk9zKA
+! Version: 202612060122
 ! Title: Fanboy's Social Blocking List
-! Last modified: 05 Dec 2026 11:22 UTC
+! Last modified: 06 Dec 2026 01:22 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 ! License: http://creativecommons.org/licenses/by/3.0/
