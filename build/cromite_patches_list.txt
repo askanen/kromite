@@ -351,4 +351,4 @@ Kromite-Add-noise-to-shapeText.patch
 Kromite-Fix-crash-on-direct-launch-schemes.patch
 Kromite-Separate-system-directories.patch
 Kromite-DuckDuckGo-default-search-engine.patch
-Kromite-Remove-Google-search-engines.patch
+Kromite-Remove-Google-and-Bing-search-engines.patch

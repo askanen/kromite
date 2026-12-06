@@ -61,7 +61,7 @@ The two browsers never share a profile, and Kromite does not import anything fro
 | Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
 | Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
 | Default search engine | Google | DuckDuckGo |
-| Google in the search engines | Yes, plus Google in English and the @gemini and @aimode shortcuts | No |
+| Google and Bing in the search engines | Yes, plus Google in English and the @gemini and @aimode shortcuts | No |
 
 Kromite keeps all of Cromite's patches, except the tab switcher list mode, whose code was removed from Chromium. On top
 of them, Kromite adds a few patches of its own, each one in a separate file (`build/patches/Kromite-*.patch`):
@@ -72,8 +72,8 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
   to `shapeText()`.
 - **New Google integrations of Chromium 159 removed** on Android: Firebase Cloud Messaging, Play In-App Updates,
   Google Play services in WebAuthn and ML Kit.
-- **No Google search:** DuckDuckGo is the default search engine, and Google is no longer offered as a search
-  engine, nor are the @gemini and @aimode shortcuts.
+- **No Google or Bing search:** DuckDuckGo is the default search engine, and neither Google nor Microsoft Bing is
+  offered as a search engine any more, nor are the @gemini and @aimode shortcuts.
 - **Universal Opt-Out disabled:** Cromite's own Global Privacy Control setting stays in charge.
 - **Fixes** for bugs inherited from Cromite: certificate exceptions not cleared with history, a crash with the
   `chromium:` scheme, and ad element hiding on prerendered pages. The new Skills data of Chromium 159 is also cleared

@@ -1,38 +1,39 @@
 From: askanen <hello@askanen.ch>
 Date: Sun, 6 Dec 2026 00:54:11 +0000
-Subject: Remove Google from the search engines
+Subject: Remove Google and Bing from the search engines
 
-Google is no longer offered as a search engine:
-- it is removed from the regional lists of prepopulated engines, so it is
-  neither in the search engine settings nor in the search engine choice
-  screen nor in the list of all the engines known to the regional lists;
+Google and Microsoft Bing are no longer offered as search engines:
+- they are removed from the regional lists of prepopulated engines, so
+  they are neither in the search engine settings nor in the search engine
+  choice screen nor in the list of all the engines known to the regional
+  lists;
 - the Google in English engine added by Cromite is no longer added;
 - the @gemini and @aimode site search shortcuts (Gemini and Google AI
   Mode) are removed.
 
-The definition of Google stays in the built-in data, so that an engine set
-by the user (added by hand), by an extension or by a policy is still
-recognized.
+Their definitions stay in the built-in data, so that an engine set by the
+user (added by hand), by an extension or by a policy is still recognized.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../regional_capabilities_utils.cc            | 36 +++++++++++++------
- .../template_url_prepopulate_data.cc          |  2 --
- .../template_url_starter_pack_data.cc         | 28 ++-------------
- 3 files changed, 28 insertions(+), 38 deletions(-)
+ .../regional_capabilities_utils.cc            | 37 ++++++++++++++-----
+ .../template_url_prepopulate_data.cc          |  2 -
+ .../template_url_starter_pack_data.cc         | 28 +-------------
+ 3 files changed, 29 insertions(+), 38 deletions(-)
 
 diff --git a/components/regional_capabilities/regional_capabilities_utils.cc b/components/regional_capabilities/regional_capabilities_utils.cc
 --- a/components/regional_capabilities/regional_capabilities_utils.cc
 +++ b/components/regional_capabilities/regional_capabilities_utils.cc
-@@ -71,6 +71,24 @@ void ShufflePrepopulatedEngines(
+@@ -71,6 +71,25 @@ void ShufflePrepopulatedEngines(
    std::shuffle(engines.begin(), engines.end(), generator);
  }
  
-+// Kromite: Google is not offered as a search engine, in any list. Its
-+// definition stays in `kAllEngines`, so that an engine set by the user, an
-+// extension or a policy is still recognized.
++// Kromite: Google and Microsoft Bing are not offered as search engines, in
++// any list. Their definitions stay in `kAllEngines`, so that an engine set by
++// the user, an extension or a policy is still recognized.
 +bool IsOfferedEngine(const PrepopulatedEngine* engine) {
-+  return engine->id != TemplateURLPrepopulateData::google.id;
++  return engine->id != TemplateURLPrepopulateData::google.id &&
++         engine->id != TemplateURLPrepopulateData::bing.id;
 +}
 +
 +std::vector<raw_ptr<const PrepopulatedEngine>> GetOfferedEngines(
@@ -49,7 +50,7 @@ diff --git a/components/regional_capabilities/regional_capabilities_utils.cc b/c
  // Returns the entries of `TemplateURLPrepopulateData::kAllEngines` that at
  // least one regional list references, preserving their order.
  std::vector<raw_ptr<const PrepopulatedEngine>>
-@@ -88,7 +106,7 @@ ComputePrepopulatedEnginesInRegionalLists() {
+@@ -88,7 +107,7 @@ ComputePrepopulatedEnginesInRegionalLists() {
    std::vector<raw_ptr<const PrepopulatedEngine>> engines;
    for (const PrepopulatedEngine* engine :
         TemplateURLPrepopulateData::kAllEngines) {
@@ -58,7 +59,7 @@ diff --git a/components/regional_capabilities/regional_capabilities_utils.cc b/c
        engines.push_back(engine);
      }
    }
-@@ -202,15 +220,14 @@ std::vector<raw_ptr<const PrepopulatedEngine>> GetPrepopulatedEngines(
+@@ -202,15 +221,14 @@ std::vector<raw_ptr<const PrepopulatedEngine>> GetPrepopulatedEngines(
      case SearchEngineListType::kTopN: {
        // Some regional lists can have more (e.g. EEA lists) or fewer (e.g. the
        // default) than 5 entries.
@@ -79,7 +80,7 @@ diff --git a/components/regional_capabilities/regional_capabilities_utils.cc b/c
        ShufflePrepopulatedEngines(engines, prefs);
        break;
      }
-@@ -237,7 +254,7 @@ GetAllEeaRegionPrepopulatedEngines() {
+@@ -237,7 +255,7 @@ GetAllEeaRegionPrepopulatedEngines() {
      const auto& search_engines =
          GetRegionalSettings(eea_country_id).search_engines;
  
@@ -88,7 +89,7 @@ diff --git a/components/regional_capabilities/regional_capabilities_utils.cc b/c
        if (auto [_, added] = used_engines.emplace(search_engine->id); added) {
          result.push_back(search_engine.get());
        }
-@@ -248,8 +265,7 @@ GetAllEeaRegionPrepopulatedEngines() {
+@@ -248,8 +266,7 @@ GetAllEeaRegionPrepopulatedEngines() {
  }
  
  std::vector<raw_ptr<const PrepopulatedEngine>> GetDefaultPrepopulatedEngines() {
