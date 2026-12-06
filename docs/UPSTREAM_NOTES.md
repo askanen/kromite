@@ -69,3 +69,22 @@ Cromite's (GPL-2.0-or-later) and can be reused or merged freely.
   enabled or overridden, so the json5 status has to go back to its 153 value.
 - `kThrottleOffscreenCanvasTo60Hz` (new in 159, disabled upstream) is enabled by
   `Kromite-Throttle-offscreen-canvas-to-60Hz.patch`, in line with `Set-the-screen-frame-rate-to-60-Hz.patch`.
+- `crypto/signature_verifier.h` was removed upstream. In `eyeo-133.0.6943.49-base.patch`, the sitekey check
+  now uses `crypto::keypair::PublicKey::FromSubjectPublicKeyInfo()` and `crypto::sign::Verify()`. `Verify()`
+  CHECKs that the key type matches the signature kind and the sitekey comes from the network, so a non-RSA key
+  is rejected first (`IsRsa()`), as `VerifyInit()` used to return `false`; without that test a page could crash
+  the browser.
+- `theme_resources.grd` now emits `#include "chrome/grit/webui_theme_resources.h"`, which the product renaming in
+  `tools/grit/grit/grd_reader.py` (`Cromite-Branding.patch`) turned into `cromite/grit/...`: `chrome/grit/` is
+  now protected like the other paths.
+- With `build_with_model_execution = false` (`Disable-all-predictors-code.patch`), new 159 callers of the model
+  execution code no longer link, and are neutralized in the patch's style:
+  - the desktop "intelligent scan" Safe Browsing delegate now calls `CreateModelBrokerClient()->RequestAssetsFor()`,
+    a null pointer dereference since `CreateModelBrokerClient()` returns `nullptr`: the factory returns `nullptr`
+    on desktop too, as the patch already did on Android;
+  - Live Caption's small expert model (`chrome/browser/speech/`): `ModelBrokerClient` uses under `#if false`,
+    same runtime behavior (the client was always null);
+  - Glic contextual cueing preconnected to the model execution service: its URL is now empty, so no preconnect;
+  - `OptimizationGuideKeyedService::StartStreamingSession()` (new, used by TTC): returns `nullptr`.
+- `chrome://infobar-internals` (new) could trigger the Google API keys infobar that
+  `Do-not-build-API-keys-infobar.patch` removes: that trigger is removed too.

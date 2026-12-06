@@ -25,7 +25,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../clear_browsing_data_browser_proxy.ts      |  1 +
  .../clear_browsing_data_dialog.css            |  2 +
  .../clear_browsing_data_dialog.html.ts        | 21 +++--
- .../clear_browsing_data_dialog.ts             | 61 +++++++++++++-
+ .../clear_browsing_data_dialog.ts             | 71 +++++++++++++++--
  .../clear_browsing_data_time_picker.ts        |  6 +-
  .../privacy_page/privacy_page.html.ts         | 13 +++
  .../settings/privacy_page/privacy_page.ts     | 10 +++
@@ -51,7 +51,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  content/browser/storage_partition_impl.cc     |  2 +
  .../public/browser/browsing_data_remover.h    |  5 ++
  .../Add-setting-to-clear-data-on-exit.inc     |  8 ++
- 47 files changed, 507 insertions(+), 51 deletions(-)
+ 47 files changed, 515 insertions(+), 53 deletions(-)
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragmentAtStart.java
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Add-setting-to-clear-data-on-exit.grdp
  create mode 100644 components/browsing_data/core/clear_browsing_data_tab.h
@@ -761,7 +761,15 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
 diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
-@@ -92,6 +92,16 @@ const ALL_BROWSING_DATATYPES_LIST: BrowsingDataType[] = [
+@@ -68,7 +68,6 @@ export interface SettingsClearBrowsingDataDialogElement {
+     deleteButton: CrButtonElement,
+     deleteBrowsingDataDialog: CrDialogElement,
+     deletingDataAlert: HTMLElement,
+-    manageOtherGoogleDataRow: CrLinkRowElement,
+     moreOptionsList: HTMLElement,
+     showMoreButton: CrButtonElement,
+     spinner: HTMLElement,
+@@ -92,6 +91,16 @@ const ALL_BROWSING_DATATYPES_LIST: BrowsingDataType[] = [
  ];
  
  /** The list of Browsing Data types that should be expanded by default. */
@@ -778,7 +786,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
  const DEFAULT_BROWSING_DATATYPES_LIST: BrowsingDataType[] = [
    BrowsingDataType.HISTORY,
    BrowsingDataType.SITE_DATA,
-@@ -122,12 +132,39 @@ function getDataTypeLabel(datatypes: BrowsingDataType) {
+@@ -122,12 +131,39 @@ function getDataTypeLabel(datatypes: BrowsingDataType) {
        return loadTimeData.getString('clearHostedAppData');
      case BrowsingDataType.SKILLS:
        return loadTimeData.getString('clearSkills');
@@ -819,7 +827,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
    switch (datatypes) {
      case BrowsingDataType.HISTORY:
        return 'browser.clear_data.browsing_history';
-@@ -145,6 +182,8 @@ export function getDataTypePrefName(datatypes: BrowsingDataType) {
+@@ -145,6 +181,8 @@ export function getDataTypePrefName(datatypes: BrowsingDataType) {
        return 'browser.clear_data.hosted_apps_data';
      case BrowsingDataType.SKILLS:
        return 'browser.clear_data.skills';
@@ -828,7 +836,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
      default:
        assertNotReachedCase(datatypes);
    }
-@@ -169,6 +208,11 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -169,6 +207,11 @@ export class SettingsClearBrowsingDataDialogElement extends
  
    static override get properties() {
      return {
@@ -840,7 +848,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
        dataTypesExpanded_: {type: Boolean},
        deletingDataAlertString_: {type: String},
        isDeletionInProgress_: {type: Boolean},
-@@ -182,6 +226,8 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -182,6 +225,8 @@ export class SettingsClearBrowsingDataDialogElement extends
      };
    }
  
@@ -849,7 +857,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
    protected accessor dataTypesExpanded_: boolean = false;
    protected accessor deletingDataAlertString_: string = '';
    protected accessor isDeletionInProgress_: boolean = false;
-@@ -276,7 +322,10 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -276,7 +321,10 @@ export class SettingsClearBrowsingDataDialogElement extends
      const expandedOptionsList: BrowsingDataTypeOption[] = [];
      const moreOptionsList: BrowsingDataTypeOption[] = [];
  
@@ -861,7 +869,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
        // The Skills data type is only available when the Skills feature is
        // enabled for this profile.
        if (datatype === BrowsingDataType.SKILLS &&
-@@ -286,7 +335,7 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -286,7 +334,7 @@ export class SettingsClearBrowsingDataDialogElement extends
  
        const datatypeOption: BrowsingDataTypeOption = {
          label: getDataTypeLabel(datatype),
@@ -870,7 +878,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
        };
  
        if (this.shouldDataTypeBeExpanded_(datatype)) {
-@@ -344,10 +393,14 @@ export class SettingsClearBrowsingDataDialogElement extends
+@@ -344,10 +392,14 @@ export class SettingsClearBrowsingDataDialogElement extends
    private shouldDataTypeBeExpanded_(datatype: BrowsingDataType) {
      return DEFAULT_BROWSING_DATATYPES_LIST.includes(datatype) ||
          PrefService.getInstance()
@@ -886,6 +894,22 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
    protected computeDeleteButtonLabel_() {
      return canDeleteAccountData(this.syncStatus_) ?
          loadTimeData.getString('clearData') :
+@@ -510,7 +562,14 @@ export class SettingsClearBrowsingDataDialogElement extends
+     e.stopPropagation();
+     this.showOtherGoogleDataDialog_ = false;
+     this.updateComplete.then(
+-        () => focusWithoutInk(this.$.manageOtherGoogleDataRow));
++        () => {
++          // Not rendered in the clear-at-close variant of the dialog.
++          const row = this.shadowRoot.querySelector<CrLinkRowElement>(
++              '#manageOtherGoogleDataRow');
++          if (row) {
++            focusWithoutInk(row);
++          }
++        });
+   }
+ 
+   protected onSubLabelLinkClicked_(e: CustomEvent<{id: string}>) {
 diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.ts
@@ -929,7 +953,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
    ` : ''}
 +  ${this.showClearBrowsingAtCloseDataDialog_ ? html`
 +    <settings-clear-browsing-data-dialog
-+        clear-browsing-dialog-at-close="true"
++        clear-browsing-dialog-at-close
 +        @close="${this.onCbdDialogClose_}"
 +        @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
 +    </settings-clear-browsing-data-dialog>
@@ -953,7 +977,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -76,6 +76,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -77,6 +77,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
        historyExpireDaysThresholdOptions_: {type: Array},
  
        showClearBrowsingDataDialog_: {type: Boolean},
@@ -961,15 +985,15 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
        showPrivacyGuideDialog_: {type: Boolean},
  
        referersPolicyOptions_: {type: Array},
-@@ -100,6 +101,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -101,6 +102,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
              {value: 0xFFFF, name: loadTimeData.getString('foreverHistory')},
            ];
    protected accessor showClearBrowsingDataDialog_: boolean = false;
 +  protected accessor showClearBrowsingAtCloseDataDialog_: boolean = false;
    protected accessor showPrivacyGuideDialog_: boolean = false;
-   protected accessor referersPolicyOptions_: object[] = [
+   protected accessor referersPolicyOptions_: DropdownMenuOptionList = [
              {value: 2, name: loadTimeData.getString('noCrossOriginTopFramePolicy')},
-@@ -127,6 +129,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -128,6 +130,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
      this.showClearBrowsingDataDialog_ =
          Router.getInstance().getCurrentRoute() === routes.CLEAR_BROWSER_DATA;
@@ -978,7 +1002,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
      this.showPrivacyGuideDialog_ =
          Router.getInstance().getCurrentRoute() === routes.PRIVACY_GUIDE &&
          this.isPrivacyGuideAvailable;
-@@ -138,6 +142,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -139,6 +143,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
      Router.getInstance().navigateTo(routes.CLEAR_BROWSER_DATA);
    }
  

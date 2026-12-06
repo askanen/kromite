@@ -36,15 +36,15 @@ diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/
 +        base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
 +            "omnibox-autocomplete-filtering");
 +    config_.provider_types &=
-+        AutocompleteProvider::TYPE_KEYWORD |
-+        AutocompleteProvider::TYPE_SEARCH |
-+        AutocompleteProvider::TYPE_HISTORY_URL |
-+        AutocompleteProvider::TYPE_BOOKMARK |
-+        AutocompleteProvider::TYPE_BUILTIN;
++        static_cast<int>(ProviderType::kKeyword) |
++        static_cast<int>(ProviderType::kSearch) |
++        static_cast<int>(ProviderType::kHistoryUrl) |
++        static_cast<int>(ProviderType::kBookmark) |
++        static_cast<int>(ProviderType::kBuiltin);
 +    if (!flag_value.contains("bookmarks"))
-+      config_.provider_types &= ~AutocompleteProvider::TYPE_BOOKMARK;
++      config_.provider_types &= ~static_cast<int>(ProviderType::kBookmark);
 +    if (!flag_value.contains("chrome"))
-+      config_.provider_types &= ~AutocompleteProvider::TYPE_BUILTIN;
++      config_.provider_types &= ~static_cast<int>(ProviderType::kBuiltin);
 +  }
    config_.provider_types &= ~OmniboxFieldTrial::GetDisabledProviderTypes();
  

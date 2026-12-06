@@ -274,12 +274,12 @@ new file mode 100644
 +    if (match_result == adblock::FilterMatchResult::kBlockRule) {
 +      event = std::make_unique<Event>(
 +          events::EYEO_EVENT, api::adblock_private::OnAdBlocked::kEventName,
-+          api::adblock_private::OnAdBlocked::Create(info));
++          base::MakeRefCounted<EventArgs>(api::adblock_private::OnAdBlocked::Create(info)));
 +    } else {
 +      DCHECK(match_result == adblock::FilterMatchResult::kAllowRule);
 +      event = std::make_unique<Event>(
 +          events::EYEO_EVENT, api::adblock_private::OnAdAllowed::kEventName,
-+          api::adblock_private::OnAdAllowed::Create(info));
++          base::MakeRefCounted<EventArgs>(api::adblock_private::OnAdAllowed::Create(info)));
 +    }
 +
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
@@ -296,7 +296,7 @@ new file mode 100644
 +
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT, api::adblock_private::OnPageAllowed::kEventName,
-+        api::adblock_private::OnPageAllowed::Create(info));
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnPageAllowed::Create(info)));
 +
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
@@ -316,12 +316,12 @@ new file mode 100644
 +    if (match_result == adblock::FilterMatchResult::kBlockRule) {
 +      event = std::make_unique<Event>(
 +          events::EYEO_EVENT, api::adblock_private::OnPopupBlocked::kEventName,
-+          api::adblock_private::OnPopupBlocked::Create(info));
++          base::MakeRefCounted<EventArgs>(api::adblock_private::OnPopupBlocked::Create(info)));
 +    } else {
 +      DCHECK(match_result == adblock::FilterMatchResult::kAllowRule);
 +      event = std::make_unique<Event>(
 +          events::EYEO_EVENT, api::adblock_private::OnPopupAllowed::kEventName,
-+          api::adblock_private::OnPopupAllowed::Create(info));
++          base::MakeRefCounted<EventArgs>(api::adblock_private::OnPopupAllowed::Create(info)));
 +    }
 +
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
@@ -332,7 +332,7 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::adblock_private::OnSubscriptionUpdated::kEventName,
-+        api::adblock_private::OnSubscriptionUpdated::Create(url.spec()));
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnSubscriptionUpdated::Create(url.spec())));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -341,7 +341,7 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::adblock_private::OnEnabledStateChanged::kEventName,
-+        api::adblock_private::OnEnabledStateChanged::Create());
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnEnabledStateChanged::Create()));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -349,7 +349,7 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::adblock_private::OnFilterListsChanged::kEventName,
-+        api::adblock_private::OnFilterListsChanged::Create());
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnFilterListsChanged::Create()));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -358,7 +358,7 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::adblock_private::OnAllowedDomainsChanged::kEventName,
-+        api::adblock_private::OnAllowedDomainsChanged::Create());
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnAllowedDomainsChanged::Create()));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -367,7 +367,7 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::adblock_private::OnCustomFiltersChanged::kEventName,
-+        api::adblock_private::OnCustomFiltersChanged::Create());
++        base::MakeRefCounted<EventArgs>(api::adblock_private::OnCustomFiltersChanged::Create()));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -1370,13 +1370,13 @@ new file mode 100644
 +      event = std::make_unique<Event>(
 +          events::EYEO_EVENT,
 +          api::eyeo_filtering_private::OnRequestBlocked::kEventName,
-+          api::eyeo_filtering_private::OnRequestBlocked::Create(info));
++          base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnRequestBlocked::Create(info)));
 +    } else {
 +      DCHECK(match_result == adblock::FilterMatchResult::kAllowRule);
 +      event = std::make_unique<Event>(
 +          events::EYEO_EVENT,
 +          api::eyeo_filtering_private::OnRequestAllowed::kEventName,
-+          api::eyeo_filtering_private::OnRequestAllowed::Create(info));
++          base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnRequestAllowed::Create(info)));
 +    }
 +
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
@@ -1394,7 +1394,7 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::eyeo_filtering_private::OnPageAllowed::kEventName,
-+        api::eyeo_filtering_private::OnPageAllowed::Create(info));
++        base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnPageAllowed::Create(info)));
 +
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
@@ -1415,13 +1415,13 @@ new file mode 100644
 +      event = std::make_unique<Event>(
 +          events::EYEO_EVENT,
 +          api::eyeo_filtering_private::OnPopupBlocked::kEventName,
-+          api::eyeo_filtering_private::OnPopupBlocked::Create(info));
++          base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnPopupBlocked::Create(info)));
 +    } else {
 +      DCHECK(match_result == adblock::FilterMatchResult::kAllowRule);
 +      event = std::make_unique<Event>(
 +          events::EYEO_EVENT,
 +          api::eyeo_filtering_private::OnPopupAllowed::kEventName,
-+          api::eyeo_filtering_private::OnPopupAllowed::Create(info));
++          base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnPopupAllowed::Create(info)));
 +    }
 +
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
@@ -1432,7 +1432,7 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::eyeo_filtering_private::OnSubscriptionUpdated::kEventName,
-+        api::eyeo_filtering_private::OnSubscriptionUpdated::Create(url.spec()));
++        base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnSubscriptionUpdated::Create(url.spec())));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -1446,8 +1446,8 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::eyeo_filtering_private::OnEnabledStateChanged::kEventName,
-+        api::eyeo_filtering_private::OnEnabledStateChanged::Create(
-+            config->GetName()));
++        base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnEnabledStateChanged::Create(
++            config->GetName())));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -1455,8 +1455,8 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::eyeo_filtering_private::OnFilterListsChanged::kEventName,
-+        api::eyeo_filtering_private::OnFilterListsChanged::Create(
-+            config->GetName()));
++        base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnFilterListsChanged::Create(
++            config->GetName())));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -1465,8 +1465,8 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::eyeo_filtering_private::OnAllowedDomainsChanged::kEventName,
-+        api::eyeo_filtering_private::OnAllowedDomainsChanged::Create(
-+            config->GetName()));
++        base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnAllowedDomainsChanged::Create(
++            config->GetName())));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +
@@ -1475,8 +1475,8 @@ new file mode 100644
 +    std::unique_ptr<Event> event = std::make_unique<Event>(
 +        events::EYEO_EVENT,
 +        api::eyeo_filtering_private::OnCustomFiltersChanged::kEventName,
-+        api::eyeo_filtering_private::OnCustomFiltersChanged::Create(
-+            config->GetName()));
++        base::MakeRefCounted<EventArgs>(api::eyeo_filtering_private::OnCustomFiltersChanged::Create(
++            config->GetName())));
 +    extensions::EventRouter::Get(context_)->BroadcastEvent(std::move(event));
 +  }
 +

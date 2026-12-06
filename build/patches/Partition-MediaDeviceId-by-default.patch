@@ -7,8 +7,8 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  .../core/browser/bromite_content_settings/camera.inc       | 7 +++++++
  content/browser/media/media_devices_util.cc                | 3 +++
- .../browser/renderer_host/media/media_devices_manager.cc   | 5 +++++
- 3 files changed, 15 insertions(+)
+ .../browser/renderer_host/media/media_devices_manager.cc   | 6 ++++++
+ 3 files changed, 16 insertions(+)
  create mode 100644 components/content_settings/core/browser/bromite_content_settings/camera.inc
 
 diff --git a/components/content_settings/core/browser/bromite_content_settings/camera.inc b/components/content_settings/core/browser/bromite_content_settings/camera.inc
@@ -39,13 +39,14 @@ diff --git a/content/browser/media/media_devices_util.cc b/content/browser/media
 diff --git a/content/browser/renderer_host/media/media_devices_manager.cc b/content/browser/renderer_host/media/media_devices_manager.cc
 --- a/content/browser/renderer_host/media/media_devices_manager.cc
 +++ b/content/browser/renderer_host/media/media_devices_manager.cc
-@@ -1323,6 +1323,11 @@ void MediaDevicesManager::OnDevicesEnumeratedAndRanked(
+@@ -1323,6 +1323,12 @@ void MediaDevicesManager::OnDevicesEnumeratedAndRanked(
        }
      }
    }
 +#if !BUILDFLAG(IS_ANDROID)
 +  int video_input_index = static_cast<size_t>(MediaDeviceType::kMediaVideoInput);
-+  if (requested_types[video_input_index] && !has_permissions[video_input_index])
++  if (requested_types[video_input_index] &&
++      !video_input_permission.has_browser_permission)
 +    translation[video_input_index].clear();
 +#endif
  

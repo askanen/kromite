@@ -14,12 +14,12 @@ you can remove the message by going to chrome://flags/#no-hw-aes-warning
  chrome/BUILD.gn                                        |  3 +++
  chrome/app/chrome_main_delegate.cc                     | 10 +++++++++-
  chrome/app/generated_resources.grd                     |  4 ++++
- chrome/browser/ui/startup/bad_flags_prompt.cc          |  9 +++++++++
+ chrome/browser/ui/startup/bad_flags_prompt.cc          | 10 ++++++++++
  .../browser/renderer_host/render_process_host_impl.cc  |  1 +
  .../Warning-message-for-unsupported-hardware-aes.inc   | 10 ++++++++++
  .../Warning-message-for-unsupported-hardware-aes.inc   |  4 ++++
  .../Warning-message-for-unsupported-hardware-aes.inc   |  1 +
- 9 files changed, 43 insertions(+), 1 deletion(-)
+ 9 files changed, 44 insertions(+), 1 deletion(-)
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Warning-message-for-unsupported-hardware-aes.inc
  create mode 100644 cromite_flags/content/public/common/content_features_cc/Warning-message-for-unsupported-hardware-aes.inc
  create mode 100644 cromite_flags/content/public/common/content_features_h/Warning-message-for-unsupported-hardware-aes.inc
@@ -121,7 +121,7 @@ diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources
 diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/startup/bad_flags_prompt.cc
 --- a/chrome/browser/ui/startup/bad_flags_prompt.cc
 +++ b/chrome/browser/ui/startup/bad_flags_prompt.cc
-@@ -360,6 +360,15 @@ void ShowBadFlagsPrompt(content::WebContents* web_contents) {
+@@ -360,6 +360,16 @@ void ShowBadFlagsPrompt(content::WebContents* web_contents) {
        return;
      }
    }
@@ -129,6 +129,7 @@ diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/s
 +  if (base::FeatureList::IsEnabled(features::kNoAESHardwareMessage) &&
 +        base::CommandLine::ForCurrentProcess()->HasSwitch(switches::kNoAESHardware)) {
 +    CreateSimpleAlertInfoBar(
++        ConfirmInfoBarCreationAllowlist::GetPassKeyForMigration(),
 +        infobars::ContentInfoBarManager::FromWebContents(web_contents),
 +        infobars::InfoBarDelegate::BAD_FLAGS_INFOBAR_DELEGATE, nullptr,
 +        l10n_util::GetStringUTF16(IDS_UNSUPPORTED_AES_HARDWARE),

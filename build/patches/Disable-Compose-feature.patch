@@ -6,11 +6,12 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  chrome/browser/glic/BUILD.gn                        | 5 +++++
  chrome/browser/renderer_context_menu/BUILD.gn       | 6 +++---
+ chrome/browser/ui/tabs/tab_features.cc              | 2 +-
  chrome/browser/ui/webui/settings/BUILD.gn           | 7 +++++++
  chrome/browser/ui/webui/settings/settings_ui.cc     | 4 ++--
  components/compose/core/browser/compose_features.cc | 3 +++
  components/compose/features.gni                     | 2 +-
- 6 files changed, 21 insertions(+), 6 deletions(-)
+ 7 files changed, 22 insertions(+), 7 deletions(-)
 
 diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 --- a/chrome/browser/glic/BUILD.gn
@@ -57,6 +58,19 @@ diff --git a/chrome/browser/renderer_context_menu/BUILD.gn b/chrome/browser/rend
        "//chrome/browser/context_hub",
        "//chrome/browser/contextual_tasks",
        "//chrome/browser/devtools",
+diff --git a/chrome/browser/ui/tabs/tab_features.cc b/chrome/browser/ui/tabs/tab_features.cc
+--- a/chrome/browser/ui/tabs/tab_features.cc
++++ b/chrome/browser/ui/tabs/tab_features.cc
+@@ -348,8 +348,8 @@
+ #include "components/compose/buildflags.h"
+ #if BUILDFLAG(ENABLE_COMPOSE)
+ #include "chrome/browser/compose/chrome_compose_client.h"
+-#include "components/autofill/content/browser/content_autofill_client.h"
+ #endif
++#include "components/autofill/content/browser/content_autofill_client.h"
+ 
+ #if BUILDFLAG(ENABLE_EXTENSIONS)
+ #include "chrome/browser/extensions/app_tab_helper.h"
 diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui/settings/BUILD.gn
 --- a/chrome/browser/ui/webui/settings/BUILD.gn
 +++ b/chrome/browser/ui/webui/settings/BUILD.gn

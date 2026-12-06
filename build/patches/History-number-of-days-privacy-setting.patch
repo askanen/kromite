@@ -16,7 +16,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../history/history_service_factory.cc        |  2 +
  chrome/browser/profiles/profile_impl.cc       |  1 +
  .../privacy_page/privacy_page.html.ts         |  9 +++
- .../settings/privacy_page/privacy_page.ts     | 13 ++++
+ .../settings/privacy_page/privacy_page.ts     | 14 +++++
  .../strings/android_chrome_strings.grd        | 12 ++++
  .../settings_localized_strings_provider.cc    |  5 ++
  .../preference_spinner_single_line.xml        | 26 ++++++--
@@ -35,7 +35,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  components/history/core/common/pref_names.h   |  1 +
  .../omnibox/browser/shortcuts_backend.cc      |  4 +-
  .../utility/safari_data_importer.cc           |  2 +-
- 25 files changed, 258 insertions(+), 16 deletions(-)
+ 25 files changed, 259 insertions(+), 16 deletions(-)
  create mode 100644 components/cromite_components_strings_grd/History-number-of-days-privacy-setting.grdp
 
 diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
@@ -229,7 +229,15 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
  import 'chrome://resources/cr_elements/icons.html.js';
  import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
  import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
-@@ -71,6 +72,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -25,6 +26,7 @@ import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
+ import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
+ import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ 
++import type {DropdownMenuOptionList} from '../controls/settings_dropdown_menu.js';
+ import {loadTimeData} from '../i18n_setup.js';
+ import type {MetricsBrowserProxy} from '../metrics_browser_proxy.js';
+ import {MetricsBrowserProxyImpl, PrivacyGuideInteractions} from '../metrics_browser_proxy.js';
+@@ -71,6 +73,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
    static override get properties() {
      return {
@@ -238,11 +246,11 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
        showClearBrowsingDataDialog_: {type: Boolean},
        showPrivacyGuideDialog_: {type: Boolean},
  
-@@ -84,6 +87,16 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -84,6 +88,16 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
      };
    }
  
-+  protected accessor historyExpireDaysThresholdOptions_: object[] = [
++  protected accessor historyExpireDaysThresholdOptions_: DropdownMenuOptionList = [
 +            {value: 0, name: loadTimeData.getString('noHistory')},
 +            {value: 1, name: "1 " + loadTimeData.getString('dayHistory')},
 +            {value: 7, name: "7 " + loadTimeData.getString('daysHistory')},

@@ -77,8 +77,8 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../resources/about_version_mobile.css        |  10 ++
  content/child/runtime_features.cc             |  19 +++-
  .../Cromite-Branding.inc                      |   2 +
- tools/grit/grit/grd_reader.py                 |  35 +++++++
- 74 files changed, 270 insertions(+), 164 deletions(-)
+ tools/grit/grit/grd_reader.py                 |  37 +++++++
+ 74 files changed, 272 insertions(+), 164 deletions(-)
  create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Cromite-Branding.inc
 
 diff --git a/base/win/message_window.cc b/base/win/message_window.cc
@@ -19363,7 +19363,7 @@ diff --git a/tools/grit/grit/grd_reader.py b/tools/grit/grit/grd_reader.py
          self.stack[-1].AppendContent(content)
  
    def ignorableWhitespace(self, whitespace):
-@@ -146,6 +147,40 @@ class GrdContentHandler(xml.sax.handler.ContentHandler):
+@@ -146,6 +147,42 @@ class GrdContentHandler(xml.sax.handler.ContentHandler):
      # parser?
      pass
  
@@ -19375,6 +19375,7 @@ diff --git a/tools/grit/grit/grd_reader.py b/tools/grit/grit/grd_reader.py
 +    content = content.replace("chrome://", "zzzyyyyxxxx5")
 +    content = content.replace("/chrome/", "zzzyyyyxxxx6")
 +    content = content.replace("chrome_", "zzzyyyyxxxx7")
++    content = content.replace("chrome/grit/", "zzzyyyyxxxxE")
 +    content = content.replace(".chromium.org", "zzzyyyyxxxx8")
 +    content = content.replace("chromebook", "zzzyyyyxxxx9")
 +    content = content.replace("chromeos", "zzzyyyyxxxxA")
@@ -19394,6 +19395,7 @@ diff --git a/tools/grit/grit/grd_reader.py b/tools/grit/grit/grd_reader.py
 +    content = content.replace("zzzyyyyxxxx5", "chrome://")
 +    content = content.replace("zzzyyyyxxxx6", "/chrome/")
 +    content = content.replace("zzzyyyyxxxx7", "chrome_")
++    content = content.replace("zzzyyyyxxxxE", "chrome/grit/")
 +    content = content.replace("zzzyyyyxxxx8", ".chromium.org")
 +    content = content.replace("zzzyyyyxxxx9", "chromebook")
 +    content = content.replace("zzzyyyyxxxxA", "chromeos")

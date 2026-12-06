@@ -85,7 +85,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../renderer/core/frame/local_frame_view.cc   |  5 +-
  .../renderer/core/frame/visual_viewport.cc    | 38 ++++++++++++++-
  .../renderer/core/frame/visual_viewport.h     |  7 ++-
- .../core/frame/web_frame_widget_impl.cc       | 36 ++++++++++++--
+ .../core/frame/web_frame_widget_impl.cc       | 38 ++++++++++++---
  .../core/frame/web_frame_widget_impl.h        |  1 +
  .../core/frame/web_local_frame_impl.cc        |  4 +-
  .../core/html/canvas/html_canvas_element.cc   |  1 +
@@ -109,7 +109,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  ui/display/mojom/screen_info_mojom_traits.h   |  4 ++
  ui/display/screen_info.h                      |  1 +
  ui/events/blink/blink_event_util.cc           |  2 +-
- 99 files changed, 530 insertions(+), 137 deletions(-)
+ 99 files changed, 531 insertions(+), 138 deletions(-)
  create mode 100644 chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/sPixelPerfect.java
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Pixel-perfect-mode.grdp
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Pixel-perfect-mode.inc
@@ -1865,6 +1865,15 @@ diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/th
        if (zoom_changed) {
          // Set the layout shift exclusion window for the zoom level change.
          if (LocalFrameView* view = document->View()) {
+@@ -3899,7 +3920,7 @@ const display::ScreenInfos& WebFrameWidgetImpl::GetScreenInfos() {
+ }
+ 
+ float WebFrameWidgetImpl::GetOriginalDeviceScaleFactor() {
+-  return widget_base_->GetOriginalDeviceScaleFactor();
++  return widget_base_->GetOriginalDeviceScaleFactor(false);
+ }
+ 
+ const display::ScreenInfos& WebFrameWidgetImpl::GetOriginalScreenInfos() {
 @@ -4023,6 +4044,7 @@ void WebFrameWidgetImpl::SetRootLayer(scoped_refptr<cc::Layer> layer) {
      // be needed in setting the raster scale.
      SetPageScaleStateAndLimits(1.f, false /* is_pinch_gesture_active */,

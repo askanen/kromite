@@ -596,7 +596,7 @@ diff --git a/chrome/browser/extensions/api/experimental_ai_data/experimental_ai_
        api::experimental_ai_data::GetApcSnapshot::Params::Create(args());
    EXTENSION_FUNCTION_VALIDATE(params);
  
-+  return RespondNow(Error("Invalid api."));
++  if ((true)) return RespondNow(Error("Invalid api."));
 +
    using SnapshotType = api::experimental_ai_data::SnapshotType;
    bool capture_apc = false;

@@ -7,6 +7,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../browser/ssl/https_upgrades_interceptor.cc |  1 +
  .../webui/net_internals/net_internals_ui.cc   | 14 ++-
  .../core/browser/hsts_query.cc                |  1 +
+ .../private_ai/attestation/oak_ct_verifier.cc |  4 +
  .../web_package/signed_exchange_handler.cc    |  8 +-
  .../web_package/signed_exchange_handler.h     |  4 +
  .../web_package/signed_exchange_loader.cc     |  3 +-
@@ -26,7 +27,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  services/network/network_context.cc           | 35 +++++---
  services/network/network_context.h            | 16 +++-
  .../public/mojom/network_context.mojom        | 10 ++-
- 22 files changed, 172 insertions(+), 90 deletions(-)
+ 23 files changed, 176 insertions(+), 90 deletions(-)
  create mode 100644 cromite_flags/net/base/features_cc/Partition-HSTS-cache-by-NAK.inc
 
 diff --git a/chrome/browser/ssl/https_upgrades_interceptor.cc b/chrome/browser/ssl/https_upgrades_interceptor.cc
@@ -91,6 +92,27 @@ diff --git a/components/password_manager/core/browser/hsts_query.cc b/components
        origin.host(), /*is_top_level_nav=*/true,
        mojo::WrapCallbackWithDropHandler(
            base::BindOnce(&HSTSCallbackHelper::ReportResult, callback_helper),
+diff --git a/components/private_ai/attestation/oak_ct_verifier.cc b/components/private_ai/attestation/oak_ct_verifier.cc
+--- a/components/private_ai/attestation/oak_ct_verifier.cc
++++ b/components/private_ai/attestation/oak_ct_verifier.cc
+@@ -21,6 +21,7 @@
+ #include "mojo/public/cpp/bindings/callback_helpers.h"
+ #include "net/base/host_port_pair.h"
+ #include "net/base/net_errors.h"
++#include "net/base/network_anonymization_key.h"
+ #include "net/cert/cert_verify_result.h"
+ #include "net/cert/ct_policy_status.h"
+ #include "net/cert/x509_certificate.h"
+@@ -138,6 +139,9 @@ void OakCtVerifier::Verify(network::mojom::NetworkContext* network_context,
+   // closed with kVerifierDisconnected.
+   network_context->VerifyCert(
+       std::move(certificate), net::HostPortPair(*hostname, kOakCtPort),
++      // No page context: an empty key, so no partitioned HSTS state is read
++      // or written.
++      net::NetworkAnonymizationKey(),
+       /*ocsp_response=*/std::string(), /*sct_list=*/std::string(),
+       base::BindOnce(&OnVerifyCertResult,
+                      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
 diff --git a/content/browser/web_package/signed_exchange_handler.cc b/content/browser/web_package/signed_exchange_handler.cc
 --- a/content/browser/web_package/signed_exchange_handler.cc
 +++ b/content/browser/web_package/signed_exchange_handler.cc
