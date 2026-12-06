@@ -60,6 +60,7 @@ The two browsers never share a profile, and Kromite does not import anything fro
 | Linux profile | `~/.config/chromium` | `~/.config/kromite` |
 | Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
 | Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
+| Default search engine | Google | DuckDuckGo |
 
 Kromite keeps all of Cromite's patches, except the tab switcher list mode, whose code was removed from Chromium. On top
 of them, Kromite adds a few patches of its own, each one in a separate file (`build/patches/Kromite-*.patch`):

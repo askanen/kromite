@@ -89,6 +89,9 @@ declare_args() {
 
 not_needed(["_target_build", "_is_debug_build"])
 
+# seed of the protected preferences MAC, on every platform (Cromite sets it on Android only)
+cromite_pref_hash_seed_bin = getenv("CROMITE_PREF_HASH_SEED_BIN")
+
 if (target_os == "android") {
   use_debug_fission=true
 
@@ -114,8 +117,6 @@ if (target_os == "android") {
     android_keystore_name = "kromite"
     android_keystore_password = getenv("KEYSTORE_PASSWORD")
   }
-
-  cromite_pref_hash_seed_bin = getenv("CROMITE_PREF_HASH_SEED_BIN")
 
   disable_android_lint = true
 
