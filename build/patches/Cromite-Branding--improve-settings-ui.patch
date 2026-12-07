@@ -8,10 +8,10 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  chrome/android/chrome_java_resources.gni      |   2 +-
  .../android/java/res/xml/main_preferences.xml |   4 +-
- .../res/xml/privacy_preferences_cromite.xml   | 185 ++++++++++++++++++
+ .../res/xml/privacy_preferences_cromite.xml   | 189 ++++++++++++++++++
  .../privacy/settings/PrivacySettings.java     |  12 +-
  .../Cromite-settings-ui.grdp                  |  15 ++
- 5 files changed, 212 insertions(+), 6 deletions(-)
+ 5 files changed, 216 insertions(+), 6 deletions(-)
  create mode 100644 chrome/android/java/res/xml/privacy_preferences_cromite.xml
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Cromite-settings-ui.grdp
 
@@ -51,7 +51,7 @@ diff --git a/chrome/android/java/res/xml/privacy_preferences_cromite.xml b/chrom
 new file mode 100644
 --- /dev/null
 +++ b/chrome/android/java/res/xml/privacy_preferences_cromite.xml
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,189 @@
 +<?xml version="1.0" encoding="utf-8"?><!--
 +Copyright 2022 The Chromium Authors
 +Use of this source code is governed by a BSD-style license that can be
@@ -75,6 +75,7 @@ new file mode 100644
 +        android:fragment="org.chromium.chrome.browser.browsing_data.ClearBrowsingDataFragmentAtStart" />
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
 +        android:key="close_tabs_on_exit"
++        android:persistent="true"
 +        android:title="@string/close_tabs_on_exit_title"
 +        android:summary="@string/close_tabs_on_exit_summary"
 +        android:defaultValue="false" />
@@ -118,6 +119,7 @@ new file mode 100644
 +        android:title="@string/data_exposed_to_device_section_title"/>
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
 +        android:key="allow_custom_tab_intents"
++        android:persistent="true"
 +        android:title="@string/allow_custom_tab_intents_title"
 +        android:summary="@string/allow_custom_tab_intents_summary"
 +        android:defaultValue="false" />
@@ -134,6 +136,7 @@ new file mode 100644
 +        app:needRestart="false" />
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
 +        android:key="tabgrid_use_icons"
++        android:persistent="true"
 +        android:title="@string/tabgrid_use_icons_title"
 +        android:summary="@string/tabgrid_use_icons_summary"
 +        android:defaultValue="false" />
@@ -142,6 +145,7 @@ new file mode 100644
 +        android:title="@string/incognito_related_section_title"/>
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
 +        android:key="open_external_links_incognito"
++        android:persistent="true"
 +        android:title="@string/open_external_links_incognito_title"
 +        android:summary="@string/open_external_links_incognito_summary"
 +        android:defaultValue="false" />

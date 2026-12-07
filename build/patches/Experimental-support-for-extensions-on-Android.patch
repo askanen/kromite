@@ -765,8 +765,8 @@ diff --git a/chrome/android/java/res/layout/manage_space_activity.xml b/chrome/a
 diff --git a/chrome/android/java/res/xml/developer_preferences.xml b/chrome/android/java/res/xml/developer_preferences.xml
 --- a/chrome/android/java/res/xml/developer_preferences.xml
 +++ b/chrome/android/java/res/xml/developer_preferences.xml
-@@ -49,4 +49,10 @@ found in the LICENSE file.
-         android:key="pixel_perfect_mode"
+@@ -50,4 +50,10 @@ found in the LICENSE file.
+         android:persistent="true"
          android:title="@string/android_pixel_perfect_mode_title"
          android:summary="@string/android_pixel_perfect_mode_summary" />
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference

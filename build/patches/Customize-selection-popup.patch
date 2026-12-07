@@ -18,7 +18,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../chrome/browser/ui/RootUiCoordinator.java  |  1 +
  .../Customize-selection-popup.grdp            | 34 +++++++
  .../AutofillSelectionMenuItemHelper.java      |  4 +-
- .../res/xml/accessibility_preferences.xml     | 24 +++++
+ .../res/xml/accessibility_preferences.xml     | 28 ++++++
  .../selection/SelectActionMenuHelper.java     | 28 +++---
  .../SelectionPopupControllerImpl.java         |  4 +-
  .../selection/SmartSelectionClient.java       |  4 +
@@ -26,7 +26,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../browser/SelectionMenuItem.java            | 88 ++++++++++++-------
  .../SelectionActionMenuDelegate.java          | 19 +++-
  .../SelectionDropdownMenuDelegate.java        |  2 +-
- 19 files changed, 211 insertions(+), 76 deletions(-)
+ 19 files changed, 215 insertions(+), 76 deletions(-)
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Customize-selection-popup.grdp
 
 diff --git a/android_webview/java/src/org/chromium/android_webview/selection/SamsungSelectionActionMenuDelegate.java b/android_webview/java/src/org/chromium/android_webview/selection/SamsungSelectionActionMenuDelegate.java
@@ -313,7 +313,7 @@ diff --git a/components/android_autofill/browser/java/src/org/chromium/component
 diff --git a/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml b/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
 --- a/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
 +++ b/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
-@@ -86,4 +86,28 @@ found in the LICENSE file.
+@@ -86,4 +86,32 @@ found in the LICENSE file.
          android:key="disable_toolbar_swipeup"
          android:title="@string/disable_toolbar_swipe_up" />
  
@@ -323,21 +323,25 @@ diff --git a/components/browser_ui/accessibility/android/java/res/xml/accessibil
 +
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
 +        android:key="selection_popup_tabs_foreground"
++        android:persistent="true"
 +        android:summary="@string/selection_popup_tabs_foreground_summary"
 +        android:title="@string/selection_popup_tabs_foreground_title" />
 +
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
 +        android:key="selection_popup_web_search_to_top"
++        android:persistent="true"
 +        android:summary="@string/selection_popup_web_search_to_top_summary"
 +        android:title="@string/selection_popup_web_search_to_top_title" />
 +
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
 +        android:key="selection_popup_web_search_to_group"
++        android:persistent="true"
 +        android:summary="@string/selection_popup_web_search_to_group_summary"
 +        android:title="@string/selection_popup_web_search_to_group_title" />
 +
 +    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
 +        android:key="selection_popup_smart_text"
++        android:persistent="true"
 +        android:summary="@string/selection_popup_smart_text_summary"
 +        android:title="@string/selection_popup_smart_text_title" />
 +

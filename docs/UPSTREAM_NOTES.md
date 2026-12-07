@@ -88,3 +88,13 @@ Cromite's (GPL-2.0-or-later) and can be reused or merged freely.
   - `OptimizationGuideKeyedService::StartStreamingSession()` (new, used by TTC): returns `nullptr`.
 - `chrome://infobar-internals` (new) could trigger the Google API keys infobar that
   `Do-not-build-API-keys-infobar.patch` removes: that trigger is removed too.
+- Android settings: the Chrome preference widgets are no longer persistent by default
+  (`SettingsUtils.initializePreferenceDefaults()` calls `setPersistent(false)` unless the XML sets
+  `android:persistent`). Ten Cromite switches relied on the androidx persistence, either to show their state again
+  (close tabs on exit, open external links in incognito, custom tab intents, tab grid icons, pixel perfect mode) or
+  to store it at all (enable accessibility and the four selection popup switches): their XML entries now set
+  `android:persistent="true"` (`Cromite-Branding--improve-settings-ui.patch`, `Android-Pixel-Perfect-Mode.patch`,
+  `Disable-Accessibility-service-by-default.patch`, `Customize-selection-popup.patch`).
+- `PrivacySettings` now removes the Universal Opt-Out row with `removePreference(findPreference(...))` when the
+  setting is hidden, which crashes with `privacy_preferences_cromite.xml` (it has no such row): a null check is
+  added in `Cromite-Branding--improve-settings-ui.patch`.
