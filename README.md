@@ -19,10 +19,10 @@ based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [B
 </div>
 
 > [!NOTE]
-> **Status:** the first Kromite release, based on Chromium 159.0.8154.59, is available for Android arm64 and
-> Linux x64. Windows x64 builds will follow.
+> **Status:** the first Kromite release, based on Chromium 159.0.8154.59, is available for Android arm64,
+> Windows x64 and Linux x64.
 
-Kromite is available for **Android arm64-v8a** (Android 10 and above) and **Linux x64**; **Windows x64** will follow.
+Kromite is available for **Android arm64-v8a** (Android 10 and above), **Windows x64** and **Linux x64**.
 
 ## Goals
 
@@ -99,13 +99,12 @@ Each release contains the following files:
 |---|---|
 | Android arm64 | [arm64_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/arm64_ChromePublic.apk) |
 | Linux x64 | [chrome-lin64.tar.gz](https://github.com/askanen/kromite/releases/latest/download/chrome-lin64.tar.gz) |
-| Windows x64 | `chrome-win.zip` (not available yet) |
+| Windows x64 | [chrome-win.zip](https://github.com/askanen/kromite/releases/latest/download/chrome-win.zip) |
 
 And also:
 
 - `arm64_ChromePublic.apk.mapping`: the proguard file for Java stack trace deobfuscation;
-- `updateurl.txt`: the [chrlauncher](https://github.com/henrypp/chrlauncher) autoupdate file for Windows, once Windows
-  builds are available.
+- `updateurl.txt`: the [chrlauncher](https://github.com/henrypp/chrlauncher) autoupdate file for Windows.
 
 The fonts component used by the font fingerprinting protection on Android (`fonts_component.zip`, the same file as
 Cromite's, signed by uazo) and the ad block filter lists are served from
