@@ -352,3 +352,4 @@ Kromite-Fix-crash-on-direct-launch-schemes.patch
 Kromite-Separate-system-directories.patch
 Kromite-DuckDuckGo-default-search-engine.patch
 Kromite-Remove-Google-and-Bing-search-engines.patch
+Kromite-Hardened-defaults.patch

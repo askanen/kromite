@@ -75,6 +75,8 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
 - **No Google or Bing search:** DuckDuckGo is the default search engine, and neither Google nor Microsoft Bing is
   offered as a search engine any more, nor are the @gemini and @aimode shortcuts.
 - **Universal Opt-Out disabled:** Cromite's own Global Privacy Control setting stays in charge.
+- **Hardened defaults, as in Vanadium** (the GrapheneOS browser): origin-keyed processes, no default browser promos
+  and no AI mode button for third-party search engines. Each one can be switched back in `chrome://flags`.
 - **Fixes** for bugs inherited from Cromite: certificate exceptions not cleared with history, a crash with the
   `chromium:` scheme, and ad element hiding on prerendered pages. The new Skills data of Chromium 159 is also cleared
   on exit.
