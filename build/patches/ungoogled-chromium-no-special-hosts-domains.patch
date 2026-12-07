@@ -15,6 +15,8 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  chrome/browser/chrome_browser_main.cc         |  10 -
  .../browser/chrome_content_browser_client.cc  |  29 +-
  ...ent_browser_client_navigation_throttles.cc |   1 -
+ chrome/browser/component_updater/BUILD.gn     |   2 -
+ .../install_product_component_win.cc          |   3 +-
  .../contextual_search_service_factory.cc      |   2 +-
  .../domain_reliability/service_factory.cc     |  28 +-
  .../key_management/browser/commands/BUILD.gn  |   1 -
@@ -86,7 +88,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  ...gled-chromium-no-special-hosts-domains.inc |   1 +
  net/base/url_util.cc                          |  25 +-
  services/network/network_context.cc           |   2 +-
- 79 files changed, 84 insertions(+), 958 deletions(-)
+ 81 files changed, 85 insertions(+), 962 deletions(-)
  create mode 100644 cromite_flags/content/public/common/content_features_cc/ungoogled-chromium-no-special-hosts-domains.inc
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/WebSearchDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/WebSearchDelegate.java
@@ -318,6 +320,45 @@ diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.c
    supervised_user::ClassifyUrlNavigationThrottle::MaybeCreateAndAdd(registry);
  
    if (auto* throttle_manager =
+diff --git a/chrome/browser/component_updater/BUILD.gn b/chrome/browser/component_updater/BUILD.gn
+--- a/chrome/browser/component_updater/BUILD.gn
++++ b/chrome/browser/component_updater/BUILD.gn
+@@ -284,7 +284,6 @@ source_set("impl") {
+     deps += [
+       "//chrome/browser/child_module",
+       "//chrome/browser/enterprise",
+-      "//chrome/browser/google",
+       "//chrome/elevation_service:public_headers",
+       "//chrome/installer/util:with_no_strings",
+       "//chrome/updater/app/server/win:updater_legacy_idl",
+@@ -420,7 +419,6 @@ source_set("unit_tests") {
+     deps += [
+       "//chrome/browser/child_module",
+       "//chrome/browser/enterprise",
+-      "//chrome/browser/google",
+       "//chrome/install_static/test:test_support",
+       "//chrome/installer/util:with_no_strings",
+       "//chrome/updater/app/server/win:updater_legacy_idl",
+diff --git a/chrome/browser/component_updater/install_product_component_win.cc b/chrome/browser/component_updater/install_product_component_win.cc
+--- a/chrome/browser/component_updater/install_product_component_win.cc
++++ b/chrome/browser/component_updater/install_product_component_win.cc
+@@ -25,7 +25,6 @@
+ #include "base/trace_event/trace_event.h"
+ #include "base/win/scoped_variant.h"
+ #include "chrome/browser/child_module/child_module_paths.h"
+-#include "chrome/browser/google/google_update_app_command.h"
+ #include "chrome/install_static/install_util.h"
+ #include "chrome/installer/util/helper.h"
+ #include "chrome/installer/util/install_util.h"
+@@ -41,7 +40,7 @@ class ScopedAllowWaitForProductComponentInstallExit
+ base::expected<Microsoft::WRL::ComPtr<IAppCommandWeb>, HRESULT>
+ ProductComponentInstallerDelegate::GetAppCommand(
+     const std::wstring& command_name) {
+-  return GetUpdaterAppCommand(command_name);
++  return base::unexpected(E_INVALIDARG);
+ }
+ 
+ base::Process ProductComponentInstallerDelegate::LaunchProcess(
 diff --git a/chrome/browser/contextual_search/contextual_search_service_factory.cc b/chrome/browser/contextual_search/contextual_search_service_factory.cc
 --- a/chrome/browser/contextual_search/contextual_search_service_factory.cc
 +++ b/chrome/browser/contextual_search/contextual_search_service_factory.cc

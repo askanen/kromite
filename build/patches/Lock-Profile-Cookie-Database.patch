@@ -4,19 +4,27 @@ Subject: Lock Profile Cookie Database
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- chrome/browser/net/profile_network_context_service.cc     | 8 ++++++++
- .../browser_features_cc/Lock-Profile-Cookie-Database.inc  | 7 +++++++
- .../browser_features_h/Lock-Profile-Cookie-Database.inc   | 5 +++++
- services/network/network_context.cc                       | 2 +-
- services/network/public/mojom/network_context.mojom       | 8 ++++++++
- 5 files changed, 29 insertions(+), 1 deletion(-)
+ chrome/browser/net/profile_network_context_service.cc    | 9 +++++++++
+ .../browser_features_cc/Lock-Profile-Cookie-Database.inc | 7 +++++++
+ .../browser_features_h/Lock-Profile-Cookie-Database.inc  | 5 +++++
+ services/network/network_context.cc                      | 2 +-
+ services/network/public/mojom/network_context.mojom      | 8 ++++++++
+ 5 files changed, 30 insertions(+), 1 deletion(-)
  create mode 100644 cromite_flags/chrome/browser/browser_features_cc/Lock-Profile-Cookie-Database.inc
  create mode 100644 cromite_flags/chrome/browser/browser_features_h/Lock-Profile-Cookie-Database.inc
 
 diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/browser/net/profile_network_context_service.cc
 --- a/chrome/browser/net/profile_network_context_service.cc
 +++ b/chrome/browser/net/profile_network_context_service.cc
-@@ -1414,6 +1414,14 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
+@@ -33,6 +33,7 @@
+ #include "base/trace_event/trace_event.h"
+ #include "build/build_config.h"
+ #include "build/chromeos_buildflags.h"
++#include "chrome/browser/browser_features.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/content_settings/cookie_settings_factory.h"
+ #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
+@@ -1414,6 +1415,14 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
      network_context_params->file_paths->cookie_database_name =
          base::FilePath(chrome::kCookieFilename);
  
