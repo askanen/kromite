@@ -28,10 +28,11 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  android_webview/test/BUILD.gn                 |   1 -
  build/config/android/config.gni               |   4 +-
  chrome/android/BUILD.gn                       |  19 -
- chrome/android/chrome_java_sources.gni        |   4 -
+ chrome/android/chrome_java_sources.gni        |   3 -
  chrome/android/java/AndroidManifest.xml       |  23 -
  .../browser/PlayServicesVersionInfo.java      |  12 +-
  .../ChromeBackgroundTaskFactory.java          |   3 -
+ ...sswordManagerErrorMessageHelperBridge.java |   9 +-
  chrome/android/javatests/BUILD.gn             |   7 -
  chrome/android/junit/BUILD.gn                 |   6 -
  chrome/browser/language/android/BUILD.gn      |   3 -
@@ -49,9 +50,9 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../browser/ui/webui/chrome_web_ui_configs.cc |   1 -
  chrome/browser/webauthn/android/BUILD.gn      |   1 -
  .../CableAuthenticatorModuleProvider.java     |  34 +-
- chrome/browser/webid/BUILD.gn                 |   3 -
- .../DigitalCredentialsCreationDelegate.java   | 171 +----
- ...igitalCredentialsPresentationDelegate.java | 124 +--
+ chrome/browser/webid/BUILD.gn                 |   4 -
+ .../DigitalCredentialsCreationDelegate.java   | 127 +---
+ ...igitalCredentialsPresentationDelegate.java | 150 +---
  chrome/test/android/BUILD.gn                  |   2 -
  .../ExternalNavigationHandler.java            |   8 -
  components/externalauth/android/BUILD.gn      |   3 -
@@ -59,8 +60,9 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../UserRecoverableErrorHandler.java          |   8 -
  .../gcm_driver/GoogleCloudMessagingV2.java    |   2 +
  components/gcm_driver/gcm_client_impl.cc      |   4 +
+ .../gcm_registration_manager_impl.cc          |   1 +
  .../gcm_driver/instance_id/android/BUILD.gn   |   3 -
- .../instance_id/InstanceIDBridge.java         |  56 +-
+ .../instance_id/InstanceIDBridge.java         |  60 +-
  .../InstalledAppProviderImpl.java             |   2 +-
  .../media_router/browser/android/BUILD.gn     |  10 -
  .../media_router/BrowserMediaRouter.java      |  16 -
@@ -68,17 +70,17 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../media_router/MediaStatusBridge.java       |  40 +-
  .../caf/BaseNotificationController.java       |  59 --
  .../caf/BaseSessionController.java            | 110 +--
- .../caf/CafBaseMediaRouteProvider.java        | 112 +--
- .../caf/CafMediaRouteProvider.java            |  21 -
- .../media_router/caf/CafMessageHandler.java   | 100 +--
+ .../caf/CafBaseMediaRouteProvider.java        | 153 +---
+ .../caf/CafMediaRouteProvider.java            |  32 -
+ .../media_router/caf/CafMessageHandler.java   | 102 +--
  .../media_router/caf/CastMediaSource.java     |  10 +-
  .../media_router/caf/CastOptionsProvider.java |  22 +-
- .../caf/CastSessionController.java            |  87 ---
+ .../caf/CastSessionController.java            |  94 ---
  .../media_router/caf/CastUtils.java           |   8 -
  .../CafRemotingMediaRouteProvider.java        |   4 +-
  .../remoting/FlingingControllerAdapter.java   |  98 +--
  .../caf/remoting/RemotingMediaSource.java     |   8 +-
- .../remoting/RemotingSessionController.java   |  31 -
+ .../remoting/RemotingSessionController.java   |  48 --
  components/module_installer/android/BUILD.gn  |   4 -
  .../android/backend/common/BUILD.gn           |   2 -
  .../backend/OneTimeTokensMetricsRecorder.java |  16 -
@@ -100,13 +102,13 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  services/BUILD.gn                             |  10 -
  services/device/geolocation/BUILD.gn          |   4 -
  services/shape_detection/BUILD.gn             |   2 -
- third_party/android_deps/BUILD.gn             | 709 ------------------
+ third_party/android_deps/BUILD.gn             | 713 ------------------
  .../preconditions/javatests/BUILD.gn          |   1 -
  third_party/android_deps/overrides.gni        |  11 -
  .../gms/ChromiumPlayServicesAvailability.java |  17 +-
  third_party/androidx/customizations.gni       |  14 +-
  third_party/cardboard/BUILD.gn                |   4 -
- 82 files changed, 129 insertions(+), 2623 deletions(-)
+ 84 files changed, 140 insertions(+), 2690 deletions(-)
  create mode 100644 components/webauthn/android/java/src/org/chromium/components/webauthn/ConditionalUiState.java
 
 diff --git a/android_webview/expectations/system_webview_bundle.AndroidManifest.expected b/android_webview/expectations/system_webview_bundle.AndroidManifest.expected
@@ -145,7 +147,7 @@ diff --git a/android_webview/test/BUILD.gn b/android_webview/test/BUILD.gn
 diff --git a/build/config/android/config.gni b/build/config/android/config.gni
 --- a/build/config/android/config.gni
 +++ b/build/config/android/config.gni
-@@ -191,9 +191,7 @@ if (is_android) {
+@@ -196,9 +196,7 @@ if (is_android) {
  
    # google_play_services_package contains the path where individual client
    # targets (e.g. google_play_services_base_java) are located.
@@ -159,7 +161,7 @@ diff --git a/build/config/android/config.gni b/build/config/android/config.gni
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -297,14 +297,6 @@ if (_is_default_toolchain) {
+@@ -299,14 +299,6 @@ if (_is_default_toolchain) {
        ":screenshot_provider_java",
        ":usage_stats_proto_java",
        ":xr_java",
@@ -173,8 +175,8 @@ diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
 -      "$google_play_services_package:google_play_services_tasks_java",
        "//base:content_uri_utils_java",
        "//base:flagged_apis_java",
-       "//base:process_launcher_java",
-@@ -814,7 +806,6 @@ if (_is_default_toolchain) {
+       "//base:memory_coordinator_java",
+@@ -826,7 +818,6 @@ if (_is_default_toolchain) {
        "//third_party/android_deps:com_google_errorprone_error_prone_annotations_java",
        "//third_party/android_deps:guava_android_java",
        "//third_party/android_deps:material_design_java",
@@ -182,7 +184,7 @@ diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
        "//third_party/android_deps:protobuf_lite_runtime_java",
        "//third_party/android_swipe_refresh:android_swipe_refresh_java",
        "//third_party/androidx:androidx_activity_activity_java",
-@@ -2058,7 +2049,6 @@ if (_is_default_toolchain) {
+@@ -2055,7 +2046,6 @@ if (_is_default_toolchain) {
      ]
      deps = [
        ":chrome_java",
@@ -213,15 +215,15 @@ diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
        "//base:base_java",
        "//base:tristate_java",
        "//chrome/browser/android/metrics:base_java",
-@@ -2261,7 +2246,6 @@ if (_is_default_toolchain) {
-       "//components/policy/android:policy_java",
+@@ -2263,7 +2248,6 @@ if (_is_default_toolchain) {
+       "//components/variations:variations_java",
        "//components/variations/android:variations_java",
        "//third_party/android_deps:material_design_java",
 -      "//third_party/android_deps:playcore_java",
        "//third_party/androidx:androidx_annotation_annotation_java",
        "//third_party/androidx:androidx_appcompat_appcompat_java",
        "//third_party/androidx:androidx_collection_collection_java",
-@@ -2296,9 +2280,6 @@ if (_is_default_toolchain) {
+@@ -2300,9 +2284,6 @@ if (_is_default_toolchain) {
        deps += [
          "//chrome/browser/ui/android/app_rating:play_review_aar_for_clank_java",
        ]
@@ -234,14 +236,13 @@ diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
 diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
-@@ -1081,10 +1081,6 @@ chrome_java_sources = [
-   "java/src/org/chromium/chrome/browser/selection/CompositeSelectionActionMenuDelegate.java",
+@@ -1056,9 +1056,6 @@ chrome_java_sources = [
+   "java/src/org/chromium/chrome/browser/selection/ChromeSelectionDropdownMenuDelegate.java",
    "java/src/org/chromium/chrome/browser/selection/GlicSelectionMenuTracker.java",
    "java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java",
 -  "java/src/org/chromium/chrome/browser/services/gcm/ChromeGcmListenerServiceImpl.java",
 -  "java/src/org/chromium/chrome/browser/services/gcm/GCMBackgroundServiceImpl.java",
 -  "java/src/org/chromium/chrome/browser/services/gcm/GCMNativeBackgroundTask.java",
--  "java/src/org/chromium/chrome/browser/services/gcm/GcmUma.java",
    "java/src/org/chromium/chrome/browser/settings/DetailedPaneSearchController.java",
    "java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java",
    "java/src/org/chromium/chrome/browser/settings/SettingsContainmentHelper.java",
@@ -287,7 +288,7 @@ diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/Andro
          <!-- Android Notification service listener -->
          <service android:name="org.chromium.chrome.browser.notifications.NotificationService"
              android:exported="false"/>
-@@ -1438,12 +1421,6 @@ by a child template that "extends" this file.
+@@ -1447,12 +1430,6 @@ by a child template that "extends" this file.
        <uses-native-library android:name="libopenxr.google.so" android:required="false" />
        {% endif %}
  
@@ -323,7 +324,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/PlayServicesVer
  
          final String accessType;
 @@ -52,11 +49,6 @@ public class PlayServicesVersionInfo {
-      *     package is not found.
+      * package is not found.
       */
      public static int getApkVersionNumber() {
 -        int ret =
@@ -338,23 +339,49 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/PlayServicesVer
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java
-@@ -19,7 +19,6 @@ import org.chromium.chrome.browser.notifications.scheduler.NotificationScheduler
- import org.chromium.chrome.browser.offlinepages.OfflineBackgroundTask;
+@@ -20,7 +20,6 @@ import org.chromium.chrome.browser.offlinepages.OfflineBackgroundTask;
  import org.chromium.chrome.browser.omaha.OmahaService;
+ import org.chromium.chrome.browser.omaha.inline.InAppUpdateRestartTask;
  import org.chromium.chrome.browser.safety_hub.SafetyHubFetchTask;
 -import org.chromium.chrome.browser.services.gcm.GCMNativeBackgroundTask;
  import org.chromium.chrome.browser.webapps.WebApkUpdateTask;
  import org.chromium.components.background_task_scheduler.BackgroundTask;
  import org.chromium.components.background_task_scheduler.BackgroundTaskFactory;
-@@ -62,8 +61,6 @@ public class ChromeBackgroundTaskFactory implements BackgroundTaskFactory {
-         switch (taskId) {
-             case TaskIds.OMAHA_JOB_ID:
+@@ -69,8 +68,6 @@ public class ChromeBackgroundTaskFactory implements BackgroundTaskFactory {
                  return new OmahaService();
+             case TaskIds.IN_APP_UPDATE_RESTART_JOB_ID:
+                 return new InAppUpdateRestartTask();
 -            case TaskIds.GCM_BACKGROUND_TASK_JOB_ID:
 -                return new GCMNativeBackgroundTask();
              case TaskIds.OFFLINE_PAGES_BACKGROUND_JOB_ID:
                  return new OfflineBackgroundTask();
              case TaskIds.DOWNLOAD_SERVICE_JOB_ID:
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/password_manager/PasswordManagerErrorMessageHelperBridge.java b/chrome/android/java/src/org/chromium/chrome/browser/password_manager/PasswordManagerErrorMessageHelperBridge.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/password_manager/PasswordManagerErrorMessageHelperBridge.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/password_manager/PasswordManagerErrorMessageHelperBridge.java
+@@ -12,8 +12,6 @@ import android.os.Bundle;
+ import androidx.activity.result.ActivityResult;
+ import androidx.annotation.VisibleForTesting;
+ 
+-import com.google.android.gms.common.api.ResolvableApiException;
+-
+ import org.jni_zero.CalledByNative;
+ import org.jni_zero.JniType;
+ 
+@@ -186,12 +184,7 @@ public class PasswordManagerErrorMessageHelperBridge {
+                 },
+                 exception -> {
+                     ThreadUtils.assertOnUiThread();
+-                    PendingIntent intent =
+-                            exception instanceof ResolvableApiException resolvable
+-                                            && isTrustedVaultKeyRetrievalError(
+-                                                    resolvable.getStatusCode())
+-                                    ? resolvable.getResolution()
+-                                    : null;
++                    PendingIntent intent = null;
+                     if (intent == null) {
+                         completionCallback.run();
+                         return;
 diff --git a/chrome/android/javatests/BUILD.gn b/chrome/android/javatests/BUILD.gn
 --- a/chrome/android/javatests/BUILD.gn
 +++ b/chrome/android/javatests/BUILD.gn
@@ -375,7 +402,7 @@ diff --git a/chrome/android/javatests/BUILD.gn b/chrome/android/javatests/BUILD.
 diff --git a/chrome/android/junit/BUILD.gn b/chrome/android/junit/BUILD.gn
 --- a/chrome/android/junit/BUILD.gn
 +++ b/chrome/android/junit/BUILD.gn
-@@ -48,12 +48,6 @@ if (is_android) {
+@@ -49,12 +49,6 @@ if (is_android) {
      ]
  
      public_deps = [
@@ -412,7 +439,7 @@ diff --git a/chrome/browser/language/android/BUILD.gn b/chrome/browser/language/
 diff --git a/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/AppLanguagePromoDialog.java b/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/AppLanguagePromoDialog.java
 --- a/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/AppLanguagePromoDialog.java
 +++ b/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/AppLanguagePromoDialog.java
-@@ -593,12 +593,6 @@ public class AppLanguagePromoDialog {
+@@ -602,12 +602,6 @@ public class AppLanguagePromoDialog {
  
          mLoadingModal.set(ModalDialogProperties.CUSTOM_VIEW, customView);
  
@@ -425,7 +452,7 @@ diff --git a/chrome/browser/language/android/java/src/org/chromium/chrome/browse
          boolean isSelectedCurrentUi = AppLocaleUtils.isAppLanguagePref(selectedLanguage.getCode());
          if (!isSelectedCurrentUi) {
              // Only record isTopLanguage if the app language has changed.
-@@ -606,31 +600,6 @@ public class AppLanguagePromoDialog {
+@@ -615,31 +609,6 @@ public class AppLanguagePromoDialog {
          }
          AndroidLanguageMetricsBridge.reportAppLanguagePromptLanguage(
                  selectedLanguage.isSystemDefault() ? "" : selectedLanguage.getCode());
@@ -483,7 +510,7 @@ diff --git a/chrome/browser/language/android/java/src/org/chromium/chrome/browse
 diff --git a/chrome/browser/omaha/android/BUILD.gn b/chrome/browser/omaha/android/BUILD.gn
 --- a/chrome/browser/omaha/android/BUILD.gn
 +++ b/chrome/browser/omaha/android/BUILD.gn
-@@ -33,7 +33,6 @@ android_library("java") {
+@@ -39,7 +39,6 @@ android_library("java") {
    ]
    deps = [
      ":update_proto_java",
@@ -503,7 +530,7 @@ diff --git a/chrome/browser/password_manager/android/BUILD.gn b/chrome/browser/p
      "//base:base_java",
      "//build/android:build_java",
      "//chrome/browser/device_reauth/android:java",
-@@ -247,7 +245,6 @@ android_library("utils_java") {
+@@ -248,7 +246,6 @@ android_library("utils_java") {
  
    deps = [
      ":java_resources",
@@ -511,7 +538,7 @@ diff --git a/chrome/browser/password_manager/android/BUILD.gn b/chrome/browser/p
      "//base:base_java",
      "//base:resetters_java",
      "//base:tasks_java",
-@@ -321,8 +318,6 @@ robolectric_binary("password_manager_junit_tests") {
+@@ -322,8 +319,6 @@ robolectric_binary("password_manager_junit_tests") {
      ":test_support_java",
      ":unified_password_manager_proto_java",
      ":utils_java",
@@ -643,7 +670,7 @@ diff --git a/chrome/browser/password_manager/android/java/src/org/chromium/chrom
  import org.jni_zero.JniType;
  import org.jni_zero.NativeMethods;
  
-@@ -500,13 +498,6 @@ public class PasswordManagerHelper {
+@@ -497,13 +495,6 @@ public class PasswordManagerHelper {
          // If the exception is not a Chrome-defined one, it means that the call failed at the
          // API call level. It could have either failed with a known ApiException or because of a
          // different error (e.g. a different exception thrown by the implementation of the API).
@@ -708,7 +735,7 @@ diff --git a/chrome/browser/safe_browsing/notification_telemetry/notification_te
 diff --git a/chrome/browser/ui/android/omnibox/BUILD.gn b/chrome/browser/ui/android/omnibox/BUILD.gn
 --- a/chrome/browser/ui/android/omnibox/BUILD.gn
 +++ b/chrome/browser/ui/android/omnibox/BUILD.gn
-@@ -239,8 +239,6 @@ android_library("java") {
+@@ -241,8 +241,6 @@ android_library("java") {
  
    deps = [
      ":java_resources",
@@ -717,7 +744,7 @@ diff --git a/chrome/browser/ui/android/omnibox/BUILD.gn b/chrome/browser/ui/andr
      "//base:base_java",
      "//base:content_uri_utils_java",
      "//base:service_loader_java",
-@@ -695,8 +693,6 @@ robolectric_library("junit") {
+@@ -696,8 +694,6 @@ robolectric_library("junit") {
    deps = [
      ":java",
      ":java_resources",
@@ -729,7 +756,7 @@ diff --git a/chrome/browser/ui/android/omnibox/BUILD.gn b/chrome/browser/ui/andr
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -297,7 +297,6 @@ void RegisterChromeWebUIConfigs() {
+@@ -292,7 +292,6 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<FlagsUIConfig>());
    map.AddWebUIConfig(std::make_unique<glic::GlicExperimentalOptInUIConfig>());
    map.AddWebUIConfig(std::make_unique<glic::GlicUIConfig>());
@@ -809,7 +836,7 @@ diff --git a/chrome/browser/webauthn/android/java/src/org/chromium/chrome/browse
 diff --git a/chrome/browser/webid/BUILD.gn b/chrome/browser/webid/BUILD.gn
 --- a/chrome/browser/webid/BUILD.gn
 +++ b/chrome/browser/webid/BUILD.gn
-@@ -19,8 +19,6 @@ if (is_android) {
+@@ -20,8 +20,6 @@ if (is_android) {
        "android/java/src/org/chromium/chrome/browser/webid/VerifiedOriginResolver.java",
      ]
      deps = [
@@ -818,114 +845,66 @@ diff --git a/chrome/browser/webid/BUILD.gn b/chrome/browser/webid/BUILD.gn
        "//base:base_java",
        "//chrome/browser/android/browserservices/verification:java",
        "//components/content_relationship_verification/android:java",
-@@ -56,7 +54,6 @@ if (is_android) {
+@@ -58,8 +56,6 @@ if (is_android) {
  
      deps = [
        ":java",
 -      "$google_play_services_package:google_play_services_identity_credentials_java",
+-      "$google_play_services_package:google_play_services_tasks_java",
        "//base:base_junit_test_support",
        "//base:promise_java",
        "//content/public/android:content_java",
 diff --git a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/webid/DigitalCredentialsCreationDelegate.java b/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/webid/DigitalCredentialsCreationDelegate.java
 --- a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/webid/DigitalCredentialsCreationDelegate.java
 +++ b/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/webid/DigitalCredentialsCreationDelegate.java
-@@ -20,9 +20,6 @@ import androidx.credentials.exceptions.CreateCredentialInterruptedException;
+@@ -21,10 +21,6 @@ import androidx.credentials.exceptions.CreateCredentialInterruptedException;
  import androidx.credentials.exceptions.CreateCredentialUnknownException;
  import androidx.credentials.provider.PendingIntentHandler;
  
+-import com.google.android.gms.identitycredentials.CreateCredentialHandle;
 -import com.google.android.gms.identitycredentials.CreateCredentialRequest;
 -import com.google.android.gms.identitycredentials.IdentityCredentialClient;
 -import com.google.android.gms.identitycredentials.IdentityCredentialManager;
  
  import org.json.JSONException;
  import org.json.JSONObject;
-@@ -53,173 +50,7 @@ public class DigitalCredentialsCreationDelegate {
+@@ -55,59 +51,10 @@ public class DigitalCredentialsCreationDelegate extends DigitalCredentialsDelega
+     private static final String TYPE_INTERRUPTED =
+             "android.credentials.CreateCredentialException.TYPE_INTERRUPTED";
+ 
+-    @VisibleForTesting
+-    IdentityCredentialClient getIdentityCredentialClient(Activity window) {
+-        return IdentityCredentialManager.Companion.getClient(window);
+-    }
+-
      @OptIn(markerClass = ExperimentalDigitalCredentialApi.class)
      public Promise<DigitalCredential> create(
              WindowAndroid windowAndroid, String origin, String request) {
+-        if (windowAndroid.isDestroyed()) return Promise.rejected();
 -        Activity window = windowAndroid.getActivity().get();
 -        if (window == null) return Promise.rejected();
 -
 -        final IdentityCredentialClient client;
 -        try {
--            client = IdentityCredentialManager.Companion.getClient(window);
+-            client = getIdentityCredentialClient(window);
 -        } catch (Exception e) {
 -            // Thrown when running in phones without the most current GMS
 -            // version.
 -            return Promise.rejected();
 -        }
 -
+-        // Only retain `windowAndroid` (weakly) after validating that the window, Activity,
+-        // and GMS client are usable so early exits never leave a dangling reference.
+-        mWindowAndroid = new WeakReference<>(windowAndroid);
+-        mIsCanceled = false;
+-        mRequestCode = WindowAndroid.START_INTENT_FAILURE;
 -        final Promise<DigitalCredential> result = new Promise<>();
 -
 -        ResultReceiver resultReceiver =
 -                new ResultReceiver(new Handler(Looper.getMainLooper())) {
 -                    @Override
 -                    protected void onReceiveResult(int code, Bundle data) {
--                        if (!result.isPending()) {
--                            // Promises don't support duplicate calls to fulfill/reject. If the
--                            // promise has been fulfilled/rejected already (e.g. due to erroneous
--                            // exception during the API call), return immediately.
--                            return;
--                        }
--                        Log.d(TAG, "Received a response");
--                        Intent providerData =
--                                data == null
--                                        ? null
--                                        : IntentUtils.safeGetParcelable(
--                                                data, BUNDLE_KEY_PROVIDER_DATA);
--
--                        if (code != Activity.RESULT_OK) {
--                            androidx.credentials.exceptions.CreateCredentialException exception =
--                                    providerData != null
--                                            ? PendingIntentHandler
--                                                    .retrieveCreateCredentialException(providerData)
--                                            : null;
--                            handleCreateCredentialException(code, exception, result);
--                            return;
--                        }
--
--                        if (providerData == null) {
--                            Log.d(TAG, "Response doesn't contain providerData");
--                            result.reject(
--                                    new CreateCredentialUnknownException(
--                                            "Response doesn't contain providerData"));
--                            return;
--                        }
--
--                        var response =
--                                PendingIntentHandler.retrieveCreateCredentialResponse(
--                                        TYPE_DIGITAL_CREDENTIAL, providerData);
--                        if (response == null) {
--                            androidx.credentials.exceptions.CreateCredentialException exception =
--                                    PendingIntentHandler.retrieveCreateCredentialException(
--                                            providerData);
--                            if (exception != null) {
--                                handleCreateCredentialException(code, exception, result);
--                            } else {
--                                result.reject(
--                                        new CreateCredentialUnknownException("empty response"));
--                            }
--                            return;
--                        }
--                        String responseJson =
--                                response.getData()
--                                        .getString("androidx.credentials.BUNDLE_KEY_RESPONSE_JSON");
--                        if (responseJson == null) {
--                            result.reject(
--                                    new CreateCredentialUnknownException(
--                                            "Response doesn't contain responseJson"));
--                            return;
--                        }
--                        Log.d(TAG, "Response JSON: %s", responseJson);
--
--                        DigitalCredential digitalCredential = parseResponse(responseJson);
--                        if (digitalCredential == null) {
--                            result.reject(
--                                    new CreateCredentialUnknownException(
--                                            "Failed to parse response"));
--                            return;
--                        }
--                        result.fulfill(digitalCredential);
+-                        handleOnReceiveResult(code, data, result);
 -                    }
 -                };
 -
@@ -942,82 +921,97 @@ diff --git a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/w
 -
 -        client.createCredential(createRequest)
 -                .addOnSuccessListener(
--                        response -> {
--                            if (response.getPendingIntent() == null) {
--                                Log.d(TAG, "Response doesn't contain pendingIntent");
--                                result.reject(
--                                        new CreateCredentialUnknownException(
--                                                "Response doesn't contain pendingIntent"));
--                                return;
--                            }
--                            Log.d(TAG, "Sending an intent for sender");
--                            Log.d(TAG, request);
--                            int requestCode =
--                                    windowAndroid.showCancelableIntent(
--                                            response.getPendingIntent(),
--                                            (resultCode, intent) -> {
--                                                if (resultCode != Activity.RESULT_OK
--                                                        && result.isPending()) {
--                                                    androidx.credentials.exceptions
--                                                                    .CreateCredentialException
--                                                            exception =
--                                                                    intent != null
--                                                                            ? PendingIntentHandler
--                                                                                    .retrieveCreateCredentialException(
--                                                                                            intent)
--                                                                            : null;
--                                                    handleCreateCredentialException(
--                                                            resultCode, exception, result);
--                                                }
--                                            },
--                                            null);
--                            if (requestCode == WindowAndroid.START_INTENT_FAILURE) {
--                                Log.e(TAG, "Sending an intent for sender failed");
--                                result.reject(
--                                        new CreateCredentialUnknownException(
--                                                "Failed to start intent"));
--                            }
--                        })
--                .addOnFailureListener(
--                        e -> {
--                            if (!result.isPending()) {
--                                return;
--                            }
--                            if (e
--                                    instanceof
--                                    com.google.android.gms.identitycredentials
--                                            .CreateCredentialException) {
--                                String exceptionType =
--                                        ((com.google.android.gms.identitycredentials
--                                                                .CreateCredentialException)
--                                                        e)
--                                                .getType();
--                                if (TYPE_USER_CANCELED.equals(exceptionType)) {
--                                    result.reject(
--                                            new CreateCredentialCancellationException(
--                                                    e.getMessage()));
--                                } else if (TYPE_INTERRUPTED.equals(exceptionType)) {
--                                    result.reject(
--                                            new CreateCredentialInterruptedException(
--                                                    e.getMessage()));
--                                } else {
--                                    result.reject(
--                                            new CreateCredentialUnknownException(e.getMessage()));
--                                }
--                            } else {
--                                result.reject(e);
--                            }
--                        });
+-                        response -> onCreateCredentialSuccess(response, request, result))
+-                .addOnFailureListener(e -> onCreateCredentialFailure(e, result));
 -
 -        return result;
 +        return Promise.rejected();
      }
  
+     @OptIn(markerClass = ExperimentalDigitalCredentialApi.class)
+@@ -175,78 +122,6 @@ public class DigitalCredentialsCreationDelegate extends DigitalCredentialsDelega
+         result.fulfill(digitalCredential);
+     }
+ 
+-    private void onCreateCredentialSuccess(
+-            CreateCredentialHandle response, String request, Promise<DigitalCredential> result) {
+-        // The request may have been canceled (e.g. frame navigated/BFCached) while the
+-        // async `client.createCredential()` GMS Task was still in flight.
+-        if (mIsCanceled) {
+-            Log.d(TAG, "Request was canceled before showing intent");
+-            resetWindowAndRequestCode();
+-            if (result.isPending()) {
+-                result.reject(new CreateCredentialCancellationException("Request was canceled"));
+-            }
+-            return;
+-        }
+-        WindowAndroid currentWindow = mWindowAndroid != null ? mWindowAndroid.get() : null;
+-        if (currentWindow == null || currentWindow.isDestroyed()) {
+-            Log.d(TAG, "WindowAndroid is no longer available");
+-            resetWindowAndRequestCode();
+-            if (result.isPending()) {
+-                result.reject(
+-                        new CreateCredentialUnknownException(
+-                                "WindowAndroid is no longer available"));
+-            }
+-            return;
+-        }
+-        if (response.getPendingIntent() == null) {
+-            Log.d(TAG, "Response doesn't contain pendingIntent");
+-            resetWindowAndRequestCode();
+-            if (result.isPending()) {
+-                result.reject(
+-                        new CreateCredentialUnknownException(
+-                                "Response doesn't contain pendingIntent"));
+-            }
+-            return;
+-        }
+-        Log.d(TAG, "Sending an intent for sender");
+-        Log.d(TAG, request);
+-        int requestCode =
+-                currentWindow.showCancelableIntent(
+-                        response.getPendingIntent(),
+-                        (resultCode, intent) -> onIntentCompleted(resultCode, intent, result),
+-                        null);
+-        if (requestCode == WindowAndroid.START_INTENT_FAILURE) {
+-            resetWindowAndRequestCode();
+-            Log.e(TAG, "Sending an intent for sender failed");
+-            if (result.isPending()) {
+-                result.reject(new CreateCredentialUnknownException("Failed to start intent"));
+-            }
+-        } else {
+-            mRequestCode = requestCode;
+-        }
+-    }
+-
+-    private void onCreateCredentialFailure(Exception e, Promise<DigitalCredential> result) {
+-        resetWindowAndRequestCode();
+-        if (!result.isPending()) {
+-            return;
+-        }
+-        if (e instanceof com.google.android.gms.identitycredentials.CreateCredentialException) {
+-            String exceptionType =
+-                    ((com.google.android.gms.identitycredentials.CreateCredentialException) e)
+-                            .getType();
+-            if (TYPE_USER_CANCELED.equals(exceptionType)) {
+-                result.reject(new CreateCredentialCancellationException(e.getMessage()));
+-            } else if (TYPE_INTERRUPTED.equals(exceptionType)) {
+-                result.reject(new CreateCredentialInterruptedException(e.getMessage()));
+-            } else {
+-                result.reject(new CreateCredentialUnknownException(e.getMessage()));
+-            }
+-        } else {
+-            result.reject(e);
+-        }
+-    }
+-
      private static @Nullable DigitalCredential parseResponse(String responseJson) {
+         try {
+             JSONObject credentialJson = new JSONObject(responseJson);
 diff --git a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/webid/DigitalCredentialsPresentationDelegate.java b/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/webid/DigitalCredentialsPresentationDelegate.java
 --- a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/webid/DigitalCredentialsPresentationDelegate.java
 +++ b/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/webid/DigitalCredentialsPresentationDelegate.java
-@@ -22,10 +22,6 @@ import androidx.credentials.exceptions.GetCredentialUnknownException;
+@@ -22,11 +22,6 @@ import androidx.credentials.exceptions.GetCredentialUnknownException;
  import androidx.credentials.exceptions.NoCredentialException;
  import androidx.credentials.provider.PendingIntentHandler;
  
@@ -1025,22 +1019,40 @@ diff --git a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/w
 -import com.google.android.gms.identitycredentials.GetCredentialRequest;
 -import com.google.android.gms.identitycredentials.IdentityCredentialClient;
 -import com.google.android.gms.identitycredentials.IdentityCredentialManager;
+-import com.google.android.gms.identitycredentials.PendingGetCredentialHandle;
  
  import org.json.JSONException;
  import org.json.JSONObject;
-@@ -75,125 +71,7 @@ public class DigitalCredentialsPresentationDelegate {
+@@ -72,11 +67,6 @@ public class DigitalCredentialsPresentationDelegate extends DigitalCredentialsDe
+ 
+     private Bundle mLargeResultData = Bundle.EMPTY;
+ 
+-    @VisibleForTesting
+-    IdentityCredentialClient getIdentityCredentialClient(Activity window) {
+-        return IdentityCredentialManager.Companion.getClient(window);
+-    }
+-
+     @OptIn(markerClass = ExperimentalDigitalCredentialApi.class)
+     public Promise<DigitalCredential> get(
+             WindowAndroid windowAndroid,
+@@ -87,145 +77,7 @@ public class DigitalCredentialsPresentationDelegate extends DigitalCredentialsDe
          Activity window = windowAndroid.getActivity().get();
          if (window == null) return Promise.rejected();
  
 -        final IdentityCredentialClient client;
 -        try {
--            client = IdentityCredentialManager.Companion.getClient(window);
+-            client = getIdentityCredentialClient(window);
 -        } catch (Exception e) {
 -            // Thrown when running in phones without the most current GMS
 -            // version.
 -            return Promise.rejected();
 -        }
 -
+-        // Only retain `windowAndroid` (weakly) after validating that the window, Activity,
+-        // and GMS client are usable so early exits never leave a dangling reference.
+-        mWindowAndroid = new WeakReference<>(windowAndroid);
+-        mIsCanceled = false;
+-        mRequestCode = WindowAndroid.START_INTENT_FAILURE;
 -        final Promise<DigitalCredential> result = new Promise<>();
 -
 -        final ResultReceiver largePayloadResultReceiver =
@@ -1063,7 +1075,12 @@ diff --git a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/w
 -                    }
 -                };
 -
--        GetDigitalCredentialOption option = new GetDigitalCredentialOption(request);
+-        int uiWarningLevelHint =
+-                warningLevel == DigitalIdentityUiWarningLevel.HINT_NO_ISSUES
+-                        ? GetDigitalCredentialOption.UI_WARNING_LEVEL_HINT_NO_ISSUES
+-                        : GetDigitalCredentialOption.UI_WARNING_LEVEL_HINT_CAUTION;
+-        GetDigitalCredentialOption option =
+-                new GetDigitalCredentialOption(request, uiWarningLevelHint);
 -        Bundle requestData = option.getRequestData();
 -        requestData.putParcelable(
 -                EXTRA_LARGE_PAYLOAD_RESULT_RECEIVER,
@@ -1082,75 +1099,85 @@ diff --git a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/w
 -                                new Bundle(),
 -                                origin,
 -                                resultReceiver))
--                .addOnSuccessListener(
--                        response -> {
--                            if (response.getPendingIntent() == null) {
--                                Log.d(TAG, "Response doesn't contain pendingIntent");
--                                result.reject(
--                                        new GetCredentialUnknownException(
--                                                "Response doesn't contain pendingIntent"));
--                                return;
--                            }
--                            Log.d(TAG, "Sending an intent for sender");
--                            Log.d(TAG, request);
--                            int requestCode =
--                                    windowAndroid.showCancelableIntent(
--                                            response.getPendingIntent(),
--                                            (resultCode, intent) -> {
--                                                if (resultCode != Activity.RESULT_OK
--                                                        && result.isPending()) {
--                                                    androidx.credentials.exceptions
--                                                                    .GetCredentialException
--                                                            exception =
--                                                                    intent != null
--                                                                            ? PendingIntentHandler
--                                                                                    .retrieveGetCredentialException(
--                                                                                            intent)
--                                                                            : null;
--                                                    handleGetCredentialException(
--                                                            resultCode, exception, result);
--                                                }
--                                            },
--                                            null);
--                            if (requestCode == WindowAndroid.START_INTENT_FAILURE) {
--                                Log.e(TAG, "Sending an intent for sender failed");
--                                result.reject(
--                                        new GetCredentialUnknownException(
--                                                "Failed to start intent"));
--                            }
--                        })
--                .addOnFailureListener(
--                        e -> {
--                            if (!result.isPending()) {
--                                return;
--                            }
--                            if (e
--                                    instanceof
--                                    com.google.android.gms.identitycredentials
--                                            .GetCredentialException) {
--                                String exceptionType =
--                                        ((com.google.android.gms.identitycredentials
--                                                                .GetCredentialException)
--                                                        e)
--                                                .getType();
--                                if (TYPE_USER_CANCELED.equals(exceptionType)) {
--                                    result.reject(
--                                            new GetCredentialCancellationException(e.getMessage()));
--                                } else if (TYPE_NO_CREDENTIAL.equals(exceptionType)) {
--                                    result.reject(new NoCredentialException(e.getMessage()));
--                                } else if (TYPE_INTERRUPTED.equals(exceptionType)) {
--                                    result.reject(
--                                            new GetCredentialInterruptedException(e.getMessage()));
--                                } else {
--                                    result.reject(
--                                            new GetCredentialUnknownException(e.getMessage()));
--                                }
--                            } else {
--                                result.reject(e);
--                            }
--                        });
+-                .addOnSuccessListener(response -> onGetCredentialSuccess(response, request, result))
+-                .addOnFailureListener(e -> onGetCredentialFailure(e, result));
 -
 -        return result;
+-    }
+-
+-    private void onGetCredentialSuccess(
+-            PendingGetCredentialHandle response,
+-            String request,
+-            Promise<DigitalCredential> result) {
+-        // The request may have been canceled (e.g. frame navigated/BFCached) while the
+-        // async `client.getCredential()` GMS Task was still in flight.
+-        if (mIsCanceled) {
+-            Log.d(TAG, "Request was canceled before showing intent");
+-            resetWindowAndRequestCode();
+-            if (result.isPending()) {
+-                result.reject(new GetCredentialCancellationException("Request was canceled"));
+-            }
+-            return;
+-        }
+-        WindowAndroid currentWindow = mWindowAndroid != null ? mWindowAndroid.get() : null;
+-        if (currentWindow == null || currentWindow.isDestroyed()) {
+-            Log.d(TAG, "WindowAndroid is no longer available");
+-            resetWindowAndRequestCode();
+-            if (result.isPending()) {
+-                result.reject(
+-                        new GetCredentialUnknownException("WindowAndroid is no longer available"));
+-            }
+-            return;
+-        }
+-        if (response.getPendingIntent() == null) {
+-            Log.d(TAG, "Response doesn't contain pendingIntent");
+-            resetWindowAndRequestCode();
+-            if (result.isPending()) {
+-                result.reject(
+-                        new GetCredentialUnknownException(
+-                                "Response doesn't contain pendingIntent"));
+-            }
+-            return;
+-        }
+-        Log.d(TAG, "Sending an intent for sender");
+-        Log.d(TAG, request);
+-        int requestCode =
+-                currentWindow.showCancelableIntent(
+-                        response.getPendingIntent(),
+-                        (resultCode, intent) -> onIntentCompleted(resultCode, intent, result),
+-                        null);
+-        if (requestCode == WindowAndroid.START_INTENT_FAILURE) {
+-            resetWindowAndRequestCode();
+-            Log.e(TAG, "Sending an intent for sender failed");
+-            if (result.isPending()) {
+-                result.reject(new GetCredentialUnknownException("Failed to start intent"));
+-            }
+-        } else {
+-            mRequestCode = requestCode;
+-        }
+-    }
+-
+-    private void onGetCredentialFailure(Exception e, Promise<DigitalCredential> result) {
+-        resetWindowAndRequestCode();
+-        if (!result.isPending()) {
+-            return;
+-        }
+-        if (e instanceof com.google.android.gms.identitycredentials.GetCredentialException) {
+-            String exceptionType =
+-                    ((com.google.android.gms.identitycredentials.GetCredentialException) e)
+-                            .getType();
+-            if (TYPE_USER_CANCELED.equals(exceptionType)) {
+-                result.reject(new GetCredentialCancellationException(e.getMessage()));
+-            } else if (TYPE_NO_CREDENTIAL.equals(exceptionType)) {
+-                result.reject(new NoCredentialException(e.getMessage()));
+-            } else if (TYPE_INTERRUPTED.equals(exceptionType)) {
+-                result.reject(new GetCredentialInterruptedException(e.getMessage()));
+-            } else {
+-                result.reject(new GetCredentialUnknownException(e.getMessage()));
+-            }
+-        } else {
+-            result.reject(e);
+-        }
 +        return Promise.rejected();
      }
  
@@ -1158,7 +1185,7 @@ diff --git a/chrome/browser/webid/android/java/src/org/chromium/chrome/browser/w
 diff --git a/chrome/test/android/BUILD.gn b/chrome/test/android/BUILD.gn
 --- a/chrome/test/android/BUILD.gn
 +++ b/chrome/test/android/BUILD.gn
-@@ -423,8 +423,6 @@ android_library("chrome_java_integration_test_support") {
+@@ -431,8 +431,6 @@ android_library("chrome_java_integration_test_support") {
  
    deps = [
      ":chrome_java_test_support_common",
@@ -1170,7 +1197,7 @@ diff --git a/chrome/test/android/BUILD.gn b/chrome/test/android/BUILD.gn
 diff --git a/components/external_intents/android/java/src/org/chromium/components/external_intents/ExternalNavigationHandler.java b/components/external_intents/android/java/src/org/chromium/components/external_intents/ExternalNavigationHandler.java
 --- a/components/external_intents/android/java/src/org/chromium/components/external_intents/ExternalNavigationHandler.java
 +++ b/components/external_intents/android/java/src/org/chromium/components/external_intents/ExternalNavigationHandler.java
-@@ -3193,14 +3193,6 @@ public class ExternalNavigationHandler implements ExternalNavigationHelper {
+@@ -3149,14 +3149,6 @@ public class ExternalNavigationHandler implements ExternalNavigationHelper {
       * @return Whether the given intent is going to open an Instant App.
       */
      private static boolean isIntentToInstantApp(Intent intent) {
@@ -1341,7 +1368,7 @@ diff --git a/components/gcm_driver/android/java/src/org/chromium/components/gcm_
 diff --git a/components/gcm_driver/gcm_client_impl.cc b/components/gcm_driver/gcm_client_impl.cc
 --- a/components/gcm_driver/gcm_client_impl.cc
 +++ b/components/gcm_driver/gcm_client_impl.cc
-@@ -318,6 +318,7 @@ void GCMClientImpl::RemoveDeprecatedData(GCMStore::LoadResult& result) {
+@@ -249,6 +249,7 @@ void GCMClientImpl::OnLoadCompleted(
  void GCMClientImpl::StartGCM() {
    DCHECK(io_task_runner_->RunsTasksInCurrentSequence());
  
@@ -1349,7 +1376,7 @@ diff --git a/components/gcm_driver/gcm_client_impl.cc b/components/gcm_driver/gc
    InitializeMCSClient();
  
    if (device_checkin_info_.IsValid()) {
-@@ -335,6 +336,7 @@ void GCMClientImpl::StartGCM() {
+@@ -268,6 +269,7 @@ void GCMClientImpl::StartGCM() {
  
  void GCMClientImpl::InitializeMCSClient() {
    DCHECK(network_connection_tracker_);
@@ -1357,7 +1384,7 @@ diff --git a/components/gcm_driver/gcm_client_impl.cc b/components/gcm_driver/gc
    std::vector<GURL> endpoints;
    endpoints.push_back(gservices_settings_.GetMCSMainEndpoint());
    GURL fallback_endpoint = gservices_settings_.GetMCSFallbackEndpoint();
-@@ -448,6 +450,7 @@ void GCMClientImpl::GetInstanceIDData(const std::string& app_id,
+@@ -396,6 +398,7 @@ void GCMClientImpl::WaitForInitialConnectionReady(base::OnceClosure callback) {
  
  void GCMClientImpl::StartCheckin() {
    DCHECK(io_task_runner_->RunsTasksInCurrentSequence());
@@ -1365,7 +1392,7 @@ diff --git a/components/gcm_driver/gcm_client_impl.cc b/components/gcm_driver/gc
  
    // Make sure no checkin is in progress.
    if (checkin_request_) {
-@@ -523,6 +526,7 @@ void GCMClientImpl::SetGServicesSettingsCallback(bool success) {
+@@ -473,6 +476,7 @@ void GCMClientImpl::SetGServicesSettingsCallback(bool success) {
  
  void GCMClientImpl::SchedulePeriodicCheckin() {
    DCHECK(io_task_runner_->RunsTasksInCurrentSequence());
@@ -1373,6 +1400,17 @@ diff --git a/components/gcm_driver/gcm_client_impl.cc b/components/gcm_driver/gc
  
    // Make sure no checkin is in progress.
    if (checkin_request_.get()) {
+diff --git a/components/gcm_driver/gcm_registration_manager_impl.cc b/components/gcm_driver/gcm_registration_manager_impl.cc
+--- a/components/gcm_driver/gcm_registration_manager_impl.cc
++++ b/components/gcm_driver/gcm_registration_manager_impl.cc
+@@ -225,6 +225,7 @@ void GCMRegistrationManagerImpl::StartRegistrationRequest(
+     const std::string& source_to_record,
+     RegisterCallback callback) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
++  if ((true)) return;
+ 
+   RegistrationRequest::RequestInfo request_info(
+       device_checkin_info_.android_id(), device_checkin_info_.secret(),
 diff --git a/components/gcm_driver/instance_id/android/BUILD.gn b/components/gcm_driver/instance_id/android/BUILD.gn
 --- a/components/gcm_driver/instance_id/android/BUILD.gn
 +++ b/components/gcm_driver/instance_id/android/BUILD.gn
@@ -1396,43 +1434,39 @@ diff --git a/components/gcm_driver/instance_id/android/BUILD.gn b/components/gcm
    deps = [
      ":instance_id_driver_java",
 -    "$google_play_services_package:google_play_services_iid_java",
+     "//base:base_java",
+     "//components/gcm_driver/android:gcm_driver_java",
      "//third_party/jni_zero:jni_zero_java",
-   ]
- 
 diff --git a/components/gcm_driver/instance_id/android/java/src/org/chromium/components/gcm_driver/instance_id/InstanceIDBridge.java b/components/gcm_driver/instance_id/android/java/src/org/chromium/components/gcm_driver/instance_id/InstanceIDBridge.java
 --- a/components/gcm_driver/instance_id/android/java/src/org/chromium/components/gcm_driver/instance_id/InstanceIDBridge.java
 +++ b/components/gcm_driver/instance_id/android/java/src/org/chromium/components/gcm_driver/instance_id/InstanceIDBridge.java
-@@ -31,8 +31,6 @@ public class InstanceIDBridge {
-      * Underlying InstanceIDWithSubtype. May be shared by multiple InstanceIDBridges. Must be
-      * initialized on a background thread.
-      */
--    @SuppressWarnings("NullAway.Init")
--    private InstanceIDWithSubtype mInstanceID;
- 
-     private static boolean sBlockOnAsyncTasksForTesting;
- 
-@@ -78,7 +76,7 @@ public class InstanceIDBridge {
+@@ -77,8 +77,8 @@ public class InstanceIDBridge {
+     public void getId(final int requestId) {
          new BridgeAsyncTask<String>() {
              @Override
-             protected String doBackgroundWork() {
--                return mInstanceID.getId();
+-            protected String doBackgroundWork(InstanceIDWithSubtype instanceId) {
+-                return instanceId.getId();
++            protected String doBackgroundWork() {
 +                return "";
              }
  
              @Override
-@@ -94,7 +92,7 @@ public class InstanceIDBridge {
+@@ -93,8 +93,8 @@ public class InstanceIDBridge {
+     public void getCreationTime(final int requestId) {
          new BridgeAsyncTask<Long>() {
              @Override
-             protected Long doBackgroundWork() {
--                return mInstanceID.getCreationTime();
+-            protected Long doBackgroundWork(InstanceIDWithSubtype instanceId) {
+-                return instanceId.getCreationTime();
++            protected Long doBackgroundWork() {
 +                return 0L;
              }
  
              @Override
-@@ -119,21 +117,7 @@ public class InstanceIDBridge {
+@@ -119,22 +119,8 @@ public class InstanceIDBridge {
+             int flags) {
          new BridgeAsyncTask<String>() {
              @Override
-             protected String doBackgroundWork() {
+-            protected String doBackgroundWork(InstanceIDWithSubtype instanceId) {
 -                try {
 -                    // TODO(crbug.com/40789764): Migrate stored LazySubscriptionsManager data to
 -                    // SubscriptionFlagManager.
@@ -1444,19 +1478,21 @@ diff --git a/components/gcm_driver/instance_id/android/java/src/org/chromium/com
 -                            SubscriptionFlagManager.buildSubscriptionUniqueId(
 -                                    mSubtype, authorizedEntity),
 -                            flags);
--                    return mInstanceID.getToken(authorizedEntity, scope);
+-                    return instanceId.getToken(authorizedEntity, scope);
 -                } catch (IOException ex) {
++            protected String doBackgroundWork() {
                      return "";
 -                }
              }
  
              @Override
-@@ -152,22 +136,7 @@ public class InstanceIDBridge {
+@@ -152,23 +138,8 @@ public class InstanceIDBridge {
+             final @JniType("std::string") String scope) {
          new BridgeAsyncTask<Boolean>() {
              @Override
-             protected Boolean doBackgroundWork() {
+-            protected Boolean doBackgroundWork(InstanceIDWithSubtype instanceId) {
 -                try {
--                    mInstanceID.deleteToken(authorizedEntity, scope);
+-                    instanceId.deleteToken(authorizedEntity, scope);
 -                    String subscriptionId =
 -                            LazySubscriptionsManager.buildSubscriptionUniqueId(
 -                                    mSubtype, authorizedEntity);
@@ -1471,49 +1507,50 @@ diff --git a/components/gcm_driver/instance_id/android/java/src/org/chromium/com
 -                } catch (IOException ex) {
 -                    return false;
 -                }
++            protected Boolean doBackgroundWork() {
 +                return false;
              }
  
              @Override
-@@ -184,12 +153,7 @@ public class InstanceIDBridge {
+@@ -185,13 +156,8 @@ public class InstanceIDBridge {
+     void deleteInstanceID(final int requestId) {
          new BridgeAsyncTask<Boolean>() {
              @Override
-             protected Boolean doBackgroundWork() {
+-            protected Boolean doBackgroundWork(InstanceIDWithSubtype instanceId) {
 -                try {
--                    mInstanceID.deleteInstanceID();
+-                    instanceId.deleteInstanceID();
 -                    return true;
 -                } catch (IOException ex) {
 -                    return false;
 -                }
++            protected Boolean doBackgroundWork() {
 +                return true;
              }
  
              @Override
-@@ -220,24 +184,12 @@ public class InstanceIDBridge {
+@@ -219,20 +185,16 @@ public class InstanceIDBridge {
+      * behaviors around executor lifecycle in unit tests.
+      */
+     private abstract class BridgeAsyncTask<Result> {
+-        protected abstract Result doBackgroundWork(InstanceIDWithSubtype instanceId);
++        protected abstract Result doBackgroundWork();
+ 
          protected abstract void sendResultToNative(Result result);
  
          public void execute() {
 -            if (sBlockOnAsyncTasksForTesting) {
--                if (mInstanceID == null) {
--                    mInstanceID = InstanceIDWithSubtype.getInstance(mSubtype);
--                }
--                sendResultToNative(doBackgroundWork());
+-                sendResultToNative(doBackgroundWork(InstanceIDWithSubtype.getInstance(mSubtype)));
 -                return;
 -            }
              AsyncTask<Result> task =
                      new AsyncTask<>() {
                          @Override
-                         @SuppressWarnings(
-                                 "NoSynchronizedThisCheck") // Only used/accessible by native.
                          protected Result doInBackground() {
--                            synchronized (InstanceIDBridge.this) {
--                                if (mInstanceID == null) {
--                                    mInstanceID = InstanceIDWithSubtype.getInstance(mSubtype);
--                                }
--                            }
-                             return doBackgroundWork();
+-                            return doBackgroundWork(InstanceIDWithSubtype.getInstance(mSubtype));
++                            return doBackgroundWork();
                          }
  
+                         @Override
 diff --git a/components/installedapp/android/java/src/org/chromium/components/installedapp/InstalledAppProviderImpl.java b/components/installedapp/android/java/src/org/chromium/components/installedapp/InstalledAppProviderImpl.java
 --- a/components/installedapp/android/java/src/org/chromium/components/installedapp/InstalledAppProviderImpl.java
 +++ b/components/installedapp/android/java/src/org/chromium/components/installedapp/InstalledAppProviderImpl.java
@@ -1540,7 +1577,7 @@ diff --git a/components/media_router/browser/android/BUILD.gn b/components/media
      "//base:base_java",
      "//build/android:build_java",
      "//components/browser_ui/media/android:java",
-@@ -73,8 +69,6 @@ android_library("java") {
+@@ -74,8 +70,6 @@ android_library("java") {
  android_library("cast_options_provider_java") {
    sources = [ "java/src/org/chromium/components/media_router/caf/CastOptionsProvider.java" ]
    deps = [
@@ -1549,7 +1586,7 @@ diff --git a/components/media_router/browser/android/BUILD.gn b/components/media
    ]
  }
  
-@@ -136,10 +130,6 @@ robolectric_library("junit") {
+@@ -138,10 +132,6 @@ robolectric_library("junit") {
    deps = [
      ":java",
      ":test_support_java",
@@ -1573,7 +1610,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
  import org.jni_zero.CalledByNative;
  import org.jni_zero.JNINamespace;
  import org.jni_zero.JniType;
-@@ -265,19 +262,6 @@ public class BrowserMediaRouter implements MediaRouteManager {
+@@ -276,19 +273,6 @@ public class BrowserMediaRouter implements MediaRouteManager {
      @CalledByNative
      public static BrowserMediaRouter create(long nativeMediaRouterAndroidBridge) {
          BrowserMediaRouter router = new BrowserMediaRouter(nativeMediaRouterAndroidBridge);
@@ -1614,19 +1651,19 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -        mName = name;
 -    }
  
-     /** @return The unique identifier of the sink. */
+     /** Returns the unique identifier of the sink. */
      public String getId() {
 -        return mId;
 +        return "";
      }
  
-     /** @return The user friendly name of the sink. */
+     /** Returns the user friendly name of the sink. */
      public String getName() {
 -        return mName;
 +        return "";
      }
  
-     /** @return The valid URN representing the sink. */
+     /** Returns the valid URN representing the sink. */
 @@ -45,10 +32,6 @@ public class MediaSink {
  
      @Override
@@ -1767,7 +1804,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      }
  
      /**
-@@ -107,7 +92,7 @@ public class MediaStatusBridge {
+@@ -106,7 +91,7 @@ public class MediaStatusBridge {
       */
      @CalledByNative
      public double volume() {
@@ -1776,7 +1813,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      }
  
      /**
-@@ -116,15 +101,12 @@ public class MediaStatusBridge {
+@@ -115,15 +100,12 @@ public class MediaStatusBridge {
       */
      @CalledByNative
      public long duration() {
@@ -1787,7 +1824,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 +        return 0;
      }
  
-     /** Current playback position, in ms. Must be less than or equal to |duration|. */
+     /** Current playback position, in ms. Must be less than or equal to {@code duration}. */
      @CalledByNative
      public long currentTime() {
 -        return mStatus.getStreamPosition();
@@ -1808,7 +1845,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
  
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
-@@ -68,22 +64,6 @@ public abstract class BaseNotificationController
+@@ -70,22 +66,6 @@ public abstract class BaseNotificationController
      public void onStatusUpdated() {
          if (mNotificationBuilder == null) return;
          if (!mSessionController.isConnected()) return;
@@ -1831,7 +1868,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      }
  
      /** Called when media metadata updated. */
-@@ -103,37 +83,6 @@ public abstract class BaseNotificationController
+@@ -105,37 +85,6 @@ public abstract class BaseNotificationController
          mNotificationBuilder.setMetadata(notificationMetadata);
  
          if (!mSessionController.isConnected()) return;
@@ -1869,7 +1906,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      }
  
      /////////////////////////////////////////////////////////////////////////////////////////////
-@@ -141,18 +90,10 @@ public abstract class BaseNotificationController
+@@ -143,18 +92,10 @@ public abstract class BaseNotificationController
  
      @Override
      public void onPlay(int actionSource) {
@@ -1934,8 +1971,8 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
          // When the user clicks a route on the MediaRouteChooserDialog, we intercept the click event
          // and do not select the route. Instead the route selection is postponed to here. This will
          // trigger CAF to launch the session.
-@@ -86,133 +74,41 @@ public abstract class BaseSessionController {
-         return mRouteCreationInfo;
+@@ -91,82 +79,29 @@ public abstract class BaseSessionController {
+         mRouteCreationInfo = null;
      }
  
 -    public @Nullable CastSession getSession() {
@@ -2015,9 +2052,10 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      /** Called when session ended. */
      public void onSessionEnded() {
 -        notifyCallback((Callback callback) -> callback.onSessionEnded());
+         clearRouteCreationInfo();
      }
  
-     protected final CafBaseMediaRouteProvider getProvider() {
+@@ -174,51 +109,12 @@ public abstract class BaseSessionController {
          return mProvider;
      }
  
@@ -2092,7 +2130,22 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      private static final String TAG = "CafMR";
  
      protected static final List<MediaSink> NO_SINKS = Collections.emptyList();
-@@ -193,7 +191,6 @@ public abstract class CafBaseMediaRouteProvider
+@@ -50,8 +48,6 @@ public abstract class CafBaseMediaRouteProvider
+     protected Handler mHandler = new Handler();
+ 
+     private @Nullable CreateRouteRequestInfo mPendingCreateRouteRequestInfo;
+-    private boolean mIsSessionManagerListenerRegistered;
+-    private boolean mHasActiveSession;
+ 
+     protected CafBaseMediaRouteProvider(MediaRouter androidMediaRouter, MediaRouteManager manager) {
+         mAndroidMediaRouter = androidMediaRouter;
+@@ -190,12 +186,11 @@ public abstract class CafBaseMediaRouteProvider
+             boolean isOffTheRecord,
+             int nativeRequestId) {
+         Log.d(TAG, "createRoute");
+-        if (mHasActiveSession || sessionController().isConnected()) {
++        if (sessionController().isConnected()) {
+             // If there is an active session or a pending create route request, force end the
              // current session and clean up the routes (can't wait for session ending as the signal
              // might be delayed).
              sessionController().endSession();
@@ -2100,21 +2153,46 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
          }
          if (mPendingCreateRouteRequestInfo != null) {
              cancelPendingRequest("Request replaced");
-@@ -222,10 +219,6 @@ public abstract class CafBaseMediaRouteProvider
+@@ -224,11 +219,6 @@ public abstract class CafBaseMediaRouteProvider
              mManager.onCreateRouteRequestError("The sink does not exist", nativeRequestId);
          }
  
 -        CastUtils.getCastContext()
 -                .getSessionManager()
 -                .addSessionManagerListener(this, CastSession.class);
+-        mIsSessionManagerListenerRegistered = true;
 -
          mPendingCreateRouteRequestInfo =
                  new CreateRouteRequestInfo(
                          source,
-@@ -262,109 +255,6 @@ public abstract class CafBaseMediaRouteProvider
-         removeRoute(routeId, /* error= */ null);
-     }
+@@ -273,147 +263,10 @@ public abstract class CafBaseMediaRouteProvider
+         mDiscoveryCallbacks.clear();
+         mHandler.removeCallbacksAndMessages(null);
  
+-        boolean hadPendingRequest = mPendingCreateRouteRequestInfo != null;
+-        mPendingCreateRouteRequestInfo = null;
+-
+-        // Unregister before endSession() so a synchronous onSessionEnding/onSessionEnded
+-        // callback from GMS does not re-enter handleSessionEnd().
+-        if (mIsSessionManagerListenerRegistered) {
+-            CastUtils.getCastContext()
+-                    .getSessionManager()
+-                    .removeSessionManagerListener(this, CastSession.class);
+-            mIsSessionManagerListenerRegistered = false;
+-        }
+-
+-        if (mHasActiveSession
+-                || hasSession()
+-                || sessionController().getSession() != null
+-                || hadPendingRequest) {
+-            sessionController().endSession();
+-            handleSessionEnd(/* removeSessionManagerListener= */ false);
+-        } else {
+-            terminateAllRoutes();
+-            sessionController().clearRouteCreationInfo();
+-        }
+-    }
+-
 -    ///////////////////////////////////////////////////////
 -    // SessionManagerListener implementation begin
 -    ///////////////////////////////////////////////////////
@@ -2126,8 +2204,16 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -
 -    @Override
 -    public void onSessionStartFailed(CastSession session, int error) {
+-        mHasActiveSession = false;
 -        removeAllRoutes("Launch error");
 -        cancelPendingRequest("Launch error");
+-        if (mIsSessionManagerListenerRegistered) {
+-            CastUtils.getCastContext()
+-                    .getSessionManager()
+-                    .removeSessionManagerListener(this, CastSession.class);
+-            mIsSessionManagerListenerRegistered = false;
+-        }
+-        sessionController().clearRouteCreationInfo();
 -    }
 -
 -    @Override
@@ -2180,28 +2266,32 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -    ///////////////////////////////////////////////////////
 -
 -    protected void handleSessionStart(CastSession session, String sessionId) {
+-        mHasActiveSession = true;
 -        sessionController().attachToCastSession(session);
 -        sessionController().onSessionStarted();
--        assumeNonNull(mPendingCreateRouteRequestInfo);
 -
--        MediaSink sink = mPendingCreateRouteRequestInfo.sink;
--        MediaSource source = mPendingCreateRouteRequestInfo.getMediaSource();
+-        CreateRouteRequestInfo requestInfo = assumeNonNull(mPendingCreateRouteRequestInfo);
+-        // Clear the pending request before notifying native so a synchronous route termination
+-        // during addRoute() is not ignored by handleSessionEnd().
+         mPendingCreateRouteRequestInfo = null;
+ 
+-        MediaSink sink = requestInfo.sink;
+-        MediaSource source = requestInfo.getMediaSource();
 -        MediaRoute route =
--                new MediaRoute(
--                        sink.getId(),
--                        source.getSourceId(),
--                        mPendingCreateRouteRequestInfo.presentationId);
+-                new MediaRoute(sink.getId(), source.getSourceId(), requestInfo.presentationId);
 -        addRoute(
 -                route,
--                mPendingCreateRouteRequestInfo.origin,
--                mPendingCreateRouteRequestInfo.tabId,
--                mPendingCreateRouteRequestInfo.nativeRequestId,
+-                requestInfo.origin,
+-                requestInfo.tabId,
+-                requestInfo.nativeRequestId,
 -                /* wasLaunched= */ true);
--
--        mPendingCreateRouteRequestInfo = null;
 -    }
 -
 -    private void handleSessionEnd() {
+-        handleSessionEnd(/* removeSessionManagerListener= */ true);
+-    }
+-
+-    private void handleSessionEnd(boolean removeSessionManagerListener) {
 -        if (mPendingCreateRouteRequestInfo != null) {
 -            // The Cast SDK notifies about session ending when a route is unselected, even when
 -            // there's no current session. Because CastSessionController unselects the route to set
@@ -2209,30 +2299,34 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -            // sure the listener is not unregistered during a session relaunch.
 -            return;
 -        }
+-        mHasActiveSession = false;
 -        sessionController().onSessionEnded();
 -        sessionController().detachFromCastSession();
 -        mAndroidMediaRouter.selectRoute(mAndroidMediaRouter.getDefaultRoute());
--        terminateAllRoutes();
--        CastUtils.getCastContext()
--                .getSessionManager()
--                .removeSessionManagerListener(this, CastSession.class);
--    }
--
+         terminateAllRoutes();
+-        if (removeSessionManagerListener) {
+-            CastUtils.getCastContext()
+-                    .getSessionManager()
+-                    .removeSessionManagerListener(this, CastSession.class);
+-            mIsSessionManagerListenerRegistered = false;
+-        }
++        sessionController().clearRouteCreationInfo();
+     }
+ 
      private void cancelPendingRequest(String error) {
-         if (mPendingCreateRouteRequestInfo == null) {
-             return;
 diff --git a/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CafMediaRouteProvider.java b/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CafMediaRouteProvider.java
 --- a/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CafMediaRouteProvider.java
 +++ b/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CafMediaRouteProvider.java
-@@ -10,7 +10,6 @@ import static org.chromium.components.media_router.caf.CastUtils.isSameOrigin;
+@@ -10,8 +10,6 @@ import static org.chromium.components.media_router.caf.CastUtils.isSameOrigin;
  import androidx.annotation.VisibleForTesting;
  import androidx.mediarouter.media.MediaRouter;
  
 -import com.google.android.gms.cast.framework.CastSession;
+-import com.google.android.gms.cast.framework.media.RemoteMediaClient;
  
  import org.chromium.base.Log;
  import org.chromium.build.annotations.NullMarked;
-@@ -146,26 +145,6 @@ public class CafMediaRouteProvider extends CafBaseMediaRouteProvider {
+@@ -155,36 +153,6 @@ public class CafMediaRouteProvider extends CafBaseMediaRouteProvider {
          return mMessageHandler;
      }
  
@@ -2240,6 +2334,14 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -    protected void handleSessionStart(CastSession session, String sessionId) {
 -        mLastRemovedRouteRecord = null;
 -        super.handleSessionStart(session, sessionId);
+-
+-        // super.handleSessionStart() notifies native of the new route, which may synchronously
+-        // terminate it and end the Cast session (e.g. if the requesting frame is no longer active).
+-        CastSession currentSession = sessionController().getSession();
+-        if (currentSession != session) {
+-            mLastRemovedRouteRecord = null;
+-            return;
+-        }
 -
 -        for (ClientRecord clientRecord : mClientIdToRecords.values()) {
 -            // Should be exactly one instance of MediaRoute/ClientRecord at this moment.
@@ -2252,8 +2354,10 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -        }
 -
 -        mMessageHandler.onSessionStarted();
--        assumeNonNull(assumeNonNull(sessionController().getSession()).getRemoteMediaClient())
--                .requestStatus();
+-        RemoteMediaClient remoteMediaClient = currentSession.getRemoteMediaClient();
+-        if (remoteMediaClient != null) {
+-            remoteMediaClient.requestStatus();
+-        }
 -    }
 -
      @Override
@@ -2320,8 +2424,8 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      }
  
      @VisibleForTesting
-@@ -668,26 +626,15 @@ public class CafMessageHandler {
-     /** @return A message containing the information of the {@link CastSession}. */
+@@ -681,26 +639,15 @@ public class CafMessageHandler {
+     /** Returns a message containing the information of the {@link CastSession}. */
      public String buildSessionMessage() {
          if (!mSessionController.isConnected()) return "{}";
 -        assumeNonNull(mSessionController.getSession());
@@ -2347,7 +2451,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
              jsonReceiver.put("displayStatus", null);
              jsonReceiver.put("receiverType", "cast");
  
-@@ -700,28 +647,12 @@ public class CafMessageHandler {
+@@ -713,28 +660,12 @@ public class CafMessageHandler {
  
              JSONObject jsonMessage = new JSONObject();
              jsonMessage.put("sessionId", mSessionController.getSessionId());
@@ -2376,7 +2480,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
              return jsonMessage.toString();
          } catch (JSONException e) {
              Log.w(TAG, "Building session message failed", e);
-@@ -796,33 +727,6 @@ public class CafMessageHandler {
+@@ -809,35 +740,6 @@ public class CafMessageHandler {
      boolean sendStringCastMessage(
              String message, String namespace, String clientId, int sequenceNumber) {
          if (!mSessionController.isConnected()) return false;
@@ -2394,8 +2498,10 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -
 -    /**
 -     * Notifies a client that an app message has been sent.
--     * @param clientId The client id the message is sent from.
--     * @param sequenceNumber The sequence number of the message.
+-     *
+-     * @param result the {@link Status} of sending the app message.
+-     * @param clientId the client id the message is sent from.
+-     * @param sequenceNumber the sequence number of the message.
 -     */
 -    void onSendAppMessageResult(Status result, String clientId, int sequenceNumber) {
 -        if (!result.isSuccess()) {
@@ -2437,7 +2543,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 +        return null;
      }
  
-     /** @return the Cast application id corresponding to the source. */
+     /** Returns the Cast application id corresponding to the source. */
 diff --git a/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CastOptionsProvider.java b/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CastOptionsProvider.java
 --- a/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CastOptionsProvider.java
 +++ b/components/media_router/browser/android/java/src/org/chromium/components/media_router/caf/CastOptionsProvider.java
@@ -2502,7 +2608,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
          new CafNotificationController(this);
      }
  
-@@ -40,55 +33,12 @@ public class CastSessionController extends BaseSessionController {
+@@ -40,62 +33,12 @@ public class CastSessionController extends BaseSessionController {
          return mNamespaces;
      }
  
@@ -2526,6 +2632,13 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -    public void detachFromCastSession() {
 -        if (getSession() == null) return;
 -
+-        for (String namespace : mNamespaces) {
+-            try {
+-                getSession().removeMessageReceivedCallbacks(namespace);
+-            } catch (Exception e) {
+-                Log.e(TAG, "Failed to remove the namespace listener for %s", namespace, e);
+-            }
+-        }
 -        mNamespaces.clear();
 -        getSession().removeCastListener(mCastListener);
 -        super.detachFromCastSession();
@@ -2558,7 +2671,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      private void onApplicationStatusChanged() {
          updateNamespaces();
  
-@@ -100,55 +50,18 @@ public class CastSessionController extends BaseSessionController {
+@@ -107,55 +50,18 @@ public class CastSessionController extends BaseSessionController {
      @VisibleForTesting
      void updateNamespaces() {
          if (!isConnected()) return;
@@ -2673,11 +2786,11 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
  
  import org.chromium.base.Log;
  import org.chromium.build.annotations.NullMarked;
-@@ -80,19 +76,7 @@ public class FlingingControllerAdapter implements FlingingController, MediaContr
+@@ -97,19 +93,7 @@ public class FlingingControllerAdapter implements FlingingController, MediaContr
  
      /** Starts loading the media URL, from the given position. */
      public void load(long position, boolean autoplay) {
--        if (!mSessionController.isConnected()) {
+-        if (!isActive()) {
 -            return;
 -        }
 -        assumeNonNull(mSessionController.getRemoteMediaClient());
@@ -2690,14 +2803,14 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -                        .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
 -                        .build();
 -        mSessionController.getRemoteMediaClient().load(mediaInfo, autoplay, position);
-+        if (!mSessionController.isConnected()) return;
++        if (!isActive()) return;
      }
  
      ////////////////////////////////////////////
-@@ -102,114 +86,34 @@ public class FlingingControllerAdapter implements FlingingController, MediaContr
+@@ -119,114 +103,34 @@ public class FlingingControllerAdapter implements FlingingController, MediaContr
      @Override
      public void play() {
-         if (!mSessionController.isConnected()) return;
+         if (!isActive()) return;
 -        assumeNonNull(mSessionController.getRemoteMediaClient());
  
          if (!mLoaded) {
@@ -2713,7 +2826,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
  
      @Override
      public void pause() {
-         if (!mSessionController.isConnected()) return;
+         if (!isActive()) return;
 -        assumeNonNull(mSessionController.getRemoteMediaClient());
 -        mSessionController
 -                .getRemoteMediaClient()
@@ -2723,7 +2836,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
  
      @Override
      public void setMute(boolean mute) {
-         if (!mSessionController.isConnected()) return;
+         if (!isActive()) return;
 -        assumeNonNull(mSessionController.getRemoteMediaClient());
 -        mSessionController
 -                .getRemoteMediaClient()
@@ -2733,7 +2846,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
  
      @Override
      public void setVolume(double volume) {
-         if (!mSessionController.isConnected()) return;
+         if (!isActive()) return;
 -        assumeNonNull(mSessionController.getRemoteMediaClient());
 -        mSessionController
 -                .getRemoteMediaClient()
@@ -2743,7 +2856,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
  
      @Override
      public void seek(long position) {
--        if (!mSessionController.isConnected()) return;
+-        if (!isActive()) return;
 -        assumeNonNull(mSessionController.getRemoteMediaClient());
 -
 -        if (!mLoaded) {
@@ -2763,7 +2876,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
      ////////////////////////////////////////////
  
 -    public void onStatusUpdated() {
--        if (mMediaStatusObserver == null) return;
+-        if (mReleased || mMediaStatusObserver == null) return;
 -
 -        RemoteMediaClient remoteMediaClient = mSessionController.getRemoteMediaClient();
 -        assumeNonNull(remoteMediaClient);
@@ -2853,7 +2966,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
  import org.chromium.base.Log;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
-@@ -40,23 +38,6 @@ public class RemotingSessionController extends BaseSessionController {
+@@ -40,39 +38,6 @@ public class RemotingSessionController extends BaseSessionController {
          getProvider().updateRouteMediaSource(getRouteCreationInfo().routeId, source.getSourceId());
      }
  
@@ -2874,20 +2987,44 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 -        }
 -    }
 -
+-    @Override
+-    public void detachFromCastSession() {
+-        if (getSession() == null) return;
+-
+-        try {
+-            getSession().removeMessageReceivedCallbacks(CastSessionUtil.MEDIA_NAMESPACE);
+-        } catch (Exception e) {
+-            Log.e(
+-                    TAG,
+-                    "Failed to remove namespace listener for %s",
+-                    CastSessionUtil.MEDIA_NAMESPACE,
+-                    e);
+-        }
+-        super.detachFromCastSession();
+-    }
+-
      @Override
      public void onSessionStarted() {
          super.onSessionStarted();
-@@ -67,16 +48,4 @@ public class RemotingSessionController extends BaseSessionController {
-             throw new AssertionError("Remoting Session started with an invalid source.");
-         }
+@@ -92,14 +57,6 @@ public class RemotingSessionController extends BaseSessionController {
+         super.onSessionEnded();
      }
--
+ 
 -    @Override
 -    protected void onStatusUpdated() {
--        assumeNonNull(mFlingingControllerAdapter);
--        mFlingingControllerAdapter.onStatusUpdated();
+-        if (mFlingingControllerAdapter != null) {
+-            mFlingingControllerAdapter.onStatusUpdated();
+-        }
 -        super.onStatusUpdated();
 -    }
+-
+     /**
+      * Releases the current {@link FlingingControllerAdapter}, if any. The adapter may still be
+      * referenced by a browser-side FlingingRenderer, so it has to be made inert rather than just
+@@ -110,9 +67,4 @@ public class RemotingSessionController extends BaseSessionController {
+         mFlingingControllerAdapter.release();
+         mFlingingControllerAdapter = null;
+     }
 -
 -    @Override
 -    public @Nullable FlingingControllerAdapter getFlingingController() {
@@ -2897,7 +3034,7 @@ diff --git a/components/media_router/browser/android/java/src/org/chromium/compo
 diff --git a/components/module_installer/android/BUILD.gn b/components/module_installer/android/BUILD.gn
 --- a/components/module_installer/android/BUILD.gn
 +++ b/components/module_installer/android/BUILD.gn
-@@ -26,10 +26,8 @@ android_library("module_installer_java") {
+@@ -27,10 +27,8 @@ android_library("module_installer_java") {
    ]
  
    deps = [
@@ -2908,7 +3045,7 @@ diff --git a/components/module_installer/android/BUILD.gn b/components/module_in
      "//third_party/androidx:androidx_annotation_annotation_java",
      "//third_party/jni_zero:jni_zero_java",
    ]
-@@ -47,11 +45,9 @@ robolectric_binary("module_installer_junit_tests") {
+@@ -48,11 +46,9 @@ robolectric_binary("module_installer_junit_tests") {
    ]
    deps = [
      ":module_installer_java",
@@ -3123,7 +3260,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
  import org.chromium.components.webauthn.cred_man.CredManHelper;
  import org.chromium.components.webauthn.cred_man.CredManSupportProvider;
  import org.chromium.content_public.browser.ClientDataJson;
-@@ -181,12 +178,7 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
+@@ -182,12 +179,7 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
       */
      public Fido2CredentialRequest(AuthenticationContextProvider authenticationContextProvider) {
          mAuthenticationContextProvider = authenticationContextProvider;
@@ -3137,7 +3274,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
          mPlayServicesAvailable = playServicesAvailable;
          mCredManHelper =
                  new CredManHelper(mAuthenticationContextProvider, this, mPlayServicesAvailable);
-@@ -387,29 +379,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
+@@ -388,29 +380,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
                              /* credentialRequestResult= */ null);
                      return;
                  }
@@ -3167,7 +3304,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
                  return;
              }
              int result =
-@@ -466,27 +435,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
+@@ -467,27 +436,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
                      /* credentialRequestResult= */ null);
              return;
          }
@@ -3195,7 +3332,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
      }
  
      @SuppressWarnings("NewApi")
-@@ -966,32 +914,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
+@@ -987,32 +935,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
              callback.onIsUserVerifyingPlatformAuthenticatorAvailableResponse(false);
              return;
          }
@@ -3228,7 +3365,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
      }
  
      public void handleReportRequest(PublicKeyCredentialReportOptions options, Origin origin) {
-@@ -1335,16 +1257,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
+@@ -1356,16 +1278,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
          if (options.mediation == Mediation.CONDITIONAL) {
              mCancellableUiState = CancellableUiState.REQUEST_SENT_TO_PLATFORM;
          }
@@ -3245,7 +3382,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
      }
  
      private void handleNonCredentialReturn(GetCredentialOptions options, Integer reason) {
-@@ -1387,29 +1299,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
+@@ -1408,29 +1320,6 @@ public class Fido2CredentialRequest implements WebauthnBrowserBridge.Provider {
          assert mCancellableUiState == CancellableUiState.NONE
                  || mCancellableUiState == CancellableUiState.REQUEST_SENT_TO_PLATFORM
                  || mCancellableUiState == CancellableUiState.WAITING_FOR_SELECTION;
@@ -3762,7 +3899,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
 diff --git a/content/browser/push_messaging/push_messaging_manager.cc b/content/browser/push_messaging/push_messaging_manager.cc
 --- a/content/browser/push_messaging/push_messaging_manager.cc
 +++ b/content/browser/push_messaging/push_messaging_manager.cc
-@@ -847,7 +847,7 @@ void PushMessagingManager::GetSubscriptionInfo(
+@@ -850,7 +850,7 @@ void PushMessagingManager::GetSubscriptionInfo(
  }
  
  PushMessagingService* PushMessagingManager::GetService() {
@@ -3774,7 +3911,7 @@ diff --git a/content/browser/push_messaging/push_messaging_manager.cc b/content/
 diff --git a/content/public/android/BUILD.gn b/content/public/android/BUILD.gn
 --- a/content/public/android/BUILD.gn
 +++ b/content/public/android/BUILD.gn
-@@ -163,10 +163,6 @@ android_library("content_full_java") {
+@@ -166,10 +166,6 @@ android_library("content_full_java") {
      ":content_java_resources",
      ":content_main_dex_java",
      ":content_util_java",
@@ -3788,7 +3925,7 @@ diff --git a/content/public/android/BUILD.gn b/content/public/android/BUILD.gn
 diff --git a/content/test/BUILD.gn b/content/test/BUILD.gn
 --- a/content/test/BUILD.gn
 +++ b/content/test/BUILD.gn
-@@ -3931,10 +3931,6 @@ if (is_android) {
+@@ -3969,10 +3969,6 @@ if (is_android) {
      testonly = true
      sources = content_java_sources_needing_jni
      deps = [
@@ -3802,7 +3939,7 @@ diff --git a/content/test/BUILD.gn b/content/test/BUILD.gn
 diff --git a/device/BUILD.gn b/device/BUILD.gn
 --- a/device/BUILD.gn
 +++ b/device/BUILD.gn
-@@ -524,9 +524,6 @@ if (is_android) {
+@@ -525,9 +525,6 @@ if (is_android) {
        "vr/public/junit/src/org/chromium/device/vr/XrFeatureStatusTest.java",
      ]
      deps = [
@@ -3815,7 +3952,7 @@ diff --git a/device/BUILD.gn b/device/BUILD.gn
 diff --git a/services/BUILD.gn b/services/BUILD.gn
 --- a/services/BUILD.gn
 +++ b/services/BUILD.gn
-@@ -203,12 +203,6 @@ if (is_android) {
+@@ -208,12 +208,6 @@ if (is_android) {
        "shape_detection/android/junit/src/org/chromium/shape_detection/BitmapUtilsTest.java",
      ]
      deps = [
@@ -3828,7 +3965,7 @@ diff --git a/services/BUILD.gn b/services/BUILD.gn
        "//base:base_java",
        "//base:base_java_test_support",
        "//base:base_junit_test_support",
-@@ -251,10 +245,6 @@ if (is_android) {
+@@ -258,10 +252,6 @@ if (is_android) {
        "shape_detection/android/javatests/src/org/chromium/shape_detection/TextDetectionImplTest.java",
      ]
      deps = [
@@ -3842,10 +3979,10 @@ diff --git a/services/BUILD.gn b/services/BUILD.gn
 diff --git a/services/device/geolocation/BUILD.gn b/services/device/geolocation/BUILD.gn
 --- a/services/device/geolocation/BUILD.gn
 +++ b/services/device/geolocation/BUILD.gn
-@@ -161,10 +161,6 @@ if (is_android) {
+@@ -160,10 +160,6 @@ if (is_android) {
+     ]
  
      deps = [
-       ":geolocation_jni_headers",
 -      "$google_play_services_package:google_play_services_base_java",
 -      "$google_play_services_package:google_play_services_basement_java",
 -      "$google_play_services_package:google_play_services_location_java",
@@ -3868,7 +4005,7 @@ diff --git a/services/shape_detection/BUILD.gn b/services/shape_detection/BUILD.
 diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.gn
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -118,322 +118,77 @@ if (!limit_android_deps) {
+@@ -118,326 +118,77 @@ if (!limit_android_deps) {
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (google_play_services_package == "//third_party/android_deps") {
@@ -3877,12 +4014,16 @@ diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.
 -      info_path = "committed/libs/com_google_android_gms_play_services_auth/com_google_android_gms_play_services_auth.info"
 -      enable_bytecode_checks = false
 -      deps = [
+-        ":org_jetbrains_kotlinx_kotlinx_coroutines_android_java",
+-        ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
+-        ":org_jetbrains_kotlinx_kotlinx_coroutines_play_services_java",
 -        "$google_play_services_package:google_play_services_auth_api_phone_java",
 -        "$google_play_services_package:google_play_services_auth_base_java",
 -        "$google_play_services_package:google_play_services_base_java",
 -        "$google_play_services_package:google_play_services_basement_java",
 -        "$google_play_services_package:google_play_services_fido_java",
 -        "$google_play_services_package:google_play_services_tasks_java",
+-        "//third_party/android_deps:kotlin_stdlib_java",
 -        "//third_party/androidx:androidx_fragment_fragment_java",
 -        "//third_party/androidx:androidx_loader_loader_java",
 -      ]
@@ -4191,7 +4332,7 @@ diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (!defined(material_design_target)) {
      android_aar_prebuilt("com_google_android_material_material_java") {
-@@ -493,34 +248,9 @@ if (!limit_android_deps) {
+@@ -497,34 +248,9 @@ if (!limit_android_deps) {
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (!defined(playcore_target)) {
@@ -4226,7 +4367,7 @@ diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    android_aar_prebuilt("com_google_ar_impress_java") {
      aar_path = "cipd/libs/com_google_ar_impress/impress.aar"
-@@ -587,73 +317,14 @@ if (!limit_android_deps) {
+@@ -591,73 +317,14 @@ if (!limit_android_deps) {
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (google_play_services_package == "//third_party/android_deps") {
@@ -4300,7 +4441,7 @@ diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
-@@ -701,66 +372,14 @@ if (!limit_android_deps) {
+@@ -705,66 +372,14 @@ if (!limit_android_deps) {
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (!defined(mlkit_target)) {
@@ -4367,7 +4508,7 @@ diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
-@@ -1222,190 +841,37 @@ if (!limit_android_deps) {
+@@ -1227,190 +842,37 @@ if (!limit_android_deps) {
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (google_play_services_package == "//third_party/android_deps") {
@@ -4558,7 +4699,7 @@ diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    java_prebuilt("com_google_auto_auto_common_java") {
      jar_path = "cipd/libs/com_google_auto_auto_common/auto-common.jar"
-@@ -1469,193 +935,38 @@ if (!limit_android_deps) {
+@@ -1474,193 +936,38 @@ if (!limit_android_deps) {
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (google_play_services_package == "//third_party/android_deps") {
@@ -4752,7 +4893,7 @@ diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
-@@ -2245,26 +1556,6 @@ if (!limit_android_deps) {
+@@ -2250,26 +1557,6 @@ if (!limit_android_deps) {
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
@@ -4858,7 +4999,7 @@ diff --git a/third_party/android_deps/util/org/chromium/gms/ChromiumPlayServices
 diff --git a/third_party/androidx/customizations.gni b/third_party/androidx/customizations.gni
 --- a/third_party/androidx/customizations.gni
 +++ b/third_party/androidx/customizations.gni
-@@ -217,7 +217,7 @@ template("androidx_java_prebuilt") {
+@@ -215,7 +215,7 @@ template("androidx_java_prebuilt") {
    }
  }
  
@@ -4867,7 +5008,7 @@ diff --git a/third_party/androidx/customizations.gni b/third_party/androidx/cust
    _androidx_prebuilt(target_name) {
      forward_variables_from(invoker, "*")
      target_type = "android_aar_prebuilt"
-@@ -235,6 +235,18 @@ template("androidx_android_aar_prebuilt") {
+@@ -233,6 +233,18 @@ template("androidx_android_aar_prebuilt") {
    }
  }
  

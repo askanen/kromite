@@ -28,26 +28,19 @@ diff --git a/chrome/android/java/res/layout/bookmark_search_box_row.xml b/chrome
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
-@@ -51,7 +51,7 @@ public class BookmarkManagerOpenerImpl implements BookmarkManagerOpener {
-             RecordUserAction.record("MobileBookmarkManagerReopenBookmarksInSameSession");
+@@ -55,7 +55,11 @@ public class BookmarkManagerOpenerImpl implements BookmarkManagerOpener {
          }
  
+         int parentTabId = tab == null ? Tab.INVALID_TAB_ID : tab.getId();
 -        if (DeviceFormFactor.isNonMultiDisplayContextOnTablet(activity)) {
 +        if ((true)) {
-             showBookmarkManagerOnTablet(tab, url, profile);
-         } else {
-             showBookmarkManagerOnPhone(activity, url, profile);
-@@ -127,6 +127,10 @@ public class BookmarkManagerOpenerImpl implements BookmarkManagerOpener {
-     private void showBookmarkManagerOnTablet(@Nullable Tab tab, String url, Profile profile) {
-         // History shows up as a tab on tablets.
-         LoadUrlParams params = new LoadUrlParams(url);
-+        if (tab != null) {
-+            tab.loadUrl(params);
-+            return;
-+        }
-         ChromeAsyncTabLauncher delegate =
-                 new ChromeAsyncTabLauncher(/* incognito= */ profile.isOffTheRecord());
-         delegate.launchNewTab(params, TabLaunchType.FROM_CHROME_UI, /* parent= */ tab);
++            if (tab != null) {
++                tab.loadUrl(new LoadUrlParams(url));
++                return;
++            }
+             showBookmarkManagerOnTablet(
+                     activity,
+                     parentTabId,
 diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkSearchBoxRowViewBinder.java b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkSearchBoxRowViewBinder.java
 --- a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkSearchBoxRowViewBinder.java
 +++ b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkSearchBoxRowViewBinder.java
@@ -84,7 +77,7 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
 diff --git a/components/bookmarks/browser/bookmark_node.cc b/components/bookmarks/browser/bookmark_node.cc
 --- a/components/bookmarks/browser/bookmark_node.cc
 +++ b/components/bookmarks/browser/bookmark_node.cc
-@@ -168,8 +168,7 @@ bool BookmarkPermanentNode::IsTypeVisibleWhenEmpty(
+@@ -245,8 +245,7 @@ bool BookmarkPermanentNode::IsTypeVisibleWhenEmpty(
      case BookmarkNode::BOOKMARK_BAR:
        return is_desktop;
      case BookmarkNode::OTHER_NODE:

@@ -39,7 +39,6 @@ ungoogled-chromium-Disable-intranet-detector.patch
 ungoogled-chromium-no-special-hosts-domains.patch
 ungoogled-chromium-Disable-Network-Time-Tracker.patch
 Disable-all-promo-dialogs.patch
-Disable-update-scheduler.patch
 Add-search-engine.patch
 Allow-playing-audio-in-background.patch
 Add-flag-to-control-video-playback-resume-feature.patch
@@ -344,6 +343,7 @@ Kromite-Clear-skills-on-exit.patch
 Kromite-Adblock-element-hiding-on-non-tab-contents.patch
 Kromite-Disable-HTML-in-canvas.patch
 Kromite-Disable-web-install-API.patch
+Kromite-Disable-WebTransport-stats.patch
 Kromite-Disable-WebRTC-diagnostic-logging.patch
 Kromite-Disable-digital-credentials-creation.patch
 Kromite-Throttle-offscreen-canvas-to-60Hz.patch

@@ -157,7 +157,7 @@ diff --git a/third_party/blink/renderer/core/html/canvas/shaped_text.cc b/third_
 diff --git a/third_party/blink/renderer/core/html/canvas/shaped_text.h b/third_party/blink/renderer/core/html/canvas/shaped_text.h
 --- a/third_party/blink/renderer/core/html/canvas/shaped_text.h
 +++ b/third_party/blink/renderer/core/html/canvas/shaped_text.h
-@@ -40,7 +40,10 @@ class CORE_EXPORT ShapedText final : public ScriptWrappable {
+@@ -41,7 +41,10 @@ class CORE_EXPORT ShapedText final : public ScriptWrappable {
               const String& text,
               PlainTextPainter& text_painter);
  
@@ -169,7 +169,7 @@ diff --git a/third_party/blink/renderer/core/html/canvas/shaped_text.h b/third_p
  
    // Converts between a horizontal offset from the alignment point and a
    // caret position (a code unit index) in the text.
-@@ -135,6 +138,12 @@ class CORE_EXPORT ShapedText final : public ScriptWrappable {
+@@ -137,6 +140,12 @@ class CORE_EXPORT ShapedText final : public ScriptWrappable {
    // using fallback fonts.
    float BaselineY() const { return baseline_y_; }
    const gfx::RectF& GlyphBounds() const { return glyph_bounds_; }
@@ -182,7 +182,7 @@ diff --git a/third_party/blink/renderer/core/html/canvas/shaped_text.h b/third_p
  
    void Trace(Visitor*) const override;
  
-@@ -177,6 +186,9 @@ class CORE_EXPORT ShapedText final : public ScriptWrappable {
+@@ -180,6 +189,9 @@ class CORE_EXPORT ShapedText final : public ScriptWrappable {
        V8CanvasTextBaseline::Enum::kAlphabetic;
  
    HeapVector<RunWithOffset> runs_with_offset_;
@@ -259,7 +259,7 @@ diff --git a/third_party/blink/renderer/core/html/canvas/text_metrics.h b/third_
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -1946,8 +1946,8 @@ void BaseRenderingContext2D::fillTextCluster(
+@@ -2131,8 +2131,8 @@ void BaseRenderingContext2D::fillTextCluster(
    V8CanvasTextAlign::Enum cluster_align = text_cluster->align().AsEnum();
    V8CanvasTextBaseline::Enum cluster_baseline =
        text_cluster->baseline().AsEnum();
@@ -270,7 +270,7 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
    if (cluster_options != nullptr) {
      if (cluster_options->hasX()) {
        cluster_x = cluster_options->x();
-@@ -2002,8 +2002,8 @@ void BaseRenderingContext2D::strokeTextCluster(
+@@ -2187,8 +2187,8 @@ void BaseRenderingContext2D::strokeTextCluster(
    V8CanvasTextAlign::Enum cluster_align = text_cluster->align().AsEnum();
    V8CanvasTextBaseline::Enum cluster_baseline =
        text_cluster->baseline().AsEnum();
@@ -281,7 +281,7 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
    if (cluster_options != nullptr) {
      if (cluster_options->hasX()) {
        cluster_x = cluster_options->x();
-@@ -2032,7 +2032,8 @@ void BaseRenderingContext2D::fillGlyphRun(const GlyphRun* glyph_run,
+@@ -2217,7 +2217,8 @@ void BaseRenderingContext2D::fillGlyphRun(const GlyphRun* glyph_run,
    ShapedText* shaped_text = glyph_run->GetShapedText();
    DCHECK(shaped_text);
    DrawTextInternal(
@@ -290,8 +290,8 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
 +      glyph_run->UnnoisedY() + y,
        CanvasRenderingContext2DState::kFillPaintType,
        V8CanvasTextAlign::Enum::kLeft, shaped_text->ContextTextBaseline(),
-       glyph_run->start(), glyph_run->end(), nullptr, shaped_text->GetFont(),
-@@ -2046,7 +2047,8 @@ void BaseRenderingContext2D::strokeGlyphRun(const GlyphRun* glyph_run,
+       glyph_run->start(), glyph_run->end(), /*max_width=*/nullptr,
+@@ -2231,7 +2232,8 @@ void BaseRenderingContext2D::strokeGlyphRun(const GlyphRun* glyph_run,
    ShapedText* shaped_text = glyph_run->GetShapedText();
    DCHECK(shaped_text);
    DrawTextInternal(
@@ -300,8 +300,8 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
 +      glyph_run->UnnoisedY() + y,
        CanvasRenderingContext2DState::kStrokePaintType,
        V8CanvasTextAlign::Enum::kLeft, shaped_text->ContextTextBaseline(),
-       glyph_run->start(), glyph_run->end(), nullptr, shaped_text->GetFont(),
-@@ -2299,9 +2301,24 @@ ShapedText* BaseRenderingContext2D::shapeText(const String& text) {
+       glyph_run->start(), glyph_run->end(), /*max_width=*/nullptr,
+@@ -2508,9 +2510,24 @@ ShapedText* BaseRenderingContext2D::shapeText(const String& text) {
    TextDirection direction =
        ToTextDirection(state.GetDirection(), host, computed_style);
  

@@ -17,11 +17,13 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  base/android/device_info.cc                   |   8 +-
  base/android/device_info.h                    |   3 +-
  .../src/org/chromium/base/DeviceInfo.java     |   8 +-
+ base/android/java_flag_generator/cpp_lexer.py |   3 +-
+ .../java_flag_generator.gni                   |   2 +-
  build/BUILD.gn                                |   2 +-
  .../java/templates/BuildConfig.template       |   8 +-
  build/config/android/rules.gni                |   4 +-
  build/config/chrome_build.gni                 |   7 +-
- build/config/compiler/BUILD.gn                |   2 +-
+ build/config/compiler/BUILD.gn                |   4 +-
  build/config/compiler/pgo/BUILD.gn            |   2 +-
  cc/tiles/image_decode_cache_utils.cc          |   2 +-
  chrome/android/BUILD.gn                       |   4 +-
@@ -59,7 +61,6 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../sync/settings/ManageSyncSettings.java     |   4 +-
  ...InterceptNavigationDelegateClientImpl.java |   2 +-
  .../browser/tab/RequestDesktopUtils.java      |   2 +-
- .../browser/tab/TabArchiveSettings.java       |   6 +-
  .../tabbed_mode/SaveAndShareItemBuilder.java  |   2 +-
  .../TabbedAppMenuPropertiesDelegate.java      |   2 +-
  .../tabbed_mode/TabbedRootUiCoordinator.java  |   4 +-
@@ -71,7 +72,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  chrome/app/extensions_strings.grdp            |   7 +
  chrome/app/theme/theme_resources.grd          |   4 +-
  chrome/browser/BUILD.gn                       |  16 +-
- chrome/browser/about_flags.cc                 |  10 +-
+ chrome/browser/about_flags.cc                 |   8 +-
  .../actor/actor_commit_deferring_condition.cc |   2 +-
  .../actor/actor_navigation_throttle.cc        |   2 +-
  .../chrome/browser/actor/ActorTaskHelper.java |   2 +-
@@ -83,12 +84,13 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  ...chrome_selection_dropdown_menu_delegate.cc |  22 +--
  .../bookmarks/android/bookmark_bridge.cc      |   2 +-
  .../browser/bookmarks/BookmarkUiPrefs.java    |   2 +-
+ .../bookmarks/bar/BookmarkBarCoordinator.java |   2 +-
  .../bookmarks/bar/BookmarkBarUtils.java       |   6 +-
  .../bar/BookmarkBarVisibilityProvider.java    |   2 +-
  .../bookmarks/chrome_bookmark_client.cc       |   2 +-
  .../BrowserControlsUtils.java                 |   2 +-
  chrome/browser/browser_process_impl.cc        |   2 +-
- chrome/browser/chrome_browser_field_trials.cc | 150 +++++++++---------
+ chrome/browser/chrome_browser_field_trials.cc | 166 +++++++++---------
  .../chrome_browser_interface_binders_webui.cc |   4 +-
  ..._interface_binders_webui_parts_features.cc |   4 +-
  .../browser/chrome_content_browser_client.cc  |   6 +-
@@ -96,7 +98,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../ContextualTasksUtils.java                 |   2 +-
  chrome/browser/devtools/BUILD.gn              |   4 +-
  chrome/browser/download/BUILD.gn              |   2 +-
- .../browser/download/DownloadFeatures.java    |   2 +-
+ .../browser/download/DownloadFeatures.java    |   4 +-
  .../download/settings/DownloadSettings.java   |   2 +-
  .../chrome_download_manager_delegate.cc       |   6 +-
  .../download_offline_content_provider.cc      |   2 +-
@@ -112,7 +114,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../browser/extensions/api/tabs/tabs_api.cc   |   3 +
  .../api/tabs/tabs_apitest_android.cc          |   2 +-
  .../extensions/api/tabs/tabs_event_router.cc  |  22 ++-
- .../browser_extension_window_controller.cc    |  19 ++-
+ .../browser_extension_window_controller.cc    |  19 +-
  .../browser_extension_window_controller.h     |   8 +-
  .../extensions/extension_management.cc        |  14 ++
  .../browser/extensions/extension_management.h |   6 +
@@ -120,7 +122,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  chrome/browser/extensions/extension_util.cc   |  12 ++
  .../feedback/DeviceInfoFeedbackSource.java    |   2 +-
  chrome/browser/finds/core/finds_tab_helper.cc |   2 +-
- .../flags/android/chrome_feature_list.cc      |   4 +-
+ .../flags/android/chrome_feature_list.cc      |   2 +-
  .../browser/flags/ChromeFeatureList.java      |  12 +-
  chrome/browser/glic/BUILD.gn                  |   4 +-
  .../chrome/browser/glic/GlicUtils.java        |   2 +-
@@ -148,6 +150,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../policies/process_rank_policy_android.cc   |   4 +-
  chrome/browser/prefs/BUILD.gn                 |   2 +-
  chrome/browser/prefs/browser_prefs.cc         |   4 +-
+ chrome/browser/prefs/pref_metrics_service.cc  |   2 +-
  chrome/browser/prefs/session_startup_pref.cc  |   2 +-
  ...hrome_browser_main_extra_parts_profiles.cc |   2 +-
  .../profiles/off_the_record_profile_impl.cc   |   4 +-
@@ -170,18 +173,18 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  ...omeProvidedSharingOptionsProviderBase.java |   4 +-
  chrome/browser/startup_data.cc                |   6 +-
  chrome/browser/startup_data.h                 |   6 +-
+ .../browser/tab/TabArchiveSettings.java       |   6 +-
  .../browser/tab_ui/TabSwitcherUtils.java      |   2 +-
  .../tabmodel/TabClosureParamsUtils.java       |   2 +-
  .../common/task_manager_features.cc           |   4 +-
  .../chrome/browser/tips/TipsUtils.java        |   2 +-
- chrome/browser/ttc/core/buildflags.gni        |   2 +-
+ chrome/browser/ttc/core/buildflags.gni        |   4 +-
  chrome/browser/ttc/core/tool_controller.cc    |   2 +-
  chrome/browser/ui/ai_overlay_dialog/BUILD.gn  |   2 +-
  chrome/browser/ui/android/BUILD.gn            |   2 +-
  .../ui/android/ai_overlay_dialog/BUILD.gn     |   2 +-
  .../ai_overlay_dialog_bridge.cc               |   8 +-
  .../ai_overlay_dialog_bridge.h                |   4 +-
- .../chrome/browser/ui/appmenu/AppMenu.java    |   4 +-
  ...fill_keyboard_accessory_controller_impl.cc |   2 +-
  .../browser/ui/android/context_menu_helper.cc |  12 +-
  .../browser/ui/android/context_menu_helper.h  |   4 +-
@@ -189,16 +192,15 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../TopControlsLockCoordinator.java           |   2 +-
  .../extensions/extension_actions_bridge.cc    |  31 ++++
  .../extensions/extension_actions_bridge.h     |   3 +
- .../extensions/extensions_toolbar_android.cc  |   1 +
  .../res/layout/extensions_menu_footer.xml     |   3 +-
  .../extensions/java/res/values/dimens.xml     |   1 +
  .../ui/extensions/ExtensionActionsBridge.java |  13 ++
- .../extension_window_controller_bridge.cc     |  20 +--
+ .../extension_window_controller_bridge.cc     |  20 ++-
  .../extension_window_controller_bridge.h      |   2 +-
  .../browser/ui/signin/SignOutCoordinator.java |   6 +-
  .../ui/signin/SignoutButtonPreference.java    |   2 +-
  .../Enable-extensions-Android.grdp            |  15 ++
- .../Extensions-Android.grdp                   |   9 ++
+ .../Extensions-Android.grdp                   |   9 +
  .../tab_model/tab_model_test_helper.cc        |   4 +-
  .../android/tab_model/tab_model_test_helper.h |   2 +-
  .../toolbar/java/res/layout/toolbar_phone.xml |   6 +
@@ -211,7 +213,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  chrome/browser/ui/customize_chrome/BUILD.gn   |   6 +-
  .../browser/ui/omnibox/omnibox_edit_model.cc  |   4 +
  chrome/browser/ui/prefs/BUILD.gn              |   4 +-
- chrome/browser/ui/prefs/prefs_tab_helper.cc   |   8 +-
+ chrome/browser/ui/prefs/prefs_tab_helper.cc   |  10 +-
  .../ui/vertical_tabs/VerticalTabUtils.java    |   6 +-
  chrome/browser/ui/webui/BUILD.gn              |   8 +-
  .../ui/webui/ai_overlay_dialog/BUILD.gn       |   4 +-
@@ -232,7 +234,6 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../ui/webui/new_tab_page/ntp_promo/BUILD.gn  |   2 +-
  .../ui/webui/ntp_microsoft_auth/BUILD.gn      |   2 +-
  .../side_panel/customize_chrome/BUILD.gn      |   2 +-
- chrome/browser/ui/webui/top_chrome/BUILD.gn   |   2 +-
  .../url_constants/UrlOverrideUtils.java       |   2 +-
  chrome/chrome_paks.gni                        |   9 +-
  chrome/common/chrome_features.cc              |   2 +-
@@ -252,13 +253,15 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  chrome/version.gni                            |   2 +-
  .../content/renderer/autofill_agent.cc        |   2 +-
  .../browser/ui/autofill_external_delegate.cc  |   2 +-
+ .../adaptive_ui/AdaptiveUiControllerImpl.java |   2 +-
  .../BottomSheetControllerImpl.java            |   2 +-
- .../browser_ui/media/MediaSessionHelper.java  |   4 +-
+ .../browser_ui/media/MediaSessionHelper.java  |   2 +-
  .../core/browser/host_content_settings_map.cc |   6 +
  .../content/internal/context_menu_download.cc |   2 +-
  .../embedder_support/view/ContentView.java    |   2 +-
  .../embedder_support/user_agent_utils.cc      |  14 +-
  .../favicon/core/favicon_driver_impl.cc       |   2 +-
+ .../feed/core/v2/public/feed_service.cc       |   2 +-
  .../browser/android/media_router_android.cc   |   2 +-
  .../browser/android/media_router_android.h    |   2 +-
  .../media_router/browser/media_router.h       |   4 +-
@@ -279,8 +282,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../common/cloud/cloud_policy_constants.cc    |   2 +-
  components/policy/core/common/features.cc     |   4 +-
  components/search/search.cc                   |   2 +-
- .../signin/public/base/signin_switches.cc     |   5 +-
- .../signin/public/base/signin_switches.h      |   2 +-
+ .../signin/public/base/signin_switches.cc     |   1 +
  .../variations/client_filterable_state.cc     |   2 +-
  .../variations/service/variations_service.cc  |   2 +-
  .../webapps/browser/android/shortcut_info.cc  |   2 +-
@@ -310,7 +312,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  ...browser_context_keyed_service_factories.cc |   2 +-
  extensions/browser/api/system_cpu/BUILD.gn    |   2 +-
  .../api/web_request/permission_helper.cc      |   2 +-
- extensions/browser/extension_frame_host.cc    |   9 ++
+ extensions/browser/extension_frame_host.cc    |   9 +
  extensions/browser/extension_host.cc          |  24 ++-
  extensions/buildflags/BUILD.gn                |   3 +-
  extensions/buildflags/buildflags.gni          |   5 +-
@@ -351,7 +353,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  ui/base/pointer/pointer_device_android.cc     |   4 +-
  ui/gl/features.gni                            |   2 +-
  ui/resources/ui_resources.grd                 |   4 +-
- ui/webui/resources/BUILD.gn                   |   2 +-
+ ui/webui/resources/BUILD.gn                   |   6 +-
  .../cr_components/cr_shortcut_input/BUILD.gn  |   2 +-
  .../customize_color_scheme_mode/BUILD.gn      |   2 +-
  .../resources/cr_components/history/BUILD.gn  |   2 +-
@@ -361,13 +363,14 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../cr_components/most_visited/BUILD.gn       |   2 +-
  .../cr_components/page_image_service/BUILD.gn |   2 +-
  .../cr_components/theme_color_picker/BUILD.gn |   2 +-
- ui/webui/resources/cr_elements/BUILD.gn       |   2 +-
+ ui/webui/resources/cr_elements/BUILD.gn       |   4 +-
  .../cr_elements/cr_toolbar/cr_toolbar.css     |   3 +
  ui/webui/resources/css/BUILD.gn               |   2 +-
  ui/webui/resources/js/BUILD.gn                |   2 +-
- ui/webui/resources/mojo/BUILD.gn              |   4 +-
- ui/webui/webui_features.gni                   |   6 +-
- 355 files changed, 985 insertions(+), 603 deletions(-)
+ ui/webui/resources/mojo/BUILD.gn              |   2 +-
+ .../resources/mojo/shared_mojo_targets.gni    |   2 +-
+ ui/webui/webui_features.gni                   |   8 +-
+ 358 files changed, 998 insertions(+), 616 deletions(-)
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Enable-extensions-Android.grdp
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Extensions-Android.grdp
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Extensions-Android.inc
@@ -376,7 +379,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/android_webview/BUILD.gn b/android_webview/BUILD.gn
 --- a/android_webview/BUILD.gn
 +++ b/android_webview/BUILD.gn
-@@ -1108,7 +1108,7 @@ declare_args() {
+@@ -1116,7 +1116,7 @@ declare_args() {
        # logic more easily on an emulator, so the decision to use the arm64
        # orderfile for x64 (instead of arm32) is somewhat arbitrary. We just
        # needed to use some real orderfile.
@@ -394,9 +397,9 @@ diff --git a/base/allocator/partition_allocator/src/partition_alloc/BUILD.gn b/b
      "IS_ANDROID=$is_android",
 +    "IS_DESKTOP_ANDROID_FALSE=false",
 +    "IS_DESKTOP_ANDROID_CROMITE=$is_desktop_android_cromite",
+     "IS_ASAN=$is_asan",
      "IS_CHROMEOS=$is_chromeos",
      "IS_COMPONENT_BUILD=$is_component_build",
-     "IS_DEBUG=$partition_alloc_is_debug",
 diff --git a/base/android/device_info.cc b/base/android/device_info.cc
 --- a/base/android/device_info.cc
 +++ b/base/android/device_info.cc
@@ -441,7 +444,7 @@ diff --git a/base/android/device_info.h b/base/android/device_info.h
 diff --git a/base/android/java/src/org/chromium/base/DeviceInfo.java b/base/android/java/src/org/chromium/base/DeviceInfo.java
 --- a/base/android/java/src/org/chromium/base/DeviceInfo.java
 +++ b/base/android/java/src/org/chromium/base/DeviceInfo.java
-@@ -286,12 +286,16 @@ public final class DeviceInfo {
+@@ -296,12 +296,16 @@ public final class DeviceInfo {
                  : getInstance().mIDeviceInfo.isFoldable;
      }
  
@@ -459,7 +462,7 @@ diff --git a/base/android/java/src/org/chromium/base/DeviceInfo.java b/base/andr
      public static int getVulkanDeqpLevel() {
          return getInstance().mIDeviceInfo.vulkanDeqpLevel;
      }
-@@ -615,7 +619,7 @@ public final class DeviceInfo {
+@@ -625,7 +629,7 @@ public final class DeviceInfo {
          mIDeviceInfo.isDesktop =
                  (sIsDesktopForTesting != null)
                          ? sIsDesktopForTesting
@@ -468,10 +471,35 @@ diff --git a/base/android/java/src/org/chromium/base/DeviceInfo.java b/base/andr
                                          && (systemFeatures != null
                                                  ? systemFeatures.mHasPc
                                                  : pm.hasSystemFeature(
+diff --git a/base/android/java_flag_generator/cpp_lexer.py b/base/android/java_flag_generator/cpp_lexer.py
+--- a/base/android/java_flag_generator/cpp_lexer.py
++++ b/base/android/java_flag_generator/cpp_lexer.py
+@@ -349,7 +349,8 @@ class _Block:
+ 
+ def _buildflags(is_desktop_android: bool) -> Dict[str, bool]:
+     """The values of the BUILDFLAG()s that are known in this build."""
+-    return dict(_ANDROID_OS_BUILDFLAGS, IS_DESKTOP_ANDROID=is_desktop_android)
++    return dict(_ANDROID_OS_BUILDFLAGS, IS_DESKTOP_ANDROID=is_desktop_android,
++                IS_DESKTOP_ANDROID_FALSE=False, IS_DESKTOP_ANDROID_CROMITE=True)
+ 
+ 
+ def evaluate_condition(
+diff --git a/base/android/java_flag_generator/java_flag_generator.gni b/base/android/java_flag_generator/java_flag_generator.gni
+--- a/base/android/java_flag_generator/java_flag_generator.gni
++++ b/base/android/java_flag_generator/java_flag_generator.gni
+@@ -59,7 +59,7 @@ template("java_flag_generator") {
+         invoker.feature_map_class_name,
+       ]
+     }
+-    if (is_desktop_android) {
++    if (is_desktop_android_false) {
+       args += [ "--is-desktop-android" ]
+     }
+     args += rebase_path(invoker.sources, root_build_dir)
 diff --git a/build/BUILD.gn b/build/BUILD.gn
 --- a/build/BUILD.gn
 +++ b/build/BUILD.gn
-@@ -124,7 +124,7 @@ buildflag_header("ios_buildflags") {
+@@ -125,7 +125,7 @@ buildflag_header("ios_buildflags") {
  #
  buildflag_header("android_buildflags") {
    header = "android_buildflags.h"
@@ -502,7 +530,7 @@ diff --git a/build/android/java/templates/BuildConfig.template b/build/android/j
 diff --git a/build/config/android/rules.gni b/build/config/android/rules.gni
 --- a/build/config/android/rules.gni
 +++ b/build/config/android/rules.gni
-@@ -2184,8 +2184,8 @@ if (!is_robolectric && enable_java_templates) {
+@@ -2483,8 +2483,8 @@ if (!is_robolectric && enable_java_templates) {
        } else {
          defines += [ "_LOGTAG_PREFIX=cr_" ]
        }
@@ -553,6 +581,15 @@ diff --git a/build/config/compiler/BUILD.gn b/build/config/compiler/BUILD.gn
            # For Android Desktop x64, orderfile is disabled, see
            # https://crbug.com/422005929.
            chrome_orderfile_path = ""
+@@ -1437,7 +1437,7 @@ config("compiler_codegen") {
+ 
+   asmflags = cflags
+ 
+-  if (is_desktop_android && current_cpu == "arm64") {
++  if (is_desktop_android_false && current_cpu == "arm64") {
+     # Android Desktop arm64 devices guarantee at least Armv8.2-A with LSE,
+     # LRCPC, DotProd, and FP16. Pass these as Clang -target-feature flags
+     # rather than -march= so per-target -march= overrides (e.g. crc32c, libyuv)
 diff --git a/build/config/compiler/pgo/BUILD.gn b/build/config/compiler/pgo/BUILD.gn
 --- a/build/config/compiler/pgo/BUILD.gn
 +++ b/build/config/compiler/pgo/BUILD.gn
@@ -580,7 +617,7 @@ diff --git a/cc/tiles/image_decode_cache_utils.cc b/cc/tiles/image_decode_cache_
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -2417,7 +2417,7 @@ if (_is_default_toolchain) {
+@@ -2421,7 +2421,7 @@ if (_is_default_toolchain) {
        ]
      }
  
@@ -589,7 +626,7 @@ diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
        deps += [
          # TODO(crbug.com/473636857): Include in normal builds once all Android
          # support is finished.
-@@ -2729,7 +2729,7 @@ if (_is_default_toolchain) {
+@@ -2741,7 +2741,7 @@ if (_is_default_toolchain) {
      }
    }
  
@@ -613,7 +650,7 @@ diff --git a/chrome/android/chrome_public_apk_tmpl.gni b/chrome/android/chrome_p
 diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/chromium/chrome/browser/keyboard_accessory/ManualFillingMediator.java b/chrome/android/features/keyboard_accessory/internal/java/src/org/chromium/chrome/browser/keyboard_accessory/ManualFillingMediator.java
 --- a/chrome/android/features/keyboard_accessory/internal/java/src/org/chromium/chrome/browser/keyboard_accessory/ManualFillingMediator.java
 +++ b/chrome/android/features/keyboard_accessory/internal/java/src/org/chromium/chrome/browser/keyboard_accessory/ManualFillingMediator.java
-@@ -680,7 +680,7 @@ class ManualFillingMediator
+@@ -629,7 +629,7 @@ class ManualFillingMediator
              // Re-triggering the style and space update here ensures that FIELD_BOUNDS are used to
              // adjust the screen position once they become available. Ideally, this call should not
              // be necessary.
@@ -622,7 +659,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                      && ChromeFeatureList.isEnabled(
                              ChromeFeatureList
                                      .AUTOFILL_ANDROID_KEYBOARD_ACCESSORY_DYNAMIC_POSITIONING)) {
-@@ -765,7 +765,7 @@ class ManualFillingMediator
+@@ -714,7 +714,7 @@ class ManualFillingMediator
       *     for these devices is different.
       */
      private boolean shouldHaveStickyLastItem() {
@@ -631,7 +668,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                  && ChromeFeatureList.isEnabled(
                          ChromeFeatureList.AUTOFILL_ANDROID_DESKTOP_KEYBOARD_ACCESSORY_REVAMP));
      }
-@@ -775,7 +775,7 @@ class ManualFillingMediator
+@@ -724,7 +724,7 @@ class ManualFillingMediator
       *     vertical animation is specific to the revamped UI on Android desktop devices.
       */
      private boolean shouldAnimateSuggestionsFromTop() {
@@ -640,7 +677,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                  && ChromeFeatureList.isEnabled(
                          ChromeFeatureList.AUTOFILL_ANDROID_DESKTOP_KEYBOARD_ACCESSORY_REVAMP);
      }
-@@ -784,7 +784,7 @@ class ManualFillingMediator
+@@ -733,7 +733,7 @@ class ManualFillingMediator
       * @return Whether Keyboard Accessory should hide on page scroll.
       */
      private boolean shouldHideOnScroll() {
@@ -649,7 +686,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                  && ChromeFeatureList.isEnabled(
                          ChromeFeatureList.AUTOFILL_ANDROID_KEYBOARD_ACCESSORY_DYNAMIC_POSITIONING);
      }
-@@ -1080,7 +1080,7 @@ class ManualFillingMediator
+@@ -1029,7 +1029,7 @@ class ManualFillingMediator
      private @Px int getTopOffset() {
          @Px int contentOffset = Math.round(getVisibleViewport().top);
  
@@ -658,7 +695,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                  && ChromeFeatureList.isEnabled(
                          ChromeFeatureList
                                  .AUTOFILL_ANDROID_KEYBOARD_ACCESSORY_DYNAMIC_POSITIONING)) {
-@@ -1135,7 +1135,7 @@ class ManualFillingMediator
+@@ -1084,7 +1084,7 @@ class ManualFillingMediator
       * boundary of the focused field, ensuring the bar is displayed near the field.
       */
      private @Px int getHorizontalOffset() {
@@ -667,7 +704,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                  && ChromeFeatureList.isEnabled(
                          ChromeFeatureList
                                  .AUTOFILL_ANDROID_KEYBOARD_ACCESSORY_DYNAMIC_POSITIONING)) {
-@@ -1165,7 +1165,7 @@ class ManualFillingMediator
+@@ -1114,7 +1114,7 @@ class ManualFillingMediator
  
      private @Px int getMaxWidth() {
          assert isInitialized();
@@ -676,7 +713,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                  && ChromeFeatureList.isEnabled(
                          ChromeFeatureList
                                  .AUTOFILL_ANDROID_KEYBOARD_ACCESSORY_DYNAMIC_POSITIONING)) {
-@@ -1183,7 +1183,7 @@ class ManualFillingMediator
+@@ -1132,7 +1132,7 @@ class ManualFillingMediator
          if (extensionState == WAITING_TO_REPLACE) return; // Don't change yet.
  
          boolean useUndockedLayout =
@@ -685,7 +722,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                          && ChromeFeatureList.isEnabled(
                                  ChromeFeatureList
                                          .AUTOFILL_ANDROID_DESKTOP_KEYBOARD_ACCESSORY_REVAMP);
-@@ -1192,7 +1192,7 @@ class ManualFillingMediator
+@@ -1141,7 +1141,7 @@ class ManualFillingMediator
              assert isInitialized();
              boolean isDocked = !useUndockedLayout;
              if (isDocked
@@ -694,7 +731,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                              && ChromeFeatureList.isEnabled(
                                      ChromeFeatureList
                                              .AUTOFILL_ANDROID_KEYBOARD_ACCESSORY_DYNAMIC_POSITIONING))) {
-@@ -1335,7 +1335,7 @@ class ManualFillingMediator
+@@ -1284,7 +1284,7 @@ class ManualFillingMediator
       */
      private int calculateAccessorySheetHeight() {
          // When the dynamic positioning the height is adjusted based on the content.
@@ -703,7 +740,7 @@ diff --git a/chrome/android/features/keyboard_accessory/internal/java/src/org/ch
                  && ChromeFeatureList.isEnabled(
                          ChromeFeatureList
                                  .AUTOFILL_ANDROID_KEYBOARD_ACCESSORY_DYNAMIC_POSITIONING)) {
-@@ -1397,7 +1397,7 @@ class ManualFillingMediator
+@@ -1346,7 +1346,7 @@ class ManualFillingMediator
          // Adjust the height such that the new visible height will be exactly
          // MINIMAL_AVAILABLE_VERTICAL_SPACE.
          // When the dynamic positioning the height is adjusted based on the content.
@@ -779,7 +816,7 @@ diff --git a/chrome/android/java/res/xml/developer_preferences.xml b/chrome/andr
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCompatActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCompatActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCompatActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCompatActivity.java
-@@ -618,7 +618,7 @@ public class ChromeBaseAppCompatActivity extends AppCompatActivity
+@@ -627,7 +627,7 @@ public class ChromeBaseAppCompatActivity extends AppCompatActivity
              applySingleThemeOverlay(R.style.ThemeOverlay_BrowserUI_OptOutEdgeToEdge);
          }
  
@@ -791,7 +828,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCo
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -1100,7 +1100,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1102,7 +1102,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          // regular-profile browser window always exists for a tabbed activity. The native bridge
          // decides whether the window actually needs a controller (WebUI NTP and third-party NTPs
          // enabled); otherwise the feature stays inert. Added for Desktop Android devices only.
@@ -800,7 +837,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
              chromeAndroidTask.addFeature(
                      new ChromeAndroidTaskFeatureKey(
                              BrowserInstantControllerBridge.class,
-@@ -2489,7 +2489,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -2509,7 +2509,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
      @Override
      public boolean shouldPersistAcrossReboots() {
@@ -809,7 +846,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
      }
  
      private void handleDebugIntent(Intent intent) {
-@@ -5324,7 +5324,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -5378,7 +5378,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
      private boolean shouldUseDesktopBackConventions() {
          return ChromeFeatureList.sBackGestureReflectsDesktopBehavior.isEnabled()
@@ -833,7 +870,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/LauncherShortcu
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
-@@ -2445,7 +2445,7 @@ public abstract class ChromeActivity extends AsyncInitializationActivity
+@@ -2617,7 +2617,7 @@ public abstract class ChromeActivity extends AsyncInitializationActivity
                  HostZoomMap.setTransparentZoomAdjustment(
                          (float) ContentFeatureList.sAndroidMonitorZoomScalingFactor.getValue()
                                  / 100.0f);
@@ -890,7 +927,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browserservices
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
-@@ -1600,7 +1600,7 @@ public class StripLayoutHelperManager
+@@ -1619,7 +1619,7 @@ public class StripLayoutHelperManager
  
      private boolean isSpinnerFixEnabled() {
          return ChromeFeatureList.isEnabled(ChromeFeatureList.TAB_STRIP_STOP_SPINNER_ON_LOAD_STOP)
@@ -902,7 +939,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutUtils.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutUtils.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutUtils.java
-@@ -226,14 +226,14 @@ public class StripLayoutUtils {
+@@ -231,14 +231,14 @@ public class StripLayoutUtils {
  
      /** Returns the minimum tab width based on device density. */
      public static float getMinTabWidthDp() {
@@ -946,15 +983,15 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/crash/ChromePur
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/IncognitoCustomTabIntentDataProvider.java b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/IncognitoCustomTabIntentDataProvider.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/IncognitoCustomTabIntentDataProvider.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/IncognitoCustomTabIntentDataProvider.java
-@@ -40,6 +40,7 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
+@@ -38,6 +38,7 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
  import org.chromium.chrome.browser.flags.CustomTabProfileType;
  import org.chromium.chrome.browser.util.WindowFeatures;
  import org.chromium.components.browser_ui.widget.TintedDrawable;
 +import org.chromium.components.embedder_support.util.UrlConstants;
  
- import java.util.ArrayList;
- import java.util.List;
-@@ -220,6 +221,9 @@ public class IncognitoCustomTabIntentDataProvider extends BrowserServicesIntentD
+ import org.chromium.base.ContextUtils;
+ import org.chromium.chrome.browser.privacy.settings.PrivacySettings;
+@@ -225,6 +226,9 @@ public class IncognitoCustomTabIntentDataProvider extends BrowserServicesIntentD
      }
  
      public static boolean isValidIncognitoIntent(Intent intent, boolean recordMetrics) {
@@ -979,7 +1016,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/desktop_site/De
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
-@@ -515,7 +515,7 @@ public class DownloadUtils {
+@@ -561,7 +561,7 @@ public class DownloadUtils {
          // TODO(crbug.com/521890621): Remove isDesktop() check to enable on all form factors once
          // the non-desktop rollout is complete.
          if (ChromeFeatureList.isEnabled(ChromeFeatureList.OPEN_DOWNLOAD_IN_PREFERRED_APP)
@@ -988,7 +1025,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/Downlo
              Intent targetIntent = createViewIntent(req);
              Context context = req.mContext;
              String chromePackage = context.getPackageName();
-@@ -1065,7 +1065,7 @@ public class DownloadUtils {
+@@ -1114,7 +1114,7 @@ public class DownloadUtils {
          // the non-desktop rollout is complete.
          return ChromeFeatureList.isEnabled(
                          ChromeFeatureList.OPEN_DOWNLOAD_IN_FILES_APP_IF_NO_HANDLER_FOUND)
@@ -1000,7 +1037,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/Downlo
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/externalnav/ExternalNavigationDelegateImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/externalnav/ExternalNavigationDelegateImpl.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/externalnav/ExternalNavigationDelegateImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/externalnav/ExternalNavigationDelegateImpl.java
-@@ -351,6 +351,9 @@ public class ExternalNavigationDelegateImpl implements ExternalNavigationDelegat
+@@ -415,6 +415,9 @@ public class ExternalNavigationDelegateImpl implements ExternalNavigationDelegat
  
      @Override
      public @Nullable Intent createIntentToPreventIncognitoAccess(GURL url) {
@@ -1013,7 +1050,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/externalnav/Ext
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
-@@ -213,7 +213,7 @@ public abstract class FirstRunFlowSequencer {
+@@ -262,7 +262,7 @@ public abstract class FirstRunFlowSequencer {
          // experience needs to be showcased. Account visibility controls whether sign-in is
          // actually available on those devices.
          if (CommandLine.getInstance().hasSwitch(ChromeSwitches.DISABLE_FIRST_RUN_EXPERIENCE)
@@ -1037,7 +1074,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/homepage/Homepa
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessInitializationHandler.java b/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessInitializationHandler.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessInitializationHandler.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessInitializationHandler.java
-@@ -988,7 +988,7 @@ public class ProcessInitializationHandler {
+@@ -963,7 +963,7 @@ public class ProcessInitializationHandler {
          // performance manager manages it instead.
          // TODO(crbug.com/467504869): Remove desktop check once the feature is launched on Android.
          boolean isProtectRecentlyVisibleTabEnabled =
@@ -1049,7 +1086,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/init/ProcessIni
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/media/MediaViewerUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/media/MediaViewerUtils.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/media/MediaViewerUtils.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/media/MediaViewerUtils.java
-@@ -74,7 +74,7 @@ public class MediaViewerUtils {
+@@ -80,7 +80,7 @@ public class MediaViewerUtils {
          // TODO(crbug.com/521890621): Update to LFF check
          // (DeviceFormFactor.isNonMultiDisplayContextOnTablet(context)) once rollout is complete.
          if (ChromeFeatureList.isEnabled(ChromeFeatureList.OPEN_DOWNLOAD_IN_NEW_TAB)
@@ -1073,7 +1110,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/media/document_
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
-@@ -221,7 +221,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -215,7 +215,7 @@ public class MultiWindowUtils implements ActivityStateListener {
              return TabWindowManager.MAX_SELECTORS_LEGACY;
          }
  
@@ -1082,7 +1119,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/Mul
              return TabWindowManager.MAX_SELECTORS_1000;
          }
  
-@@ -601,7 +601,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -595,7 +595,7 @@ public class MultiWindowUtils implements ActivityStateListener {
  
      /* package */ static boolean isWindowManagerDeprecated() {
          return ChromeFeatureList.isEnabled(ChromeFeatureList.IN_APP_WINDOW_MANAGER_DEPRECATION)
@@ -1091,7 +1128,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/Mul
      }
  
      /**
-@@ -622,7 +622,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -616,7 +616,7 @@ public class MultiWindowUtils implements ActivityStateListener {
              return false;
          }
          int instanceCount = getInstanceCount(PersistedInstanceType.ANY);
@@ -1100,7 +1137,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/Mul
          return instanceCount > threshold;
      }
  
-@@ -1679,7 +1679,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -1623,7 +1623,7 @@ public class MultiWindowUtils implements ActivityStateListener {
       * @return {@code true} if the feature is enabled; {@code false} otherwise.
       */
      public static boolean isNewStartupWindowPolicyEnabled() {
@@ -1109,7 +1146,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/Mul
      }
  
      /**
-@@ -1688,7 +1688,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -1632,7 +1632,7 @@ public class MultiWindowUtils implements ActivityStateListener {
       * @return {@code true} if the feature is enabled; {@code false} otherwise.
       */
      public static boolean isRestoreOnStartupPrefSyncEnabled() {
@@ -1118,16 +1155,16 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/Mul
      }
  
      /**
-@@ -1697,7 +1697,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -1641,7 +1641,7 @@ public class MultiWindowUtils implements ActivityStateListener {
       * @return {@code true} if the feature is enabled; {@code false} otherwise.
       */
-     public static boolean isOnStartupSettingsUiEnabled() {
--        return ChromeFeatureList.sOnStartupSettingsUi.isEnabled() && DeviceInfo.isDesktop();
-+        return ChromeFeatureList.sOnStartupSettingsUi.isEnabled() && DeviceInfo.isDesktopFalse();
+     public static boolean isOnStartupSettingsUiDesktopEnabled() {
+-        return ChromeFeatureList.sOnStartupSettingsUiDesktop.isEnabled() && DeviceInfo.isDesktop();
++        return ChromeFeatureList.sOnStartupSettingsUiDesktop.isEnabled() && DeviceInfo.isDesktopFalse();
      }
  
      /**
-@@ -1716,7 +1716,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -1660,7 +1660,7 @@ public class MultiWindowUtils implements ActivityStateListener {
       * @return {@code true} if the feature is enabled; {@code false} otherwise.
       */
      public static boolean isSessionRestoreAfterCrashEnabled() {
@@ -1139,7 +1176,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/Mul
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageCoordinator.java
-@@ -1541,7 +1541,7 @@ public class NewTabPageCoordinator implements ModuleDelegateHost {
+@@ -1653,7 +1653,7 @@ public class NewTabPageCoordinator implements ModuleDelegateHost {
              SetupListManager.getInstance().maybePrimeCompletionStatus(profile.getOriginalProfile());
          }
  
@@ -1151,7 +1188,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageC
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/signin/SigninBridge.java b/chrome/android/java/src/org/chromium/chrome/browser/signin/SigninBridge.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/signin/SigninBridge.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/signin/SigninBridge.java
-@@ -270,7 +270,7 @@ final class SigninBridge {
+@@ -273,7 +273,7 @@ final class SigninBridge {
          ThreadUtils.assertOnUiThread();
          // TODO(crbug.com/8225307): Allowlist DeviceInfo.isDesktop() for this use case or branch
          // in native code for desktop.
@@ -1163,7 +1200,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/signin/SigninBr
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/site_settings/ChromeSiteSettingsDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/site_settings/ChromeSiteSettingsDelegate.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/site_settings/ChromeSiteSettingsDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/site_settings/ChromeSiteSettingsDelegate.java
-@@ -166,7 +166,7 @@ public class ChromeSiteSettingsDelegate implements SiteSettingsDelegate {
+@@ -163,7 +163,7 @@ public class ChromeSiteSettingsDelegate implements SiteSettingsDelegate {
                  return PermissionUtil.handTrackingNeedsAdditionalPermissions();
              case SiteSettingsCategory.Type.REQUEST_DESKTOP_SITE:
                  // Desktop Android always requests desktop sites, so hide the category.
@@ -1226,28 +1263,28 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/site_settings/M
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
-@@ -566,7 +566,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
- 
-     private static boolean shouldShowSwitchToIncognitoPref(Profile profile) {
-         return SigninFeatureMap.isEnabled(SigninFeatures.SWITCH_TO_INCOGNITO_IN_SETTINGS)
--                && DeviceInfo.isDesktop()
-+                && DeviceInfo.isDesktopFalse()
-                 && IncognitoUtils.isIncognitoModeEnabled(profile);
+@@ -563,7 +563,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
      }
  
-@@ -601,7 +601,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+     private static boolean shouldShowSwitchToIncognitoPref(Profile profile) {
+-        return DeviceInfo.isDesktop() && IncognitoUtils.isIncognitoModeEnabled(profile);
++        return DeviceInfo.isDesktopFalse() && IncognitoUtils.isIncognitoModeEnabled(profile);
+     }
+ 
+     private void openIncognitoSession() {
+@@ -597,7 +597,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
      }
  
      private static @StringRes int getSignOutTitle() {
 -        return DeviceInfo.isDesktop()
 +        return DeviceInfo.isDesktopFalse()
-                         && SigninFeatureMap.isEnabled(SigninFeatures.SIGN_OUT_OF_CHROME)
                  ? R.string.manage_sync_settings_sign_out_of_chrome
                  : R.string.sign_out;
+     }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/InterceptNavigationDelegateClientImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/InterceptNavigationDelegateClientImpl.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/InterceptNavigationDelegateClientImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/InterceptNavigationDelegateClientImpl.java
-@@ -219,7 +219,7 @@ public class InterceptNavigationDelegateClientImpl implements InterceptNavigatio
+@@ -220,7 +220,7 @@ public class InterceptNavigationDelegateClientImpl implements InterceptNavigatio
          // TODO(crbug.com/417047079): Replace the following desktop windowing checks with a better
          // approach.
          // return MultiWindowUtils.getInstance().isInMultiWindowMode(getActivity());
@@ -1268,34 +1305,6 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/RequestDesk
              return false;
          }
  
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabArchiveSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabArchiveSettings.java
---- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabArchiveSettings.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabArchiveSettings.java
-@@ -164,13 +164,13 @@ public class TabArchiveSettings {
- 
-     /** Returns whether archiving is forcefully disabled. */
-     public static boolean isArchiveForceDisabled() {
--        return DeviceInfo.isDesktop()
-+        return DeviceInfo.isDesktopFalse()
-                 && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktop.isEnabled()
-                 && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktopForceDisable.getValue();
-     }
- 
-     public static boolean isArchiveDisabledByDefault() {
--        return DeviceInfo.isDesktop()
-+        return DeviceInfo.isDesktopFalse()
-                 && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktop.isEnabled()
-                 && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktopDisableByDefault
-                         .getValue();
-@@ -245,7 +245,7 @@ public class TabArchiveSettings {
-     /** Returns whether archiving of duplicate tabs is enabled. */
-     public boolean isArchiveDuplicateTabsEnabled() {
-         // Default to true for phones, false for tablets and desktop.
--        boolean defaultValue = !DeviceInfo.isDesktop() && !DeviceFormFactor.isTablet();
-+        boolean defaultValue = !DeviceInfo.isDesktopFalse() && !DeviceFormFactor.isTablet();
-         return getArchiveEnabled()
-                 && mPrefsManager.readBoolean(
-                         ChromePreferenceKeys.TAB_DECLUTTER_ARCHIVE_DUPLICATE_TABS_ENABLED,
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/SaveAndShareItemBuilder.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/SaveAndShareItemBuilder.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/SaveAndShareItemBuilder.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/SaveAndShareItemBuilder.java
@@ -1323,7 +1332,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
-@@ -1372,7 +1372,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+@@ -1401,7 +1401,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
                                  // minimize the Chrome app.
                                  if (ChromeFeatureList.sBackGestureReflectsDesktopBehavior
                                                  .isEnabled()
@@ -1332,7 +1341,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
                                      return ActionType.NONE;
                                  }
                                  return getBackActionTypeForNonNavigableTab(tab);
-@@ -1647,7 +1647,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+@@ -1674,7 +1674,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
              }
          }
          mCrossDeviceSettingImporter =
@@ -1356,7 +1365,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tasks/ReturnToC
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-@@ -2855,7 +2855,7 @@ public class ToolbarManager
+@@ -2825,7 +2825,7 @@ public class ToolbarManager
                                                          mActivityTabProvider.asObservable(),
                                                          mTabCreatorManager.getTabCreator(false),
                                                          getBrowsingModeThemeColorProvider(),
@@ -1368,7 +1377,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
-@@ -1461,7 +1461,7 @@ public class RootUiCoordinator
+@@ -1475,7 +1475,7 @@ public class RootUiCoordinator
  
          // Temporarily disable LinkHoverStatusBar on non-desktop devices.
          // TODO(b/542488395): Enable this on non-desktop devices.
@@ -1392,7 +1401,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebApkI
 diff --git a/chrome/app/chrome_crash_reporter_client.cc b/chrome/app/chrome_crash_reporter_client.cc
 --- a/chrome/app/chrome_crash_reporter_client.cc
 +++ b/chrome/app/chrome_crash_reporter_client.cc
-@@ -142,7 +142,7 @@ void ChromeCrashReporterClient::GetProductInfo(ProductInfo* product_info) {
+@@ -146,7 +146,7 @@ void ChromeCrashReporterClient::GetProductInfo(ProductInfo* product_info) {
    const char* product_name = "";
  #if BUILDFLAG(IS_ANDROID)
    // LINT.IfChange(AndroidCrashProductName)
@@ -1424,7 +1433,7 @@ diff --git a/chrome/app/extensions_strings.grdp b/chrome/app/extensions_strings.
 diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resources.grd
 --- a/chrome/app/theme/theme_resources.grd
 +++ b/chrome/app/theme/theme_resources.grd
-@@ -277,7 +277,7 @@
+@@ -279,7 +279,7 @@
          <structure type="chrome_scaled_image" name="IDR_UPLOAD_VIOLATION_DARK" file="common/upload_violation_dark.png" />
        </if>
        <if expr="not _google_chrome">
@@ -1433,7 +1442,7 @@ diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resou
            <!-- Desktop Android supports extensions and the web store. -->
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON" file="chromium/webstore_icon.png" />
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON_16" file="chromium/webstore_icon_16.png" />
-@@ -285,7 +285,7 @@
+@@ -287,7 +287,7 @@
          </if>
        </if>
        <if expr="_google_chrome">
@@ -1445,16 +1454,16 @@ diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resou
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1526,7 +1526,7 @@ source_set("core") {
+@@ -1537,7 +1537,7 @@ source_set("core") {
        "//chrome/browser/commerce/android:shopping_service_jni",
        "//chrome/browser/composeplate/android:jni_headers",
        "//chrome/browser/endpoint_fetcher:jni_headers",
 -      "//chrome/browser/dev_ui",
 +      #"//chrome/browser/dev_ui",
+       "//chrome/browser/download/android:jni_headers",
        "//chrome/browser/feed",
        "//chrome/browser/finds/core",
-       "//chrome/browser/flags:flags_android",
-@@ -1692,12 +1692,14 @@ source_set("core") {
+@@ -1708,12 +1708,14 @@ source_set("core") {
      ]
    }
  
@@ -1471,7 +1480,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
  
    if (enable_dice_support) {
      deps += [
-@@ -3960,10 +3962,12 @@ source_set("browser") {
+@@ -3991,10 +3993,12 @@ source_set("browser") {
        "//chrome/browser/webshare:impl",
      ]
    }
@@ -1486,7 +1495,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      ]
      deps += [
        "//chrome/browser/ui/webui/ai_overlay_dialog",
-@@ -4154,7 +4158,7 @@ source_set("browser") {
+@@ -4186,7 +4190,7 @@ source_set("browser") {
  
    # TODO(https://crbug.com/356905053): Add more dependencies here and merge this
    # block with the `enable_extensions` block above.
@@ -1498,7 +1507,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -405,6 +405,10 @@
+@@ -397,6 +397,10 @@
  #include "extensions/common/switches.h"
  #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
  
@@ -1509,7 +1518,7 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
  #if BUILDFLAG(ENABLE_PDF)
  #include "pdf/pdf_features.h"
  #endif
-@@ -8002,7 +8006,7 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -7758,7 +7762,7 @@ const FeatureEntry kFeatureEntries[] = {
  
      {"settings-in-tab", flag_descriptions::kSettingsInTabName,
       flag_descriptions::kSettingsInTabDescription, kOsAndroid,
@@ -1518,16 +1527,7 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
       FEATURE_VALUE_TYPE(chrome::android::kSettingsInTabDesktop)},
  #else
       FEATURE_VALUE_TYPE(chrome::android::kSettingsInTab)},
-@@ -14124,7 +14128,7 @@ const FeatureEntry kFeatureEntries[] = {
-      FEATURE_VALUE_TYPE(chrome::android::kDesktopAndroidFilePickerForMedia)},
- #endif
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_FALSE)
-     {"unify-wait-for-cookies", flag_descriptions::kUnifyWaitForCookiesName,
-      flag_descriptions::kUnifyWaitForCookiesDescription, kOsAndroid,
-      FEATURE_VALUE_TYPE(switches::kUnifyWaitForCookies)},
-@@ -14333,7 +14337,7 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -13786,7 +13790,7 @@ const FeatureEntry kFeatureEntries[] = {
       FEATURE_VALUE_TYPE(features::kReadAnythingSendFeedback)},
  #endif
  
@@ -1632,7 +1632,7 @@ diff --git a/chrome/browser/android/metrics/android_atoms_logger.cc b/chrome/bro
 diff --git a/chrome/browser/android/ntp/new_tab_page_url_handler.cc b/chrome/browser/android/ntp/new_tab_page_url_handler.cc
 --- a/chrome/browser/android/ntp/new_tab_page_url_handler.cc
 +++ b/chrome/browser/android/ntp/new_tab_page_url_handler.cc
-@@ -66,7 +66,7 @@ bool HandleAndroidNativePageURL(GURL* url,
+@@ -215,7 +215,7 @@ bool HandleAndroidNativePageURL(GURL* url,
    }
  
    // LINT.IfChange(AndroidDesktopWebUiHistory)
@@ -1653,7 +1653,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
  #include "chrome/browser/extensions/extension_menu_model_android.h"
  #endif
  
-@@ -67,7 +67,7 @@ constexpr int kPrintMenuItemOrderReadOnly = 65;
+@@ -63,7 +63,7 @@ constexpr int kPrintMenuItemOrderReadOnly = 65;
  constexpr int kPrintMenuItemOrderEditable = 120;
  #endif
  
@@ -1662,7 +1662,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
  // The display order for extension items in the selection dropdown menu.
  // Placed after alternative and Share items (order > Menu.CATEGORY_ALTERNATIVE +
  // 1).
-@@ -78,14 +78,14 @@ constexpr int kExtensionMenuItemOrder = 300000;
+@@ -74,14 +74,14 @@ constexpr int kExtensionMenuItemOrder = 300000;
  // menu. Positioned at the absolute end of the selection dropdown menu.
  constexpr int kInspectElementItemOrder = 1000000;
  
@@ -1679,7 +1679,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
      ,
                                           public ui::SimpleMenuModel::Delegate
  #endif
-@@ -93,7 +93,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -89,7 +89,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
   public:
    ChromeSelectionDropdownMenuModel(content::RenderFrameHost& render_frame_host,
                                     const content::ContextMenuParams& params)
@@ -1688,7 +1688,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
        : BaseSelectionDropdownMenuModel(render_frame_host, params),
  #else
        : BaseSelectionDropdownMenuModel(this),
-@@ -137,7 +137,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -130,7 +130,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
          IDC_CONTENT_CONTEXT_AUTOFILL_FALLBACK_PASSWORDS_SELECT_PASSWORD) {
        return kSelectPasswordMenuItemOrder;
      }
@@ -1697,7 +1697,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
      int base_order = BaseSelectionDropdownMenuModel::GetDisplayOrderAt(index);
      if (base_order >= 0) {
        return base_order;
-@@ -204,7 +204,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -189,7 +189,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
        return;
      }
  
@@ -1706,7 +1706,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
      BaseSelectionDropdownMenuModel::ExecuteCommand(command_id, event_flags);
  #endif
    }
-@@ -233,7 +233,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -215,7 +215,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
        return false;
      }
  
@@ -1715,7 +1715,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
      return BaseSelectionDropdownMenuModel::IsCommandIdChecked(command_id);
  #else
      return false;
-@@ -268,7 +268,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -247,7 +247,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
        return true;
      }
  
@@ -1724,7 +1724,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
      return BaseSelectionDropdownMenuModel::IsCommandIdEnabled(command_id);
  #else
      return false;
-@@ -279,7 +279,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -258,7 +258,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
      if (IsChromeOwnedCommand(command_id)) {
        return true;
      }
@@ -1733,7 +1733,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
      return BaseSelectionDropdownMenuModel::IsCommandIdVisible(command_id);
  #else
      return false;
-@@ -314,7 +314,7 @@ ChromeSelectionDropdownMenuDelegate::GetSelectionPopupExtraItems(
+@@ -293,7 +293,7 @@ ChromeSelectionDropdownMenuDelegate::GetSelectionPopupExtraItems(
    }
  #endif
  
@@ -1745,7 +1745,7 @@ diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_del
 diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.cc b/chrome/browser/bookmarks/android/bookmark_bridge.cc
 --- a/chrome/browser/bookmarks/android/bookmark_bridge.cc
 +++ b/chrome/browser/bookmarks/android/bookmark_bridge.cc
-@@ -796,7 +796,7 @@ BookmarkBridge::GetDefaultBookmarkFolder(JNIEnv* env) {
+@@ -797,7 +797,7 @@ BookmarkBridge::GetDefaultBookmarkFolder(JNIEnv* env) {
    // On Desktop builds of Android, default to the "Other bookmarks" folder
    // rather than the "Mobile bookmarks" folder, which we will use on non-Desktop
    // builds.
@@ -1766,10 +1766,22 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
                          ? BookmarkRowDisplayPref.COMPACT
                          : INITIAL_BOOKMARK_ROW_DISPLAY_PREF;
          return mPrefsManager.readInt(ChromePreferenceKeys.BOOKMARKS_VISUALS_PREF, fallback);
+diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarCoordinator.java b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarCoordinator.java
+--- a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarCoordinator.java
++++ b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarCoordinator.java
+@@ -383,7 +383,7 @@ public class BookmarkBarCoordinator
+     }
+ 
+     private boolean isCapturingDisabled() {
+-        return DeviceInfo.isDesktop()
++        return DeviceInfo.isDesktopFalse()
+                 && !ChromeFeatureList.sAndroidToolbarCaptureOnDesktop.isEnabled()
+                 && mTopControlsStacker.isScrollingDisabled();
+     }
 diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarUtils.java b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarUtils.java
 --- a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarUtils.java
 +++ b/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarUtils.java
-@@ -934,13 +934,13 @@ public class BookmarkBarUtils {
+@@ -961,13 +961,13 @@ public class BookmarkBarUtils {
          boolean isCurrentlyVisible = isBookmarkBarVisible(context, profile, isXrFullSpaceMode);
  
          // Record if the Bookmark Bar is visible, but not in cases of a forced feature param.
@@ -1785,7 +1797,7 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
              RecordHistogram.recordEnumeratedHistogram(
                      BOOKMARK_BAR_SHOWN_ON_START_UP_REASON,
                      isCurrentlyVisible
-@@ -1034,7 +1034,7 @@ public class BookmarkBarUtils {
+@@ -1061,7 +1061,7 @@ public class BookmarkBarUtils {
       * @return True when the system should be using profile prefs.
       */
      public static boolean shouldUseProfileUserPrefs() {
@@ -1821,7 +1833,7 @@ diff --git a/chrome/browser/bookmarks/chrome_bookmark_client.cc b/chrome/browser
 diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BrowserControlsUtils.java b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BrowserControlsUtils.java
 --- a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BrowserControlsUtils.java
 +++ b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BrowserControlsUtils.java
-@@ -71,7 +71,7 @@ public class BrowserControlsUtils {
+@@ -82,7 +82,7 @@ public class BrowserControlsUtils {
              return false;
          }
  
@@ -1833,7 +1845,7 @@ diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrom
 diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_process_impl.cc
 --- a/chrome/browser/browser_process_impl.cc
 +++ b/chrome/browser/browser_process_impl.cc
-@@ -452,7 +452,7 @@ void BrowserProcessImpl::Init() {
+@@ -441,7 +441,7 @@ void BrowserProcessImpl::Init() {
    // TODO(devlin): Move this block out of BrowserProcessImpl to somewhere like
    // //chrome/browser/initialize_extensions_browser_client, analogous to
    // `EnsureExtensionsClientInitialized()` above?
@@ -1845,7 +1857,7 @@ diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_pro
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
-@@ -138,7 +138,7 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -153,7 +153,7 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
    variations::FeatureOverrides feature_overrides(*feature_list);
  
  #if BUILDFLAG(IS_ANDROID)
@@ -1854,7 +1866,7 @@ diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chro
    // Nota bene: Anything here is expected to be short-lived, unless deemed too
    // risky to launch to non-desktop platforms. New features being added here
    // should be the exception, and not the norm. Instead, you should place the
-@@ -147,40 +147,40 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -162,40 +162,40 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
  
    // Enables media capture (tab+window+screen sharing).
    // TODO(crbug.com/352187279): Remove when tablet rollout is complete.
@@ -1908,7 +1920,7 @@ diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chro
    // Enables automatic picture-in-picture.
    // TODO(crbug.com/421608904): Remove when rollout is complete to all form
    // factors.
-@@ -193,65 +193,65 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -208,65 +208,65 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
    // Enable Media Engagement bypass and preload for desktop Android.
    // TODO(crbug.com/490450572): Re-evaluate if we want to enable these features
    // for all Android form factors after analysis.
@@ -1995,7 +2007,7 @@ diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chro
  
    // Enable all tabs to have WebContents at all times for desktop platforms.
    // TODO(crbug.com/448420873): Remove once we enable this feature for all form
-@@ -259,19 +259,19 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -274,19 +274,19 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
    // Android devices.
    feature_overrides.EnableFeature(features::kWebContentsDiscard);
    feature_overrides.EnableFeature(features::kLazyBrowserInterfaceBroker);
@@ -2019,7 +2031,7 @@ diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chro
  
    // Enable desktop full screen to a screen feature flag by default for desktop
    // platforms.
-@@ -282,106 +282,106 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -297,118 +297,118 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
  
    // Enables desktop page web prefs for large displays on Android.
    // TODO(crbug.com/433519850): Remove once feature is enabled by default.
@@ -2099,12 +2111,6 @@ diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chro
 -  feature_overrides.EnableFeature(chrome::android::kAndroidFreLayoutUpdate);
 +  // feature_overrides.EnableFeature(chrome::android::kAndroidFreLayoutUpdate);
  
-   // Enable Account Picker dialog on Android Desktop.
-   // TODO(crbug.com/553630105): Remove when rollout is complete to all form
-   // factors.
--  feature_overrides.EnableFeature(chrome::android::kAccountPickerDialog);
-+  // feature_overrides.EnableFeature(chrome::android::kAccountPickerDialog);
- 
    // Disables the Grid Tab Switcher (Hub layout) on Desktop Android in favor of
    // the desktop tab strip.
    // TODO(crbug.com/545634112): Remove when launched to 100% on Desktop Android.
@@ -2157,15 +2163,41 @@ diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chro
 -  feature_overrides.EnableFeature(features::kAndroidDevToolsFrontend);
 +  // feature_overrides.EnableFeature(features::kAndroidDevToolsFrontend);
  
+   // Enables the bookmark improvements launched on desktop Android.
+   // TODO(crbug.com/587063794): Remove when these are enabled by default for
+   // all form factors.
+-  feature_overrides.EnableFeature(
+-      chrome::android::kAndroidDesktopBookmarkDialog);
+-  feature_overrides.EnableFeature(
+-      chrome::android::kAndroidDesktopBookmarkPopup);
+-  feature_overrides.EnableFeature(chrome::android::kBookmarksBarContextMenu);
+-  feature_overrides.EnableFeature(chrome::android::kBookmarksBarNTP);
+-  feature_overrides.EnableFeature(chrome::android::kFlyoutInBookmarksBar);
++  // feature_overrides.EnableFeature(
++  //     chrome::android::kAndroidDesktopBookmarkDialog);
++  // feature_overrides.EnableFeature(
++  //     chrome::android::kAndroidDesktopBookmarkPopup);
++  // feature_overrides.EnableFeature(chrome::android::kBookmarksBarContextMenu);
++  // feature_overrides.EnableFeature(chrome::android::kBookmarksBarNTP);
++  // feature_overrides.EnableFeature(chrome::android::kFlyoutInBookmarksBar);
+ 
+   // Enables the desktop bookmark layout launched on desktop Android.
+   // TODO(crbug.com/587080894): Remove when this is enabled by default for
+   // all form factors.
+-  feature_overrides.EnableFeature(
+-      chrome::android::kAndroidDesktopBookmarkLayout);
++  // feature_overrides.EnableFeature(
++  //     chrome::android::kAndroidDesktopBookmarkLayout);
+ 
 -#endif  // BUILDFLAG(IS_DESKTOP_ANDROID)
 +#endif  // BUILDFLAG(IS_DESKTOP_ANDROID_CROMITE)
    // Desktop-first features which are past incubation should either end up here,
    // or to a finch trial that enables it for all form factors.
- #endif  // BUILDFLAG(IS_ANDROID)
+ 
 diff --git a/chrome/browser/chrome_browser_interface_binders_webui.cc b/chrome/browser/chrome_browser_interface_binders_webui.cc
 --- a/chrome/browser/chrome_browser_interface_binders_webui.cc
 +++ b/chrome/browser/chrome_browser_interface_binders_webui.cc
-@@ -114,7 +114,7 @@
+@@ -115,7 +115,7 @@
  #endif
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -2174,7 +2206,7 @@ diff --git a/chrome/browser/chrome_browser_interface_binders_webui.cc b/chrome/b
  #include "chrome/browser/ui/webui/discards/discards.mojom.h"
  #include "chrome/browser/ui/webui/discards/discards_ui.h"
  #include "chrome/browser/ui/webui/discards/site_data.mojom.h"
-@@ -452,7 +452,7 @@ void PopulateChromeWebUIFrameBinders(
+@@ -457,7 +457,7 @@ void PopulateChromeWebUIFrameBinders(
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -2195,7 +2227,7 @@ diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_feature
  #include "chrome/browser/ttc/core/buildflags.h"
  #if BUILDFLAG(ENABLE_TTC_WEBUI)
  #include "chrome/browser/ttc/core/eval_harness.mojom.h"
-@@ -215,7 +215,7 @@ void PopulateChromeWebUIFrameInterfaceBrokersUntrustedPartsFeatures(
+@@ -224,7 +224,7 @@ void PopulateChromeWebUIFrameInterfaceBrokersUntrustedPartsFeatures(
        .Add<compose::mojom::ComposeSessionUntrustedPageHandlerFactory>();
  #endif  // BUILDFLAG(ENABLE_COMPOSE)
  
@@ -2207,7 +2239,7 @@ diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_feature
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -4395,7 +4395,7 @@ base::OnceClosure ChromeContentBrowserClient::SelectClientCertificate(
+@@ -4479,7 +4479,7 @@ base::OnceClosure ChromeContentBrowserClient::SelectClientCertificate(
      // TODO(wenz): This should instead proceed with the selected certificate
      // when there are matching certificates in the OS.
  #if BUILDFLAG(ENABLE_EXTENSIONS) && \
@@ -2216,16 +2248,16 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
      if (matching_certificates.empty() && nonmatching_certificates.empty()) {
        extensions::ProcessMap* process_map =
            extensions::ProcessMap::Get(profile);
-@@ -4763,7 +4763,7 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
+@@ -4870,7 +4870,7 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
  // Fill font preferences. These are not registered on Android unless we're built
  // with extensions (the chrome.fontSettings API can change these).
  // - http://crbug.com/40337093, http://crbug.com/41304476.
 -#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_CROMITE)
-   bool is_initial_webui = false;
- #if !BUILDFLAG(IS_ANDROID)
-   is_initial_webui =
-@@ -6793,9 +6793,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
+   // Enabling the FontFamilyCache needs some KeyedService that might not be
+   // available for some irregular profiles, like the System Profile.
+   if (!is_initial_webui &&
+@@ -6894,9 +6894,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
      content::WebContents* web_contents,
      const extensions::Extension* extension,
      ChromeContentBrowserClient::NonNetworkURLLoaderFactoryMap* factories) {
@@ -2263,7 +2295,7 @@ diff --git a/chrome/browser/contextual_tasks/android/java/src/org/chromium/chrom
 diff --git a/chrome/browser/devtools/BUILD.gn b/chrome/browser/devtools/BUILD.gn
 --- a/chrome/browser/devtools/BUILD.gn
 +++ b/chrome/browser/devtools/BUILD.gn
-@@ -451,7 +451,7 @@ static_library("devtools") {
+@@ -461,7 +461,7 @@ static_library("devtools") {
      }
    }
  
@@ -2272,7 +2304,7 @@ diff --git a/chrome/browser/devtools/BUILD.gn b/chrome/browser/devtools/BUILD.gn
      sources += [
        "global_confirm_info_bar.cc",
        "global_confirm_info_bar.h",
-@@ -811,7 +811,7 @@ if (enable_devtools_frontend) {
+@@ -850,7 +850,7 @@ if (enable_devtools_frontend) {
        ]
      }
  
@@ -2280,11 +2312,11 @@ diff --git a/chrome/browser/devtools/BUILD.gn b/chrome/browser/devtools/BUILD.gn
 +    if (!is_android || enable_desktop_android_extensions_cromite) {
        sources += [ "global_confirm_info_bar_browsertest.cc" ]
      }
-   }
+ 
 diff --git a/chrome/browser/download/BUILD.gn b/chrome/browser/download/BUILD.gn
 --- a/chrome/browser/download/BUILD.gn
 +++ b/chrome/browser/download/BUILD.gn
-@@ -378,7 +378,7 @@ source_set("impl") {
+@@ -380,7 +380,7 @@ source_set("impl") {
      sources += [ "drag_download_item_aura.cc" ]
    }
  
@@ -2296,12 +2328,19 @@ diff --git a/chrome/browser/download/BUILD.gn b/chrome/browser/download/BUILD.gn
 diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/DownloadFeatures.java b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/DownloadFeatures.java
 --- a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/DownloadFeatures.java
 +++ b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/DownloadFeatures.java
-@@ -21,6 +21,6 @@ public final class DownloadFeatures {
+@@ -21,12 +21,12 @@ public final class DownloadFeatures {
       */
      public static boolean isDownloadToolbarButtonEnabled() {
          return ChromeFeatureList.sDownloadToolbarButtonForDesktop.isEnabled()
 -                && DeviceInfo.isDesktop();
 +                && DeviceInfo.isDesktopFalse();
+     }
+ 
+     /** Returns whether the WebUI downloads surface is enabled on Android Desktop. */
+     public static boolean isAndroidDesktopWebUiDownloadsEnabled() {
+-        return DeviceInfo.isDesktop()
++        return DeviceInfo.isDesktopFalse()
+                 && ChromeFeatureList.sAndroidDesktopWebUiDownloads.isEnabled();
      }
  }
 diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/settings/DownloadSettings.java b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/settings/DownloadSettings.java
@@ -2319,7 +2358,7 @@ diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browse
 diff --git a/chrome/browser/download/chrome_download_manager_delegate.cc b/chrome/browser/download/chrome_download_manager_delegate.cc
 --- a/chrome/browser/download/chrome_download_manager_delegate.cc
 +++ b/chrome/browser/download/chrome_download_manager_delegate.cc
-@@ -244,13 +244,13 @@ constexpr char kDownloadContentUri[] =
+@@ -249,13 +249,13 @@ constexpr char kDownloadContentUri[] =
  bool IsDownloadSaveAsContextMenuEnabled() {
    return base::FeatureList::IsEnabled(
               download::features::kEnableDownloadSaveAsContextMenu) ||
@@ -2335,7 +2374,7 @@ diff --git a/chrome/browser/download/chrome_download_manager_delegate.cc b/chrom
  }
  
  base::FilePath GetTargetContentUri(const base::FilePath& suggested_path) {
-@@ -890,7 +890,7 @@ bool ChromeDownloadManagerDelegate::DetermineDownloadTarget(
+@@ -895,7 +895,7 @@ bool ChromeDownloadManagerDelegate::DetermineDownloadTarget(
    DownloadPathReservationTracker::FilenameConflictAction action =
        kDefaultPlatformConflictAction;
  #if BUILDFLAG(IS_ANDROID)
@@ -2359,7 +2398,7 @@ diff --git a/chrome/browser/download/download_offline_content_provider.cc b/chro
 diff --git a/chrome/browser/download/download_prefs.cc b/chrome/browser/download/download_prefs.cc
 --- a/chrome/browser/download/download_prefs.cc
 +++ b/chrome/browser/download/download_prefs.cc
-@@ -469,7 +469,7 @@ bool DownloadPrefs::PromptForDownload() const {
+@@ -494,7 +494,7 @@ bool DownloadPrefs::PromptForDownload() const {
          base::NotFatalUntil::M161);
  
  #if BUILDFLAG(IS_ANDROID)
@@ -2383,8 +2422,8 @@ diff --git a/chrome/browser/enterprise/connectors/device_trust/device_trust_feat
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
-@@ -721,7 +721,7 @@ source_set("extensions") {
-       "//components/optimization_guide/core:features",
+@@ -724,7 +724,7 @@ source_set("extensions") {
+       "//ui/android",
      ]
  
 -    if (enable_desktop_android_extensions) {
@@ -2392,7 +2431,7 @@ diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUIL
        sources += [
          # These files are temporary workarounds to allow for a lightweight
          # extensions runtime in desktop-android builds. They should be removed
-@@ -1867,6 +1867,7 @@ source_set("chrome_extensions_browser_client") {
+@@ -1888,6 +1888,7 @@ source_set("chrome_extensions_browser_client") {
        "//extensions/browser",
        "//extensions/browser/kiosk",
      ]
@@ -2400,16 +2439,16 @@ diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUIL
    } else {
      sources += [ "chrome_extensions_browser_client_non_android.cc" ]
  
-@@ -2561,7 +2562,7 @@ source_set("browser_tests") {
-     "//chrome/browser/infobars",
+@@ -2598,7 +2599,7 @@ source_set("browser_tests") {
      "//chrome/browser/lifetime:termination_notification",
+     "//chrome/browser/media/webrtc:test_support",
      "//chrome/browser/net",
 -    "//chrome/browser/new_tab_page",
 +    #"//chrome/browser/new_tab_page",
+     "//chrome/browser/notifications:test_support",
      "//chrome/browser/permissions",
      "//chrome/browser/picture_in_picture",
-     "//chrome/browser/policy:test_support",
-@@ -2594,7 +2595,6 @@ source_set("browser_tests") {
+@@ -2640,7 +2641,6 @@ source_set("browser_tests") {
      "//chrome/browser/ui/extensions",
      "//chrome/browser/ui/extensions:test_support",
      "//chrome/browser/ui/navigator",
@@ -2417,9 +2456,9 @@ diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUIL
      "//chrome/browser/ui/tabs/alert:tab_alert",
      "//chrome/browser/ui/toolbar",
      "//chrome/browser/ui/webui:theme_source",
-@@ -2609,6 +2609,9 @@ source_set("browser_tests") {
-     "//chrome/test/base:tracing",
-     "//chrome/test/base:web_ui_test_support",
+@@ -2670,6 +2670,9 @@ source_set("browser_tests") {
+     "//components/update_client:test_support",
+     "//services/device/public/cpp:test_support",
    ]
 +  if (enable_webui_ntp) {
 +    deps += [ "//chrome/browser/ui/search:test_support_ui" ]
@@ -2427,7 +2466,7 @@ diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUIL
    if (is_android) {
      deps += [
        "//chrome/test:test_support_jni_headers",
-@@ -2707,7 +2710,7 @@ source_set("browser_tests") {
+@@ -2779,7 +2782,7 @@ source_set("browser_tests") {
        "//components/messages/android:test_support",
      ]
  
@@ -2460,7 +2499,7 @@ diff --git a/chrome/browser/extensions/api/identity/identity_get_auth_token_func
  // Maximum time spent waiting for the account to become available in the cookie
  // jar before giving up on showing the remote consent dialog.
  constexpr base::TimeDelta kWaitForCookiesTimeout = base::Seconds(10);
-@@ -390,7 +390,7 @@ void IdentityGetAuthTokenFunction::GetAuthTokenForAccount(
+@@ -397,7 +397,7 @@ void IdentityGetAuthTokenFunction::GetAuthTokenForAccount(
    }
  }
  
@@ -2469,7 +2508,7 @@ diff --git a/chrome/browser/extensions/api/identity/identity_get_auth_token_func
  void IdentityGetAuthTokenFunction::StartWaitingForCookies() {
    web_signin_tracker_ = std::make_unique<signin::WebSigninTracker>(
        IdentityManagerFactory::GetForProfile(GetProfile()),
-@@ -933,7 +933,7 @@ void IdentityGetAuthTokenFunction::OnIdentityAPIShutdown() {
+@@ -951,7 +951,7 @@ void IdentityGetAuthTokenFunction::OnIdentityAPIShutdown() {
    token_key_account_access_token_fetcher_.reset();
    refresh_tokens_loaded_waiter_.reset();
    scoped_identity_manager_observation_.Reset();
@@ -2478,7 +2517,7 @@ diff --git a/chrome/browser/extensions/api/identity/identity_get_auth_token_func
    web_signin_tracker_.reset();
  #endif
    extensions::IdentityAPI::GetFactoryInstance()
-@@ -1008,7 +1008,7 @@ void IdentityGetAuthTokenFunction::ShowExtensionLoginPrompt() {
+@@ -1026,7 +1026,7 @@ void IdentityGetAuthTokenFunction::ShowExtensionLoginPrompt() {
  #endif
  
  void IdentityGetAuthTokenFunction::StartRemoteConsentFlow() {
@@ -2487,7 +2526,7 @@ diff --git a/chrome/browser/extensions/api/identity/identity_get_auth_token_func
    // On Android, Gaia session cookies are reconciled asynchronously after
    // sign-in. Defer showing the remote consent dialog until cookies are
    // ready in the cookie jar to prevent loading a blank consent page.
-@@ -1172,7 +1172,7 @@ void IdentityGetAuthTokenFunction::RefreshTokensLoadedWaiter::
+@@ -1190,7 +1190,7 @@ void IdentityGetAuthTokenFunction::RefreshTokensLoadedWaiter::
    std::move(callback_).Run();
  }
  
@@ -2538,7 +2577,7 @@ diff --git a/chrome/browser/extensions/api/identity/identity_get_auth_token_func
 diff --git a/chrome/browser/extensions/api/messaging/BUILD.gn b/chrome/browser/extensions/api/messaging/BUILD.gn
 --- a/chrome/browser/extensions/api/messaging/BUILD.gn
 +++ b/chrome/browser/extensions/api/messaging/BUILD.gn
-@@ -237,7 +237,7 @@ if (!is_android) {
+@@ -268,7 +268,7 @@ if (!is_android) {
    }
  }
  
@@ -2574,14 +2613,14 @@ diff --git a/chrome/browser/extensions/api/omnibox/BUILD.gn b/chrome/browser/ext
 diff --git a/chrome/browser/extensions/api/tabs/tabs_api.cc b/chrome/browser/extensions/api/tabs/tabs_api.cc
 --- a/chrome/browser/extensions/api/tabs/tabs_api.cc
 +++ b/chrome/browser/extensions/api/tabs/tabs_api.cc
-@@ -652,6 +652,9 @@ base::ListValue TabsQueryFunction::BuildTabList(
-     if (!tab_list) {
-       continue;
-     }
+@@ -664,6 +664,9 @@ base::ListValue TabsQueryFunction::BuildTabList(
+     TabListInterface* tab_list =
+         browser ? TabListInterface::From(browser) : nullptr;
+     const int tab_count = window_controller->GetTabCount();
 +#if BUILDFLAG(IS_ANDROID)
 +    if (!tab_list) return result;
 +#endif
-     for (int i = 0; i < tab_list->GetTabCount(); ++i) {
+     for (int i = 0; i < tab_count; ++i) {
        if (tab_index > -1 && i != tab_index) {
          continue;
 diff --git a/chrome/browser/extensions/api/tabs/tabs_apitest_android.cc b/chrome/browser/extensions/api/tabs/tabs_apitest_android.cc
@@ -2704,7 +2743,7 @@ diff --git a/chrome/browser/extensions/browser_extension_window_controller.cc b/
  int BrowserExtensionWindowController::GetWindowId() const {
    return static_cast<int>(session_id_.id());
  }
-@@ -293,7 +308,7 @@ base::ListValue BrowserExtensionWindowController::CreateTabList(
+@@ -294,7 +309,7 @@ base::ListValue BrowserExtensionWindowController::CreateTabList(
          ExtensionTabUtil::GetScrubTabBehavior(extension, context, web_contents);
      tab_list.Append(
          ExtensionTabUtil::CreateTabObject(web_contents, scrub_tab_behavior,
@@ -2808,7 +2847,7 @@ diff --git a/chrome/browser/extensions/extension_management.h b/chrome/browser/e
 diff --git a/chrome/browser/extensions/extension_tab_util.cc b/chrome/browser/extensions/extension_tab_util.cc
 --- a/chrome/browser/extensions/extension_tab_util.cc
 +++ b/chrome/browser/extensions/extension_tab_util.cc
-@@ -460,8 +460,10 @@ api::tabs::Tab ExtensionTabUtil::CreateTabObject(
+@@ -475,8 +475,10 @@ api::tabs::Tab ExtensionTabUtil::CreateTabObject(
          tab_list->GetOpenerForTab(tab_interface->GetHandle());
      if (opener) {
        content::WebContents* opener_contents = opener->GetContents();
@@ -2820,7 +2859,7 @@ diff --git a/chrome/browser/extensions/extension_tab_util.cc b/chrome/browser/ex
      }
    }
  
-@@ -1207,7 +1209,12 @@ base::expected<GURL, std::string> ExtensionTabUtil::PrepareURLForNavigation(
+@@ -1213,7 +1215,12 @@ base::expected<GURL, std::string> ExtensionTabUtil::PrepareURLForNavigation(
  void ExtensionTabUtil::ForEachTab(
      base::RepeatingCallback<void(WebContents*)> callback) {
    tabs::ForEachTabInterface([&callback](tabs::TabInterface* tab) {
@@ -2896,7 +2935,7 @@ diff --git a/chrome/browser/finds/core/finds_tab_helper.cc b/chrome/browser/find
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -1063,7 +1063,7 @@ BASE_FEATURE(kUseAppTaskForCustomTabActivation, base::FEATURE_ENABLED_BY_DEFAULT
+@@ -1061,7 +1061,7 @@ BASE_FEATURE(kUseAppTaskForCustomTabActivation, base::FEATURE_ENABLED_BY_DEFAULT
  BASE_FEATURE(kUsePLinkInHelp, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kUseWebUiBookmarksAndroid, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kUseWebUiNtp3PDSE, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -2905,19 +2944,10 @@ diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browse
  BASE_FEATURE(kUserEducationAggressivelyCooldownIphs, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kUserEducationBlueBubbleCooldownGroup, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kUserEducationEnterprisePolicy, base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -1078,7 +1078,7 @@ BASE_FEATURE(kWebAppShortEdgesCutoutMode, base::FEATURE_DISABLED_BY_DEFAULT);
- // Shows only the remote device name on the Android notification instead of
- // a descriptive text.
- BASE_FEATURE(kWebOtpCrossDeviceSimpleString, base::FEATURE_DISABLED_BY_DEFAULT);
--BASE_FEATURE(kWebUiAndroidTheming, BUILDFLAG(IS_DESKTOP_ANDROID) ? base::FEATURE_ENABLED_BY_DEFAULT : base::FEATURE_DISABLED_BY_DEFAULT);
-+BASE_FEATURE(kWebUiAndroidTheming, BUILDFLAG(IS_DESKTOP_ANDROID_FALSE) ? base::FEATURE_ENABLED_BY_DEFAULT : base::FEATURE_DISABLED_BY_DEFAULT);
- BASE_FEATURE(kXplatSyncedSetupThemes, base::FEATURE_DISABLED_BY_DEFAULT);
- // go/keep-sorted end
- // BASE_FEATURE_END
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -1061,7 +1061,7 @@ public abstract class ChromeFeatureList {
+@@ -1068,7 +1068,7 @@ public abstract class ChromeFeatureList {
      public static final CachedFlag sAndroidMultiprofile =
              newCachedFlag(ANDROID_MULTIPROFILE, false, /* defaultValueInTests= */ false);
      public static final CachedFlag sAndroidOpenIncognitoAsWindow =
@@ -2926,16 +2956,16 @@ diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/f
      public static final CachedFlag sAndroidOpenIncognitoAsWindowRestrictions =
              newCachedFlag(ANDROID_OPEN_INCOGNITO_AS_WINDOW_RESTRICTIONS, true);
      public static final CachedFlag sAndroidPageInfoAsAppMenuItem =
-@@ -1213,7 +1213,7 @@ public abstract class ChromeFeatureList {
-     public static final CachedFlag sCctTabModalDialog = newCachedFlag(CCT_TAB_MODAL_DIALOG, true);
-     public static final CachedFlag sCctTabResumption = newCachedFlag(CCT_TAB_RESUMPTION, false);
+@@ -1218,7 +1218,7 @@ public abstract class ChromeFeatureList {
+     public static final CachedFlag sCctVerifySessionCallerUid =
+             newCachedFlag(CCT_VERIFY_SESSION_CALLER_UID, true);
      public static final CachedFlag sChromeNativeUrlOverriding =
 -            newCachedFlag(CHROME_NATIVE_URL_OVERRIDING, BuildConfig.IS_DESKTOP_ANDROID);
 +            newCachedFlag(CHROME_NATIVE_URL_OVERRIDING, BuildConfig.IS_DESKTOP_ANDROID_FALSE);
      public static final CachedFlag sClampAutomotiveScaling =
              newCachedFlag(CLAMP_AUTOMOTIVE_SCALING, true);
      public static final CachedFlag sClankOmniboxMinimization =
-@@ -1306,7 +1306,7 @@ public abstract class ChromeFeatureList {
+@@ -1312,7 +1312,7 @@ public abstract class ChromeFeatureList {
      public static final CachedFlag sEnableAndroidSidePanel =
              newCachedFlag(
                      ENABLE_ANDROID_SIDE_PANEL,
@@ -2944,7 +2974,7 @@ diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/f
                      // In http://crrev.com/c/7689838, "defaultValueInTests" was set to
                      // true for testing purposes. Detailed reasons are in that CL's commit message.
                      //
-@@ -1454,7 +1454,7 @@ public abstract class ChromeFeatureList {
+@@ -1461,7 +1461,7 @@ public abstract class ChromeFeatureList {
              newCachedFlag(PICTURE_IN_PICTURE_MOVES_TOOLBAR_ANDROID, true);
      public static final CachedFlag sPriceChangeModule = newCachedFlag(PRICE_CHANGE_MODULE, true);
      public static final CachedFlag sProtectRecentlyVisibleTab =
@@ -2953,28 +2983,22 @@ diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/f
      public static final CachedFlag sQueuedCompositorWebContentsUpdates =
              newCachedFlag(QUEUED_COMPOSITOR_WEB_CONTENTS_UPDATES, true);
      public static final CachedFlag sReportNotificationContentDetectionData =
-@@ -1563,7 +1563,7 @@ public abstract class ChromeFeatureList {
-             newCachedFlag(USE_WEB_UI_BOOKMARKS_ANDROID, /* defaultValue= */ false);
-     public static final CachedFlag sUseWebUiNtp3PDSE = newCachedFlag(USE_WEB_UI_NTP_3P_DSE, false);
+@@ -1573,9 +1573,9 @@ public abstract class ChromeFeatureList {
+             newCachedFlag(
+                     USE_WEB_UI_NTP_3P_DSE,
+                     /* defaultValue= */ false,
+-                    /* defaultValueInTests= */ BuildConfig.IS_DESKTOP_ANDROID);
++                    /* defaultValueInTests= */ BuildConfig.IS_DESKTOP_ANDROID_FALSE);
      public static final CachedFlag sUseWebUiNtpAndroid =
 -            newCachedFlag(USE_WEB_UI_NTP_ANDROID, BuildConfig.IS_DESKTOP_ANDROID);
 +            newCachedFlag(USE_WEB_UI_NTP_ANDROID, BuildConfig.IS_DESKTOP_ANDROID_FALSE);
+     public static final CachedFlag sVirtualKeyboardLiveHeightOnceSettled =
+             newCachedFlag(VIRTUAL_KEYBOARD_LIVE_HEIGHT_ONCE_SETTLED, false);
      public static final CachedFlag sVirtualKeyboardResizesContentTransientOvershootFix =
-             newCachedFlag(VIRTUAL_KEYBOARD_RESIZES_CONTENT_TRANSIENT_OVERSHOOT_FIX, true);
-     public static final CachedFlag sVirtualKeyboardTransientInnerHeightFix =
-@@ -1576,7 +1576,7 @@ public abstract class ChromeFeatureList {
-                     /* defaultValue= */ false,
-                     /* defaultValueInTests= */ true);
-     public static final CachedFlag sWebUiAndroidTheming =
--            newCachedFlag(WEB_UI_ANDROID_THEMING, BuildConfig.IS_DESKTOP_ANDROID);
-+            newCachedFlag(WEB_UI_ANDROID_THEMING, BuildConfig.IS_DESKTOP_ANDROID_FALSE);
-     // keep-sorted end
- 
-     public static final List<CachedFlag> sFlagsCachedFullBrowserChromium =
 diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 --- a/chrome/browser/glic/BUILD.gn
 +++ b/chrome/browser/glic/BUILD.gn
-@@ -1348,7 +1348,7 @@ source_set("browser_tests") {
+@@ -1490,7 +1490,7 @@ source_set("browser_tests") {
      ]
    }
  
@@ -2983,7 +3007,7 @@ diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
      sources += [
        "experimental_opt_in/glic_experimental_opt_in_ui_host_android_browsertest.cc",
        "service/glic_android_peek_browsertest.cc",
-@@ -1356,7 +1356,7 @@ source_set("browser_tests") {
+@@ -1498,7 +1498,7 @@ source_set("browser_tests") {
      ]
    }
  
@@ -2991,12 +3015,12 @@ diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 +  if (is_desktop_android_cromite) {
      sources +=
          [ "widget/glic_side_panel_coordinator_desktop_android_browsertest.cc" ]
-   }
+     deps += [ "//chrome/browser/ui/side_panel:side_panel_views_dependent" ]
 diff --git a/chrome/browser/glic/android/java/src/org/chromium/chrome/browser/glic/GlicUtils.java b/chrome/browser/glic/android/java/src/org/chromium/chrome/browser/glic/GlicUtils.java
 --- a/chrome/browser/glic/android/java/src/org/chromium/chrome/browser/glic/GlicUtils.java
 +++ b/chrome/browser/glic/android/java/src/org/chromium/chrome/browser/glic/GlicUtils.java
-@@ -42,7 +42,7 @@ public class GlicUtils {
-         if (!AndroidSidePanelEnabledFn.isEnabled()) {
+@@ -47,7 +47,7 @@ public class GlicUtils {
+         if (DeviceInfo.isFoldable()) {
              return false;
          }
 -        if (DeviceInfo.isDesktop()) {
@@ -3007,7 +3031,7 @@ diff --git a/chrome/browser/glic/android/java/src/org/chromium/chrome/browser/gl
 diff --git a/chrome/browser/glic/host/glic_web_client_handler.cc b/chrome/browser/glic/host/glic_web_client_handler.cc
 --- a/chrome/browser/glic/host/glic_web_client_handler.cc
 +++ b/chrome/browser/glic/host/glic_web_client_handler.cc
-@@ -994,7 +994,7 @@ class GlicWebClientHandler
+@@ -1044,7 +1044,7 @@ class GlicWebClientHandler
        mojom::WebClientHandler::OpenPinnedTabPickerCallback callback) override {
      LogApiRequest(GlicHostApiRequestId::kOpenPinnedTabPicker);
  #if BUILDFLAG(IS_ANDROID)
@@ -3043,19 +3067,19 @@ diff --git a/chrome/browser/hid/hid_chooser_context.cc b/chrome/browser/hid/hid_
 diff --git a/chrome/browser/history/java/src/org/chromium/chrome/browser/history/HistoryFeatures.java b/chrome/browser/history/java/src/org/chromium/chrome/browser/history/HistoryFeatures.java
 --- a/chrome/browser/history/java/src/org/chromium/chrome/browser/history/HistoryFeatures.java
 +++ b/chrome/browser/history/java/src/org/chromium/chrome/browser/history/HistoryFeatures.java
-@@ -16,7 +16,7 @@ public final class HistoryFeatures {
+@@ -27,7 +27,7 @@ public final class HistoryFeatures {
      // LINT.IfChange(AndroidDesktopWebUiHistory)
      /** Returns whether the WebUI history surface is enabled on Android Desktop. */
      public static boolean isAndroidDesktopWebUiHistoryEnabled() {
 -        return DeviceInfo.isDesktop() && ChromeFeatureList.sAndroidDesktopWebUiHistory.isEnabled();
 +        return DeviceInfo.isDesktopFalse() && ChromeFeatureList.sAndroidDesktopWebUiHistory.isEnabled();
      }
+ 
      // LINT.ThenChange(//chrome/browser/android/ntp/new_tab_page_url_handler.cc:AndroidDesktopWebUiHistory, //chrome/browser/ui/webui/history/history_ui.cc:AndroidDesktopWebUiHistory)
- }
 diff --git a/chrome/browser/keyboard_accessory/android/internal/java/src/org/chromium/chrome/browser/keyboard_accessory/bar_component/KeyboardAccessoryMediator.java b/chrome/browser/keyboard_accessory/android/internal/java/src/org/chromium/chrome/browser/keyboard_accessory/bar_component/KeyboardAccessoryMediator.java
 --- a/chrome/browser/keyboard_accessory/android/internal/java/src/org/chromium/chrome/browser/keyboard_accessory/bar_component/KeyboardAccessoryMediator.java
 +++ b/chrome/browser/keyboard_accessory/android/internal/java/src/org/chromium/chrome/browser/keyboard_accessory/bar_component/KeyboardAccessoryMediator.java
-@@ -765,7 +765,7 @@ class KeyboardAccessoryMediator
+@@ -777,7 +777,7 @@ class KeyboardAccessoryMediator
      }
  
      private boolean showFloatingKeyboardAccessory() {
@@ -3271,7 +3295,7 @@ diff --git a/chrome/browser/notifications/android/java/src/org/chromium/chrome/b
 diff --git a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationMediator.java b/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationMediator.java
 --- a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationMediator.java
 +++ b/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationMediator.java
-@@ -333,7 +333,7 @@ public class NtpCustomizationMediator implements TemplateUrlServiceObserver {
+@@ -336,7 +336,7 @@ public class NtpCustomizationMediator implements TemplateUrlServiceObserver {
          List<Integer> content = new ArrayList<>();
          content.add(MVT);
  
@@ -3295,7 +3319,7 @@ diff --git a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/brows
 diff --git a/chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc b/chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc
 --- a/chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc
 +++ b/chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc
-@@ -359,7 +359,7 @@ static void JNI_OfflinePageDownloadBridge_StartDownload(
+@@ -362,7 +362,7 @@ static void JNI_OfflinePageDownloadBridge_StartDownload(
        (!from_app_menu &&
         base::FeatureList::IsEnabled(
             download::features::kEnableDownloadSaveAsContextMenu)) ||
@@ -3331,7 +3355,7 @@ diff --git a/chrome/browser/performance_manager/policies/discard_eligibility_pol
 diff --git a/chrome/browser/performance_manager/policies/process_rank_policy_android.cc b/chrome/browser/performance_manager/policies/process_rank_policy_android.cc
 --- a/chrome/browser/performance_manager/policies/process_rank_policy_android.cc
 +++ b/chrome/browser/performance_manager/policies/process_rank_policy_android.cc
-@@ -129,13 +129,13 @@ class WebViewUpdater : public PageNodeObserver,
+@@ -131,13 +131,13 @@ class WebViewUpdater : public PageNodeObserver,
  namespace {
  
  bool IsChangeUnfocusedPriorityEnabled() {
@@ -3350,7 +3374,7 @@ diff --git a/chrome/browser/performance_manager/policies/process_rank_policy_and
 diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
 --- a/chrome/browser/prefs/BUILD.gn
 +++ b/chrome/browser/prefs/BUILD.gn
-@@ -427,7 +427,7 @@ source_set("impl") {
+@@ -428,7 +428,7 @@ source_set("impl") {
      ]
    }
  
@@ -3362,7 +3386,7 @@ diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -349,7 +349,7 @@
+@@ -350,7 +350,7 @@
  #include "components/live_caption/live_translate_controller.h"
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -3371,7 +3395,7 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
  #include "chrome/browser/ui/ai_overlay_dialog/ai_overlay_dialog_controller.h"
  #endif
  
-@@ -2119,7 +2119,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2159,7 +2159,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    AccessibilityLabelsService::RegisterProfilePrefs(registry);
    registry->RegisterBooleanPref(prefs::kRendererAccessibilityEnabled, true);
    AccessibilityUIMessageHandler::RegisterProfilePrefs(registry);
@@ -3380,6 +3404,18 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
    ttc::AiOverlayDialogController::RegisterProfilePrefs(registry);
  #endif
    AimEligibilityService::RegisterProfilePrefs(registry);
+diff --git a/chrome/browser/prefs/pref_metrics_service.cc b/chrome/browser/prefs/pref_metrics_service.cc
+--- a/chrome/browser/prefs/pref_metrics_service.cc
++++ b/chrome/browser/prefs/pref_metrics_service.cc
+@@ -55,7 +55,7 @@ void PrefMetricsService::RecordLaunchPrefs() {
+   // Only desktop Android devices support configuring and syncing startup
+   // preferences. Other Android devices always restore the last session and do
+   // not support startup pages, so these metrics are not applicable.
+-  if (!base::android::device_info::is_desktop()) {
++  if (!base::android::device_info::is_desktop_false()) {
+     return;
+   }
+ #endif
 diff --git a/chrome/browser/prefs/session_startup_pref.cc b/chrome/browser/prefs/session_startup_pref.cc
 --- a/chrome/browser/prefs/session_startup_pref.cc
 +++ b/chrome/browser/prefs/session_startup_pref.cc
@@ -3395,7 +3431,7 @@ diff --git a/chrome/browser/prefs/session_startup_pref.cc b/chrome/browser/prefs
 diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -723,7 +723,7 @@ void ChromeBrowserMainExtraPartsProfiles::
+@@ -733,7 +733,7 @@ void ChromeBrowserMainExtraPartsProfiles::
    chromeos_extensions::EnsureBrowserContextKeyedServiceFactoriesBuilt();
  #endif
    extensions::EnsureBrowserContextKeyedServiceFactoriesBuilt();
@@ -3407,7 +3443,7 @@ diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 diff --git a/chrome/browser/profiles/off_the_record_profile_impl.cc b/chrome/browser/profiles/off_the_record_profile_impl.cc
 --- a/chrome/browser/profiles/off_the_record_profile_impl.cc
 +++ b/chrome/browser/profiles/off_the_record_profile_impl.cc
-@@ -221,7 +221,9 @@ void OffTheRecordProfileImpl::Init() {
+@@ -218,7 +218,9 @@ void OffTheRecordProfileImpl::Init() {
    // Make the chrome//extension-icon/ resource available.
    content::URLDataSource::Add(
        this, std::make_unique<extensions::ExtensionIconSource>(profile_));
@@ -3433,7 +3469,7 @@ diff --git a/chrome/browser/profiles/profile_destroyer.cc b/chrome/browser/profi
 diff --git a/chrome/browser/resources/BUILD.gn b/chrome/browser/resources/BUILD.gn
 --- a/chrome/browser/resources/BUILD.gn
 +++ b/chrome/browser/resources/BUILD.gn
-@@ -149,14 +149,17 @@ group("resources") {
+@@ -151,14 +151,17 @@ group("resources") {
      ]
    }
  
@@ -3456,7 +3492,7 @@ diff --git a/chrome/browser/resources/BUILD.gn b/chrome/browser/resources/BUILD.
 diff --git a/chrome/browser/resources/contextual_tasks/app.ts b/chrome/browser/resources/contextual_tasks/app.ts
 --- a/chrome/browser/resources/contextual_tasks/app.ts
 +++ b/chrome/browser/resources/contextual_tasks/app.ts
-@@ -416,7 +416,7 @@ export class ContextualTasksAppElement extends ContextualTasksAppElementBase {
+@@ -409,7 +409,7 @@ export class ContextualTasksAppElement extends ContextualTasksAppElementBase {
    // Whether the composebox jump fix is enabled. This fix hides the composebox
    // until the server gives the embedded page gives the initial bounds for the
    // composebox.
@@ -3465,7 +3501,7 @@ diff --git a/chrome/browser/resources/contextual_tasks/app.ts b/chrome/browser/r
    private enableComposeboxJumpFix_: boolean =
        loadTimeData.getBoolean('enableComposeboxJumpFix');
    // </if>
-@@ -870,7 +870,7 @@ export class ContextualTasksAppElement extends ContextualTasksAppElementBase {
+@@ -864,7 +864,7 @@ export class ContextualTasksAppElement extends ContextualTasksAppElementBase {
            }
          });
  
@@ -3474,7 +3510,7 @@ diff --git a/chrome/browser/resources/contextual_tasks/app.ts b/chrome/browser/r
      this.isDomContentLoaded_ = true;
      if (this.isInitialFrameLoad_ && this.isZeroState_) {
        this.playZeroStateAnimations_();
-@@ -1123,7 +1123,7 @@ export class ContextualTasksAppElement extends ContextualTasksAppElementBase {
+@@ -1118,7 +1118,7 @@ export class ContextualTasksAppElement extends ContextualTasksAppElementBase {
      this.updateBasicModeAfterNavigation();
      this.maybeOnThreadFrameTopLevelNavigation(ev.url);
  
@@ -3483,7 +3519,7 @@ diff --git a/chrome/browser/resources/contextual_tasks/app.ts b/chrome/browser/r
      // On standard mobile Android phones, since guest-to-host script
      // communication is not supported, must set isDomContentLoaded_ on
      // loadcommit rather than waiting for a domContentLoaded message.
-@@ -1402,7 +1402,7 @@ export class ContextualTasksAppElement extends ContextualTasksAppElementBase {
+@@ -1404,7 +1404,7 @@ export class ContextualTasksAppElement extends ContextualTasksAppElementBase {
      // forcedcomposeboxBounds are set. No-op if the feature flag is not enabled.
      // On standard mobile Android, since we have no guest-to-host script
      // communication the bounds will never be set, so we must not hide the composebox.
@@ -3595,7 +3631,7 @@ diff --git a/chrome/browser/resources/extensions/toolbar.html.ts b/chrome/browse
 diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/resources/new_tab_page/BUILD.gn
 --- a/chrome/browser/resources/new_tab_page/BUILD.gn
 +++ b/chrome/browser/resources/new_tab_page/BUILD.gn
-@@ -8,7 +8,7 @@ import("//ui/webui/resources/tools/optimize_webui.gni")
+@@ -10,7 +10,7 @@ import("//ui/webui/resources/tools/optimize_webui.gni")
  import("//ui/webui/webui_features.gni")
  import("./new_tab_page.gni")
  
@@ -3643,7 +3679,7 @@ diff --git a/chrome/browser/resources/new_tab_shared/BUILD.gn b/chrome/browser/r
 diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
 --- a/chrome/browser/search/search.cc
 +++ b/chrome/browser/search/search.cc
-@@ -333,7 +333,7 @@ bool IsInstantNTPURL(const GURL& url, Profile* profile) {
+@@ -363,7 +363,7 @@ bool IsInstantNTPURL(const GURL& url, Profile* profile) {
  
  bool IsWebUiNtpEnabledForDesktopAndroid() {
  #if BUILDFLAG(IS_ANDROID)
@@ -3664,7 +3700,7 @@ diff --git a/chrome/browser/sessions/session_restore_android.cc b/chrome/browser
  BrowserWindowInterface::Type BrowserTypeFromWindowType(
      sessions::SessionWindow::WindowType type) {
    switch (type) {
-@@ -116,7 +116,7 @@ void SessionRestore::RestoreForeignSessionWindows(
+@@ -122,7 +122,7 @@ void SessionRestore::RestoreForeignSessionWindows(
      std::vector<const sessions::SessionWindow*>::const_iterator begin,
      std::vector<const sessions::SessionWindow*>::const_iterator end,
      base::OnceCallback<void(std::vector<BrowserWindowInterface*>)> callback) {
@@ -3697,7 +3733,7 @@ diff --git a/chrome/browser/settings/android/java/src/org/chromium/chrome/browse
 diff --git a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/ChromeProvidedSharingOptionsProviderBase.java b/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/ChromeProvidedSharingOptionsProviderBase.java
 --- a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/ChromeProvidedSharingOptionsProviderBase.java
 +++ b/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/ChromeProvidedSharingOptionsProviderBase.java
-@@ -310,7 +310,7 @@ public abstract class ChromeProvidedSharingOptionsProviderBase {
+@@ -311,7 +311,7 @@ public abstract class ChromeProvidedSharingOptionsProviderBase {
      }
  
      private void maybeAddCollaborateFirstPartyOption() {
@@ -3706,7 +3742,7 @@ diff --git a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/s
              return;
          }
          FirstPartyOption option = createCollaborateFirstPartyOption();
-@@ -342,7 +342,7 @@ public abstract class ChromeProvidedSharingOptionsProviderBase {
+@@ -346,7 +346,7 @@ public abstract class ChromeProvidedSharingOptionsProviderBase {
  
      private void maybeAddPrintFirstPartyOption() {
          // For the desktop case, the Print action will be showed in the main menu.
@@ -3718,7 +3754,7 @@ diff --git a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/s
 diff --git a/chrome/browser/startup_data.cc b/chrome/browser/startup_data.cc
 --- a/chrome/browser/startup_data.cc
 +++ b/chrome/browser/startup_data.cc
-@@ -58,7 +58,7 @@
+@@ -65,7 +65,7 @@
  #include "mojo/public/cpp/bindings/pending_remote.h"
  #include "services/preferences/public/mojom/tracked_preference_validation_delegate.mojom.h"
  
@@ -3727,7 +3763,7 @@ diff --git a/chrome/browser/startup_data.cc b/chrome/browser/startup_data.cc
  #include "chrome/browser/extensions/chrome_extensions_browser_client.h"
  #include "extensions/browser/extensions_browser_client.h"
  #endif
-@@ -224,7 +224,7 @@ StartupData::TakeProtoDatabaseProvider() {
+@@ -261,7 +261,7 @@ StartupData::TakeProtoDatabaseProvider() {
  void StartupData::PreProfilePrefServiceInit() {
    pref_registry_ = base::MakeRefCounted<user_prefs::PrefRegistrySyncable>();
  
@@ -3736,7 +3772,7 @@ diff --git a/chrome/browser/startup_data.cc b/chrome/browser/startup_data.cc
    // On desktop Android the ExtensionsBrowserClient is created here because it
    // must be initialized before BrowserContextKeyedServiceFactories are built.
    // Some factories use ExtensionsBrowserClient::Get() in their DependsOn().
-@@ -311,7 +311,7 @@ void StartupData::SetProfilePathForTesting(const base::FilePath& profile_path) {
+@@ -348,7 +348,7 @@ void StartupData::SetProfilePathForTesting(const base::FilePath& profile_path) {
  }
  #endif
  
@@ -3757,7 +3793,7 @@ diff --git a/chrome/browser/startup_data.h b/chrome/browser/startup_data.h
  namespace extensions {
  class ExtensionsBrowserClient;
  }
-@@ -112,7 +112,7 @@ class StartupData {
+@@ -119,7 +119,7 @@ class StartupData {
    TakeProtoDatabaseProvider();
  #endif
  
@@ -3766,7 +3802,7 @@ diff --git a/chrome/browser/startup_data.h b/chrome/browser/startup_data.h
    // Passes ownership of the `extensions_browser_client_` to the caller.
    std::unique_ptr<extensions::ExtensionsBrowserClient>
    TakeExtensionsBrowserClient();
-@@ -142,7 +142,7 @@ class StartupData {
+@@ -149,7 +149,7 @@ class StartupData {
    std::unique_ptr<leveldb_proto::ProtoDatabaseProvider> proto_db_provider_;
  #endif
  
@@ -3775,11 +3811,39 @@ diff --git a/chrome/browser/startup_data.h b/chrome/browser/startup_data.h
    std::unique_ptr<extensions::ExtensionsBrowserClient>
        extensions_browser_client_;
  #endif
+diff --git a/chrome/browser/tab/java/src/org/chromium/chrome/browser/tab/TabArchiveSettings.java b/chrome/browser/tab/java/src/org/chromium/chrome/browser/tab/TabArchiveSettings.java
+--- a/chrome/browser/tab/java/src/org/chromium/chrome/browser/tab/TabArchiveSettings.java
++++ b/chrome/browser/tab/java/src/org/chromium/chrome/browser/tab/TabArchiveSettings.java
+@@ -164,13 +164,13 @@ public class TabArchiveSettings {
+ 
+     /** Returns whether archiving is forcefully disabled. */
+     public static boolean isArchiveForceDisabled() {
+-        return DeviceInfo.isDesktop()
++        return DeviceInfo.isDesktopFalse()
+                 && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktop.isEnabled()
+                 && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktopForceDisable.getValue();
+     }
+ 
+     public static boolean isArchiveDisabledByDefault() {
+-        return DeviceInfo.isDesktop()
++        return DeviceInfo.isDesktopFalse()
+                 && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktop.isEnabled()
+                 && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktopDisableByDefault
+                         .getValue();
+@@ -246,7 +246,7 @@ public class TabArchiveSettings {
+     /** Returns whether archiving of duplicate tabs is enabled. */
+     public boolean isArchiveDuplicateTabsEnabled() {
+         // Default to true for phones, false for tablets and desktop.
+-        boolean defaultValue = !DeviceInfo.isDesktop() && !DeviceFormFactor.isTablet();
++        boolean defaultValue = !DeviceInfo.isDesktopFalse() && !DeviceFormFactor.isTablet();
+         return getArchiveEnabled()
+                 && mPrefsManager.readBoolean(
+                         ChromePreferenceKeys.TAB_DECLUTTER_ARCHIVE_DUPLICATE_TABS_ENABLED,
 diff --git a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/TabSwitcherUtils.java b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/TabSwitcherUtils.java
 --- a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/TabSwitcherUtils.java
 +++ b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/TabSwitcherUtils.java
-@@ -39,7 +39,7 @@ public class TabSwitcherUtils {
-      * TODO(crbug.com/545634112): This may also be considered for tablets behind a different flag.
+@@ -42,7 +42,7 @@ public class TabSwitcherUtils {
+      * flag.
       */
      public static boolean isGridTabSwitcherDisabled() {
 -        if (!DeviceInfo.isDesktop()) {
@@ -3822,7 +3886,7 @@ diff --git a/chrome/browser/task_manager/common/task_manager_features.cc b/chrom
 diff --git a/chrome/browser/tips/android/java/src/org/chromium/chrome/browser/tips/TipsUtils.java b/chrome/browser/tips/android/java/src/org/chromium/chrome/browser/tips/TipsUtils.java
 --- a/chrome/browser/tips/android/java/src/org/chromium/chrome/browser/tips/TipsUtils.java
 +++ b/chrome/browser/tips/android/java/src/org/chromium/chrome/browser/tips/TipsUtils.java
-@@ -568,7 +568,7 @@ public class TipsUtils {
+@@ -766,7 +766,7 @@ public class TipsUtils {
          return !DeviceInfo.isAutomotive()
                  && !DeviceInfo.isXr()
                  && !DeviceInfo.isTV()
@@ -3834,17 +3898,24 @@ diff --git a/chrome/browser/tips/android/java/src/org/chromium/chrome/browser/ti
 diff --git a/chrome/browser/ttc/core/buildflags.gni b/chrome/browser/ttc/core/buildflags.gni
 --- a/chrome/browser/ttc/core/buildflags.gni
 +++ b/chrome/browser/ttc/core/buildflags.gni
-@@ -8,5 +8,5 @@ declare_args() {
+@@ -8,11 +8,11 @@ declare_args() {
    # Enables the TTC WebUI evaluation harness and automation page handler.
    # Enabled by default on Desktop and Desktop Android; disabled by default on
    # Android Mobile (can be overridden via args.gn).
 -  enable_ttc_webui = !is_android || is_desktop_android
 +  enable_ttc_webui = !is_android || is_desktop_android_false
+ 
+   # Enables the TTC debug tools (chrome://ttc-internals) and the recording of
+   # TTC sessions that feeds them. They're meant to be used side by side with
+   # the tab being debugged, which phones can't do, so they're built on Desktop
+   # and Desktop Android only.
+-  enable_ttc_debug_tools = !is_android || is_desktop_android
++  enable_ttc_debug_tools = !is_android || is_desktop_android_false
  }
 diff --git a/chrome/browser/ttc/core/tool_controller.cc b/chrome/browser/ttc/core/tool_controller.cc
 --- a/chrome/browser/ttc/core/tool_controller.cc
 +++ b/chrome/browser/ttc/core/tool_controller.cc
-@@ -99,7 +99,7 @@ void OnToolCallFinished(
+@@ -108,7 +108,7 @@ void OnToolCallFinished(
  // user-visible windows: desktop platforms, and Android in desktop mode.
  bool SupportsWindowManagementTools() {
  #if BUILDFLAG(IS_ANDROID)
@@ -3880,7 +3951,7 @@ diff --git a/chrome/browser/ui/android/BUILD.gn b/chrome/browser/ui/android/BUIL
 diff --git a/chrome/browser/ui/android/ai_overlay_dialog/BUILD.gn b/chrome/browser/ui/android/ai_overlay_dialog/BUILD.gn
 --- a/chrome/browser/ui/android/ai_overlay_dialog/BUILD.gn
 +++ b/chrome/browser/ui/android/ai_overlay_dialog/BUILD.gn
-@@ -45,7 +45,7 @@ source_set("ai_overlay_dialog") {
+@@ -46,7 +46,7 @@ source_set("ai_overlay_dialog") {
      "//ui/base",
    ]
  
@@ -3949,31 +4020,10 @@ diff --git a/chrome/browser/ui/android/ai_overlay_dialog/ai_overlay_dialog_bridg
    std::unique_ptr<AiOverlayDialogControllerAndroid> controller_;
  #endif  // BUILDFLAG(IS_DESKTOP_ANDROID)
  };
-diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
---- a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
-+++ b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
-@@ -324,7 +324,7 @@ class AppMenu implements OnKeyListener {
- 
-         mTempLocation = new int[2];
-         mHierarchicalMenuController = hierarchicalMenuController;
--        mPositionBelowAnchor = DeviceInfo.isDesktop();
-+        mPositionBelowAnchor = DeviceInfo.isDesktopFalse();
-     }
- 
-     /**
-@@ -537,7 +537,7 @@ class AppMenu implements OnKeyListener {
-                         Math.abs(mTempLocation[1] - visibleDisplayFrame.top),
-                         Math.abs(mTempLocation[1] - visibleDisplayFrame.bottom));
- 
--        mPositionBelowAnchor = DeviceInfo.isDesktop();
-+        mPositionBelowAnchor = DeviceInfo.isDesktopFalse();
- 
-         // The cap's padding math assumes the bottom-bar branch of getPopupPosition(), which the
-         // permanent-button branch takes precedence over.
 diff --git a/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_controller_impl.cc b/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_controller_impl.cc
 --- a/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_controller_impl.cc
 +++ b/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_controller_impl.cc
-@@ -802,7 +802,7 @@ void AutofillKeyboardAccessoryControllerImpl::Show(
+@@ -805,7 +805,7 @@ void AutofillKeyboardAccessoryControllerImpl::Show(
      // ensures the bar's screen position is updated before the controller makes
      // it visible.
      bool should_show_before_mf =
@@ -3985,7 +4035,7 @@ diff --git a/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_cont
 diff --git a/chrome/browser/ui/android/context_menu_helper.cc b/chrome/browser/ui/android/context_menu_helper.cc
 --- a/chrome/browser/ui/android/context_menu_helper.cc
 +++ b/chrome/browser/ui/android/context_menu_helper.cc
-@@ -23,7 +23,7 @@
+@@ -24,7 +24,7 @@
  #include "ui/gfx/geometry/size.h"
  #include "url/gurl.h"
  
@@ -3994,7 +4044,7 @@ diff --git a/chrome/browser/ui/android/context_menu_helper.cc b/chrome/browser/u
  #include "chrome/browser/extensions/extension_menu_model_android.h"
  #include "ui/menus/simple_menu_model.h"
  #endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-@@ -43,7 +43,7 @@ ContextMenuHelper::ContextMenuHelper(content::WebContents* web_contents)
+@@ -44,7 +44,7 @@ ContextMenuHelper::ContextMenuHelper(content::WebContents* web_contents)
  }
  
  ContextMenuHelper::~ContextMenuHelper() {
@@ -4003,7 +4053,7 @@ diff --git a/chrome/browser/ui/android/context_menu_helper.cc b/chrome/browser/u
    extension_menu_model_.reset();
  #endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
    JNIEnv* env = base::android::AttachCurrentThread();
-@@ -57,7 +57,7 @@ void ContextMenuHelper::ShowContextMenu(
+@@ -58,7 +58,7 @@ void ContextMenuHelper::ShowContextMenu(
    context_menu_params_ = params;
    gfx::NativeView view = GetWebContents().GetNativeView();
  
@@ -4012,7 +4062,7 @@ diff --git a/chrome/browser/ui/android/context_menu_helper.cc b/chrome/browser/u
    // Reset any previous menu model, in case a new menu is shown
    // before the old one was gracefully closed.
    extension_menu_model_.reset();
-@@ -78,11 +78,17 @@ void ContextMenuHelper::ShowContextMenu(
+@@ -79,11 +79,17 @@ void ContextMenuHelper::ShowContextMenu(
  }
  
  void ContextMenuHelper::DismissContextMenu() {
@@ -4023,7 +4073,7 @@ diff --git a/chrome/browser/ui/android/context_menu_helper.cc b/chrome/browser/u
    Java_ContextMenuHelper_dismissContextMenu(env, GetJavaObject(env));
  }
  
- void ContextMenuHelper::OnContextMenuClosed(JNIEnv* env) {
+ void ContextMenuHelper::OnContextMenuClosed() {
 +#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_CROMITE)
 +  extension_menu_model_.reset();
 +#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
@@ -4033,7 +4083,7 @@ diff --git a/chrome/browser/ui/android/context_menu_helper.cc b/chrome/browser/u
 diff --git a/chrome/browser/ui/android/context_menu_helper.h b/chrome/browser/ui/android/context_menu_helper.h
 --- a/chrome/browser/ui/android/context_menu_helper.h
 +++ b/chrome/browser/ui/android/context_menu_helper.h
-@@ -15,7 +15,7 @@
+@@ -17,7 +17,7 @@
  #include "extensions/buildflags/buildflags.h"
  #include "mojo/public/cpp/bindings/associated_remote.h"
  
@@ -4042,9 +4092,9 @@ diff --git a/chrome/browser/ui/android/context_menu_helper.h b/chrome/browser/ui
  namespace extensions {
  class ExtensionMenuModel;
  }
-@@ -54,7 +54,7 @@ class ContextMenuHelper
- 
+@@ -57,7 +57,7 @@ class ContextMenuHelper
    content::ContextMenuParams context_menu_params_;
+   int64_t java_peer_id_ = 0;
  
 -#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_CROMITE)
@@ -4054,7 +4104,7 @@ diff --git a/chrome/browser/ui/android/context_menu_helper.h b/chrome/browser/ui
 diff --git a/chrome/browser/ui/android/desktop_site/java/src/org/chromium/chrome/browser/desktop_site/DesktopSiteUtils.java b/chrome/browser/ui/android/desktop_site/java/src/org/chromium/chrome/browser/desktop_site/DesktopSiteUtils.java
 --- a/chrome/browser/ui/android/desktop_site/java/src/org/chromium/chrome/browser/desktop_site/DesktopSiteUtils.java
 +++ b/chrome/browser/ui/android/desktop_site/java/src/org/chromium/chrome/browser/desktop_site/DesktopSiteUtils.java
-@@ -117,7 +117,7 @@ public class DesktopSiteUtils {
+@@ -109,7 +109,7 @@ public class DesktopSiteUtils {
       */
      static boolean shouldDefaultEnableGlobalSetting(double displaySizeInInches, Context context) {
          // Desktop Android always requests desktop sites.
@@ -4063,7 +4113,7 @@ diff --git a/chrome/browser/ui/android/desktop_site/java/src/org/chromium/chrome
              return true;
          }
  
-@@ -197,7 +197,7 @@ public class DesktopSiteUtils {
+@@ -189,7 +189,7 @@ public class DesktopSiteUtils {
          boolean isOnExternalDisplay = isOnExternalDisplay(activity);
          if (isOnExternalDisplay
                  || smallestScreenWidthDp < DeviceFormFactor.MINIMUM_TABLET_WIDTH_DP
@@ -4157,17 +4207,6 @@ diff --git a/chrome/browser/ui/android/extensions/extension_actions_bridge.h b/c
   private:
    const raw_ptr<BrowserWindowInterface> browser_;
    const raw_ptr<Profile> profile_;
-diff --git a/chrome/browser/ui/android/extensions/extensions_toolbar_android.cc b/chrome/browser/ui/android/extensions/extensions_toolbar_android.cc
---- a/chrome/browser/ui/android/extensions/extensions_toolbar_android.cc
-+++ b/chrome/browser/ui/android/extensions/extensions_toolbar_android.cc
-@@ -221,6 +221,7 @@ jni_zero::ScopedJavaLocalRef<jobject> ExtensionsToolbarAndroid::GetAction(
-     content::WebContents* web_contents) {
-   ToolbarActionViewModel* action =
-       toolbar_view_model_->GetActionModelForId(action_id);
-+  if (!action) return nullptr;
- 
-   auto hover_card_state = action->GetHoverCardState(web_contents);
-   ExtensionActionViewModel::HoverCardUiState ui_state =
 diff --git a/chrome/browser/ui/android/extensions/java/res/layout/extensions_menu_footer.xml b/chrome/browser/ui/android/extensions/java/res/layout/extensions_menu_footer.xml
 --- a/chrome/browser/ui/android/extensions/java/res/layout/extensions_menu_footer.xml
 +++ b/chrome/browser/ui/android/extensions/java/res/layout/extensions_menu_footer.xml
@@ -4285,45 +4324,45 @@ diff --git a/chrome/browser/ui/android/extensions/windowing/internal/extension_w
 diff --git a/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/SignOutCoordinator.java b/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/SignOutCoordinator.java
 --- a/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/SignOutCoordinator.java
 +++ b/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/SignOutCoordinator.java
-@@ -432,7 +432,7 @@ public class SignOutCoordinator {
+@@ -430,7 +430,7 @@ public class SignOutCoordinator {
                  customView.findViewById(R.id.remove_extensions_checkbox);
  
          if (offerDataDeletionChoice) {
--            assert DeviceInfo.isDesktop()
-+            assert DeviceInfo.isDesktopFalse()
-                     && SigninFeatureMap.isEnabled(SigninFeatures.SIGN_OUT_DELETES_BROWSING_DATA);
+-            assert DeviceInfo.isDesktop();
++            assert DeviceInfo.isDesktopFalse();
              deleteDataCheckBox.setVisibility(View.VISIBLE);
              deleteDataCheckBox.setPrimaryText(
-@@ -444,7 +444,7 @@ public class SignOutCoordinator {
+                     context.getString(R.string.sign_out_delete_browsing_data_checkbox_title));
+@@ -441,7 +441,7 @@ public class SignOutCoordinator {
              removeExtensionsCheckBox.setVisibility(View.VISIBLE);
              removeExtensionsCheckBox.setPrimaryText(
                      context.getString(R.string.sign_out_remove_extensions_checkbox_title));
--            if (DeviceInfo.isDesktop()
-+            if (DeviceInfo.isDesktopFalse()
-                     && SigninFeatureMap.isEnabled(SigninFeatures.SIGN_OUT_DELETES_BROWSING_DATA)) {
+-            if (DeviceInfo.isDesktop()) {
++            if (DeviceInfo.isDesktopFalse()) {
                  removeExtensionsCheckBox.setDescriptionText(
                          context.getString(R.string.sign_out_remove_extensions_checkbox_subtitle));
-@@ -505,7 +505,7 @@ public class SignOutCoordinator {
+             }
+@@ -501,7 +501,7 @@ public class SignOutCoordinator {
      }
  
      private static void clearBrowsingData(BrowsingDataBridge browsingDataBridge) {
--        assert DeviceInfo.isDesktop()
-+        assert DeviceInfo.isDesktopFalse()
-                 && SigninFeatureMap.isEnabled(SigninFeatures.SIGN_OUT_DELETES_BROWSING_DATA);
+-        assert DeviceInfo.isDesktop();
++        assert DeviceInfo.isDesktopFalse();
          int[] browsingDatatypes = {
              BrowsingDataType.HISTORY,
+             BrowsingDataType.CACHE,
 diff --git a/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/SignoutButtonPreference.java b/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/SignoutButtonPreference.java
 --- a/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/SignoutButtonPreference.java
 +++ b/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/SignoutButtonPreference.java
-@@ -76,7 +76,7 @@ public class SignoutButtonPreference extends Preference implements ContainmentIt
+@@ -73,7 +73,7 @@ public class SignoutButtonPreference extends Preference implements ContainmentIt
+                     // Snackbar won't be visible in the context of this activity, but there's
                      // special handling for it in MainSettings.
                      assumeNonNull(mSnackbarManagerSupplier);
-                     boolean showConfirmDialog =
--                            DeviceInfo.isDesktop()
-+                            DeviceInfo.isDesktopFalse()
-                                     && SigninFeatureMap.isEnabled(
-                                             SigninFeatures.SIGN_OUT_DELETES_BROWSING_DATA);
-                     boolean offerDataDeletionChoice = showConfirmDialog;
+-                    boolean isDesktop = DeviceInfo.isDesktop();
++                    boolean isDesktop = DeviceInfo.isDesktopFalse();
+                     SignOutCoordinator.startSignOutFlow(
+                             mContext,
+                             mProfile,
 diff --git a/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Enable-extensions-Android.grdp b/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Enable-extensions-Android.grdp
 new file mode 100644
 --- /dev/null
@@ -4361,7 +4400,7 @@ new file mode 100644
 diff --git a/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc b/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc
 --- a/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc
 +++ b/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc
-@@ -42,7 +42,7 @@
+@@ -40,7 +40,7 @@
  
  // "chrome/browser/ui/browser_window" is available on desktop Android, but not
  // other Android builds.
@@ -4370,7 +4409,7 @@ diff --git a/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc b/chro
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"  // nogncheck
  #endif
  
-@@ -364,7 +364,7 @@ bool TestTabModel::IsClosingAllTabs() {
+@@ -376,7 +376,7 @@ bool TestTabModel::IsClosingAllTabs() {
    return false;
  }
  
@@ -4382,7 +4421,7 @@ diff --git a/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc b/chro
 diff --git a/chrome/browser/ui/android/tab_model/tab_model_test_helper.h b/chrome/browser/ui/android/tab_model/tab_model_test_helper.h
 --- a/chrome/browser/ui/android/tab_model/tab_model_test_helper.h
 +++ b/chrome/browser/ui/android/tab_model/tab_model_test_helper.h
-@@ -149,7 +149,7 @@ class TestTabModel : public TabModel {
+@@ -157,7 +157,7 @@ class TestTabModel : public TabModel {
  
  // BrowserWindowInterface is available on desktop Android, but not other Android
  // builds.
@@ -4421,7 +4460,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/incognito/IncognitoIndicatorCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/incognito/IncognitoIndicatorCoordinator.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/incognito/IncognitoIndicatorCoordinator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/incognito/IncognitoIndicatorCoordinator.java
-@@ -394,7 +394,7 @@ public class IncognitoIndicatorCoordinator extends ToolbarChild
+@@ -417,7 +417,7 @@ public class IncognitoIndicatorCoordinator extends ToolbarChild
      }
  
      private boolean isIncognitoCardEnabled() {
@@ -4433,10 +4472,10 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java
-@@ -420,7 +420,7 @@ final class SigninButtonMediator
- 
-     /** Whether taps on the button open the account menu instead of starting the sign-in flow. */
-     static boolean isAccountMenuEnabled() {
+@@ -417,7 +417,7 @@ final class SigninButtonMediator
+         if (SigninFeatureMap.isEnabled(SigninFeatures.ENABLE_ACCOUNT_MENU)) {
+             return SigninFeatureMap.isEnabled(SigninFeatures.SIGNIN_BUTTON_PROFILE_MENU);
+         }
 -        return DeviceInfo.isDesktop()
 +        return DeviceInfo.isDesktopFalse()
                  && SigninFeatureMap.isEnabled(SigninFeatures.SIGNIN_BUTTON_PROFILE_MENU);
@@ -4445,7 +4484,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
-@@ -971,7 +971,7 @@ public class ToolbarControlContainer extends OptimizedFrameLayout
+@@ -1022,7 +1022,7 @@ public class ToolbarControlContainer extends OptimizedFrameLayout
          }
  
          private boolean isCapturingDisabled() {
@@ -4457,7 +4496,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/browser_window/BUILD.gn b/chrome/browser/ui/browser_window/BUILD.gn
 --- a/chrome/browser/ui/browser_window/BUILD.gn
 +++ b/chrome/browser/ui/browser_window/BUILD.gn
-@@ -81,7 +81,7 @@ if (!is_android) {
+@@ -84,7 +84,7 @@ if (!is_android) {
  
  # These tests don't work on mobile Android due to the lack of multi-window
  # support.
@@ -4469,7 +4508,7 @@ diff --git a/chrome/browser/ui/browser_window/BUILD.gn b/chrome/browser/ui/brows
 diff --git a/chrome/browser/ui/browser_window/internal/BUILD.gn b/chrome/browser/ui/browser_window/internal/BUILD.gn
 --- a/chrome/browser/ui/browser_window/internal/BUILD.gn
 +++ b/chrome/browser/ui/browser_window/internal/BUILD.gn
-@@ -196,7 +196,7 @@ source_set("internal") {
+@@ -198,7 +198,7 @@ source_set("internal") {
        ]
      }
  
@@ -4505,7 +4544,7 @@ diff --git a/chrome/browser/ui/customize_chrome/BUILD.gn b/chrome/browser/ui/cus
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-@@ -2076,8 +2076,12 @@ gfx::Image OmniboxEditModel::GetMatchIcon(const AutocompleteMatch& match,
+@@ -2146,8 +2146,12 @@ gfx::Image OmniboxEditModel::GetMatchIcon(const AutocompleteMatch& match,
      }
    }
  
@@ -4521,7 +4560,7 @@ diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui
 diff --git a/chrome/browser/ui/prefs/BUILD.gn b/chrome/browser/ui/prefs/BUILD.gn
 --- a/chrome/browser/ui/prefs/BUILD.gn
 +++ b/chrome/browser/ui/prefs/BUILD.gn
-@@ -76,7 +76,7 @@ source_set("impl") {
+@@ -72,7 +72,7 @@ source_set("impl") {
    }
  }
  
@@ -4530,7 +4569,7 @@ diff --git a/chrome/browser/ui/prefs/BUILD.gn b/chrome/browser/ui/prefs/BUILD.gn
    source_set("browser_tests") {
      testonly = true
      defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-@@ -96,7 +96,7 @@ if (!is_android || enable_desktop_android_extensions) {
+@@ -92,7 +92,7 @@ if (!is_android || enable_desktop_android_extensions) {
        "//third_party/blink/public/common:headers",
      ]
  
@@ -4542,16 +4581,25 @@ diff --git a/chrome/browser/ui/prefs/BUILD.gn b/chrome/browser/ui/prefs/BUILD.gn
 diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/prefs/prefs_tab_helper.cc
 --- a/chrome/browser/ui/prefs/prefs_tab_helper.cc
 +++ b/chrome/browser/ui/prefs/prefs_tab_helper.cc
-@@ -93,7 +93,7 @@ BASE_FEATURE(kDeferScriptFontPrefResolution, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -68,7 +68,7 @@
+ #include <windows.h>
+ #endif
+ 
+-#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
++#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_CROMITE)
+ #include "base/containers/span.h"
+ #include "base/strings/string_view_util.h"
+ #endif
+@@ -97,7 +97,7 @@ BASE_FEATURE(kDeferScriptFontPrefResolution, base::FEATURE_ENABLED_BY_DEFAULT);
  
  namespace {
  
 -#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_CROMITE)
- // Registers a preference under the path |pref_name| for each script used for
- // per-script font prefs.
- // For example, for WEBKIT_WEBPREFS_FONTS_SERIF ("fonts.serif"):
-@@ -167,7 +167,7 @@ constexpr auto kFontDefaults = std::to_array<FontDefault>({
+ // Registers preferences for each script under the per-script font pref maps.
+ // For example, for prefs::kWebKitSerifFontFamilyMap
+ // ("webkit.webprefs.fonts.serif"): "webkit.webprefs.fonts.serif.Arab",
+@@ -181,7 +181,7 @@ constexpr auto kFontDefaults = std::to_array<FontDefault>({
      {prefs::kWebKitFantasyFontFamily, IDS_FANTASY_FONT_FAMILY},
      {prefs::kWebKitMathFontFamily, IDS_MATH_FONT_FAMILY},
  #if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || \
@@ -4560,7 +4608,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
      {prefs::kWebKitStandardFontFamilyJapanese,
       IDS_STANDARD_FONT_FAMILY_JAPANESE},
      {prefs::kWebKitFixedFontFamilyJapanese, IDS_FIXED_FONT_FAMILY_JAPANESE},
-@@ -320,7 +320,7 @@ void OverrideFontFamily(blink::web_pref::WebPreferences* prefs,
+@@ -334,7 +334,7 @@ void OverrideFontFamily(blink::web_pref::WebPreferences* prefs,
    (*map)[script] = base::UTF8ToUTF16(pref_value);
  }
  
@@ -4569,7 +4617,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
  void RegisterLocalizedFontPref(user_prefs::PrefRegistrySyncable* registry,
                                 const char* path,
                                 int default_message_id) {
-@@ -499,7 +499,7 @@ void PrefsTabHelper::RegisterProfilePrefs(
+@@ -509,7 +509,7 @@ void PrefsTabHelper::RegisterProfilePrefs(
    }
  
  // Register font prefs.  This is only configurable on desktop Chrome.
@@ -4611,7 +4659,7 @@ diff --git a/chrome/browser/ui/vertical_tabs/android/java/src/org/chromium/chrom
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -106,7 +106,7 @@ source_set("configs") {
+@@ -114,7 +114,7 @@ source_set("configs") {
      deps += [ "//chrome/browser/ui/webui/signin:inline_login" ]
    }
  
@@ -4620,7 +4668,7 @@ diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
      deps += [ "//chrome/browser/ui/webui/ai_overlay_dialog" ]
    }
  
-@@ -287,7 +287,7 @@ source_set("configs") {
+@@ -294,7 +294,7 @@ source_set("configs") {
      ]
    }
  
@@ -4629,7 +4677,7 @@ diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
      deps += [ "//chrome/browser/ui/webui/discards" ]
    }
  
-@@ -356,7 +356,7 @@ source_set("webui_util") {
+@@ -375,7 +375,7 @@ source_set("webui_url_utils") {
  }
  
  # favicon_source.cc uses IDR_DEFAULT_FAVICON_*_{32,64} resources that
@@ -4638,7 +4686,7 @@ diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
  # enable_webui_ntp"; gate the target to where it was compiled inside :ui.
  if (enable_extensions_core || enable_webui_ntp ||
      enable_webui_contextual_tasks_composebox) {
-@@ -688,7 +688,7 @@ source_set("chrome_web_ui_controller_factory") {
+@@ -713,7 +713,7 @@ source_set("chrome_web_ui_controller_factory") {
      ]
    }
  
@@ -4659,7 +4707,7 @@ diff --git a/chrome/browser/ui/webui/ai_overlay_dialog/BUILD.gn b/chrome/browser
  
  mojom("mojo_bindings") {
    sources = [ "ai_overlay_dialog.mojom" ]
-@@ -131,7 +131,7 @@ source_set("impl") {
+@@ -132,7 +132,7 @@ source_set("impl") {
        "//ui/events",
      ]
    }
@@ -4671,7 +4719,7 @@ diff --git a/chrome/browser/ui/webui/ai_overlay_dialog/BUILD.gn b/chrome/browser
 diff --git a/chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_page_handler.cc b/chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_page_handler.cc
 --- a/chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_page_handler.cc
 +++ b/chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_page_handler.cc
-@@ -58,7 +58,7 @@
+@@ -59,7 +59,7 @@
  #include "chrome/browser/tab_list/tab_list_interface.h"
  #endif
  
@@ -4680,7 +4728,7 @@ diff --git a/chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_page_ha
  #include "chrome/browser/ui/android/ai_overlay_dialog/ai_overlay_dialog_bridge.h"
  #else
  #include "chrome/browser/ui/actions/chrome_action_id.h"
-@@ -204,7 +204,7 @@ void AiOverlayDialogPageHandler::GetMockAudioData(
+@@ -205,7 +205,7 @@ void AiOverlayDialogPageHandler::GetMockAudioData(
  }
  
  void AiOverlayDialogPageHandler::UpdateAudioEnergy(float energy) {
@@ -4692,7 +4740,7 @@ diff --git a/chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_page_ha
 diff --git a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
 --- a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
-@@ -22,7 +22,7 @@
+@@ -27,7 +27,7 @@
  #include "chrome/browser/ui/lens/lens_side_panel_untrusted_ui.h"
  #endif  // defined(TOOLKIT_VIEWS)
  
@@ -4701,7 +4749,7 @@ diff --git a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc b/chrome
  #include "chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_untrusted_ui.h"
  #endif  // defined(TOOLKIT_VIEWS) || BUILDFLAG(IS_DESKTOP_ANDROID)
  
-@@ -84,7 +84,7 @@ void RegisterChromeUntrustedWebUIConfigs() {
+@@ -89,7 +89,7 @@ void RegisterChromeUntrustedWebUIConfigs() {
        std::make_unique<glic::SelectionOverlayUntrustedUIConfig>());
  #endif  // defined(TOOLKIT_VIEWS)
  
@@ -4713,7 +4761,7 @@ diff --git a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc b/chrome
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -203,7 +203,7 @@
+@@ -201,7 +201,7 @@
          // BUILDFLAG(IS_ANDROID)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -4722,7 +4770,7 @@ diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/u
  #include "chrome/browser/ui/webui/discards/discards_ui.h"
  #endif
  
-@@ -480,7 +480,7 @@ void RegisterChromeWebUIConfigs() {
+@@ -475,7 +475,7 @@ void RegisterChromeWebUIConfigs() {
          // BUILDFLAG(IS_ANDROID)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -4746,7 +4794,7 @@ diff --git a/chrome/browser/ui/webui/cr_components/most_visited/BUILD.gn b/chrom
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-@@ -1094,6 +1094,7 @@ SearchboxHandler::CreateAutocompleteMatch(
+@@ -1086,6 +1086,7 @@ SearchboxHandler::CreateAutocompleteMatch(
    mojom_match->destination_url = match.destination_url;
    mojom_match->suggestion_group_id =
        match.suggestion_group_id.value_or(omnibox::GROUP_INVALID);
@@ -4754,7 +4802,7 @@ diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.c
    const bool is_bookmarked =
        bookmark_model->IsBookmarked(match.destination_url);
    // For starter pack suggestions, use template url to generate proper vector
-@@ -1104,6 +1105,7 @@ SearchboxHandler::CreateAutocompleteMatch(
+@@ -1096,6 +1097,7 @@ SearchboxHandler::CreateAutocompleteMatch(
            : turl_service->GetTemplateURLForKeyword(match.associated_keyword);
    mojom_match->icon_path = AutocompleteIconToResourceName(
        match.GetVectorIcon(is_bookmarked, associated_keyword_turl));
@@ -4762,7 +4810,7 @@ diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.c
    OverrideIconPaths(match, mojom_match.get());
    mojom_match->icon_url = match.icon_url;
    // For featured enterprise search suggestions, use template url to generate
-@@ -1139,7 +1141,9 @@ SearchboxHandler::CreateAutocompleteMatch(
+@@ -1131,7 +1133,9 @@ SearchboxHandler::CreateAutocompleteMatch(
  #endif
        std::string icon_path;
        if (action->GetIconImage().IsEmpty()) {
@@ -4821,7 +4869,7 @@ diff --git a/chrome/browser/ui/webui/discards/discards_ui.cc b/chrome/browser/ui
  #include "chrome/browser/resource_coordinator/lifecycle_unit.h"
  #include "chrome/browser/resource_coordinator/lifecycle_unit_state.mojom.h"
  #include "chrome/browser/resource_coordinator/tab_lifecycle_unit.h"
-@@ -448,7 +448,7 @@ class DiscardsDetailsProviderImpl
+@@ -453,7 +453,7 @@ class DiscardsDetailsProviderImpl
        info->site_engagement_score = GetSiteEngagementScore(contents);
        info->has_focus = page_node->IsFocused();
  
@@ -4830,7 +4878,7 @@ diff --git a/chrome/browser/ui/webui/discards/discards_ui.cc b/chrome/browser/ui
        auto* lifecycle_unit_external = resource_coordinator::
            TabLifecycleUnitSource::GetTabLifecycleUnitExternal(contents);
        // A TabLifecycleUnitExternal object is always a TabLifecycleUnit object.
-@@ -560,7 +560,7 @@ class DiscardsDetailsProviderImpl
+@@ -565,7 +565,7 @@ class DiscardsDetailsProviderImpl
    }
  
    void RefreshPerformanceTabCpuMeasurements() override {
@@ -4839,7 +4887,7 @@ diff --git a/chrome/browser/ui/webui/discards/discards_ui.cc b/chrome/browser/ui
      performance_manager::user_tuning::PerformanceDetectionManager::GetInstance()
          ->ForceTabCpuDataRefresh();
  #endif  // !BUILDFLAG(IS_DESKTOP_ANDROID)
-@@ -675,7 +675,7 @@ DiscardsUI::DiscardsUI(content::WebUI* web_ui)
+@@ -682,7 +682,7 @@ DiscardsUI::DiscardsUI(content::WebUI* web_ui)
        profile, chrome::kChromeUIDiscardsHost);
  
    bool demoModeEnabled = false;
@@ -4851,7 +4899,7 @@ diff --git a/chrome/browser/ui/webui/discards/discards_ui.cc b/chrome/browser/ui
 diff --git a/chrome/browser/ui/webui/favicon_source.cc b/chrome/browser/ui/webui/favicon_source.cc
 --- a/chrome/browser/ui/webui/favicon_source.cc
 +++ b/chrome/browser/ui/webui/favicon_source.cc
-@@ -360,7 +360,7 @@ void FaviconSource::SendDefaultResponse(
+@@ -358,7 +358,7 @@ void FaviconSource::SendDefaultResponse(
  
    int resource_id;
    switch (size_in_dip) {
@@ -4863,9 +4911,9 @@ diff --git a/chrome/browser/ui/webui/favicon_source.cc b/chrome/browser/ui/webui
 diff --git a/chrome/browser/ui/webui/history/history_ui.cc b/chrome/browser/ui/webui/history/history_ui.cc
 --- a/chrome/browser/ui/webui/history/history_ui.cc
 +++ b/chrome/browser/ui/webui/history/history_ui.cc
-@@ -185,7 +185,7 @@ HistoryUIConfig::CreateWebUIController(content::WebUI* web_ui,
- #if BUILDFLAG(IS_ANDROID)
- bool HistoryUIConfig::IsWebUIEnabled(content::BrowserContext* browser_context) {
+@@ -194,7 +194,7 @@ bool HistoryUIConfig::IsWebUIEnabled(content::BrowserContext* browser_context) {
+     return false;
+   }
    // LINT.IfChange(AndroidDesktopWebUiHistory)
 -  return base::android::device_info::is_desktop() &&
 +  return base::android::device_info::is_desktop_false() &&
@@ -4894,7 +4942,7 @@ diff --git a/chrome/browser/ui/webui/management/BUILD.gn b/chrome/browser/ui/web
 diff --git a/chrome/browser/ui/webui/new_tab_page/BUILD.gn b/chrome/browser/ui/webui/new_tab_page/BUILD.gn
 --- a/chrome/browser/ui/webui/new_tab_page/BUILD.gn
 +++ b/chrome/browser/ui/webui/new_tab_page/BUILD.gn
-@@ -7,7 +7,7 @@ import("//mojo/public/tools/bindings/mojom.gni")
+@@ -8,7 +8,7 @@ import("//mojo/public/tools/bindings/mojom.gni")
  import("//third_party/jni_zero/jni_zero.gni")
  import("//ui/webui/webui_features.gni")
  
@@ -4951,18 +4999,6 @@ diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/BUILD.gn b/chro
  
  mojom("mojo_bindings") {
    sources = [
-diff --git a/chrome/browser/ui/webui/top_chrome/BUILD.gn b/chrome/browser/ui/webui/top_chrome/BUILD.gn
---- a/chrome/browser/ui/webui/top_chrome/BUILD.gn
-+++ b/chrome/browser/ui/webui/top_chrome/BUILD.gn
-@@ -6,7 +6,7 @@ import("//ui/webui/webui_features.gni")
- 
- # On Android this is pulled in by the WebUI NTP, by ai_overlay_dialog (desktop
- # Android) and by the WebUI tab strip new tab button.
--assert(!is_android || enable_webui_ntp || is_desktop_android ||
-+assert(!is_android || enable_webui_ntp || is_desktop_android_false ||
-        enable_webui_tabstrip_ntb)
- 
- source_set("top_chrome") {
 diff --git a/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java b/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java
 --- a/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java
 +++ b/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java
@@ -4978,7 +5014,7 @@ diff --git a/chrome/browser/url_constants/android/java/src/org/chromium/chrome/b
 diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
 --- a/chrome/chrome_paks.gni
 +++ b/chrome/chrome_paks.gni
-@@ -532,13 +532,16 @@ template("chrome_extra_paks") {
+@@ -536,13 +536,16 @@ template("chrome_extra_paks") {
        deps += [ "//chrome/browser/resources/management:resources" ]
      }
  
@@ -5001,7 +5037,7 @@ diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
 diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
 --- a/chrome/common/chrome_features.cc
 +++ b/chrome/common/chrome_features.cc
-@@ -980,7 +980,7 @@ extern const base::FeatureParam<std::string> kGlicCaaGuestRedirectPatterns{
+@@ -990,7 +990,7 @@ extern const base::FeatureParam<std::string> kGlicCaaGuestRedirectPatterns{
      "https://access.workspace.google.com https://admin.google.com "
      "https://accounts.google.com/info/servicerestricted"};
  
@@ -5013,7 +5049,7 @@ diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
 diff --git a/chrome/common/chrome_switches.h b/chrome/common/chrome_switches.h
 --- a/chrome/common/chrome_switches.h
 +++ b/chrome/common/chrome_switches.h
-@@ -872,7 +872,7 @@ inline constexpr char kRequestDesktopSites[] = "request-desktop-sites";
+@@ -871,7 +871,7 @@ inline constexpr char kRequestDesktopSites[] = "request-desktop-sites";
  
  #endif  // BUILDFLAG(IS_ANDROID)
  
@@ -5025,7 +5061,7 @@ diff --git a/chrome/common/chrome_switches.h b/chrome/common/chrome_switches.h
 diff --git a/chrome/common/extensions/api/api_sources.gni b/chrome/common/extensions/api/api_sources.gni
 --- a/chrome/common/extensions/api/api_sources.gni
 +++ b/chrome/common/extensions/api/api_sources.gni
-@@ -72,6 +72,13 @@ uncompiled_sources_ = [
+@@ -73,6 +73,13 @@ uncompiled_sources_ = [
    "top_sites.json",
  ]
  
@@ -5054,7 +5090,7 @@ diff --git a/chrome/common/webui_url_constants.cc b/chrome/common/webui_url_cons
 diff --git a/chrome/common/webui_url_constants.h b/chrome/common/webui_url_constants.h
 --- a/chrome/common/webui_url_constants.h
 +++ b/chrome/common/webui_url_constants.h
-@@ -447,7 +447,7 @@ inline constexpr char kChromeUIWebUIJsErrorURL[] = "chrome://webuijserror/";
+@@ -451,7 +451,7 @@ inline constexpr char kChromeUIWebUIJsErrorURL[] = "chrome://webuijserror/";
  #endif  // BUILDFLAG(IS_ANDROID)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -5066,7 +5102,7 @@ diff --git a/chrome/common/webui_url_constants.h b/chrome/common/webui_url_const
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
-@@ -1618,7 +1618,7 @@ void ChromeContentRendererClient::
+@@ -1651,7 +1651,7 @@ void ChromeContentRendererClient::
    if (IsStandaloneContentExtensionProcess()) {
      // These Web API features are exposed in extensions.
      blink::WebRuntimeFeatures::EnableWebUSBOnServiceWorkers(true);
@@ -5109,7 +5145,7 @@ diff --git a/chrome/renderer/sandbox_status_extension_android.h b/chrome/rendere
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
-@@ -603,7 +603,7 @@ source_set("platform_browser_tests") {
+@@ -615,7 +615,7 @@ source_set("platform_browser_tests") {
      "//media/test/data/webaudio_oscillator.html",
    ]
  
@@ -5118,7 +5154,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
      deps += [ "//chrome/browser/ui/prefs:browser_tests" ]
    }
  
-@@ -1007,16 +1007,18 @@ if (is_android) {
+@@ -1020,17 +1020,19 @@ if (is_android) {
  
      # TODO(crbug.com/473636857): Include once all Android builds correctly use
      # BrowserWindowInterface.
@@ -5126,6 +5162,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
 +    if (is_desktop_android_cromite) {
        deps += [
          "//chrome/browser/ui/android:browser_tests",
+         "//chrome/browser/ui/bookmarks/controllers/android:browser_tests",
          "//chrome/browser/ui/browser_window:browser_tests",
          "//chrome/browser/ui/browser_window/internal:android_browsertests",
          "//chrome/browser/ui/browser_window/test:android_browser_test_support",
@@ -5139,7 +5176,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
  
      if (enable_webui_ntp) {
        deps += [
-@@ -1073,7 +1075,7 @@ if (is_android) {
+@@ -1087,7 +1089,7 @@ if (is_android) {
        ]
      }
  
@@ -5148,7 +5185,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
        deps += [
          "//chrome/browser/extensions:browser_tests",
          "//chrome/browser/extensions/api/messaging:android_browsertests",
-@@ -2237,7 +2239,7 @@ template("performance_test_suite_template_base") {
+@@ -2256,7 +2258,7 @@ template("performance_test_suite_template_base") {
      }
      args += [ "--chromium-output-directory=@WrappedPath(.)" ]
  
@@ -5160,7 +5197,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
 diff --git a/chrome/test/data/webui/BUILD.gn b/chrome/test/data/webui/BUILD.gn
 --- a/chrome/test/data/webui/BUILD.gn
 +++ b/chrome/test/data/webui/BUILD.gn
-@@ -191,7 +191,7 @@ source_set("browser_tests") {
+@@ -196,7 +196,7 @@ source_set("browser_tests") {
      }
    }
  
@@ -5169,7 +5206,7 @@ diff --git a/chrome/test/data/webui/BUILD.gn b/chrome/test/data/webui/BUILD.gn
      sources += [
        "cr_components/cr_components_browsertest.cc",
        "history/history_supervised_user_browsertest.cc",
-@@ -665,7 +665,7 @@ webui_ts_library("build_ts") {
+@@ -697,7 +697,7 @@ webui_ts_library("build_ts") {
    }
  
    # Imported by the History WebUI tests, which run on Android Desktop.
@@ -5178,7 +5215,7 @@ diff --git a/chrome/test/data/webui/BUILD.gn b/chrome/test/data/webui/BUILD.gn
      in_files += [
        "mouse_mock_interactions.ts",
        "test_user_education_mixed_trust_handler.ts",
-@@ -686,7 +686,7 @@ webui_ts_library("build_ts") {
+@@ -718,7 +718,7 @@ webui_ts_library("build_ts") {
  
    # Needed by test_user_education_mixed_trust_handler.ts, which the History
    # WebUI tests import and which runs on Android Desktop.
@@ -5187,7 +5224,7 @@ diff --git a/chrome/test/data/webui/BUILD.gn b/chrome/test/data/webui/BUILD.gn
      deps += [ "//ui/webui/resources/mojo:build_ts" ]
    }
  
-@@ -891,7 +891,7 @@ generate_grd("build_grd") {
+@@ -923,7 +923,7 @@ generate_grd("build_grd") {
      }
    }
  
@@ -5199,7 +5236,7 @@ diff --git a/chrome/test/data/webui/BUILD.gn b/chrome/test/data/webui/BUILD.gn
 diff --git a/chrome/test/data/webui/contextual_tasks/BUILD.gn b/chrome/test/data/webui/contextual_tasks/BUILD.gn
 --- a/chrome/test/data/webui/contextual_tasks/BUILD.gn
 +++ b/chrome/test/data/webui/contextual_tasks/BUILD.gn
-@@ -26,7 +26,7 @@ build_webui_tests("build") {
+@@ -27,7 +27,7 @@ build_webui_tests("build") {
      "window_manager_test.ts",
    ]
  
@@ -5208,7 +5245,7 @@ diff --git a/chrome/test/data/webui/contextual_tasks/BUILD.gn b/chrome/test/data
      files += [
        "app_composebox_basic_mode_test.ts",
        "composebox_test.ts",
-@@ -64,7 +64,7 @@ build_webui_tests("build") {
+@@ -65,7 +65,7 @@ build_webui_tests("build") {
              target_gen_dir),
    ]
  
@@ -5217,7 +5254,7 @@ diff --git a/chrome/test/data/webui/contextual_tasks/BUILD.gn b/chrome/test/data
      ts_path_mappings += [ "chrome://webui-test/cr_components/searchbox/*|" + rebase_path(
                                "$root_gen_dir/chrome/test/data/webui/cr_components/searchbox/tsc/*",
                                target_gen_dir) ]
-@@ -105,7 +105,7 @@ build_webui_tests("build") {
+@@ -106,7 +106,7 @@ build_webui_tests("build") {
                                target_gen_dir) ]
    }
  
@@ -5265,7 +5302,7 @@ diff --git a/chrome/test/data/webui/cr_components/searchbox/BUILD.gn b/chrome/te
 diff --git a/chrome/version.gni b/chrome/version.gni
 --- a/chrome/version.gni
 +++ b/chrome/version.gni
-@@ -57,7 +57,7 @@ if (target_os == "android") {
+@@ -65,7 +65,7 @@ if (target_os == "android") {
    # configurations. i.e. "riscv64" does not show up in this list, as it's a
    # 64-bit-only target_cpu.
    if (target_cpu == "arm64" || target_cpu == "x64") {
@@ -5277,7 +5314,7 @@ diff --git a/chrome/version.gni b/chrome/version.gni
 diff --git a/components/autofill/content/renderer/autofill_agent.cc b/components/autofill/content/renderer/autofill_agent.cc
 --- a/components/autofill/content/renderer/autofill_agent.cc
 +++ b/components/autofill/content/renderer/autofill_agent.cc
-@@ -372,7 +372,7 @@ AutofillAgent::Config CreateConfig(bool uses_platform_autofill) {
+@@ -376,7 +376,7 @@ AutofillAgent::Config CreateConfig(bool uses_platform_autofill) {
    }
    const bool keyboard_accessory_uses_dynamic_positioning =
  #if BUILDFLAG(IS_ANDROID)
@@ -5289,7 +5326,7 @@ diff --git a/components/autofill/content/renderer/autofill_agent.cc b/components
 diff --git a/components/autofill/core/browser/ui/autofill_external_delegate.cc b/components/autofill/core/browser/ui/autofill_external_delegate.cc
 --- a/components/autofill/core/browser/ui/autofill_external_delegate.cc
 +++ b/components/autofill/core/browser/ui/autofill_external_delegate.cc
-@@ -108,7 +108,7 @@ namespace {
+@@ -110,7 +110,7 @@ namespace {
  
  bool IsAndroidDesktop() {
  #if BUILDFLAG(IS_ANDROID)
@@ -5298,10 +5335,22 @@ diff --git a/components/autofill/core/browser/ui/autofill_external_delegate.cc b
  #else
    return false;
  #endif
+diff --git a/components/browser_ui/adaptive_ui/android/java/src/org/chromium/components/browser_ui/adaptive_ui/AdaptiveUiControllerImpl.java b/components/browser_ui/adaptive_ui/android/java/src/org/chromium/components/browser_ui/adaptive_ui/AdaptiveUiControllerImpl.java
+--- a/components/browser_ui/adaptive_ui/android/java/src/org/chromium/components/browser_ui/adaptive_ui/AdaptiveUiControllerImpl.java
++++ b/components/browser_ui/adaptive_ui/android/java/src/org/chromium/components/browser_ui/adaptive_ui/AdaptiveUiControllerImpl.java
+@@ -199,7 +199,7 @@ public final class AdaptiveUiControllerImpl implements AdaptiveUiController {
+                     "AdaptiveUiController needs BOTTOM_SHEET or MODAL_DIALOG in allowed"
+                             + " containers.");
+         }
+-        if (DeviceInfo.isDesktop()) {
++        if (DeviceInfo.isDesktopFalse()) {
+             return dialogAllowed
+                     ? AdaptiveUiContainer.MODAL_DIALOG
+                     : AdaptiveUiContainer.BOTTOM_SHEET;
 diff --git a/components/browser_ui/bottomsheet/android/internal/java/src/org/chromium/components/browser_ui/bottomsheet/BottomSheetControllerImpl.java b/components/browser_ui/bottomsheet/android/internal/java/src/org/chromium/components/browser_ui/bottomsheet/BottomSheetControllerImpl.java
 --- a/components/browser_ui/bottomsheet/android/internal/java/src/org/chromium/components/browser_ui/bottomsheet/BottomSheetControllerImpl.java
 +++ b/components/browser_ui/bottomsheet/android/internal/java/src/org/chromium/components/browser_ui/bottomsheet/BottomSheetControllerImpl.java
-@@ -206,7 +206,7 @@ class BottomSheetControllerImpl implements ManagedBottomSheetController {
+@@ -216,7 +216,7 @@ class BottomSheetControllerImpl implements ManagedBottomSheetController {
  
      @VisibleForTesting
      boolean isLargeFormFactor() {
@@ -5322,15 +5371,6 @@ diff --git a/components/browser_ui/media/android/java/src/org/chromium/component
  
                      // If the baseline is INVALID_DEEP_SLEEP_TIME, we didn't observe a Screen Off
                      // event first.
-@@ -175,7 +175,7 @@ public class MediaSessionHelper implements MediaImageCallback {
- 
-                             // On desktop devices, do not pause media when headphones are unplugged
-                             // to align with standard desktop behavior.
--                            boolean shouldPause = !DeviceInfo.isDesktop();
-+                            boolean shouldPause = !DeviceInfo.isDesktopFalse();
- 
-                             if (mMediaSessionObserver != null
-                                     && mMediaSessionObserver.getMediaSession() != null) {
 diff --git a/components/content_settings/core/browser/host_content_settings_map.cc b/components/content_settings/core/browser/host_content_settings_map.cc
 --- a/components/content_settings/core/browser/host_content_settings_map.cc
 +++ b/components/content_settings/core/browser/host_content_settings_map.cc
@@ -5374,7 +5414,7 @@ diff --git a/components/embedder_support/android/java/src/org/chromium/component
 diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedder_support/user_agent_utils.cc
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
-@@ -282,7 +282,7 @@ std::string GetUnifiedPlatform() {
+@@ -285,7 +285,7 @@ std::string GetUnifiedPlatform() {
  #if BUILDFLAG(IS_ANDROID)
    // The Android XR device by default also has the unified platform of desktop
    // form factor.
@@ -5383,7 +5423,7 @@ diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedd
        base::android::device_info::is_xr()) {
      return base::FeatureList::IsEnabled(
                 blink::features::kAndroidDesktopUASpoofAsChromeOS)
-@@ -554,7 +554,7 @@ bool GetMobileBitForUAMetadata() {
+@@ -557,7 +557,7 @@ bool GetMobileBitForUAMetadata() {
    // Android and not a desktop form factor, AND the kUseMobileUserAgent switch
    // is present.
  #if BUILDFLAG(IS_ANDROID)
@@ -5392,7 +5432,7 @@ diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedd
        base::android::device_info::is_xr()) {
      return false;
    }
-@@ -580,7 +580,7 @@ std::string GetPlatformVersion() {
+@@ -583,7 +583,7 @@ std::string GetPlatformVersion() {
    // info checks.
    if (!base::FeatureList::IsEnabled(
            blink::features::kAndroidDesktopUAPlatform) &&
@@ -5401,7 +5441,7 @@ diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedd
         base::android::device_info::is_xr())) {
      return std::string();
    }
-@@ -600,7 +600,7 @@ std::string GetPlatformVersion() {
+@@ -603,7 +603,7 @@ std::string GetPlatformVersion() {
  
  std::string GetPlatformForUAMetadata() {
  #if BUILDFLAG(IS_ANDROID)
@@ -5410,7 +5450,7 @@ diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedd
        base::android::device_info::is_xr()) {
      return base::FeatureList::IsEnabled(
                 blink::features::kAndroidDesktopUAPlatform)
-@@ -723,7 +723,7 @@ std::string GetCpuArchitecture() {
+@@ -726,7 +726,7 @@ std::string GetCpuArchitecture() {
  #elif BUILDFLAG(IS_IOS)
    return "arm";
  #elif BUILDFLAG(IS_ANDROID)
@@ -5419,7 +5459,7 @@ diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedd
        base::android::device_info::is_xr()) {
      return GetAndroidDesktopCpuArchitecture();
    }
-@@ -755,7 +755,7 @@ std::string GetCpuBitness() {
+@@ -758,7 +758,7 @@ std::string GetCpuBitness() {
  #elif BUILDFLAG(IS_APPLE) || BUILDFLAG(IS_FUCHSIA)
    return "64";
  #elif BUILDFLAG(IS_ANDROID)
@@ -5428,7 +5468,7 @@ diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedd
        base::android::device_info::is_xr()) {
      return "64";
    }
-@@ -822,7 +822,7 @@ std::string BuildModelInfo() {
+@@ -825,7 +825,7 @@ std::string BuildModelInfo() {
    // Model information is not exposed on Android desktop unless
    // kAndroidDesktopUAModel is enabled.
    if (!base::FeatureList::IsEnabled(blink::features::kAndroidDesktopUAModel) &&
@@ -5449,10 +5489,22 @@ diff --git a/components/favicon/core/favicon_driver_impl.cc b/components/favicon
  #elif BUILDFLAG(IS_IOS)
    return true;
  #else
+diff --git a/components/feed/core/v2/public/feed_service.cc b/components/feed/core/v2/public/feed_service.cc
+--- a/components/feed/core/v2/public/feed_service.cc
++++ b/components/feed/core/v2/public/feed_service.cc
+@@ -342,7 +342,7 @@ bool FeedService::IsEnabled(const PrefService& pref_service) {
+ #if BUILDFLAG(IS_ANDROID)
+   // Android desktop doesn't show the feed. Checking it here, rather than only
+   // in the Java UI, also stops native loads such as background refreshes.
+-  if (base::android::device_info::is_desktop()) {
++  if (base::android::device_info::is_desktop_false()) {
+     return false;
+   }
+ 
 diff --git a/components/media_router/browser/android/media_router_android.cc b/components/media_router/browser/android/media_router_android.cc
 --- a/components/media_router/browser/android/media_router_android.cc
 +++ b/components/media_router/browser/android/media_router_android.cc
-@@ -377,7 +377,7 @@ MediaRouterAndroid::GetFlingingController(const MediaRoute::Id& route_id) {
+@@ -381,7 +381,7 @@ MediaRouterAndroid::GetFlingingController(const MediaRoute::Id& route_id) {
    return bridge_->GetFlingingController(route_id);
  }
  
@@ -5563,7 +5615,7 @@ diff --git a/components/omnibox/browser/autocomplete_classifier.cc b/components/
 diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/omnibox/browser/autocomplete_controller.cc
 --- a/components/omnibox/browser/autocomplete_controller.cc
 +++ b/components/omnibox/browser/autocomplete_controller.cc
-@@ -129,7 +129,7 @@ using OEP = metrics::OmniboxEventProto;
+@@ -128,7 +128,7 @@ using OEP = metrics::OmniboxEventProto;
  
  constexpr bool kIsDesktop =
      !(BUILDFLAG(IS_IOS) ||
@@ -5641,7 +5693,7 @@ diff --git a/components/policy/android/java/src/org/chromium/components/policy/C
 diff --git a/components/policy/android/java/src/org/chromium/components/policy/PolicyCacheUpdater.java b/components/policy/android/java/src/org/chromium/components/policy/PolicyCacheUpdater.java
 --- a/components/policy/android/java/src/org/chromium/components/policy/PolicyCacheUpdater.java
 +++ b/components/policy/android/java/src/org/chromium/components/policy/PolicyCacheUpdater.java
-@@ -36,6 +36,6 @@ public class PolicyCacheUpdater {
+@@ -34,6 +34,6 @@ public class PolicyCacheUpdater {
  
      @CalledByNative
      public static void cachePolicies(PolicyMap policyMap) {
@@ -5711,7 +5763,7 @@ diff --git a/components/policy/core/common/cloud/cloud_policy_constants.cc b/com
 diff --git a/components/policy/core/common/features.cc b/components/policy/core/common/features.cc
 --- a/components/policy/core/common/features.cc
 +++ b/components/policy/core/common/features.cc
-@@ -64,12 +64,12 @@ const base::FeatureParam<base::TimeDelta> kPolicyRegistrationDelay{
+@@ -49,12 +49,12 @@ const base::FeatureParam<base::TimeDelta> kPolicyRegistrationDelay{
  // Used to add a captive portal check in SafeSitesNavigationThrottle.
  BASE_FEATURE(kSafeSitesCaptivePortalCheck, base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -5741,7 +5793,7 @@ diff --git a/components/search/search.cc b/components/search/search.cc
 diff --git a/components/signin/public/base/signin_switches.cc b/components/signin/public/base/signin_switches.cc
 --- a/components/signin/public/base/signin_switches.cc
 +++ b/components/signin/public/base/signin_switches.cc
-@@ -489,6 +489,7 @@ BASE_FEATURE_PARAM(base::TimeDelta,
+@@ -450,6 +450,7 @@ BASE_FEATURE_PARAM(base::TimeDelta,
  // Whether activityless sign-in should be used for all entry points.
  BASE_FEATURE(kEnableActivitylessSigninAllEntryPoint,
               base::FEATURE_ENABLED_BY_DEFAULT);
@@ -5749,30 +5801,6 @@ diff --git a/components/signin/public/base/signin_switches.cc b/components/signi
  #endif
  
  #if BUILDFLAG(IS_ANDROID)
-@@ -1014,9 +1015,9 @@ BASE_FEATURE(kUndoChromeOsUseConsentLevelSignin,
-              base::FEATURE_DISABLED_BY_DEFAULT);
- #endif  // BUILDFLAG(IS_CHROMEOS)
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_FALSE)
- BASE_FEATURE(kUnifyWaitForCookies, base::FEATURE_DISABLED_BY_DEFAULT);
--#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_FALSE)
- 
- #if BUILDFLAG(IS_IOS)
- BASE_FEATURE(kUseAccountInfoFetcherIos, base::FEATURE_DISABLED_BY_DEFAULT);
-diff --git a/components/signin/public/base/signin_switches.h b/components/signin/public/base/signin_switches.h
---- a/components/signin/public/base/signin_switches.h
-+++ b/components/signin/public/base/signin_switches.h
-@@ -1014,7 +1014,7 @@ COMPONENT_EXPORT(SIGNIN_SWITCHES)
- BASE_DECLARE_FEATURE(kUndoChromeOsUseConsentLevelSignin);
- #endif  // BUILDFLAG(IS_CHROMEOS)
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_FALSE)
- // Unifies the logic to wait for cookies after sign-in for Desktop Android
- // Extensions.
- COMPONENT_EXPORT(SIGNIN_SWITCHES)
 diff --git a/components/variations/client_filterable_state.cc b/components/variations/client_filterable_state.cc
 --- a/components/variations/client_filterable_state.cc
 +++ b/components/variations/client_filterable_state.cc
@@ -5824,7 +5852,7 @@ diff --git a/components/webapps/browser/features.cc b/components/webapps/browser
 diff --git a/components/webapps/browser/installable/installable_icon_fetcher.cc b/components/webapps/browser/installable/installable_icon_fetcher.cc
 --- a/components/webapps/browser/installable/installable_icon_fetcher.cc
 +++ b/components/webapps/browser/installable/installable_icon_fetcher.cc
-@@ -141,7 +141,7 @@ void ProcessFaviconInBackground(
+@@ -139,7 +139,7 @@ void ProcessFaviconInBackground(
        FROM_HERE, base::BindOnce(std::move(success_callback), decoded));
  }
  
@@ -5833,7 +5861,7 @@ diff --git a/components/webapps/browser/installable/installable_icon_fetcher.cc 
  // Generates a homescreen icon for `page_url` and posts a task to invoke
  // `callback` on `ui_thread_task_runner.`
  void GenerateHomeScreenIconInBackground(
-@@ -433,7 +433,7 @@ void InstallableIconFetcher::MaybeEndWithError(InstallableStatusCode code) {
+@@ -431,7 +431,7 @@ void InstallableIconFetcher::MaybeEndWithError(InstallableStatusCode code) {
        }
      }
    }
@@ -5842,7 +5870,7 @@ diff --git a/components/webapps/browser/installable/installable_icon_fetcher.cc 
    // Desktop android will generate an icon if none is available.
    base::ThreadPool::PostTask(
        FROM_HERE,
-@@ -467,7 +467,7 @@ void InstallableIconFetcher::EndWithError(InstallableStatusCode code) {
+@@ -465,7 +465,7 @@ void InstallableIconFetcher::EndWithError(InstallableStatusCode code) {
    std::move(finish_callback_).Run(code);
  }
  
@@ -5878,7 +5906,7 @@ diff --git a/components/webui/version/resources/about_version.html b/components/
 diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
 --- a/content/browser/BUILD.gn
 +++ b/content/browser/BUILD.gn
-@@ -3486,7 +3486,7 @@ source_set("browser") {
+@@ -3497,7 +3497,7 @@ source_set("browser") {
    # For platforms that support extension service workers.
    # NOTE: Fuchsia depends on this class, but probably shouldn't, as it doesn't
    # support extensions.
@@ -5916,7 +5944,7 @@ diff --git a/content/browser/android/selection/selection_popup_controller.h b/co
 diff --git a/content/browser/browser_main_loop.cc b/content/browser/browser_main_loop.cc
 --- a/content/browser/browser_main_loop.cc
 +++ b/content/browser/browser_main_loop.cc
-@@ -931,7 +931,7 @@ int BrowserMainLoop::PreCreateThreads() {
+@@ -949,7 +949,7 @@ int BrowserMainLoop::PreCreateThreads() {
    base::UmaHistogramBoolean("SiteIsolation.IsSitePerProcessOrStricter",
                              SiteIsolationPolicy::IsSitePerProcessOrStricter());
  
@@ -5940,7 +5968,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_android.cc b/
 diff --git a/content/browser/service_worker/service_worker_context_core.cc b/content/browser/service_worker/service_worker_context_core.cc
 --- a/content/browser/service_worker/service_worker_context_core.cc
 +++ b/content/browser/service_worker/service_worker_context_core.cc
-@@ -1527,7 +1527,7 @@ void ServiceWorkerContextCore::SetServiceWorkerHidDelegateObserverForTesting(
+@@ -1546,7 +1546,7 @@ void ServiceWorkerContextCore::SetServiceWorkerHidDelegateObserverForTesting(
    hid_delegate_observer_ = std::move(hid_delegate_observer);
  }
  
@@ -5961,7 +5989,7 @@ diff --git a/content/browser/service_worker/service_worker_context_core.h b/cont
  class ServiceWorkerUsbDelegateObserver;
  #endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
  
-@@ -577,7 +577,7 @@ class CONTENT_EXPORT ServiceWorkerContextCore
+@@ -578,7 +578,7 @@ class CONTENT_EXPORT ServiceWorkerContextCore
    void SetServiceWorkerHidDelegateObserverForTesting(
        std::unique_ptr<ServiceWorkerHidDelegateObserver> hid_delegate_observer);
  
@@ -5970,7 +5998,7 @@ diff --git a/content/browser/service_worker/service_worker_context_core.h b/cont
    // In the service worker case, WebUSB is only available in extension service
    // workers. Limit ServiceWorkerUsbDelegateObserver to platforms that support
    // extensions.
-@@ -704,7 +704,7 @@ class CONTENT_EXPORT ServiceWorkerContextCore
+@@ -705,7 +705,7 @@ class CONTENT_EXPORT ServiceWorkerContextCore
  
    std::unique_ptr<ServiceWorkerHidDelegateObserver> hid_delegate_observer_;
  
@@ -5982,7 +6010,7 @@ diff --git a/content/browser/service_worker/service_worker_context_core.h b/cont
 diff --git a/content/browser/service_worker/service_worker_version.cc b/content/browser/service_worker/service_worker_version.cc
 --- a/content/browser/service_worker/service_worker_version.cc
 +++ b/content/browser/service_worker/service_worker_version.cc
-@@ -473,7 +473,7 @@ void ServiceWorkerVersion::SetStatus(Status status) {
+@@ -493,7 +493,7 @@ void ServiceWorkerVersion::SetStatus(Status status) {
            registration_id_, has_hid_event_handlers_);
      }
  
@@ -6015,7 +6043,7 @@ diff --git a/content/browser/usb/web_usb_service_impl.cc b/content/browser/usb/w
 diff --git a/content/browser/xr/service/vr_service_impl.cc b/content/browser/xr/service/vr_service_impl.cc
 --- a/content/browser/xr/service/vr_service_impl.cc
 +++ b/content/browser/xr/service/vr_service_impl.cc
-@@ -922,7 +922,7 @@ void VRServiceImpl::SupportsSession(
+@@ -928,7 +928,7 @@ void VRServiceImpl::SupportsSession(
    if (!IsRenderFrameHostVisible()) {
      bool is_supported_when_hidden = false;
  #if BUILDFLAG(IS_ANDROID)
@@ -6027,7 +6055,7 @@ diff --git a/content/browser/xr/service/vr_service_impl.cc b/content/browser/xr/
 diff --git a/content/child/runtime_features.cc b/content/child/runtime_features.cc
 --- a/content/child/runtime_features.cc
 +++ b/content/child/runtime_features.cc
-@@ -469,14 +469,14 @@ void SetCustomizedRuntimeFeaturesFromCombinedArgs(
+@@ -459,14 +459,14 @@ void SetCustomizedRuntimeFeaturesFromCombinedArgs(
  #if BUILDFLAG(IS_ANDROID)
    WebRuntimeFeatures::EnableAudioOutputDevices(
        base::FeatureList::IsEnabled(features::kAAudioPerStreamDeviceSelection) &&
@@ -6065,7 +6093,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/Conten
 diff --git a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
 --- a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
 +++ b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
-@@ -927,6 +927,9 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+@@ -933,6 +933,9 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
       */
      @Override
      public void finishActionMode() {
@@ -6075,7 +6103,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
          mHidden = false;
          mHandler.removeCallbacks(mRepeatingHideRunnable);
  
-@@ -2285,6 +2288,8 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+@@ -2294,6 +2297,8 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
  
          void setTextHandlesTemporarilyHidden(long nativeSelectionPopupController, boolean hidden);
  
@@ -6087,7 +6115,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
-@@ -719,7 +719,7 @@ BASE_FEATURE(kLoadingPredictorLimitPreconnectSocketCount,
+@@ -702,7 +702,7 @@ BASE_FEATURE(kLoadingPredictorLimitPreconnectSocketCount,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kLogJsConsoleMessages,
@@ -6096,7 +6124,7 @@ diff --git a/content/public/common/content_features.cc b/content/public/common/c
               base::FEATURE_DISABLED_BY_DEFAULT
  #else
               base::FEATURE_ENABLED_BY_DEFAULT
-@@ -1722,7 +1722,7 @@ bool IsFluidResizeEnabled() {
+@@ -1724,7 +1724,7 @@ bool IsFluidResizeEnabled() {
    // By contrast, the continuous resize logic is optimized for the "live" window
    // dragging seen on tablets and desktops.
    return base::android::device_info::is_tablet() ||
@@ -6177,7 +6205,7 @@ diff --git a/extensions/browser/BUILD.gn b/extensions/browser/BUILD.gn
    import("//build/config/android/rules.gni")
  }
  
-@@ -1324,7 +1324,7 @@ source_set("unit_tests") {
+@@ -1329,7 +1329,7 @@ source_set("unit_tests") {
    ]
  }
  
@@ -6356,7 +6384,7 @@ diff --git a/extensions/common/command.cc b/extensions/common/command.cc
 diff --git a/extensions/common/extension_features.cc b/extensions/common/extension_features.cc
 --- a/extensions/common/extension_features.cc
 +++ b/extensions/common/extension_features.cc
-@@ -247,7 +247,7 @@ BASE_FEATURE(kDisableExtensionsOnChromeUrlsSwitch,
+@@ -256,7 +256,7 @@ BASE_FEATURE(kDisableExtensionsOnChromeUrlsSwitch,
  // TODO (crbug.com/426554244): Determine if this switch should be
  // removed for desktop-android builds as well.
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING) && !BUILDFLAG(IS_CHROMEOS) && \
@@ -6365,7 +6393,7 @@ diff --git a/extensions/common/extension_features.cc b/extensions/common/extensi
               base::FEATURE_ENABLED_BY_DEFAULT
  #else
               base::FEATURE_DISABLED_BY_DEFAULT
-@@ -306,4 +306,10 @@ CROMITE_FEATURE(kEnableExtensionManagementToChromeStore,
+@@ -312,4 +312,10 @@ CROMITE_FEATURE(kEnableExtensionManagementToChromeStore,
                  "EnableExtensionToChromeStore",
                  base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -6379,7 +6407,7 @@ diff --git a/extensions/common/extension_features.cc b/extensions/common/extensi
 diff --git a/extensions/common/extension_features.h b/extensions/common/extension_features.h
 --- a/extensions/common/extension_features.h
 +++ b/extensions/common/extension_features.h
-@@ -408,6 +408,10 @@ BASE_DECLARE_FEATURE(kEnableExtensionAutoupdate);
+@@ -432,6 +432,10 @@ BASE_DECLARE_FEATURE(kEnableExtensionAutoupdate);
  // If active, exposes all features to the chrome web store like chromium.
  BASE_DECLARE_FEATURE(kEnableExtensionManagementToChromeStore);
  
@@ -6444,7 +6472,7 @@ diff --git a/extensions/common/manifest_handlers/default_locale_handler.cc b/ext
 diff --git a/extensions/renderer/bindings/api_binding_util.cc b/extensions/renderer/bindings/api_binding_util.cc
 --- a/extensions/renderer/bindings/api_binding_util.cc
 +++ b/extensions/renderer/bindings/api_binding_util.cc
-@@ -148,7 +148,7 @@ std::string_view GetPlatformString() {
+@@ -190,7 +190,7 @@ std::string_view GetPlatformString() {
    return "mac";
  #elif BUILDFLAG(IS_WIN)
    return "win";
@@ -6456,7 +6484,7 @@ diff --git a/extensions/renderer/bindings/api_binding_util.cc b/extensions/rende
 diff --git a/gpu/config/gpu_finch_features.cc b/gpu/config/gpu_finch_features.cc
 --- a/gpu/config/gpu_finch_features.cc
 +++ b/gpu/config/gpu_finch_features.cc
-@@ -631,6 +631,12 @@ bool ShouldEnableDrDc() {
+@@ -658,6 +658,12 @@ bool ShouldEnableDrDc() {
      return false;
    }
  
@@ -6472,7 +6500,7 @@ diff --git a/gpu/config/gpu_finch_features.cc b/gpu/config/gpu_finch_features.cc
 diff --git a/gpu/config/gpu_util.cc b/gpu/config/gpu_util.cc
 --- a/gpu/config/gpu_util.cc
 +++ b/gpu/config/gpu_util.cc
-@@ -754,7 +754,7 @@ GpuFeatureInfo ComputeGpuFeatureInfo(const GPUInfo& gpu_info,
+@@ -741,7 +741,7 @@ GpuFeatureInfo ComputeGpuFeatureInfo(const GPUInfo& gpu_info,
  #if BUILDFLAG(IS_ANDROID)
      // On Android Desktop, site isolation is active. enable
      // enable_webgl_timer_query_extensions.
@@ -6496,7 +6524,7 @@ diff --git a/media/audio/android/aaudio_input.cc b/media/audio/android/aaudio_in
 diff --git a/media/audio/android/audio_manager_android.cc b/media/audio/android/audio_manager_android.cc
 --- a/media/audio/android/audio_manager_android.cc
 +++ b/media/audio/android/audio_manager_android.cc
-@@ -344,7 +344,7 @@ bool UseAAudioInput() {
+@@ -373,7 +373,7 @@ bool UseAAudioInput() {
  // `kAAudioPerStreamDeviceSelection` is only enabled on Desktop devices for now.
  bool UseAAudioPerStreamDeviceSelection() {
    return UseAAudioInput() && UseAAudioOutput() &&
@@ -6505,7 +6533,7 @@ diff --git a/media/audio/android/audio_manager_android.cc b/media/audio/android/
           base::FeatureList::IsEnabled(
               features::kAAudioPerStreamDeviceSelection);
  }
-@@ -404,7 +404,7 @@ AudioManagerAndroid::AudioManagerAndroid(
+@@ -458,7 +458,7 @@ AudioManagerAndroid::AudioManagerAndroid(
      AudioLogFactory* audio_log_factory)
      : AudioManagerBase(std::move(audio_thread), audio_log_factory),
        communication_mode_is_on_(false) {
@@ -6517,7 +6545,7 @@ diff --git a/media/audio/android/audio_manager_android.cc b/media/audio/android/
 diff --git a/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java b/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
 --- a/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
 +++ b/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
-@@ -188,7 +188,7 @@ class AudioManagerAndroid {
+@@ -186,7 +186,7 @@ class AudioManagerAndroid {
          // Set the audio capture policy based on the device class.
          // For non-desktop devices, restrict capture to the system apps, unless the
          // feature is enabled to allow capture for all apps on all form factors.
@@ -6555,7 +6583,7 @@ diff --git a/skia/features.gni b/skia/features.gni
 diff --git a/third_party/blink/common/features.cc b/third_party/blink/common/features.cc
 --- a/third_party/blink/common/features.cc
 +++ b/third_party/blink/common/features.cc
-@@ -2239,7 +2239,7 @@ BASE_FEATURE(kStopInBackground,
+@@ -2162,7 +2162,7 @@ BASE_FEATURE(kStopInBackground,
  // b/248036988 - Disable this for Chromecast on Android builds to prevent apps
  // that play audio in the background from stopping.
  #if BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CAST_ANDROID) && \
@@ -6564,7 +6592,7 @@ diff --git a/third_party/blink/common/features.cc b/third_party/blink/common/fea
               base::FEATURE_ENABLED_BY_DEFAULT
  #else
               base::FEATURE_DISABLED_BY_DEFAULT
-@@ -2549,7 +2549,7 @@ bool IsFencedFramesEnabled() {
+@@ -2468,7 +2468,7 @@ bool IsFencedFramesEnabled() {
  // https://bugs.chromium.org/p/chromium/issues/detail?id=1335069#c3.
  bool IsMemoryPurgeOnBackgroundingEnabled() {
    return
@@ -6633,7 +6661,7 @@ diff --git a/third_party/blink/renderer/modules/modules_initializer.cc b/third_p
 diff --git a/third_party/blink/renderer/platform/widget/compositing/layer_tree_settings.cc b/third_party/blink/renderer/platform/widget/compositing/layer_tree_settings.cc
 --- a/third_party/blink/renderer/platform/widget/compositing/layer_tree_settings.cc
 +++ b/third_party/blink/renderer/platform/widget/compositing/layer_tree_settings.cc
-@@ -63,7 +63,7 @@ bool ShouldUseDesktopOverlayScrollbars() {
+@@ -50,7 +50,7 @@ bool ShouldUseDesktopOverlayScrollbars() {
               switches::kEnableDesktopAndroidScrollbars) &&
           // This feature is not ready for non-desktop devices. See
           // crbug.com/522529331.
@@ -6642,7 +6670,7 @@ diff --git a/third_party/blink/renderer/platform/widget/compositing/layer_tree_s
  #else
    return ui::NativeTheme::GetInstanceForWeb()->use_overlay_scrollbar();
  #endif  // BUILDFLAG(IS_ANDROID)
-@@ -99,7 +99,7 @@ bool IsSmallScreen(const gfx::Size& size) {
+@@ -81,7 +81,7 @@ bool IsSmallScreen(const gfx::Size& size) {
  
  bool ShouldUseDesktopLimits(Platform* platform) {
    return !platform->IsSynchronousCompositingEnabledForAndroidWebView() &&
@@ -6673,8 +6701,8 @@ diff --git a/third_party/polymer/v3_0/BUILD.gn b/third_party/polymer/v3_0/BUILD.
 -assert(!is_android && !is_ios)
 +assert(!is_android && !is_ios || is_desktop_android_cromite)
  
- js_files = [
-   "iron-a11y-keys-behavior/iron-a11y-keys-behavior.js",
+ if (is_chromeos) {
+   js_files = [
 diff --git a/tools/grit/grit_args.gni b/tools/grit/grit_args.gni
 --- a/tools/grit/grit_args.gni
 +++ b/tools/grit/grit_args.gni
@@ -6703,7 +6731,7 @@ diff --git a/tools/json_schema_compiler/cpp_bundle_generator.py b/tools/json_sch
 diff --git a/ui/android/java/src/org/chromium/ui/base/SelectFileDialog.java b/ui/android/java/src/org/chromium/ui/base/SelectFileDialog.java
 --- a/ui/android/java/src/org/chromium/ui/base/SelectFileDialog.java
 +++ b/ui/android/java/src/org/chromium/ui/base/SelectFileDialog.java
-@@ -498,7 +498,7 @@ public class SelectFileDialog implements WindowAndroid.IntentCallback, PhotoPick
+@@ -503,7 +503,7 @@ public class SelectFileDialog implements WindowAndroid.IntentCallback, PhotoPick
              if (!preferAndroidMediaPicker() && !window.hasPermission(storagePermission)) {
                  missingPermissions.add(storagePermission);
              }
@@ -6712,7 +6740,7 @@ diff --git a/ui/android/java/src/org/chromium/ui/base/SelectFileDialog.java b/ui
              if (((mSupportsImageCapture && shouldShowImageTypes())
                              || (mSupportsVideoCapture && shouldShowVideoTypes()))
                      && !window.hasPermission(Manifest.permission.CAMERA)) {
-@@ -714,7 +714,7 @@ public class SelectFileDialog implements WindowAndroid.IntentCallback, PhotoPick
+@@ -719,7 +719,7 @@ public class SelectFileDialog implements WindowAndroid.IntentCallback, PhotoPick
          // (e.g., MIME type */*), the Camera is often included in the app list by default, creating
          // a confusing experience for desktop users who expect a standard file picker.
          ArrayList<Intent> extraIntents = new ArrayList<>();
@@ -6721,7 +6749,7 @@ diff --git a/ui/android/java/src/org/chromium/ui/base/SelectFileDialog.java b/ui
              if (shouldShowImageTypes() && camera != null) extraIntents.add(camera);
              if (shouldShowVideoTypes() && camcorder != null) extraIntents.add(camcorder);
              if (shouldShowAudioTypes() && soundRecorder != null) extraIntents.add(soundRecorder);
-@@ -743,7 +743,7 @@ public class SelectFileDialog implements WindowAndroid.IntentCallback, PhotoPick
+@@ -748,7 +748,7 @@ public class SelectFileDialog implements WindowAndroid.IntentCallback, PhotoPick
       * valid Android Activity associated with the file request.
       */
      private boolean shouldUsePhotoPicker() {
@@ -6916,8 +6944,26 @@ diff --git a/ui/webui/resources/BUILD.gn b/ui/webui/resources/BUILD.gn
 -  if ((!is_android && !is_ios) || is_desktop_android) {
 +  if ((!is_android && !is_ios) || is_desktop_android_cromite) {
      public_deps += [
-       "cr_components/cr_shortcut_input:build_grdp",
        "cr_components/customize_color_scheme_mode:build_grdp",
+       "cr_components/history_clusters:build_grdp",
+@@ -88,7 +88,7 @@ generate_grd("build_grd") {
+ 
+     # Unused on Android desktop when optimize_webui inlines them into page
+     # bundles. Move these back out when an unbundled page depends on them.
+-    if (!(is_desktop_android && optimize_webui)) {
++    if (!(is_desktop_android_false && optimize_webui)) {
+       public_deps += [
+         "cr_components/cr_shortcut_input:build_grdp",
+         "cr_components/history:build_grdp",
+@@ -104,7 +104,7 @@ generate_grd("build_grd") {
+     }
+   }
+ 
+-  if (enable_webui_bookmarks && is_android && !is_desktop_android) {
++  if (enable_webui_bookmarks && is_android && !is_desktop_android_cromite) {
+     public_deps += [ "cr_components/managed_footnote:build_grdp" ]
+     grdp_files +=
+         [ "$target_gen_dir/cr_components/managed_footnote/resources.grdp" ]
 diff --git a/ui/webui/resources/cr_components/cr_shortcut_input/BUILD.gn b/ui/webui/resources/cr_components/cr_shortcut_input/BUILD.gn
 --- a/ui/webui/resources/cr_components/cr_shortcut_input/BUILD.gn
 +++ b/ui/webui/resources/cr_components/cr_shortcut_input/BUILD.gn
@@ -6985,8 +7031,8 @@ diff --git a/ui/webui/resources/cr_components/managed_footnote/BUILD.gn b/ui/web
  import("//ui/webui/resources/tools/build_webui.gni")
  import("//ui/webui/webui_features.gni")
  
--assert((!is_android && !is_ios) || is_desktop_android)
-+assert((!is_android && !is_ios) || is_desktop_android_cromite)
+-assert((!is_android && !is_ios) || is_desktop_android || enable_webui_bookmarks)
++assert((!is_android && !is_ios) || is_desktop_android_cromite || enable_webui_bookmarks)
  
  build_webui("build") {
    grd_prefix = "cr_components_managed_footnote"
@@ -7036,8 +7082,17 @@ diff --git a/ui/webui/resources/cr_elements/BUILD.gn b/ui/webui/resources/cr_ele
 -  if ((!is_android && !is_ios) || is_desktop_android) {
 +  if ((!is_ios) || is_desktop_android_cromite) {
      ts_files += [
+       "async_map_directive.ts",
        "find_shortcut_manager.ts",
-       "find_shortcut_mixin_lit.ts",
+@@ -226,7 +226,7 @@ build_webui("build") {
+     ]
+   }
+ 
+-  if (enable_webui_bookmarks && is_android && !is_desktop_android) {
++  if (enable_webui_bookmarks && is_android && !is_desktop_android_cromite) {
+     ts_files += [
+       "cr_toolbar/cr_toolbar_selection_overlay.html.ts",
+       "cr_toolbar/cr_toolbar_selection_overlay.ts",
 diff --git a/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css b/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css
 --- a/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css
 +++ b/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css
@@ -7066,7 +7121,7 @@ diff --git a/ui/webui/resources/css/BUILD.gn b/ui/webui/resources/css/BUILD.gn
 diff --git a/ui/webui/resources/js/BUILD.gn b/ui/webui/resources/js/BUILD.gn
 --- a/ui/webui/resources/js/BUILD.gn
 +++ b/ui/webui/resources/js/BUILD.gn
-@@ -53,7 +53,7 @@ build_webui("build") {
+@@ -54,7 +54,7 @@ build_webui("build") {
    mojo_files_deps = [ "./metrics_reporter:mojo_bindings_ts__generator" ]
    mojo_files = [ "$root_gen_dir/ui/webui/resources/js/metrics_reporter/metrics_reporter.mojom-webui.ts" ]
  
@@ -7078,7 +7133,7 @@ diff --git a/ui/webui/resources/js/BUILD.gn b/ui/webui/resources/js/BUILD.gn
 diff --git a/ui/webui/resources/mojo/BUILD.gn b/ui/webui/resources/mojo/BUILD.gn
 --- a/ui/webui/resources/mojo/BUILD.gn
 +++ b/ui/webui/resources/mojo/BUILD.gn
-@@ -102,7 +102,7 @@ if (is_chromeos) {
+@@ -104,7 +104,7 @@ if (is_chromeos) {
    ]
  }
  
@@ -7087,21 +7142,29 @@ diff --git a/ui/webui/resources/mojo/BUILD.gn b/ui/webui/resources/mojo/BUILD.gn
    mojo_ts_files +=
        [ "components/user_education/webui/user_education.mojom-webui.ts" ]
  }
-@@ -167,7 +167,7 @@ preprocess_if_expr("copy_mojo_ts") {
-     ]
-   }
+diff --git a/ui/webui/resources/mojo/shared_mojo_targets.gni b/ui/webui/resources/mojo/shared_mojo_targets.gni
+--- a/ui/webui/resources/mojo/shared_mojo_targets.gni
++++ b/ui/webui/resources/mojo/shared_mojo_targets.gni
+@@ -54,6 +54,6 @@ if (is_chromeos) {
+   ]
+ }
  
--  if ((!is_android && !is_ios) || is_desktop_android) {
-+  if ((!is_android && !is_ios) || is_desktop_android_cromite) {
-     deps += [ "//components/user_education/webui:mojo_bindings_ts__generator" ]
-   }
+-if ((!is_android && !is_ios) || is_desktop_android) {
++if ((!is_android && !is_ios) || is_desktop_android_cromite) {
+   shared_mojo_targets += [ "//components/user_education/webui:mojo_bindings" ]
  }
 diff --git a/ui/webui/webui_features.gni b/ui/webui/webui_features.gni
 --- a/ui/webui/webui_features.gni
 +++ b/ui/webui/webui_features.gni
-@@ -50,17 +50,17 @@ if (enable_cast_receiver || is_cast_android || is_castos) {
+@@ -48,22 +48,22 @@ if (enable_cast_receiver || is_cast_android || is_castos) {
      # Enable the WebUI version of the Bookmarks page.
      enable_webui_bookmarks =
+         target_os == "win" || target_os == "mac" || target_os == "linux" ||
+-        target_os == "chromeos" || is_desktop_android
++        target_os == "chromeos" || is_desktop_android_false
+ 
+     # Enable the WebUI version of the Downloads page.
+     enable_webui_downloads =
          target_os == "win" || target_os == "mac" || target_os == "linux" ||
 -        target_os == "chromeos" || is_desktop_android
 +        target_os == "chromeos" || is_desktop_android_false

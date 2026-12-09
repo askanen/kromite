@@ -60,7 +60,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
-@@ -328,6 +328,7 @@ chrome_java_sources = [
+@@ -326,6 +326,7 @@ chrome_java_sources = [
    "java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataExpandablePreferenceCategory.java",
    "java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFetcher.java",
    "java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java",
@@ -86,7 +86,7 @@ diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/androi
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -245,6 +245,7 @@ import org.chromium.chrome.browser.price_tracking.PriceDropNotificationManagerFa
+@@ -243,6 +243,7 @@ import org.chromium.chrome.browser.price_tracking.PriceDropNotificationManagerFa
  import org.chromium.chrome.browser.profiles.OtrProfileId;
  import org.chromium.chrome.browser.profiles.Profile;
  import org.chromium.chrome.browser.profiles.ProfileManager;
@@ -94,7 +94,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
  import org.chromium.chrome.browser.profiles.ProfileProvider;
  import org.chromium.chrome.browser.quick_delete.QuickDeleteController;
  import org.chromium.chrome.browser.quick_delete.QuickDeleteControllerProvider;
-@@ -2615,7 +2616,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -2633,7 +2634,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
              }
              if (!hadCipherData) {
                  hadCipherData =
@@ -110,7 +110,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
-@@ -182,6 +182,12 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -181,6 +181,12 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
              assert mCheckbox == preference;
  
              mParent.updateButtonState();
@@ -123,7 +123,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
              return true;
          }
  
-@@ -285,7 +291,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -274,7 +280,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
      private @TimePeriod int mLastSelectedTimePeriod;
      private boolean mShouldShowPostDeleteFeedback;
  
@@ -132,7 +132,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
              ObservableSuppliers.createMonotonic();
  
      /**
-@@ -396,7 +402,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -385,7 +391,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
      }
  
      /** Called when browsing data is about to be cleared. */
@@ -141,7 +141,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
          RecordUserAction.record("ClearBrowsingData_AdvancedTab");
      }
  
-@@ -483,6 +489,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -472,6 +478,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
              BrowsingDataBridge.getForProfile(getProfile())
                      .setBrowsingDataDeletionPreference(
                              ClearBrowsingDataFragment.getDataType(item.getOption()),
@@ -149,7 +149,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
                              item.isSelected());
          }
  
-@@ -490,9 +497,17 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -479,9 +486,17 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
                  .setBrowsingDataDeletionTimePeriod(mLastSelectedTimePeriod);
      }
  
@@ -168,7 +168,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
          String referrer =
                  fragmentArgs.getString(
                          ClearBrowsingDataFragment.CLEAR_BROWSING_DATA_REFERRER, null);
-@@ -518,6 +533,10 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -507,6 +522,10 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
          return options;
      }
  
@@ -179,7 +179,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
      /**
       * Decides whether a given dialog option should be selected when the dialog is initialized.
       *
-@@ -526,7 +545,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -515,7 +534,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
       */
      private boolean isOptionSelectedByDefault(@DialogOption int option) {
          return BrowsingDataBridge.getForProfile(getProfile())
@@ -188,7 +188,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
      }
  
      /**
-@@ -607,6 +626,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -596,6 +615,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
       * options.
       */
      private void onClearButtonClicked() {
@@ -196,7 +196,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
          if (shouldShowImportantSitesDialog()) {
              showImportantDialogThenClear();
              return;
-@@ -716,7 +736,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -717,7 +737,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
                              .getBoolean(Pref.ALLOW_DELETING_BROWSER_HISTORY)) {
                  enabled = false;
                  browsingDataBridge.setBrowsingDataDeletionPreference(
@@ -205,7 +205,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
              }
  
              // Disable tabs closure if the user is in multi-window mode.
-@@ -748,6 +768,8 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -749,6 +769,8 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
  
          setHasOptionsMenu(true);
  
@@ -214,7 +214,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
          if (ChromeFeatureList.isEnabled(ChromeFeatureList.DBD_PASSWORD_REMOVAL_ON_ANDROID)) {
              setUpManageOtherGoogleDataSection();
          } else {
-@@ -756,6 +778,8 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -757,6 +779,8 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
          }
      }
  
@@ -223,7 +223,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/C
      private void setUpManageOtherGoogleDataSection() {
          mManageOtherGoogleDataSection = findPreference(PREF_MANAGE_OTHER_GOOGLE_DATA_EXPANDABLE);
          mPasswordManagerLinkOut = findPreference(PREF_PASSWORD_MANAGER_LINK_OUT);
-@@ -1154,7 +1178,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+@@ -1155,7 +1179,7 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
                  public void updateDynamicPreferences(
                          Context context, SettingsIndexData indexData, Profile profile) {
                      Bundle args = createFragmentArgs(context.getClass().getName());
@@ -319,7 +319,7 @@ new file mode 100644
 diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
 --- a/chrome/app/settings_strings.grdp
 +++ b/chrome/app/settings_strings.grdp
-@@ -190,6 +190,14 @@
+@@ -89,6 +89,14 @@
          Swipe between pages
        </message>
      </if>
@@ -337,7 +337,7 @@ diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -122,6 +122,7 @@
+@@ -118,6 +118,7 @@
  #include "components/enterprise/network_header_injection/core/features.h"
  #include "components/error_page/common/error_page_switches.h"
  #include "components/facilitated_payments/core/features/features.h"
@@ -372,7 +372,7 @@ diff --git a/chrome/browser/android/browsing_data/browsing_data_bridge.cc b/chro
  class PendingCallbacksHolder : public base::SupportsUserData::Data {
   public:
    PendingCallbacksHolder() = default;
-@@ -252,7 +262,8 @@ static void JNI_BrowsingDataBridge_MarkOriginAsImportantForTesting(
+@@ -250,7 +260,8 @@ static void JNI_BrowsingDataBridge_MarkOriginAsImportantForTesting(
  static bool JNI_BrowsingDataBridge_GetBrowsingDataDeletionPreference(
      JNIEnv* env,
      Profile* profile,
@@ -382,7 +382,7 @@ diff --git a/chrome/browser/android/browsing_data/browsing_data_bridge.cc b/chro
    CHECK_GE(data_type, 0, base::NotFatalUntil::M161);
    CHECK_LE(data_type,
             static_cast<int>(browsing_data::BrowsingDataType::MAX_VALUE),
-@@ -264,7 +275,8 @@ static bool JNI_BrowsingDataBridge_GetBrowsingDataDeletionPreference(
+@@ -262,7 +273,8 @@ static bool JNI_BrowsingDataBridge_GetBrowsingDataDeletionPreference(
    // data types for consistency.
    std::string pref;
    if (!browsing_data::GetDeletionPreferenceFromDataType(
@@ -392,7 +392,7 @@ diff --git a/chrome/browser/android/browsing_data/browsing_data_bridge.cc b/chro
      return false;
    }
  
-@@ -275,6 +287,7 @@ static void JNI_BrowsingDataBridge_SetBrowsingDataDeletionPreference(
+@@ -273,6 +285,7 @@ static void JNI_BrowsingDataBridge_SetBrowsingDataDeletionPreference(
      JNIEnv* env,
      Profile* profile,
      int32_t data_type,
@@ -400,7 +400,7 @@ diff --git a/chrome/browser/android/browsing_data/browsing_data_bridge.cc b/chro
      bool value) {
    CHECK_GE(data_type, 0, base::NotFatalUntil::M161);
    CHECK_LE(data_type,
-@@ -283,7 +296,8 @@ static void JNI_BrowsingDataBridge_SetBrowsingDataDeletionPreference(
+@@ -281,7 +294,8 @@ static void JNI_BrowsingDataBridge_SetBrowsingDataDeletionPreference(
  
    std::string pref;
    if (!browsing_data::GetDeletionPreferenceFromDataType(
@@ -502,7 +502,7 @@ diff --git a/chrome/browser/browsing_data/chrome_browsing_data_lifetime_manager.
 diff --git a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc b/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
 --- a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
 +++ b/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
-@@ -328,6 +328,7 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
+@@ -330,6 +330,7 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
      uint64_t origin_type_mask,
      base::OnceCallback<void(uint64_t)> callback) {
    CHECK(((remove_mask &
@@ -510,7 +510,7 @@ diff --git a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.
            ~content::BrowsingDataRemover::DATA_TYPE_AVOID_CLOSING_CONNECTIONS &
            ~content::BrowsingDataRemover::DATA_TYPE_LOGICAL_CLEAR &
            ~constants::FILTERABLE_DATA_TYPES) == 0) ||
-@@ -432,6 +433,9 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
+@@ -434,6 +435,9 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
            CreateTaskCompletionClosure(TracingDataType::kHistory),
            &history_task_tracker_);
      }
@@ -520,7 +520,7 @@ diff --git a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.
      if (ClipboardRecentContent::GetInstance())
        ClipboardRecentContent::GetInstance()->SuppressClipboardContent();
  
-@@ -539,6 +543,11 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
+@@ -541,6 +545,11 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
      // and SSL host state are scoped to hosts and represent them as std::string.
      // Rename the method to indicate its more general usage.
      if (profile_->GetSSLHostStateDelegate()) {
@@ -532,7 +532,7 @@ diff --git a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.
        profile_->GetSSLHostStateDelegate()->Clear(
            filter_builder->MatchesAllOriginsAndDomains()
                ? base::RepeatingCallback<bool(const std::string&)>()
-@@ -1357,6 +1366,8 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
+@@ -1358,6 +1367,8 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
  
      if (should_clear_zero_suggest_and_session_token && template_url_service)
        template_url_service->ClearSessionToken();
@@ -556,7 +556,7 @@ diff --git a/chrome/browser/extensions/api/browsing_data/browsing_data_api.cc b/
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -645,6 +645,22 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -628,6 +628,22 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    (*s_allowlist)[browsing_data::prefs::kDeleteTimePeriod] =
        settings_api::PrefType::kNumber;
  
@@ -579,7 +579,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
    // Accessibility.
    (*s_allowlist)[::prefs::kAccessibilityImageLabelsEnabled] =
        settings_api::PrefType::kBoolean;
-@@ -715,6 +731,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -694,6 +710,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    (*s_allowlist)[ash::prefs::kAllowedLocalAuthFactors] =
        settings_api::PrefType::kList;
  
@@ -623,7 +623,7 @@ diff --git a/chrome/browser/profiles/android/profile_manager_utils.cc b/chrome/b
 diff --git a/chrome/browser/profiles/profile_manager.cc b/chrome/browser/profiles/profile_manager.cc
 --- a/chrome/browser/profiles/profile_manager.cc
 +++ b/chrome/browser/profiles/profile_manager.cc
-@@ -1569,6 +1569,19 @@ void ProfileManager::DoFinalInit(ProfileInfo* profile_info,
+@@ -1565,6 +1565,19 @@ void ProfileManager::DoFinalInit(ProfileInfo* profile_info,
    }
  }
  
@@ -643,7 +643,7 @@ diff --git a/chrome/browser/profiles/profile_manager.cc b/chrome/browser/profile
  void ProfileManager::DoFinalInitForServices(Profile* profile,
                                              bool go_off_the_record) {
    if (!do_final_services_init_ ||
-@@ -2314,9 +2327,9 @@ void ProfileManager::OnBrowserClosed(BrowserWindowInterface* browser) {
+@@ -2297,9 +2310,9 @@ void ProfileManager::OnBrowserClosed(BrowserWindowInterface* browser) {
    // Do nothing if the closed window is not the last window of the same profile.
    bool has_other_window = false;
    ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
@@ -947,7 +947,7 @@ diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -14,6 +14,13 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+@@ -16,6 +16,13 @@ export function getHtml(this: SettingsPrivacyPageElement) {
          @browsing-data-deleted="${this.onBrowsingDataDeleted_}">
      </settings-clear-browsing-data-dialog>
    ` : ''}
@@ -961,7 +961,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
    ${this.showPrivacyGuideDialog_ ? html`
      <settings-privacy-guide-dialog id="privacyGuideDialog"
          @close="${this.onPrivacyGuideDialogClose_}">
-@@ -24,6 +31,12 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+@@ -27,6 +34,12 @@ export function getHtml(this: SettingsPrivacyPageElement) {
        sub-label="$i18n{clearBrowsingDataDescription}"
        @click="${this.onClearBrowsingDataClick_}">
    </cr-link-row>
@@ -973,7 +973,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +  </cr-link-row>
    ${this.isPrivacyGuideAvailable ? html`
      <cr-link-row id="privacyGuideLinkRow" class="hr"
-         start-icon="privacy20:signpost" label="$i18n{privacyGuideLabel}"
+         start-icon="${routes.PRIVACY_GUIDE.getIcon()}"
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
@@ -985,7 +985,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
        showPrivacyGuideDialog_: {type: Boolean},
  
        referersPolicyOptions_: {type: Array},
-@@ -101,6 +102,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -99,6 +100,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
              {value: 0xFFFF, name: loadTimeData.getString('foreverHistory')},
            ];
    protected accessor showClearBrowsingDataDialog_: boolean = false;
@@ -993,7 +993,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
    protected accessor showPrivacyGuideDialog_: boolean = false;
    protected accessor referersPolicyOptions_: DropdownMenuOptionList = [
              {value: 2, name: loadTimeData.getString('noCrossOriginTopFramePolicy')},
-@@ -128,6 +130,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -126,6 +128,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
      this.showClearBrowsingDataDialog_ =
          Router.getInstance().getCurrentRoute() === routes.CLEAR_BROWSER_DATA;
@@ -1002,7 +1002,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
      this.showPrivacyGuideDialog_ =
          Router.getInstance().getCurrentRoute() === routes.PRIVACY_GUIDE &&
          this.isPrivacyGuideAvailable;
-@@ -139,6 +143,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -137,6 +141,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
      Router.getInstance().navigateTo(routes.CLEAR_BROWSER_DATA);
    }
  
@@ -1030,9 +1030,9 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page_index.t
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -25,6 +25,8 @@ function addPrivacyChildRoutes(r: Partial<SettingsRoutes>) {
-   assert(r.PRIVACY);
-   r.CLEAR_BROWSER_DATA = r.PRIVACY.createChild('/clearBrowserData');
+@@ -35,6 +35,8 @@ function addPrivacyChildRoutes(r: Partial<SettingsRoutes>) {
+   r.CLEAR_BROWSER_DATA =
+       r.PRIVACY.createChild('/clearBrowserData', 'cr:delete');
    r.CLEAR_BROWSER_DATA.isNavigableDialog = true;
 +  r.CLEAR_BROWSER_DATA_AT_CLOSE = r.PRIVACY.createChild('/clearBrowserDataAtClose');
 +  r.CLEAR_BROWSER_DATA_AT_CLOSE.isNavigableDialog = true;
@@ -1053,7 +1053,7 @@ diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resour
 diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -1570,6 +1570,9 @@ Your Google account may have other forms of browsing history like searches and a
+@@ -1597,6 +1597,9 @@ Your Google account may have other forms of browsing history like searches and a
        <message name="IDS_ANDROID_APP_HISTORY_OPEN_FULL_OTHER_FORMS" desc="The informational message at the top of the history page letting users know that app-specific history may be missing some entries, followed by the info on the other forms of browing history.">
          Some of your history might not show up here. To see all your Chrome history, open full Chrome history. Also, your Google Account may have other forms of browsing history at <ph name="BEGIN_LINK">&lt;link&gt;</ph>myactivity.google.com<ph name="END_LINK">&lt;/link&gt;</ph>.
        </message>
@@ -1080,7 +1080,7 @@ new file mode 100644
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2722,6 +2722,10 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2662,6 +2662,10 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"clearedData", IDS_SETTINGS_CLEARED_DATA},
        {"clearBrowsingData", IDS_SETTINGS_CLEAR_BROWSING_DATA},
        {"clearBrowsingDataDescription", IDS_SETTINGS_CLEAR_DATA_DESCRIPTION},
@@ -1199,7 +1199,7 @@ diff --git a/components/browsing_data/core/browsing_data_utils.cc b/components/b
  
  #include <optional>
  #include <string>
-@@ -367,8 +368,43 @@ const char* GetTimePeriodPreferenceName() {
+@@ -368,8 +369,43 @@ const char* GetTimePeriodPreferenceName() {
    return prefs::kDeleteTimePeriod;
  }
  
@@ -1248,7 +1248,7 @@ diff --git a/components/browsing_data/core/browsing_data_utils.cc b/components/b
 diff --git a/components/browsing_data/core/browsing_data_utils.h b/components/browsing_data/core/browsing_data_utils.h
 --- a/components/browsing_data/core/browsing_data_utils.h
 +++ b/components/browsing_data/core/browsing_data_utils.h
-@@ -10,6 +10,7 @@
+@@ -11,6 +11,7 @@
  
  #include "base/time/time.h"
  #include "build/build_config.h"
@@ -1256,7 +1256,7 @@ diff --git a/components/browsing_data/core/browsing_data_utils.h b/components/br
  #include "components/browsing_data/core/counters/browsing_data_counter.h"
  #include "net/cookies/cookie_constants.h"
  
-@@ -160,6 +161,7 @@ const char* GetTimePeriodPreferenceName();
+@@ -161,6 +162,7 @@ const char* GetTimePeriodPreferenceName();
  // |data_type| to |out_pref|. Returns false if no such preference exists.
  bool GetDeletionPreferenceFromDataType(
      BrowsingDataType data_type,
@@ -1347,7 +1347,7 @@ diff --git a/components/browsing_data/core/pref_names.h b/components/browsing_da
 diff --git a/components/favicon/core/favicon_database.cc b/components/favicon/core/favicon_database.cc
 --- a/components/favicon/core/favicon_database.cc
 +++ b/components/favicon/core/favicon_database.cc
-@@ -38,6 +38,10 @@
+@@ -43,6 +43,10 @@
  
  namespace favicon {
  
@@ -1358,7 +1358,7 @@ diff --git a/components/favicon/core/favicon_database.cc b/components/favicon/co
  // Description of database tables:
  //
  // icon_mapping
-@@ -500,6 +504,11 @@ bool FaviconDatabase::SetFaviconBitmapLastUpdateTime(FaviconBitmapID bitmap_id,
+@@ -535,6 +539,11 @@ bool FaviconDatabase::SetFaviconBitmapLastUpdateTime(FaviconBitmapID bitmap_id,
  
  bool FaviconDatabase::SetFaviconsOutOfDateBetween(base::Time begin,
                                                    base::Time end) {
@@ -1393,7 +1393,7 @@ diff --git a/components/favicon/core/favicon_database.h b/components/favicon/cor
 diff --git a/components/search_engines/template_url_service.cc b/components/search_engines/template_url_service.cc
 --- a/components/search_engines/template_url_service.cc
 +++ b/components/search_engines/template_url_service.cc
-@@ -991,6 +991,7 @@ void TemplateURLService::RemoveAutoGeneratedForUrlsBetween(
+@@ -989,6 +989,7 @@ void TemplateURLService::RemoveAutoGeneratedForUrlsBetween(
      if (turl->date_created() >= created_after &&
          (created_before.is_null() || turl->date_created() < created_before) &&
          turl->safe_for_autoreplace() && turl->prepopulate_id() == 0 &&
@@ -1424,18 +1424,18 @@ diff --git a/content/browser/storage_partition_impl.cc b/content/browser/storage
  #include "base/functional/bind.h"
  #include "base/functional/callback_helpers.h"
  #include "base/functional/concurrent_closures.h"
-@@ -1588,6 +1589,7 @@ void StoragePartitionImpl::Initialize(
-     // TODO(crbug.com/562462615): CHECK-exclusion: Convert to a CHECK once we
-     // are confident it won't be triggered.
-     DCHECK_GE(settings.size_in_bytes(), 0);
-+    base::DeletePathRecursively(code_cache_path);
-     GetGeneratedCodeCacheContext()->Initialize(code_cache_path,
-                                                settings.size_in_bytes());
-   }
+@@ -1599,6 +1600,7 @@ void StoragePartitionImpl::Initialize(
+       // TODO(crbug.com/562462615): CHECK-exclusion: Convert to a CHECK once
+       // we are confident it won't be triggered.
+       DCHECK_GE(settings.size_in_bytes(), 0);
++      base::DeletePathRecursively(code_cache_path);
+       GetGeneratedCodeCacheContext()->Initialize(code_cache_path,
+                                                  settings.size_in_bytes());
+     }
 diff --git a/content/public/browser/browsing_data_remover.h b/content/public/browser/browsing_data_remover.h
 --- a/content/public/browser/browsing_data_remover.h
 +++ b/content/public/browser/browsing_data_remover.h
-@@ -150,6 +150,11 @@ class BrowsingDataRemover {
+@@ -145,6 +145,11 @@ class BrowsingDataRemover {
    static constexpr DataType DATA_TYPE_CONTENT_END =
        DATA_TYPE_DECLARATIVE_PERFORMANCE_OBSERVER;
  

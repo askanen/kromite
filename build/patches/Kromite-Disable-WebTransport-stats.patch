@@ -1,0 +1,33 @@
+From: askanen <hello@askanen.ch>
+Date: Wed, 9 Dec 2026 22:11:50 +0000
+Subject: Disable WebTransport stats
+
+Disable WebTransport.getStats() (WebTransportStats), which Chromium 160
+enables by default. It returns the QUIC round-trip times (smoothedRtt,
+rttVariation, minRtt) without the time resolution clamping applied to the
+other timers, and an estimate of the send bandwidth: the latency and the
+throughput of the user's link, which Cromite already hides from
+navigator.connection.
+
+The runtime feature goes back to its Chromium 159 status (experimental). It
+can be enabled again with "Experimental Web Platform features" in
+chrome://flags or with --enable-blink-features=WebTransportStats.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ .../blink/renderer/platform/runtime_enabled_features.json5      | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
+--- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
++++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
+@@ -8390,7 +8390,7 @@
+       // Note: enabling this without setting WebTransportCongestionControl to
+       // either BBRv1 or BBRv2 will produce poor bandwidth estimates.
+       name: "WebTransportStats",
+-      status: "stable",
++      status: "experimental", // disabled by default
+     },
+     {
+       // Fetches the WebUI code cache from the resource bundle asynchronously
+--

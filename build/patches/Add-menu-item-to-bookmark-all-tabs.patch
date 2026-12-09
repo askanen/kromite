@@ -48,10 +48,10 @@ diff --git a/chrome/android/java/res/values/ids.xml b/chrome/android/java/res/va
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -125,6 +125,9 @@ import org.chromium.chrome.browser.bookmarks.BookmarkOpenerImpl;
+@@ -123,6 +123,9 @@ import org.chromium.chrome.browser.bookmarks.BookmarkModel;
+ import org.chromium.chrome.browser.bookmarks.BookmarkOpenerImpl;
  import org.chromium.chrome.browser.bookmarks.BookmarkPane;
  import org.chromium.chrome.browser.bookmarks.BookmarkUtils;
- import org.chromium.chrome.browser.bottombar.BottomBarEnabledChangeObserver;
 +import org.chromium.chrome.browser.ui.messages.snackbar.Snackbar;
 +import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager;
 +import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager.SnackbarController;
@@ -66,7 +66,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
  import org.chromium.components.browser_ui.share.ShareParams;
  import org.chromium.components.browser_ui.util.BrowserControlsVisibilityDelegate;
  import org.chromium.components.browser_ui.util.ComposedBrowserControlsVisibilityDelegate;
-@@ -4887,6 +4891,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -4946,6 +4950,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                      closeAllTabsCallback,
                      /* isIncognitoOnly= */ false);
              RecordUserAction.record("MobileMenuCloseAllTabs");
@@ -75,7 +75,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
          } else if (id == R.id.close_all_incognito_tabs_menu_id) {
              boolean allowUndo = TabClosureParamsUtils.shouldAllowUndo(triggeringMotion);
  
-@@ -5210,6 +5216,41 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -5264,6 +5270,41 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          assumeNonNull(getTabModalLifetimeHandler()).onOmniboxFocusChanged(hasFocus);
      }
  
@@ -164,7 +164,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
 diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.cc b/chrome/browser/bookmarks/android/bookmark_bridge.cc
 --- a/chrome/browser/bookmarks/android/bookmark_bridge.cc
 +++ b/chrome/browser/bookmarks/android/bookmark_bridge.cc
-@@ -332,6 +332,33 @@ bool BookmarkBridge::AreAccountBookmarkFoldersActive(JNIEnv* env) {
+@@ -333,6 +333,33 @@ bool BookmarkBridge::AreAccountBookmarkFoldersActive(JNIEnv* env) {
    return bookmark_model_->account_mobile_node() != nullptr;
  }
  
@@ -198,7 +198,7 @@ diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.cc b/chrome/browse
  base::android::ScopedJavaLocalRef<jobject>
  BookmarkBridge::GetMostRecentlyAddedUserBookmarkIdForUrl(JNIEnv* env,
                                                           const GURL& url) {
-@@ -444,6 +471,7 @@ void BookmarkBridge::GetAllFoldersWithDepths(
+@@ -445,6 +472,7 @@ void BookmarkBridge::GetAllFoldersWithDepths(
    // Vector to temporarily contain all child bookmarks at same level for sorting
    std::vector<const BookmarkNode*> bookmarks = {
        bookmark_model_->mobile_node(),
@@ -206,7 +206,7 @@ diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.cc b/chrome/browse
        bookmark_model_->bookmark_bar_node(),
        bookmark_model_->other_node(),
    };
-@@ -556,6 +584,9 @@ std::vector<const BookmarkNode*> BookmarkBridge::GetTopLevelFolderIdsImpl(
+@@ -557,6 +585,9 @@ std::vector<const BookmarkNode*> BookmarkBridge::GetTopLevelFolderIdsImpl(
      top_level_folders.push_back(other_node);
    }
  
@@ -216,7 +216,7 @@ diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.cc b/chrome/browse
    const BookmarkNode* reading_list_node =
        local_or_syncable_reading_list_manager_->GetRoot();
    if (IsPermanentFolderVisible(
-@@ -1243,6 +1274,17 @@ void BookmarkBridge::GetBookmarksOfType(
+@@ -1246,6 +1277,17 @@ void BookmarkBridge::GetBookmarksOfType(
    AddBookmarkNodesToBookmarkIdList(env, j_list, results);
  }
  
@@ -286,7 +286,7 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
  
      private final ObserverList<BookmarkModelObserver> mObservers = new ObserverList<>();
      private final Profile mProfile;
-@@ -387,6 +390,16 @@ class BookmarkBridge {
+@@ -386,6 +389,16 @@ class BookmarkBridge {
          return mMobileFolderId;
      }
  
@@ -303,7 +303,7 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
      /** Returns Id representing the special "other" folder from bookmark model. */
      public @Nullable BookmarkId getOtherFolderId() {
          ThreadUtils.assertOnUiThread();
-@@ -902,6 +915,29 @@ class BookmarkBridge {
+@@ -927,6 +940,29 @@ class BookmarkBridge {
                  .addToReadingList(mNativeBookmarkBridge, parentId, title, url);
      }
  
@@ -333,7 +333,7 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
      /**
       * Helper method to mark an item as read.
       *
-@@ -1119,6 +1155,9 @@ class BookmarkBridge {
+@@ -1144,6 +1180,9 @@ class BookmarkBridge {
          BookmarkId getMostRecentlyAddedUserBookmarkIdForUrl(
                  long nativeBookmarkBridge, @JniType("GURL") GURL url);
  
@@ -343,7 +343,7 @@ diff --git a/chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
          BookmarkItem getBookmarkById(long nativeBookmarkBridge, long id, int type);
  
          void getTopLevelFolderIds(
-@@ -1140,6 +1179,8 @@ class BookmarkBridge {
+@@ -1165,6 +1204,8 @@ class BookmarkBridge {
  
          BookmarkId getRootFolderId(long nativeBookmarkBridge);
  
@@ -432,7 +432,7 @@ diff --git a/chrome/browser/bookmarks/permanent_folder_ordering_tracker.cc b/chr
        NOTREACHED();
  
      case bookmarks::BookmarkNode::BOOKMARK_BAR:
-@@ -303,6 +304,7 @@ void PermanentFolderOrderingTracker::SetTrackedPermanentNodes() {
+@@ -304,6 +305,7 @@ void PermanentFolderOrderingTracker::SetTrackedPermanentNodes() {
    switch (tracked_type_) {
      case bookmarks::BookmarkNode::URL:
      case bookmarks::BookmarkNode::FOLDER:
@@ -443,7 +443,7 @@ diff --git a/chrome/browser/bookmarks/permanent_folder_ordering_tracker.cc b/chr
 diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DownloadLocationCustomView.java b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DownloadLocationCustomView.java
 --- a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DownloadLocationCustomView.java
 +++ b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DownloadLocationCustomView.java
-@@ -77,7 +77,7 @@ public class DownloadLocationCustomView extends ScrollView implements OnCheckedC
+@@ -75,7 +75,7 @@ public class DownloadLocationCustomView extends ScrollView implements OnCheckedC
          mOnClickedCallback = onClickedCallback;
      }
  
@@ -452,7 +452,7 @@ diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browse
          mTitle.setText(title);
      }
  
-@@ -85,7 +85,7 @@ public class DownloadLocationCustomView extends ScrollView implements OnCheckedC
+@@ -83,7 +83,7 @@ public class DownloadLocationCustomView extends ScrollView implements OnCheckedC
          mSubtitleView.setText(subtitle);
      }
  
@@ -464,7 +464,7 @@ diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browse
 diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -4874,6 +4874,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
+@@ -4956,6 +4956,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
        <message name="IDS_MENU_SELECT_TABS" desc="Menu item for bulk editing tabs. [CHAR_LIMIT=27]">
          Select tabs
        </message>
@@ -474,7 +474,7 @@ diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chro
        <message name="IDS_MENU_GET_IMAGE_DESCRIPTIONS" desc="Menu item to start getting alt text accessibility image labels/descriptions [CHAR_LIMIT=27]">
          Get image descriptions
        </message>
-@@ -4907,9 +4910,6 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
+@@ -4989,9 +4992,6 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
        <message name="IDS_MENU_REOPEN_CLOSED_GROUP" desc="Menu item for reopening the last closed tab group.">
          Reopen closed group
        </message>
@@ -487,7 +487,7 @@ diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chro
 diff --git a/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc b/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc
 --- a/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc
 +++ b/chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.cc
-@@ -144,6 +144,8 @@ ui::mojom::DragOperation BookmarkUIOperationsHelper::DropBookmarks(
+@@ -147,6 +147,8 @@ ui::mojom::DragOperation BookmarkUIOperationsHelper::DropBookmarks(
    if (is_reorder) {
      base::UmaHistogramEnumeration("Bookmarks.ReorderDropTarget", target);
      switch (target_parent()->GetType()) {
@@ -534,7 +534,7 @@ diff --git a/components/bookmark_bar_strings.grdp b/components/bookmark_bar_stri
 diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmarks/browser/bookmark_codec.cc
 --- a/components/bookmarks/browser/bookmark_codec.cc
 +++ b/components/bookmarks/browser/bookmark_codec.cc
-@@ -38,6 +38,7 @@ const char BookmarkCodec::kBookmarkBarFolderNameKey[] = "bookmark_bar";
+@@ -40,6 +40,7 @@ const char BookmarkCodec::kBookmarkBarFolderNameKey[] = "bookmark_bar";
  const char BookmarkCodec::kOtherBookmarkFolderNameKey[] = "other";
  // The value is left as 'synced' for historical reasons.
  const char BookmarkCodec::kMobileBookmarkFolderNameKey[] = "synced";
@@ -542,7 +542,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
  const char BookmarkCodec::kVersionKey[] = "version";
  const char BookmarkCodec::kChecksumKey[] = "checksum";
  const char BookmarkCodec::kChecksumSHA256Key[] = "checksum_sha256";
-@@ -97,6 +98,7 @@ BookmarkCodec::~BookmarkCodec() = default;
+@@ -111,6 +112,7 @@ BookmarkCodec::~BookmarkCodec() = default;
  base::DictValue BookmarkCodec::Encode(const BookmarkNode* bookmark_bar_node,
                                        const BookmarkNode* other_folder_node,
                                        const BookmarkNode* mobile_folder_node,
@@ -550,7 +550,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
                                        std::string sync_metadata_str) {
    ids_reassigned_ = false;
    uuids_reassigned_ = false;
-@@ -122,6 +124,8 @@ base::DictValue BookmarkCodec::Encode(const BookmarkNode* bookmark_bar_node,
+@@ -136,6 +138,8 @@ base::DictValue BookmarkCodec::Encode(const BookmarkNode* bookmark_bar_node,
      roots.Set(kBookmarkBarFolderNameKey, EncodeNode(bookmark_bar_node));
      roots.Set(kOtherBookmarkFolderNameKey, EncodeNode(other_folder_node));
      roots.Set(kMobileBookmarkFolderNameKey, EncodeNode(mobile_folder_node));
@@ -559,7 +559,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
    } else {
      // No permanent node should have been provided.
      CHECK(!other_folder_node);
-@@ -142,6 +146,7 @@ bool BookmarkCodec::Decode(const base::DictValue& value,
+@@ -156,6 +160,7 @@ bool BookmarkCodec::Decode(const base::DictValue& value,
                             BookmarkNode* bb_node,
                             BookmarkNode* other_folder_node,
                             BookmarkNode* mobile_folder_node,
@@ -567,7 +567,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
                             int64_t* max_id,
                             std::string* sync_metadata_str) {
    if (sync_metadata_str) {
-@@ -154,13 +159,15 @@ bool BookmarkCodec::Decode(const base::DictValue& value,
+@@ -168,13 +173,15 @@ bool BookmarkCodec::Decode(const base::DictValue& value,
              base::Uuid::ParseLowercase(kBookmarkBarNodeUuid),
              base::Uuid::ParseLowercase(kOtherBookmarksNodeUuid),
              base::Uuid::ParseLowercase(kMobileBookmarksNodeUuid),
@@ -584,7 +584,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
                                value, sync_metadata_str);
    ReassignIDsIfRequired();
  
-@@ -218,6 +225,7 @@ base::DictValue BookmarkCodec::EncodeMetaInfo(
+@@ -232,6 +239,7 @@ base::DictValue BookmarkCodec::EncodeMetaInfo(
  bool BookmarkCodec::DecodeHelper(BookmarkNode* bb_node,
                                   BookmarkNode* other_folder_node,
                                   BookmarkNode* mobile_folder_node,
@@ -592,16 +592,16 @@ diff --git a/components/bookmarks/browser/bookmark_codec.cc b/components/bookmar
                                   const base::DictValue& value,
                                   std::string* sync_metadata_str) {
    std::optional<int> version = value.FindInt(kVersionKey);
-@@ -240,6 +248,8 @@ bool BookmarkCodec::DecodeHelper(BookmarkNode* bb_node,
+@@ -254,6 +262,8 @@ bool BookmarkCodec::DecodeHelper(BookmarkNode* bb_node,
        roots->FindDict(kOtherBookmarkFolderNameKey);
    const base::DictValue* mobile_folder_value =
        roots->FindDict(kMobileBookmarkFolderNameKey);
 +  const base::DictValue* tabs_folder_value =
 +      roots->FindDict(kTabsBookmarkFolderNameKey);
  
-   if (!bb_value || !other_folder_value || !mobile_folder_value)
+   if (!bb_value || !other_folder_value || !mobile_folder_value) {
      return false;
-@@ -247,6 +257,8 @@ bool BookmarkCodec::DecodeHelper(BookmarkNode* bb_node,
+@@ -268,6 +278,8 @@ bool BookmarkCodec::DecodeHelper(BookmarkNode* bb_node,
    DecodeNode(*bb_value, nullptr, bb_node);
    DecodeNode(*other_folder_value, nullptr, other_folder_node);
    DecodeNode(*mobile_folder_value, nullptr, mobile_folder_node);
@@ -648,7 +648,7 @@ diff --git a/components/bookmarks/browser/bookmark_codec.h b/components/bookmark
 diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/bookmarks/browser/bookmark_load_details.cc
 --- a/components/bookmarks/browser/bookmark_load_details.cc
 +++ b/components/bookmarks/browser/bookmark_load_details.cc
-@@ -17,7 +17,7 @@ namespace {
+@@ -19,7 +19,7 @@ namespace {
  
  // Number of top-level permanent folders excluding the managed node and account
  // bookmarks.
@@ -657,7 +657,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
  
  void UpdateUserFolderStatsRecursively(const BookmarkNode& node,
                                        bool top_level,
-@@ -64,6 +64,9 @@ BookmarkLoadDetails::BookmarkLoadDetails()
+@@ -66,6 +66,9 @@ BookmarkLoadDetails::BookmarkLoadDetails()
    mobile_folder_node_ = static_cast<BookmarkPermanentNode*>(
        root_node_->Add(BookmarkPermanentNode::CreateMobileBookmarks(
            /*id=*/0, /*is_account_node=*/false)));
@@ -667,7 +667,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
  
    // Set the nodes' `date_added` to the same time so that there is no inherent
    // hierarchy in terms of their added time between them. This is relevant for
-@@ -120,6 +123,10 @@ void BookmarkLoadDetails::PopulateNodeIdsForLocalOrSyncablePermanentNodes() {
+@@ -122,6 +125,10 @@ void BookmarkLoadDetails::PopulateNodeIdsForLocalOrSyncablePermanentNodes() {
    if (mobile_folder_node_->id() == 0) {
      mobile_folder_node_->set_id(max_id_++);
    }
@@ -678,7 +678,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
  }
  
  void BookmarkLoadDetails::AddManagedNode(
-@@ -132,14 +139,15 @@ void BookmarkLoadDetails::AddManagedNode(
+@@ -134,14 +141,15 @@ void BookmarkLoadDetails::AddManagedNode(
    CHECK_NE(bb_node_->id(), 0);
    CHECK_NE(other_folder_node_->id(), 0);
    CHECK_NE(mobile_folder_node_->id(), 0);
@@ -693,10 +693,10 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
 -                "The code below assumes three permanent nodes");
 +  static_assert(kNumDefaultTopLevelPermanentFolders == 4u,
 +                "The code below assumes 4 permanent nodes");
- 
-   size_t local_or_syncable_node_count = 1;
-   size_t account_node_count = 0;
-@@ -176,6 +184,7 @@ void BookmarkLoadDetails::ResetPermanentNodePointers() {
+   DUMP_WILL_BE_CHECK_NE(bb_node_->id(), 0);
+   DUMP_WILL_BE_CHECK_NE(other_folder_node_->id(), 0);
+   DUMP_WILL_BE_CHECK_NE(mobile_folder_node_->id(), 0);
+@@ -184,6 +192,7 @@ void BookmarkLoadDetails::ResetPermanentNodePointers() {
    bb_node_ = nullptr;
    other_folder_node_ = nullptr;
    mobile_folder_node_ = nullptr;
@@ -707,7 +707,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.cc b/components/
 diff --git a/components/bookmarks/browser/bookmark_load_details.h b/components/bookmarks/browser/bookmark_load_details.h
 --- a/components/bookmarks/browser/bookmark_load_details.h
 +++ b/components/bookmarks/browser/bookmark_load_details.h
-@@ -42,6 +42,7 @@ class BookmarkLoadDetails {
+@@ -43,6 +43,7 @@ class BookmarkLoadDetails {
    BookmarkPermanentNode* bb_node() { return bb_node_; }
    BookmarkPermanentNode* mobile_folder_node() { return mobile_folder_node_; }
    BookmarkPermanentNode* other_folder_node() { return other_folder_node_; }
@@ -715,7 +715,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.h b/components/b
  
    // Account permanent nodes (null unless `AddAccountPermanentNodes()` is
    // called).
-@@ -165,6 +166,7 @@ class BookmarkLoadDetails {
+@@ -177,6 +178,7 @@ class BookmarkLoadDetails {
    raw_ptr<BookmarkPermanentNode> bb_node_;
    raw_ptr<BookmarkPermanentNode> other_folder_node_;
    raw_ptr<BookmarkPermanentNode> mobile_folder_node_;
@@ -726,7 +726,7 @@ diff --git a/components/bookmarks/browser/bookmark_load_details.h b/components/b
 diff --git a/components/bookmarks/browser/bookmark_model.cc b/components/bookmarks/browser/bookmark_model.cc
 --- a/components/bookmarks/browser/bookmark_model.cc
 +++ b/components/bookmarks/browser/bookmark_model.cc
-@@ -968,7 +968,7 @@ bool BookmarkModel::HasUserCreatedBookmarksOrFolders() const {
+@@ -977,7 +977,7 @@ bool BookmarkModel::HasUserCreatedBookmarksOrFolders() const {
           (account_bookmark_bar_node_ &&
            !account_bookmark_bar_node_->children().empty()) ||
           (account_other_node_ && !account_other_node_->children().empty()) ||
@@ -735,7 +735,7 @@ diff --git a/components/bookmarks/browser/bookmark_model.cc b/components/bookmar
  }
  
  bool BookmarkModel::IsBookmarked(const GURL& url) const {
-@@ -1300,6 +1300,7 @@ void BookmarkModel::DoneLoading(std::unique_ptr<BookmarkLoadDetails> details) {
+@@ -1310,6 +1310,7 @@ void BookmarkModel::DoneLoading(std::unique_ptr<BookmarkLoadDetails> details) {
    bookmark_bar_node_ = details->bb_node();
    other_node_ = details->other_folder_node();
    mobile_node_ = details->mobile_folder_node();
@@ -746,7 +746,7 @@ diff --git a/components/bookmarks/browser/bookmark_model.cc b/components/bookmar
 diff --git a/components/bookmarks/browser/bookmark_model.h b/components/bookmarks/browser/bookmark_model.h
 --- a/components/bookmarks/browser/bookmark_model.h
 +++ b/components/bookmarks/browser/bookmark_model.h
-@@ -150,6 +150,12 @@ class BookmarkModel : public BookmarkUndoProvider,
+@@ -151,6 +151,12 @@ class BookmarkModel : public BookmarkUndoProvider,
    // bookmarks in the account storage).
    const BookmarkPermanentNode* account_mobile_node() const;
  
@@ -759,7 +759,7 @@ diff --git a/components/bookmarks/browser/bookmark_model.h b/components/bookmark
    bool is_root_node(const BookmarkNode* node) const {
      DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
      return node == root_;
-@@ -633,6 +639,8 @@ class BookmarkModel : public BookmarkUndoProvider,
+@@ -638,6 +644,8 @@ class BookmarkModel : public BookmarkUndoProvider,
        nullptr;
    raw_ptr<BookmarkPermanentNode, AcrossTasksDanglingUntriaged> mobile_node_ =
        nullptr;
@@ -771,7 +771,7 @@ diff --git a/components/bookmarks/browser/bookmark_model.h b/components/bookmark
 diff --git a/components/bookmarks/browser/bookmark_node.cc b/components/bookmarks/browser/bookmark_node.cc
 --- a/components/bookmarks/browser/bookmark_node.cc
 +++ b/components/bookmarks/browser/bookmark_node.cc
-@@ -158,6 +158,8 @@ bool BookmarkPermanentNode::IsTypeVisibleWhenEmpty(
+@@ -235,6 +235,8 @@ bool BookmarkPermanentNode::IsTypeVisibleWhenEmpty(
    bool is_desktop = form_factor == BookmarkFormFactor::kDesktop;
  
    switch (type) {
@@ -780,7 +780,7 @@ diff --git a/components/bookmarks/browser/bookmark_node.cc b/components/bookmark
      case BookmarkNode::URL:
        NOTREACHED();
      case BookmarkNode::FOLDER:
-@@ -210,6 +212,17 @@ BookmarkPermanentNode::CreateMobileBookmarks(int64_t id,
+@@ -287,6 +289,17 @@ BookmarkPermanentNode::CreateMobileBookmarks(int64_t id,
        is_account_node));
  }
  
@@ -801,7 +801,7 @@ diff --git a/components/bookmarks/browser/bookmark_node.cc b/components/bookmark
 diff --git a/components/bookmarks/browser/bookmark_node.h b/components/bookmarks/browser/bookmark_node.h
 --- a/components/bookmarks/browser/bookmark_node.h
 +++ b/components/bookmarks/browser/bookmark_node.h
-@@ -36,6 +36,7 @@ class BookmarkNode : public ui::TreeNode<BookmarkNode>, public TitledUrlNode {
+@@ -42,6 +42,7 @@ class BookmarkNode : public TitledUrlNode {
      FOLDER,
      BOOKMARK_BAR,
      OTHER_NODE,
@@ -809,7 +809,7 @@ diff --git a/components/bookmarks/browser/bookmark_node.h b/components/bookmarks
      MOBILE
    };
  
-@@ -250,6 +251,9 @@ class BookmarkPermanentNode : public BookmarkNode {
+@@ -310,6 +311,9 @@ class BookmarkPermanentNode : public BookmarkNode {
    static std::unique_ptr<BookmarkPermanentNode> CreateMobileBookmarks(
        int64_t id,
        bool is_account_node);

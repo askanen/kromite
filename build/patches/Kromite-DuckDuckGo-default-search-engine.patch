@@ -9,46 +9,40 @@ precedence).
 
 DuckDuckGo is added to the prepopulated engines of the countries whose
 list does not have it, otherwise the fallback would be the first engine of
-the list. A list set through the search_provider_overrides preference is
-left as is.
+the list.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../template_url_prepopulate_data.cc             | 16 +++++++++++++---
- 1 file changed, 13 insertions(+), 3 deletions(-)
+ .../search_engines/template_url_prepopulate_data.cc   | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
 
 diff --git a/components/search_engines/template_url_prepopulate_data.cc b/components/search_engines/template_url_prepopulate_data.cc
 --- a/components/search_engines/template_url_prepopulate_data.cc
 +++ b/components/search_engines/template_url_prepopulate_data.cc
-@@ -195,8 +195,17 @@ std::vector<std::unique_ptr<TemplateURLData>> GetPrepopulatedEnginesChromium(
-     return t_urls;
-   }
- 
--  return base::ToVector(regional_prepopulated_engines,
--                        &PrepopulatedEngineToTemplateURLData);
-+  t_urls = base::ToVector(regional_prepopulated_engines,
-+                          &PrepopulatedEngineToTemplateURLData);
+@@ -177,6 +177,14 @@ std::vector<raw_ptr<const PrepopulatedEngine>> GetPrepopulatedEngines(
+         regional_prepopulated_engines) {
+   std::vector<raw_ptr<const PrepopulatedEngine>> engines =
+       regional_prepopulated_engines;
 +  // DuckDuckGo is the default search engine (see
 +  // GetPrepopulatedFallbackSearch()): add it when the country list lacks it.
 +  if (std::ranges::none_of(regional_prepopulated_engines,
 +                           [](const PrepopulatedEngine* engine) {
 +                             return engine->id == duckduckgo.id;
 +                           })) {
-+    t_urls.push_back(PrepopulatedEngineToTemplateURLData(&duckduckgo));
++    engines.push_back(&duckduckgo);
 +  }
-+  return t_urls;
- }
- 
- std::vector<std::unique_ptr<TemplateURLData>> GetPrepopulatedEngines(
-@@ -371,8 +380,9 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
+   engines.push_back(&googleen);
+   engines.push_back(&duckduckgo_light);
+   return engines;
+@@ -311,8 +319,9 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
      PrefService& prefs,
      const std::vector<raw_ptr<const PrepopulatedEngine>>&
          regional_prepopulated_engines) {
 +  // Kromite: DuckDuckGo instead of Google.
-   return FindPrepopulatedEngineInternal(prefs, regional_prepopulated_engines,
--                                        google.id,
-+                                        duckduckgo.id,
-                                         /*use_first_as_fallback=*/true);
+   return PrepopulatedEngineToTemplateURLData(
+-      FindPrepopulatedEngineInternal(regional_prepopulated_engines, google.id,
++      FindPrepopulatedEngineInternal(regional_prepopulated_engines, duckduckgo.id,
+                                      /*use_first_as_fallback=*/true));
  }
  
 --

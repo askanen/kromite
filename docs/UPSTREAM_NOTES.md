@@ -98,3 +98,15 @@ Cromite's (GPL-2.0-or-later) and can be reused or merged freely.
 - `PrivacySettings` now removes the Universal Opt-Out row with `removePreference(findPreference(...))` when the
   setting is hidden, which crashes with `privacy_preferences_cromite.xml` (it has no such row): a null check is
   added in `Cromite-Branding--improve-settings-ui.patch`.
+
+## Porting notes for Chromium 160
+
+- `Customize-selection-popup.patch`: Chromium 160 adds a "DO NOT CHANGE THESE VALUES as they are depended on by
+  downstream code in Android platform" warning on the `ItemGroupOffset` constants. The patch still sets
+  `CHROMIUM_*` to 1 to 4, as Cromite has done since 153, so items of the same category get the same order. Kept
+  as is for now; worth checking against the Android platform code that reads these values.
+- `Enable-ClientHello-Segmentation.patch`: Chromium 160 adds its own `void OnTimedOutInternal()` overrides in
+  `SSLConnectJob` and `TcpConnectJob` (histograms). With the patch's `bool ConnectJob::OnTimedOutInternal()`,
+  both now return `bool`; `SSLConnectJob` restarts without fragmentation first, and only records its timeout
+  histograms when it really gives up.
+- `Disable-update-scheduler.patch` is dropped: `UpdateScheduler` was removed upstream.

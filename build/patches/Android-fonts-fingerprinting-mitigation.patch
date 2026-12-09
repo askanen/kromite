@@ -58,15 +58,15 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/android_webview/java/src/org/chromium/android_webview/common/ProductionSupportedFlagList.java b/android_webview/java/src/org/chromium/android_webview/common/ProductionSupportedFlagList.java
 --- a/android_webview/java/src/org/chromium/android_webview/common/ProductionSupportedFlagList.java
 +++ b/android_webview/java/src/org/chromium/android_webview/common/ProductionSupportedFlagList.java
-@@ -469,6 +469,9 @@ public final class ProductionSupportedFlagList {
+@@ -1314,6 +1314,9 @@ public final class ProductionSupportedFlagList {
                  "Hides user preference on the system keyboard by setting the standard "
                   + "eng layout and removing the layout information from the "
                   + "javascript keyboard events."),
 +        Flag.baseFeature(
 +                "AndroidFontsFingerprintingMitigation",
 +                "Android fonts fingerprinting mitigation: replaces all system fonts with the same for all devices.."),
-         Flag.baseFeature(BlinkFeatures.SCROLLBAR_COLOR),
-         Flag.baseFeature(BlinkFeatures.RASTER_INDUCING_SCROLL),
+         Flag.baseFeature("V8MemoryReducerDelay"),
+         Flag.baseFeature("V8ScavengerHigherCapacity"),
          Flag.baseFeature(
 diff --git a/build/config/freetype/freetype.gni b/build/config/freetype/freetype.gni
 --- a/build/config/freetype/freetype.gni
@@ -135,8 +135,8 @@ new file mode 100644
 diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/prefs/prefs_tab_helper.cc
 --- a/chrome/browser/ui/prefs/prefs_tab_helper.cc
 +++ b/chrome/browser/ui/prefs/prefs_tab_helper.cc
-@@ -69,8 +69,7 @@
- #include <windows.h>
+@@ -73,8 +73,7 @@
+ #include "base/strings/string_view_util.h"
  #endif
  
 -#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || \
@@ -145,7 +145,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
  // If a font name in prefs default values starts with a comma, consider it's a
  // comma-separated font list and resolve it to the first available font.
  #define PREFS_FONT_LIST 1
-@@ -490,9 +489,9 @@ void PrefsTabHelper::RegisterProfilePrefs(
+@@ -500,9 +499,9 @@ void PrefsTabHelper::RegisterProfilePrefs(
          value = gfx::FontList::FirstAvailableOrFirst(value);
        }
  #else   // !PREFS_FONT_LIST
@@ -683,7 +683,7 @@ diff --git a/content/browser/renderer_host/render_process_host_impl_receiver_bin
 +
  #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
  #include "components/services/font/public/mojom/font_service.mojom.h"  // nogncheck
- #include "content/browser/font_service.h"  // nogncheck
+ #include "content/browser/font_service.h"
 @@ -367,6 +372,13 @@ void RenderProcessHostImpl::IOThreadHostImpl::BindHostReceiver(
    }
  #endif

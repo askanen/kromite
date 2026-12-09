@@ -13,20 +13,20 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../chrome/browser/WebSearchDelegate.java     |  8 +-
  ...ActivityTabWebContentsDelegateAndroid.java |  7 ++
  .../compositor/layouts/LayoutManagerImpl.java |  9 +-
- .../TextSelectionActionMenuDelegate.java      | 10 +--
+ .../TextSelectionActionMenuDelegate.java      | 18 ++--
  .../tab/TabContextMenuItemDelegate.java       |  7 +-
  .../chrome/browser/ui/RootUiCoordinator.java  |  1 +
  .../Customize-selection-popup.grdp            | 34 +++++++
  .../AutofillSelectionMenuItemHelper.java      |  4 +-
  .../res/xml/accessibility_preferences.xml     | 28 ++++++
- .../selection/SelectActionMenuHelper.java     | 28 +++---
+ .../selection/SelectActionMenuHelper.java     | 20 ++---
  .../SelectionPopupControllerImpl.java         |  4 +-
  .../selection/SmartSelectionClient.java       |  4 +
  .../browser/PendingSelectionMenu.java         |  8 +-
  .../browser/SelectionMenuItem.java            | 88 ++++++++++++-------
- .../SelectionActionMenuDelegate.java          | 19 +++-
+ .../SelectionActionMenuDelegate.java          | 17 +++-
  .../SelectionDropdownMenuDelegate.java        |  2 +-
- 19 files changed, 215 insertions(+), 76 deletions(-)
+ 19 files changed, 214 insertions(+), 75 deletions(-)
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Customize-selection-popup.grdp
 
 diff --git a/android_webview/java/src/org/chromium/android_webview/selection/SamsungSelectionActionMenuDelegate.java b/android_webview/java/src/org/chromium/android_webview/selection/SamsungSelectionActionMenuDelegate.java
@@ -59,7 +59,7 @@ diff --git a/android_webview/java/src/org/chromium/android_webview/selection/Sam
                              .setIntent(
                                      createWritingToolkitIntent(selectedText, isSelectionReadOnly))
                              .build());
-@@ -231,6 +231,7 @@ public class SamsungSelectionActionMenuDelegate extends AutofillSelectionActionM
+@@ -232,6 +232,7 @@ public class SamsungSelectionActionMenuDelegate extends AutofillSelectionActionM
      }
  
      public static boolean shouldUseSamsungMenuItemOrdering() {
@@ -86,7 +86,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeActionMod
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -1036,8 +1036,21 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1048,8 +1048,21 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                                  @TabLaunchType int type,
                                  @TabCreationState int creationState,
                                  boolean markedForSelection) {
@@ -140,7 +140,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/WebSearchDelega
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java b/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java
-@@ -298,6 +298,13 @@ public class ActivityTabWebContentsDelegateAndroid extends TabWebContentsDelegat
+@@ -303,6 +303,13 @@ public class ActivityTabWebContentsDelegateAndroid extends TabWebContentsDelegat
              tabLaunchType = TabLaunchType.FROM_LONGPRESS_FOREGROUND;
          }
  
@@ -157,7 +157,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activit
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerImpl.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/LayoutManagerImpl.java
-@@ -21,6 +21,7 @@ import androidx.annotation.Px;
+@@ -20,6 +20,7 @@ import androidx.annotation.Px;
  import androidx.annotation.VisibleForTesting;
  
  import org.chromium.base.Callback;
@@ -165,7 +165,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layo
  import org.chromium.base.ObserverList;
  import org.chromium.base.TraceEvent;
  import org.chromium.base.supplier.MonotonicObservableSupplier;
-@@ -237,11 +238,17 @@ public class LayoutManagerImpl
+@@ -232,11 +233,17 @@ public class LayoutManagerImpl
              boolean willBeSelected = willAddedTabBeSelected(launchType, incognito);
              float lastTapX = LocalizationUtils.isLayoutRtl() ? mHost.getWidth() * mPxToDp : 0.f;
              float lastTapY = 0.f;
@@ -187,25 +187,53 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layo
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java
-@@ -74,7 +74,7 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
+@@ -106,7 +106,7 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
                              .setGroupId(R.id.select_action_menu_delegate_items)
                              .setOrderAndCategory(
-                                     SelectionMenuItem.ItemOrder.OPEN_IN_READING_MODE,
+                                     OPEN_IN_READING_MODE,
 -                                    SelectionMenuItem.ItemGroupOffset.DEFAULT_ITEMS)
 +                                    SelectionMenuItem.ItemGroupOffset.DEFAULT_ITEMS())
                              .setShowAsActionFlags(
                                      MenuItem.SHOW_AS_ACTION_NEVER
                                              | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
-@@ -105,7 +105,7 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
+@@ -121,7 +121,7 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
+                             .setId(R.id.contextmenu_copy_link_to_highlight)
                              .setGroupId(org.chromium.content.R.id.select_action_menu_delegate_items)
                              .setOrderAndCategory(
-                                     SelectionMenuItem.ItemOrder.COPY_LINK_TO_HIGHLIGHT,
--                                    ItemGroupOffset.DEFAULT_ITEMS)
-+                                    ItemGroupOffset.DEFAULT_ITEMS())
+-                                    COPY_LINK_TO_HIGHLIGHT, ItemGroupOffset.DEFAULT_ITEMS)
++                                    COPY_LINK_TO_HIGHLIGHT, ItemGroupOffset.DEFAULT_ITEMS())
                              .setIsEnabled(isCopyLinkEnabled)
                              .build();
  
-@@ -298,12 +298,12 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
+@@ -170,7 +170,7 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
+         }
+         if (builder.getId() == R.id.select_action_menu_share) {
+             if (!isSelectionReadOnly && menuType == MenuType.DROPDOWN) {
+-                builder.setOrderAndCategory(SHARE_EDITABLE, ItemGroupOffset.SECONDARY_ASSIST_ITEMS);
++                builder.setOrderAndCategory(SHARE_EDITABLE, ItemGroupOffset.SECONDARY_ASSIST_ITEMS());
+             }
+         } else if (builder.getId() == R.id.select_action_menu_web_search) {
+             // Limited the title, "Search <default search engine> for <selected text>", to context
+@@ -183,15 +183,15 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
+                 }
+                 if (!isSelectionReadOnly) {
+                     builder.setOrderAndCategory(
+-                            WEB_SEARCH_EDITABLE, ItemGroupOffset.SECONDARY_ASSIST_ITEMS);
++                            WEB_SEARCH_EDITABLE, ItemGroupOffset.SECONDARY_ASSIST_ITEMS());
+                 }
+             }
+         } else if (builder.getId() == Menu.NONE && isReadAloud(builder.getTitle(context))) {
+             if (isSelectionReadOnly || menuType != MenuType.DROPDOWN) {
+-                builder.setOrderAndCategory(READ_ALOUD_READ_ONLY, ItemGroupOffset.DEFAULT_ITEMS);
++                builder.setOrderAndCategory(READ_ALOUD_READ_ONLY, ItemGroupOffset.DEFAULT_ITEMS());
+             } else {
+                 builder.setOrderAndCategory(
+-                        READ_ALOUD_EDITABLE, ItemGroupOffset.SECONDARY_ASSIST_ITEMS);
++                        READ_ALOUD_EDITABLE, ItemGroupOffset.SECONDARY_ASSIST_ITEMS());
+             }
+         }
+         return builder.build();
+@@ -402,11 +402,11 @@ public class TextSelectionActionMenuDelegate implements SelectionActionMenuDeleg
          // the primary assist slot ("assist", shown first) or the secondary assist section
          // ("secondary", shown after Web Search) instead.
          if (GlicContextMenuUtils.ASK_GEMINI_POSITION_ASSIST.equals(position)) {
@@ -215,16 +243,15 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/selection/TextS
 -            builder.setOrderAndCategory(0, ItemGroupOffset.SECONDARY_ASSIST_ITEMS);
 +            builder.setOrderAndCategory(0, ItemGroupOffset.SECONDARY_ASSIST_ITEMS());
          } else {
-             builder.setOrderAndCategory(
--                    SelectionMenuItem.ItemOrder.ASK_GEMINI, ItemGroupOffset.DEFAULT_ITEMS);
-+                    SelectionMenuItem.ItemOrder.ASK_GEMINI, ItemGroupOffset.DEFAULT_ITEMS());
+-            builder.setOrderAndCategory(ASK_GEMINI, ItemGroupOffset.DEFAULT_ITEMS);
++            builder.setOrderAndCategory(ASK_GEMINI, ItemGroupOffset.DEFAULT_ITEMS());
          }
      }
  
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabContextMenuItemDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabContextMenuItemDelegate.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabContextMenuItemDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabContextMenuItemDelegate.java
-@@ -471,8 +471,13 @@ public class TabContextMenuItemDelegate implements ContextMenuItemDelegate {
+@@ -493,8 +493,13 @@ public class TabContextMenuItemDelegate implements ContextMenuItemDelegate {
          LoadUrlParams loadUrlParams = new LoadUrlParams(url.getSpec());
          loadUrlParams.setReferrer(referrer);
          loadUrlParams.setAdditionalNavigationParams(additionalNavigationParams);
@@ -313,7 +340,7 @@ diff --git a/components/android_autofill/browser/java/src/org/chromium/component
 diff --git a/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml b/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
 --- a/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
 +++ b/components/browser_ui/accessibility/android/java/res/xml/accessibility_preferences.xml
-@@ -86,4 +86,32 @@ found in the LICENSE file.
+@@ -87,4 +87,32 @@ found in the LICENSE file.
          android:key="disable_toolbar_swipeup"
          android:title="@string/disable_toolbar_swipe_up" />
  
@@ -349,7 +376,7 @@ diff --git a/components/browser_ui/accessibility/android/java/res/xml/accessibil
 diff --git a/content/public/android/java/src/org/chromium/content/browser/selection/SelectActionMenuHelper.java b/content/public/android/java/src/org/chromium/content/browser/selection/SelectActionMenuHelper.java
 --- a/content/public/android/java/src/org/chromium/content/browser/selection/SelectActionMenuHelper.java
 +++ b/content/public/android/java/src/org/chromium/content/browser/selection/SelectActionMenuHelper.java
-@@ -181,7 +181,7 @@ public class SelectActionMenuHelper {
+@@ -190,7 +190,7 @@ public class SelectActionMenuHelper {
          return new SelectionMenuItem.Builder(primaryAction.getTitle())
                  .setId(android.R.id.textAssist)
                  .setGroupId(R.id.select_action_menu_assist_items)
@@ -358,7 +385,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
                  .setIcon(getPrimaryActionIconForClassificationResult(classificationResult, context))
                  .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_IF_ROOM)
                  .build();
-@@ -306,7 +306,7 @@ public class SelectActionMenuHelper {
+@@ -276,7 +276,7 @@ public class SelectActionMenuHelper {
                              .setGroupId(groupId)
                              .setIcon(icons == null ? null : icons.get(i))
                              .setOrderAndCategory(
@@ -367,29 +394,16 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
                              .setContentDescription(action.getContentDescription())
                              .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_IF_ROOM)
                              .build());
-@@ -339,7 +339,7 @@ public class SelectActionMenuHelper {
-         }
-         final PackageManager packageManager = context.getPackageManager();
+@@ -313,7 +313,7 @@ public class SelectActionMenuHelper {
+                 selectionActionMenuDelegate != null
+                         && selectionActionMenuDelegate.shouldLoadTextProcessingIcons();
          for (int i = 0; i < supportedActivities.size(); i++) {
 -            int category = ItemGroupOffset.TEXT_PROCESSING_ITEMS;
 +            int category = ItemGroupOffset.TEXT_PROCESSING_ITEMS();
              int order = i;
              ResolveInfo resolveInfo = supportedActivities.get(i);
              if (resolveInfo.activityInfo == null || !resolveInfo.activityInfo.exported) continue;
-@@ -352,10 +352,10 @@ public class SelectActionMenuHelper {
-             Intent intent = createProcessTextIntentForResolveInfo(resolveInfo, isSelectionReadOnly);
-             if (isReadAloud(title)) {
-                 if (isSelectionReadOnly || menuType != MenuType.DROPDOWN) {
--                    category = ItemGroupOffset.DEFAULT_ITEMS;
-+                    category = ItemGroupOffset.DEFAULT_ITEMS();
-                     order = SelectionMenuItem.ItemOrder.READ_ALOUD_READ_ONLY;
-                 } else {
--                    category = ItemGroupOffset.SECONDARY_ASSIST_ITEMS;
-+                    category = ItemGroupOffset.SECONDARY_ASSIST_ITEMS();
-                     order = SelectionMenuItem.ItemOrder.READ_ALOUD_EDITABLE;
-                 }
-             }
-@@ -420,7 +420,7 @@ public class SelectActionMenuHelper {
+@@ -373,7 +373,7 @@ public class SelectActionMenuHelper {
                  .setGroupId(R.id.select_action_menu_default_items)
                  .setIconAttr(android.R.attr.actionModeCutDrawable)
                  .setAlphabeticShortcut(ItemKeyShortcuts.CUT)
@@ -398,7 +412,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
                  .setShowAsActionFlags(
                          MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
                  .setIsEnabled(isEnabled)
-@@ -434,7 +434,7 @@ public class SelectActionMenuHelper {
+@@ -386,7 +386,7 @@ public class SelectActionMenuHelper {
                  .setGroupId(R.id.select_action_menu_default_items)
                  .setIconAttr(android.R.attr.actionModeCopyDrawable)
                  .setAlphabeticShortcut(ItemKeyShortcuts.COPY)
@@ -407,7 +421,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
                  .setShowAsActionFlags(
                          MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
                  .setIsEnabled(isEnabled)
-@@ -448,7 +448,7 @@ public class SelectActionMenuHelper {
+@@ -399,7 +399,7 @@ public class SelectActionMenuHelper {
                  .setGroupId(R.id.select_action_menu_default_items)
                  .setIconAttr(android.R.attr.actionModePasteDrawable)
                  .setAlphabeticShortcut(ItemKeyShortcuts.PASTE)
@@ -416,19 +430,16 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
                  .setShowAsActionFlags(
                          MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
                  .setIsEnabled(isEnabled)
-@@ -465,9 +465,9 @@ public class SelectActionMenuHelper {
-         if (context == null) {
-             context = ContextUtils.getApplicationContext();
-         }
--        @ItemGroupOffset int category = ItemGroupOffset.DEFAULT_ITEMS;
-+        int category = ItemGroupOffset.DEFAULT_ITEMS();
-         if (!isSelectionReadOnly && menuType == MenuType.DROPDOWN) {
--            category = ItemGroupOffset.SECONDARY_ASSIST_ITEMS;
-+            category = ItemGroupOffset.SECONDARY_ASSIST_ITEMS();
-             order = SelectionMenuItem.ItemOrder.SHARE_EDITABLE;
-         }
-         return new SelectionMenuItem.Builder(context.getString(R.string.actionbar_share))
-@@ -488,7 +488,7 @@ public class SelectActionMenuHelper {
+@@ -415,7 +415,7 @@ public class SelectActionMenuHelper {
+                 .setId(R.id.select_action_menu_share)
+                 .setGroupId(R.id.select_action_menu_default_items)
+                 .setIconAttr(android.R.attr.actionModeShareDrawable)
+-                .setOrderAndCategory(order, ItemGroupOffset.DEFAULT_ITEMS)
++                .setOrderAndCategory(order, ItemGroupOffset.DEFAULT_ITEMS())
+                 .setShowAsActionFlags(
+                         MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
+                 .setIsEnabled(isEnabled)
+@@ -428,7 +428,7 @@ public class SelectActionMenuHelper {
                  .setGroupId(R.id.select_action_menu_default_items)
                  .setIconAttr(android.R.attr.actionModeSelectAllDrawable)
                  .setAlphabeticShortcut(ItemKeyShortcuts.SELECT_ALL)
@@ -437,7 +448,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
                  .setShowAsActionFlags(
                          MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
                  .setIsEnabled(isEnabled)
-@@ -502,7 +502,7 @@ public class SelectActionMenuHelper {
+@@ -441,7 +441,7 @@ public class SelectActionMenuHelper {
                  new SelectionMenuItem.Builder(android.R.string.paste_as_plain_text)
                          .setId(android.R.id.pasteAsPlainText)
                          .setGroupId(R.id.select_action_menu_default_items)
@@ -446,22 +457,19 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
                          .setShowAsActionFlags(
                                  MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
                          .setIsEnabled(isEnabled);
-@@ -536,9 +536,9 @@ public class SelectActionMenuHelper {
-                 title = customTitle;
-             }
-         }
--        @ItemGroupOffset int category = ItemGroupOffset.DEFAULT_ITEMS;
-+        int category = ItemGroupOffset.DEFAULT_ITEMS();
-         if (!isSelectionReadOnly && menuType == MenuType.DROPDOWN) {
--            category = ItemGroupOffset.SECONDARY_ASSIST_ITEMS;
-+            category = ItemGroupOffset.SECONDARY_ASSIST_ITEMS();
-             order = SelectionMenuItem.ItemOrder.WEB_SEARCH_EDITABLE;
-         }
-         return new SelectionMenuItem.Builder(title)
+@@ -458,7 +458,7 @@ public class SelectActionMenuHelper {
+                 .setId(R.id.select_action_menu_web_search)
+                 .setGroupId(R.id.select_action_menu_default_items)
+                 .setIconAttr(android.R.attr.actionModeWebSearchDrawable)
+-                .setOrderAndCategory(order, ItemGroupOffset.DEFAULT_ITEMS)
++                .setOrderAndCategory(order, ItemGroupOffset.DEFAULT_ITEMS())
+                 .setShowAsActionFlags(
+                         MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
+                 .setIsEnabled(isEnabled)
 diff --git a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
 --- a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
 +++ b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
-@@ -898,7 +898,7 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+@@ -904,7 +904,7 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
          if (hasOrder(item)) {
              return item.model.get(ListMenuItemProperties.ORDER);
          }
@@ -470,7 +478,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
      }
  
      // HideablePopup implementation
-@@ -1360,7 +1360,7 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+@@ -1368,7 +1368,7 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
  
      private boolean handleAssistMenuItemClick(int order) {
          // Primary assist action is always the first action in the list so offset by 1.
@@ -503,7 +511,7 @@ diff --git a/content/public/android/java/src/org/chromium/content/browser/select
 diff --git a/content/public/android/java/src/org/chromium/content_public/browser/PendingSelectionMenu.java b/content/public/android/java/src/org/chromium/content_public/browser/PendingSelectionMenu.java
 --- a/content/public/android/java/src/org/chromium/content_public/browser/PendingSelectionMenu.java
 +++ b/content/public/android/java/src/org/chromium/content_public/browser/PendingSelectionMenu.java
-@@ -166,13 +166,13 @@ public final class PendingSelectionMenu {
+@@ -172,13 +172,13 @@ public final class PendingSelectionMenu {
      @VisibleForTesting
      public @LogicalGroup int determineGroup(SelectionMenuItem item) {
          int order = item.order;
@@ -532,9 +540,9 @@ diff --git a/content/public/android/java/src/org/chromium/content_public/browser
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  
-@@ -34,26 +35,49 @@ public final class SelectionMenuItem implements Comparable<SelectionMenuItem> {
-      * less than SECONDARY_ASSIST_ITEMS will appear in the default items section. Each section is
-      * separated by a divider in dropdown menus.
+@@ -36,26 +37,49 @@ public final class SelectionMenuItem implements Comparable<SelectionMenuItem> {
+      *
+      * <p>DO NOT CHANGE THESE VALUES as they are depended on by downstream code in Android platform.
       */
 -    @Retention(RetentionPolicy.SOURCE)
 -    @IntDef({
@@ -547,8 +555,8 @@ diff --git a/content/public/android/java/src/org/chromium/content_public/browser
 -    public @interface ItemGroupOffset {
 -        int ASSIST_ITEMS = 0;
 -        int DEFAULT_ITEMS = 10;
--        int SECONDARY_ASSIST_ITEMS = 100;
--        int TEXT_PROCESSING_ITEMS = 1000;
+-        int SECONDARY_ASSIST_ITEMS = 20;
+-        int TEXT_PROCESSING_ITEMS = 30;
 +    public static class ItemGroupOffset {
 +        static int CHROMIUM_ASSIST_ITEMS = 1;
 +        static int CHROMIUM_DEFAULT_ITEMS = 2;
@@ -595,8 +603,8 @@ diff --git a/content/public/android/java/src/org/chromium/content_public/browser
 +        }
      }
  
-     /**
-@@ -253,28 +277,28 @@ public final class SelectionMenuItem implements Comparable<SelectionMenuItem> {
+     private final @AttrRes int mIconAttr;
+@@ -245,28 +269,28 @@ public final class SelectionMenuItem implements Comparable<SelectionMenuItem> {
           * @param order the order, must be >= 0.
           * @param category the section of the menu in which this item should appear.
           */
@@ -676,10 +684,9 @@ diff --git a/content/public/android/java/src/org/chromium/content_public/browser
              DefaultItem.COPY,
              DefaultItem.PASTE,
              DefaultItem.PASTE_AS_PLAIN_TEXT,
+             DefaultItem.SHARE,
 -            DefaultItem.SELECT_ALL,
--            DefaultItem.WEB_SEARCH,
--            DefaultItem.SHARE
-+            DefaultItem.SHARE,
+-            DefaultItem.WEB_SEARCH
 +            DefaultItem.SELECT_ALL
          };
      }

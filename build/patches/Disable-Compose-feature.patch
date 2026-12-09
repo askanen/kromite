@@ -9,14 +9,14 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  chrome/browser/ui/tabs/tab_features.cc              | 2 +-
  chrome/browser/ui/webui/settings/BUILD.gn           | 7 +++++++
  chrome/browser/ui/webui/settings/settings_ui.cc     | 4 ++--
- components/compose/core/browser/compose_features.cc | 3 +++
+ components/compose/core/browser/compose_features.cc | 2 ++
  components/compose/features.gni                     | 2 +-
- 7 files changed, 22 insertions(+), 7 deletions(-)
+ 7 files changed, 21 insertions(+), 7 deletions(-)
 
 diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 --- a/chrome/browser/glic/BUILD.gn
 +++ b/chrome/browser/glic/BUILD.gn
-@@ -1460,6 +1460,11 @@ if (!is_android) {
+@@ -1610,6 +1610,11 @@ if (!is_android) {
        "//content/test:test_support",
        "//ui/display:test_support",
      ]
@@ -26,8 +26,8 @@ diff --git a/chrome/browser/glic/BUILD.gn b/chrome/browser/glic/BUILD.gn
 +      ]
 +    }
      if (enable_pdf) {
-       deps += [
-         "//chrome/browser/pdf:pdf_extension_test_utils",
+       deps += [ "//chrome/browser/pdf:pdf_extension_test_utils" ]
+     }
 diff --git a/chrome/browser/renderer_context_menu/BUILD.gn b/chrome/browser/renderer_context_menu/BUILD.gn
 --- a/chrome/browser/renderer_context_menu/BUILD.gn
 +++ b/chrome/browser/renderer_context_menu/BUILD.gn
@@ -49,7 +49,7 @@ diff --git a/chrome/browser/renderer_context_menu/BUILD.gn b/chrome/browser/rend
        "//chrome/browser/indigo",
      ]
    }
-@@ -407,7 +407,7 @@ if (!is_android) {
+@@ -410,7 +410,7 @@ if (!is_android) {
        ":test_support",
        "//base/test:test_support",
        "//chrome/browser",
@@ -61,7 +61,7 @@ diff --git a/chrome/browser/renderer_context_menu/BUILD.gn b/chrome/browser/rend
 diff --git a/chrome/browser/ui/tabs/tab_features.cc b/chrome/browser/ui/tabs/tab_features.cc
 --- a/chrome/browser/ui/tabs/tab_features.cc
 +++ b/chrome/browser/ui/tabs/tab_features.cc
-@@ -348,8 +348,8 @@
+@@ -350,8 +350,8 @@
  #include "components/compose/buildflags.h"
  #if BUILDFLAG(ENABLE_COMPOSE)
  #include "chrome/browser/compose/chrome_compose_client.h"
@@ -82,7 +82,7 @@ diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui
  import("//third_party/blink/public/public_features.gni")
  
  assert(is_win || is_mac || is_linux || is_chromeos)
-@@ -370,6 +371,12 @@ source_set("impl") {
+@@ -372,6 +373,12 @@ source_set("impl") {
      "//v8:v8_version",
    ]
  
@@ -107,7 +107,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui
  #include "chrome/browser/contextual_cueing/features.h"
  #include "chrome/browser/contextual_tasks/contextual_tasks_context_service.h"
  #include "chrome/browser/dictation/dictation_keyed_service.h"
-@@ -419,7 +419,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -414,7 +414,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
        base::FeatureList::IsEnabled(permissions::features::kKeyboardLockPrompt));
  
  #if BUILDFLAG(ENABLE_COMPOSE)
@@ -119,11 +119,10 @@ diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui
 diff --git a/components/compose/core/browser/compose_features.cc b/components/compose/core/browser/compose_features.cc
 --- a/components/compose/core/browser/compose_features.cc
 +++ b/components/compose/core/browser/compose_features.cc
-@@ -76,4 +76,7 @@ BASE_FEATURE(kComposeUpfrontInputModes, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -53,4 +53,6 @@ BASE_FEATURE(kHappinessTrackingSurveysForComposeNudgeClose,
  BASE_FEATURE(kComposeHideComposeNudgesAsynchronously,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
-+SET_CROMITE_FEATURE_DISABLED(kEnableCompose);
 +SET_CROMITE_FEATURE_DISABLED(kComposeEligible);
 +
  }  // namespace compose::features

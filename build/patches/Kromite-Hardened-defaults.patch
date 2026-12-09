@@ -27,21 +27,38 @@ browser and needs a way to be made the default one.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../org/chromium/chrome/browser/settings/MainSettings.java | 7 +++++++
- chrome/browser/flags/android/chrome_feature_list.cc        | 2 ++
- .../chromium/chrome/browser/flags/ChromeFeatureList.java   | 2 +-
- .../org/chromium/components/omnibox/OmniboxFeatures.java   | 2 +-
- components/omnibox/common/omnibox_features.cc              | 1 +
- content/public/common/content_features.cc                  | 1 +
- 6 files changed, 13 insertions(+), 2 deletions(-)
+ .../chrome/browser/settings/MainSettings.java | 28 +++++++++++++------
+ ...ucationalTipCardProviderSignalHandler.java |  5 +++-
+ .../flags/android/chrome_feature_list.cc      |  2 ++
+ .../browser/flags/ChromeFeatureList.java      |  3 +-
+ .../DefaultBrowserPromoUtils.java             |  4 +++
+ chrome/common/chrome_features.cc              |  1 +
+ .../components/omnibox/OmniboxFeatures.java   |  2 +-
+ components/omnibox/common/omnibox_features.cc |  1 +
+ content/public/common/content_features.cc     |  1 +
+ .../Kromite-Hardened-defaults.inc             | 14 ++++++++++
+ .../Kromite-Hardened-defaults.inc             |  3 ++
+ .../Kromite-Hardened-defaults.inc             |  1 +
+ 12 files changed, 54 insertions(+), 11 deletions(-)
+ create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Kromite-Hardened-defaults.inc
+ create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Kromite-Hardened-defaults.inc
+ create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/Kromite-Hardened-defaults.inc
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
-@@ -418,6 +418,13 @@ public class MainSettings extends ChromeBaseSettingsFragment
-                     findPreference(PREF_SETTINGS_PROMO_CARD);
-             settingsPromoCardPreference.initialize(
-                     TrackerFactory.getTrackerForProfile(getProfile()));
+@@ -449,9 +449,19 @@ public class MainSettings extends ChromeBaseSettingsFragment
+         }
+         AccountManagerFacade accountManagerFacade = AccountManagerFacadeProvider.getInstance();
+ 
+-        SettingsPromoCardPreference settingsPromoCardPreference =
+-                findPreference(PREF_SETTINGS_PROMO_CARD);
+-        settingsPromoCardPreference.initialize(TrackerFactory.getTrackerForProfile(getProfile()));
++        if (ChromeFeatureList.isEnabled(ChromeFeatureList.DEFAULT_BROWSER_PROMO_ANDROID2)) {
++            SettingsPromoCardPreference settingsPromoCardPreference =
++                    findPreference(PREF_SETTINGS_PROMO_CARD);
++            settingsPromoCardPreference.initialize(
++                    TrackerFactory.getTrackerForProfile(getProfile()));
 +        } else {
 +            // The promo card is only initialized when the feature is enabled: remove it instead
 +            // of leaving an empty card at the top of the settings.
@@ -49,17 +66,72 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSe
 +            if (settingsPromoCard != null) {
 +                getPreferenceScreen().removePreference(settingsPromoCard);
 +            }
-         }
++        }
  
          OneshotSupplierImpl<BottomSheetSigninAndHistorySyncCoordinator> signinCoordinatorSupplier =
+                 new OneshotSupplierImpl<>();
+@@ -620,9 +630,9 @@ public class MainSettings extends ChromeBaseSettingsFragment
+         }
+ 
+         // Groups start right after the promo card, which stays at the top.
++        // The promo card is removed when DefaultBrowserPromoAndroid2 is disabled.
+         Preference promoCard = mAllPreferences.get(PREF_SETTINGS_PROMO_CARD);
+-        assert promoCard != null;
+-        int order = promoCard.getOrder() + 1;
++        int order = promoCard != null ? promoCard.getOrder() + 1 : 0;
+         for (SettingsIaArmHelper.Group group : SettingsIaArmHelper.getGroups()) {
+             for (String key : group.keys) {
+                 Preference preference = mAllPreferences.get(key);
+@@ -739,9 +749,11 @@ public class MainSettings extends ChromeBaseSettingsFragment
+             return;
+         }
+ 
+-        SettingsPromoCardPreference promoCardPreference =
+-                (SettingsPromoCardPreference) addPreferenceIfAbsent(PREF_SETTINGS_PROMO_CARD);
+-        promoCardPreference.updatePreferences();
++        if (ChromeFeatureList.isEnabled(ChromeFeatureList.DEFAULT_BROWSER_PROMO_ANDROID2)) {
++            SettingsPromoCardPreference promoCardPreference =
++                    (SettingsPromoCardPreference) addPreferenceIfAbsent(PREF_SETTINGS_PROMO_CARD);
++            promoCardPreference.updatePreferences();
++        }
+ 
+         if (shouldShowSignInPref(getProfile())) {
+             addPreferenceIfAbsent(PREF_SIGN_IN);
+diff --git a/chrome/browser/educational_tip/java/src/org/chromium/chrome/browser/educational_tip/EducationalTipCardProviderSignalHandler.java b/chrome/browser/educational_tip/java/src/org/chromium/chrome/browser/educational_tip/EducationalTipCardProviderSignalHandler.java
+--- a/chrome/browser/educational_tip/java/src/org/chromium/chrome/browser/educational_tip/EducationalTipCardProviderSignalHandler.java
++++ b/chrome/browser/educational_tip/java/src/org/chromium/chrome/browser/educational_tip/EducationalTipCardProviderSignalHandler.java
+@@ -8,6 +8,7 @@ import static org.chromium.build.NullUtil.assumeNonNull;
+ 
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.chrome.browser.magic_stack.ModuleDelegate.ModuleType;
+ import org.chromium.chrome.browser.ntp_customization.NtpCustomizationUtils;
+ import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
+@@ -113,7 +114,9 @@ public class EducationalTipCardProviderSignalHandler {
+     private static float shouldShowNonRoleManagerDefaultBrowserPromo(
+             EducationTipModuleActionDelegate actionDelegate) {
+         return DefaultBrowserPromoUtils.getInstance()
+-                        .shouldShowNonRoleManagerPromo(actionDelegate.getContext())
++                                .shouldShowNonRoleManagerPromo(actionDelegate.getContext())
++                        && ChromeFeatureList.isEnabled(
++                                ChromeFeatureList.DEFAULT_BROWSER_PROMO_ANDROID2)
+                 ? 1.0f
+                 : 0.0f;
+     }
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -878,8 +878,10 @@ BASE_FEATURE(kCrossDeviceTaskHandoff, base::FEATURE_ENABLED_BY_DEFAULT);
- BASE_FEATURE(kCrossWindowTabGroupOperations, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -403,6 +403,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+     &kCrossDeviceTaskHandoff,
+     &kCrossWindowTabGroupOperations,
+     &kDebugToolbarPositioning,
++    &kDefaultBrowserPromoAndroid2,
+     &kDefaultBrowserPromoEntryPoint,
+     &kDefaultBrowserPromoFre,
+     &kDeferArchivedTabModelCreation,
+@@ -873,6 +874,7 @@ BASE_FEATURE(kCrossWindowTabGroupOperations, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kDebugToolbarPositioning, base::FEATURE_DISABLED_BY_DEFAULT);
- BASE_FEATURE(kDefaultBrowserPromoAndroid2, base::FEATURE_ENABLED_BY_DEFAULT);
-+SET_CROMITE_FEATURE_DISABLED(kDefaultBrowserPromoAndroid2);
  BASE_FEATURE(kDefaultBrowserPromoEntryPoint, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kDefaultBrowserPromoFre, base::FEATURE_ENABLED_BY_DEFAULT);
 +SET_CROMITE_FEATURE_DISABLED(kDefaultBrowserPromoFre);
@@ -69,7 +141,15 @@ diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browse
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -1882,7 +1882,7 @@ public abstract class ChromeFeatureList {
+@@ -593,6 +593,7 @@ public abstract class ChromeFeatureList {
+     public static final String DATA_SHARING_JOIN_ONLY = "DataSharingJoinOnly";
+     public static final String DBD_PASSWORD_REMOVAL_ON_ANDROID = "DbdPasswordRemovalOnAndroid";
+     public static final String DEBUG_TOOLBAR_POSITIONING = "DebugToolbarPositioning";
++    public static final String DEFAULT_BROWSER_PROMO_ANDROID2 = "DefaultBrowserPromoAndroid2";
+     public static final String DEFAULT_BROWSER_PROMO_ENTRY_POINT = "DefaultBrowserPromoEntryPoint";
+     public static final String DEFAULT_BROWSER_PROMO_FRE = "DefaultBrowserPromoFre";
+     public static final String DEFER_ARCHIVED_TAB_MODEL_CREATION = "DeferArchivedTabModelCreation";
+@@ -1896,7 +1897,7 @@ public abstract class ChromeFeatureList {
      public static final MutableFlagWithSafeDefault sDebugToolbarPositioning =
              newMutableFlagWithSafeDefault(DEBUG_TOOLBAR_POSITIONING, false);
      public static final MutableFlagWithSafeDefault sDefaultBrowserPromoFre =
@@ -78,10 +158,35 @@ diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/f
      public static final MutableFlagWithSafeDefault sDeferDetachedNativePageFreeze =
              newMutableFlagWithSafeDefault(DEFER_DETACHED_NATIVE_PAGE_FREEZE, true);
      public static final MutableFlagWithSafeDefault sDisableGridTabSwitcher =
+diff --git a/chrome/browser/ui/android/default_browser_promo/java/src/org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils.java b/chrome/browser/ui/android/default_browser_promo/java/src/org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils.java
+--- a/chrome/browser/ui/android/default_browser_promo/java/src/org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils.java
++++ b/chrome/browser/ui/android/default_browser_promo/java/src/org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils.java
+@@ -137,6 +137,10 @@ public class DefaultBrowserPromoUtils {
+      */
+     public void maybeShowDefaultBrowserPromoMessages(
+             Context context, WindowAndroid windowAndroid, Profile profile) {
++        if (!ChromeFeatureList.isEnabled(ChromeFeatureList.DEFAULT_BROWSER_PROMO_ANDROID2)) {
++            return;
++        }
++
+         if (profile == null || profile.isOffTheRecord()) {
+             return;
+         }
+diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
+--- a/chrome/common/chrome_features.cc
++++ b/chrome/common/chrome_features.cc
+@@ -549,6 +549,7 @@ BASE_FEATURE(kGlicBackgroundActuation,
+              base::FEATURE_DISABLED_BY_DEFAULT
+ #endif
+ );
++SET_CROMITE_FEATURE_DISABLED(kGlicBackgroundActuation);
+ 
+ BASE_FEATURE(kGlicSupportLinks, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
 diff --git a/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java b/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
 --- a/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
 +++ b/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
-@@ -275,7 +275,7 @@ public class OmniboxFeatures {
+@@ -271,7 +271,7 @@ public class OmniboxFeatures {
       * AiModeButtonUiConfig}.
       */
      public static final CachedFlag sAim3pEntrypoint =
@@ -93,7 +198,7 @@ diff --git a/components/omnibox/common/android/java/src/org/chromium/components/
 diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/common/omnibox_features.cc
 --- a/components/omnibox/common/omnibox_features.cc
 +++ b/components/omnibox/common/omnibox_features.cc
-@@ -221,6 +221,7 @@ BASE_FEATURE(kOmniboxAimOpenInNewTab, DISABLED);
+@@ -215,6 +215,7 @@ BASE_FEATURE(kOmniboxAimOpenInNewTab, DISABLED);
  
  // Enables the AIM entrypoint for third party search engines.
  BASE_FEATURE(kAim3pEntrypoint, ENABLED);
@@ -104,7 +209,7 @@ diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
-@@ -962,6 +962,7 @@ BASE_FEATURE(kProcessSelectionDeferringConditions,
+@@ -958,6 +958,7 @@ BASE_FEATURE(kProcessSelectionDeferringConditions,
  // OriginAgentClusterDefaultEnable is enabled, since origin-keyed processes
  // require origin-agent-clusters.
  BASE_FEATURE(kOriginKeyedProcessesByDefault, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -112,4 +217,37 @@ diff --git a/content/public/common/content_features.cc b/content/public/common/c
  
  // When enabled, ads will not be eligible for origin-keyed processes by default.
  // Ads can still opt into origin-keyed processes by using the
+diff --git a/cromite_flags/chrome/browser/about_flags_cc/Kromite-Hardened-defaults.inc b/cromite_flags/chrome/browser/about_flags_cc/Kromite-Hardened-defaults.inc
+new file mode 100644
+--- /dev/null
++++ b/cromite_flags/chrome/browser/about_flags_cc/Kromite-Hardened-defaults.inc
+@@ -0,0 +1,14 @@
++#if BUILDFLAG(IS_ANDROID)
++
++#ifdef FLAG_SECTION
++
++    {"clank-default-browser-promo2",
++     "Clank default browser promo 2",
++     "When enabled, show additional non-intrusive entry points to allow users "
++     "to set Chrome as their default browser, if the trigger conditions are "
++     "met.", kOsAndroid,
++     FEATURE_VALUE_TYPE(chrome::android::kDefaultBrowserPromoAndroid2)},
++
++#endif
++
++#endif
+diff --git a/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Kromite-Hardened-defaults.inc b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Kromite-Hardened-defaults.inc
+new file mode 100644
+--- /dev/null
++++ b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Kromite-Hardened-defaults.inc
+@@ -0,0 +1,3 @@
++CROMITE_FEATURE(kDefaultBrowserPromoAndroid2,
++                "DefaultBrowserPromoAndroid2",
++                base::FEATURE_DISABLED_BY_DEFAULT);
+diff --git a/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/Kromite-Hardened-defaults.inc b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/Kromite-Hardened-defaults.inc
+new file mode 100644
+--- /dev/null
++++ b/cromite_flags/chrome/browser/flags/android/chrome_feature_list_h/Kromite-Hardened-defaults.inc
+@@ -0,0 +1 @@
++BASE_DECLARE_FEATURE(kDefaultBrowserPromoAndroid2);
 --
