@@ -68,8 +68,9 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
 
 - **New web features of Chromium 154 to 159 disabled by default**, each with a flag to turn it back on: HTML in canvas,
   the web install API, WebRTC diagnostic logging and digital credentials creation.
-- **More fingerprinting protection:** offscreen canvas throttled to 60 Hz, and the `measureText()` noise also applied
-  to `shapeText()`.
+- **More fingerprinting protection:** offscreen canvas throttled to 60 Hz, the `measureText()` noise also applied to
+  `shapeText()`, and a reduced language list, an idea from Vanadium: websites get the first preferred language followed
+  by the default languages of Chrome for it, as in incognito mode (`reduce-accept-language-list` in `chrome://flags`).
 - **New Google integrations of Chromium 159 removed** on Android: Firebase Cloud Messaging, Play In-App Updates,
   Google Play services in WebAuthn and ML Kit.
 - **No Google or Bing search:** DuckDuckGo is the default search engine, and neither Google nor Microsoft Bing is
