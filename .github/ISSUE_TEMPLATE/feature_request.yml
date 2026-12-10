@@ -1,5 +1,6 @@
 name: Patch proposal
 description: Propose a privacy or security patch for Kromite
+labels: ["patch proposal"]
 body:
   - type: markdown
     attributes:
