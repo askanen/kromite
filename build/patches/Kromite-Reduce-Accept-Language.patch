@@ -1,0 +1,237 @@
+From: askanen <hello@askanen.ch>
+Date: Thu, 10 Dec 2026 17:44:07 +0000
+Subject: Reduce Accept-Language
+
+Send websites the language list that Chromium uses in incognito mode,
+in all profiles: the first preferred language followed by the default
+languages of Chrome for it. For example, fr,de,ja becomes
+fr-FR,fr,en-US,en, and a first language without a default list is
+followed by en-US,en. A list with a single language is kept as is, and
+the usual limit of 10 languages still applies.
+
+Only the first language is revealed, and whether it is the only one:
+the rest of the list is the one a default Chrome sends for that
+language, so the other languages of the user no longer add to the
+fingerprint. The same list is used for the Accept-Language header (also
+for cross-site prefetches), navigator.languages and navigator.language
+(in frames and workers), the on-device speech recognition checks and
+GetAcceptLangs(). Cromite uses the first language of GetAcceptLangs() as
+the renderer locale (--lang), which is the default language of Blink
+and, on Android, the locale of Intl. The languages in the settings are
+not changed.
+
+The idea comes from Vanadium, the GrapheneOS browser, and its patches
+"Enable reduce accept language header by default" and "Cap
+navigator.languages at the MaxAcceptLanguage setting in Blink", which
+limit the list to the first language. Kromite uses the incognito list
+instead and does not reuse their code.
+
+The new reduce-accept-language-list flag in chrome://flags sends the
+full list again (it stays reduced in incognito mode, as in Chromium).
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ chrome/browser/chrome_content_browser_client.cc      | 10 +++++++++-
+ .../browser/net/profile_network_context_service.cc   |  3 ++-
+ .../preloading/prefetch/prefetch_service/BUILD.gn    |  1 +
+ .../chrome_prefetch_service_delegate.cc              | 10 ++++++++++
+ chrome/browser/renderer_preferences_util.cc          |  5 ++++-
+ chrome/browser/speech/BUILD.gn                       |  1 +
+ .../speech/on_device_speech_recognition_impl.cc      |  7 +++++++
+ .../Kromite-Reduce-Accept-Language.inc               | 12 ++++++++++++
+ .../Kromite-Reduce-Accept-Language.inc               |  4 ++++
+ .../Kromite-Reduce-Accept-Language.inc               |  1 +
+ 10 files changed, 51 insertions(+), 3 deletions(-)
+ create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Kromite-Reduce-Accept-Language.inc
+ create mode 100644 cromite_flags/chrome/browser/browser_features_cc/Kromite-Reduce-Accept-Language.inc
+ create mode 100644 cromite_flags/chrome/browser/browser_features_h/Kromite-Reduce-Accept-Language.inc
+
+diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -293,6 +293,7 @@
+ #include "components/heap_profiling/in_process/heap_profiler_controller.h"
+ #include "components/keep_alive_registry/keep_alive_types.h"
+ #include "components/keep_alive_registry/scoped_keep_alive.h"
++#include "components/language/core/browser/language_prefs.h"
+ #include "components/language/core/browser/pref_names.h"
+ #include "components/language_detection/content/browser/content_language_detection_driver.h"
+ #include "components/language_detection/content/common/language_detection.mojom.h"
+@@ -3386,7 +3387,14 @@ base::i18n::LanguageTag ChromeContentBrowserClient::GetApplicationLocale() {
+ std::string ChromeContentBrowserClient::GetAcceptLangs(
+     content::BrowserContext* context) {
+   Profile* profile = Profile::FromBrowserContext(context);
+-  return profile->GetPrefs()->GetString(language::prefs::kAcceptLanguages);
++  std::string accept_langs =
++      profile->GetPrefs()->GetString(language::prefs::kAcceptLanguages);
++  if (base::FeatureList::IsEnabled(features::kReduceAcceptLanguageList)) {
++    // Same list as the Accept-Language header and navigator.languages.
++    return language::GetLanguagesWithMaxCount(
++        language::GetIncognitoLanguageList(accept_langs));
++  }
++  return accept_langs;
+ }
+ 
+ gfx::ImageSkia ChromeContentBrowserClient::GetDefaultFavicon() {
+diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/browser/net/profile_network_context_service.cc
+--- a/chrome/browser/net/profile_network_context_service.cc
++++ b/chrome/browser/net/profile_network_context_service.cc
+@@ -717,7 +717,8 @@ void ProfileNetworkContextService::OnThirdPartyCookieBlockingChanged(
+ 
+ std::string ProfileNetworkContextService::ComputeAcceptLanguage() const {
+   return ComputeAcceptLanguageFromPref(language::GetLanguagesWithMaxCount(
+-      profile_->IsOffTheRecord()
++      profile_->IsOffTheRecord() ||
++              base::FeatureList::IsEnabled(features::kReduceAcceptLanguageList)
+           ? language::GetIncognitoLanguageList(pref_accept_language_.GetValue())
+           : pref_accept_language_.GetValue()));
+ }
+diff --git a/chrome/browser/preloading/prefetch/prefetch_service/BUILD.gn b/chrome/browser/preloading/prefetch/prefetch_service/BUILD.gn
+--- a/chrome/browser/preloading/prefetch/prefetch_service/BUILD.gn
++++ b/chrome/browser/preloading/prefetch/prefetch_service/BUILD.gn
+@@ -23,6 +23,7 @@ source_set("impl") {
+ 
+   deps = [
+     ":prefetch_service",
++    "//chrome/browser:browser_features",
+     "//chrome/browser/battery",
+     "//chrome/browser/data_saver",
+     "//chrome/browser/prefetch",
+diff --git a/chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.cc b/chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.cc
+--- a/chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.cc
++++ b/chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.cc
+@@ -4,7 +4,9 @@
+ 
+ #include "chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.h"
+ 
++#include "base/feature_list.h"
+ #include "chrome/browser/battery/battery_saver.h"
++#include "chrome/browser/browser_features.h"
+ #include "chrome/browser/data_saver/data_saver.h"
+ #if BUILDFLAG(IS_ANDROID)
+ #include "chrome/browser/flags/android/chrome_feature_list.h"
+@@ -15,6 +17,7 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/search_engines/template_url_service_factory.h"
+ #include "components/google/core/common/google_util.h"
++#include "components/language/core/browser/language_prefs.h"
+ #include "components/language/core/browser/pref_names.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/search_engines/template_url_service.h"
+@@ -35,6 +38,13 @@ ChromePrefetchServiceDelegate::ChromePrefetchServiceDelegate(
+ ChromePrefetchServiceDelegate::~ChromePrefetchServiceDelegate() = default;
+ 
+ std::string ChromePrefetchServiceDelegate::GetAcceptLanguageHeader() {
++  if (base::FeatureList::IsEnabled(features::kReduceAcceptLanguageList)) {
++    // Same header as ProfileNetworkContextService::ComputeAcceptLanguage().
++    return net::HttpUtil::GenerateAcceptLanguageHeader(
++        net::HttpUtil::ExpandLanguageList(language::GetLanguagesWithMaxCount(
++            language::GetIncognitoLanguageList(profile_->GetPrefs()->GetString(
++                language::prefs::kAcceptLanguages)))));
++  }
+   return net::HttpUtil::GenerateAcceptLanguageHeader(
+       profile_->GetPrefs()->GetString(language::prefs::kAcceptLanguages));
+ }
+diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
+--- a/chrome/browser/renderer_preferences_util.cc
++++ b/chrome/browser/renderer_preferences_util.cc
+@@ -9,11 +9,13 @@
+ #include <string>
+ #include <vector>
+ 
++#include "base/feature_list.h"
+ #include "base/logging.h"
+ #include "base/strings/string_number_conversions.h"
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "build/build_config.h"
++#include "chrome/browser/browser_features.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/net/convert_explicitly_allowed_network_ports_pref.h"
+ #if BUILDFLAG(IS_CHROMEOS)
+@@ -102,7 +104,8 @@ std::vector<std::string> GetLocalIpsAllowedUrls(
+ std::string GetLanguageListForProfile(Profile* profile,
+                                       const std::string& language_list) {
+   return language::GetLanguagesWithMaxCount(
+-      profile->IsOffTheRecord()
++      profile->IsOffTheRecord() ||
++              base::FeatureList::IsEnabled(features::kReduceAcceptLanguageList)
+           ? language::GetIncognitoLanguageList(language_list)
+           : language_list);
+ }
+diff --git a/chrome/browser/speech/BUILD.gn b/chrome/browser/speech/BUILD.gn
+--- a/chrome/browser/speech/BUILD.gn
++++ b/chrome/browser/speech/BUILD.gn
+@@ -98,6 +98,7 @@ source_set("impl") {
+   deps = [
+     ":speech",
+     "//base",
++    "//chrome/browser:browser_features",
+     "//chrome/browser:browser_process",
+     "//chrome/browser/component_updater",
+     "//chrome/browser/optimization_guide",
+diff --git a/chrome/browser/speech/on_device_speech_recognition_impl.cc b/chrome/browser/speech/on_device_speech_recognition_impl.cc
+--- a/chrome/browser/speech/on_device_speech_recognition_impl.cc
++++ b/chrome/browser/speech/on_device_speech_recognition_impl.cc
+@@ -7,14 +7,17 @@
+ #include <algorithm>
+ 
+ #include "base/check_deref.h"
++#include "base/feature_list.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/notreached.h"
+ #include "base/strings/string_split.h"
+ #include "base/strings/string_util.h"
++#include "chrome/browser/browser_features.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "components/content_settings/core/common/content_settings.h"
+ #include "components/content_settings/core/common/content_settings_types.h"
++#include "components/language/core/browser/language_prefs.h"
+ #include "components/language/core/browser/pref_names.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/soda/constants.h"
+@@ -86,6 +89,10 @@ std::vector<std::string_view> GetAcceptLanguagesList(
+   }
+   accept_languages_out =
+       profile_prefs->GetString(language::prefs::kAcceptLanguages);
++  if (base::FeatureList::IsEnabled(features::kReduceAcceptLanguageList)) {
++    accept_languages_out = language::GetLanguagesWithMaxCount(
++        language::GetIncognitoLanguageList(accept_languages_out));
++  }
+   return base::SplitStringPiece(accept_languages_out, ",",
+                                 base::TRIM_WHITESPACE,
+                                 base::SPLIT_WANT_NONEMPTY);
+diff --git a/cromite_flags/chrome/browser/about_flags_cc/Kromite-Reduce-Accept-Language.inc b/cromite_flags/chrome/browser/about_flags_cc/Kromite-Reduce-Accept-Language.inc
+new file mode 100644
+--- /dev/null
++++ b/cromite_flags/chrome/browser/about_flags_cc/Kromite-Reduce-Accept-Language.inc
+@@ -0,0 +1,12 @@
++#ifdef FLAG_SECTION
++
++    {"reduce-accept-language-list",
++     "Reduce Accept-Language",
++     "Sends websites the language list of incognito mode in all profiles: "
++     "the first preferred language followed by the default languages of "
++     "Chrome for it, in the Accept-Language header, navigator.languages and "
++     "navigator.language. The languages in the settings are not changed.",
++     kOsAll,
++     FEATURE_VALUE_TYPE(features::kReduceAcceptLanguageList)},
++
++#endif
+diff --git a/cromite_flags/chrome/browser/browser_features_cc/Kromite-Reduce-Accept-Language.inc b/cromite_flags/chrome/browser/browser_features_cc/Kromite-Reduce-Accept-Language.inc
+new file mode 100644
+--- /dev/null
++++ b/cromite_flags/chrome/browser/browser_features_cc/Kromite-Reduce-Accept-Language.inc
+@@ -0,0 +1,4 @@
++// Sends websites the language list of incognito mode in all profiles.
++CROMITE_FEATURE(kReduceAcceptLanguageList,
++                "ReduceAcceptLanguageList",
++                base::FEATURE_ENABLED_BY_DEFAULT);
+diff --git a/cromite_flags/chrome/browser/browser_features_h/Kromite-Reduce-Accept-Language.inc b/cromite_flags/chrome/browser/browser_features_h/Kromite-Reduce-Accept-Language.inc
+new file mode 100644
+--- /dev/null
++++ b/cromite_flags/chrome/browser/browser_features_h/Kromite-Reduce-Accept-Language.inc
+@@ -0,0 +1 @@
++BASE_DECLARE_FEATURE(kReduceAcceptLanguageList);
+--
