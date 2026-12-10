@@ -217,7 +217,8 @@ it does not exist).
 ## Contributing
 
 Please report issues on [GitHub](https://github.com/askanen/kromite/issues), and check first whether the problem also
-exists in Cromite. Patches are welcome and accepted if they match the project goals.
+exists in Cromite. Patches are welcome and accepted if they match the project goals. Before opening an issue or a pull
+request, please read [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Credits
 

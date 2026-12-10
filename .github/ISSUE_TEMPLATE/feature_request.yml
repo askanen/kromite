@@ -1,13 +1,12 @@
-name: Feature request
-description: Create a Cromite feature request
+name: Patch proposal
+description: Propose a privacy or security patch for Kromite
 body:
   - type: markdown
     attributes:
       value: |
-        Welcome! Thanks for taking time to submit a feature request.
+        Welcome! Use this template to discuss a patch before writing it.
 
-        If this is not a feature request about the Cromite browser, or you are looking for a place
-        to ask a question to the community then please use the [GitHub Discussions](https://github.com/uazo/cromite/discussions) instead.
+        Please read [CONTRIBUTING.md](https://github.com/askanen/kromite/blob/master/CONTRIBUTING.md) first.
 
         Make sure you have acknowledged and completed this template before submitting your issue.
 
@@ -22,20 +21,22 @@ body:
     attributes:
       label: Preliminary checklist
       options:
-        - label: "I have read the [README](https://github.com/uazo/cromite/blob/master/README.md)"
+        - label: "I have read the [README](https://github.com/askanen/kromite/blob/master/README.md) and [CONTRIBUTING.md](https://github.com/askanen/kromite/blob/master/CONTRIBUTING.md)"
           required: true
-        - label: "I have searched [existing issues](https://github.com/uazo/cromite/issues) for my feature request. This is a new issue (NOT a duplicate) and is not related to another issue."
+        - label: "I have searched [existing issues](https://github.com/askanen/kromite/issues) for my proposal. This is a new issue (NOT a duplicate) and is not related to another issue."
           required: true
-        - label: "I have searched [wont fix issues](https://github.com/uazo/cromite/issues?q=label%3Awontfix) and this request is not among them"
+        - label: "I have searched [wont fix issues](https://github.com/askanen/kromite/issues?q=label%3Awontfix) and this request is not among them"
           required: true
-        - label: "This is a feature request for the Cromite browser; not the website nor F-Droid nor anything else."
+        - label: "This is a proposal for the Kromite browser; not the website nor anything else."
+          required: true
+        - label: "If I used an AI tool to write this proposal, I say so below, and I have checked everything it wrote."
           required: true
 
   - type: dropdown
     id: is_privacy_related
     attributes:
-      label: Is your feature request related to privacy?
-      description: Features that are not related to privacy are not considered.
+      label: Is your proposal related to privacy or security?
+      description: Proposals that are not related to privacy or security are not considered.
       multiple: false
       options:
         - "<please select>"
