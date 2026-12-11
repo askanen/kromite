@@ -27,6 +27,7 @@ https://easylist-downloads.adblockplus.org/easylistportuguese+easylist.txt = eas
 https://easylist-downloads.adblockplus.org/easylistportuguese.txt = easylistportuguese.txt
 https://easylist-downloads.adblockplus.org/easylistspanish+easylist.txt = easylistspanish+easylist.txt
 https://easylist-downloads.adblockplus.org/easylistspanish.txt = easylistspanish.txt
+https://easylist-downloads.adblockplus.org/easyprivacy.txt = easyprivacy.txt
 https://easylist-downloads.adblockplus.org/fanboy-notifications.txt = fanboy-notifications.txt
 https://easylist-downloads.adblockplus.org/fanboy-social.txt = fanboy-social.txt
 https://easylist-downloads.adblockplus.org/global-filters+easylist.txt = global-filters+easylist.txt

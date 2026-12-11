@@ -8,6 +8,9 @@ on:
         required: true
         default: 'ci'
 
+permissions:
+  contents: read
+
 env:
   REMOVEDOCKERSUPPORT: true
   USELOCALIMAGE: true

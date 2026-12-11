@@ -354,3 +354,10 @@ Kromite-DuckDuckGo-default-search-engine.patch
 Kromite-Remove-Google-and-Bing-search-engines.patch
 Kromite-Hardened-defaults.patch
 Kromite-Reduce-Accept-Language.patch
+Kromite-Privacy-control.patch
+Kromite-Linux-packages.patch
+Kromite-Block-cleartext-HTTP.patch
+Kromite-Better-Cromite-defaults.patch
+Kromite-Disable-AI-Mode.patch
+Kromite-Fix-Windows-font-crash.patch
+Kromite-Fix-adblock-security.patch

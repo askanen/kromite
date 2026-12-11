@@ -34,7 +34,7 @@ You can use F-Droid client to install and receive updates via [the official Crom
 Many years of experience with chromium code leads me to think that it is indeed the best browser out there. Its flaws are Google's priority to its customers over its users, but I don't have that problem.
 
 ## Does Cromite support extensions in Android?
-No. But there is an intention to explore this issue further.
+Yes, experimentally: extensions are on by default and can be turned off in Settings/Developer Options. They can't be installed from the Chrome Web Store, only by hand.
 
 ## Why do push notifications not work on this website?
 
@@ -67,7 +67,7 @@ Cromite comes with [JavaScript JIT](https://hacks.mozilla.org/2017/02/a-crash-co
 You are free if you prefer to reactivate it via settings.
 
 ## Why was AdBlock Plus used rather than uBlock?
-ADB is developed in c++ while uBlock is an extension in javascript. Currently, support for extensions is not active in Android.
+ADB is developed in c++ while uBlock is an extension in javascript. Extension support on Android is still experimental.
 
 ADB in Cromite is enhanced with support for cname uncloaking and blocking even in workers (a unique feature of Cromite). Support for "acceptable ads" has been completely removed.
 
