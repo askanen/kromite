@@ -173,8 +173,6 @@
 ||wats.gogoinflight.com^
 ||websidestory.com^
 ||twitch.tv/assets/errors
-twitch.tv##+js(set, _sentryDebugIdIdentifier, undefined)
-twitch.tv##+js(set, _sentryDebugIds, undefined)
 /apstag.js$script
 /atrk.js$script
 ||media-amazon.com/images/I/41mrkPcyPwL.js
@@ -1346,7 +1344,6 @@ twitch.tv##+js(set, _sentryDebugIds, undefined)
 ||apple.com.cn/search-services/suggestions
 ||icloud.com/reportStats
 ||icloud.com.cn/reportStats
-apple.com##+js(cookie-remover, analytics)
 ||apple.com/report
 ||apple-mapkit.com/*/reportAnalytics
 ||apple.com/*/analytics
@@ -1560,7 +1557,6 @@ apple.com##+js(cookie-remover, analytics)
 ||xp.v.aaplimg.com^
 search.brave.com##.download-cta
 search.brave.com##.premium-cta
-search.brave.com##+js(set-local-storage-item, app.usageMetricsOptOut, true)
 ||brave.com/api/metrics
 ||brave.com/*/suggest
 ||brave.com/matomo.js$script
@@ -2238,16 +2234,12 @@ pogo.com##.topAdHolder__2E0ls
 ||pogo.com/server/script/trustarc
 ||alb-prod-invenio-*.elb.amazonaws.com^
 ||roblox.com/upsellCard
-roblox.com##+js(set, Roblox.EnvironmentUrls.adConfigurationApi, undefined)
-roblox.com##+js(set, Roblox.EnvironmentUrls.adsApi, undefined)
-roblox.com##+js(set, Roblox.EnvironmentUrls.advertiseApi, undefined)
 ||roblox.com/*/cookie-policy
 ||roblox.com/guac-*/bundles/intl-auth-compliance
 ||backtrace-forwarder-*.amazonaws.com^
 roblox.com###group-announcements-upsell-container
 ||roblox.com/product-experimentation-platform/v*/projects/1/layers
 ||roblox.com/product-experimentation-platform/v*/projects/1/values?
-roblox.com##+js(set, Roblox.EnvironmentUrls.abtestingApiSite, undefined)
 @@||apis.roblox.com/product-experimentation-platform/v*/projects/1/layers/Social.Friends/values?$xmlhttpreques,domain=www.roblox.com
 ||rbxcdn.com/098e80c8e9f4dad5295663f4a79f9a64.js$script
 ||roblox.com/*/measurements
@@ -2261,19 +2253,6 @@ roblox.com##+js(set, Roblox.EnvironmentUrls.abtestingApiSite, undefined)
 ||roblox.com/js/Events
 ||roblox.com/js/utilities
 ||roblox.com/rotating-client-service
-roblox.com##+js(cookie-remover, RBXSessionTracker)
-roblox.com##+js(set, Roblox.AbuseReportPVMeta.desktopEnabled, false)
-roblox.com##+js(set, Roblox.AbuseReportPVMeta.inAppEnabled, false)
-roblox.com##+js(set, Roblox.AbuseReportPVMeta.phoneEnabled, false)
-roblox.com##+js(set, Roblox.BundleVerifierConstants.cdnLoggingEnabled, false)
-roblox.com##+js(set, Roblox.BundleVerifierConstants.eventStreamUrl, undefined)
-roblox.com##+js(set, Roblox.BundleVerifierConstants.isMetricsApiEnabled, false)
-roblox.com##+js(set, Roblox.EnvironmentUrls.beaconApi, undefined)
-roblox.com##+js(set, Roblox.EnvironmentUrls.metricsApi, undefined)
-roblox.com##+js(set, Roblox.EventStream, {})
-roblox.com##+js(set, Roblox.EventStream.TargetTypes, {})
-roblox.com##+js(set, Roblox.EventStream.SendEventWithTarget, noopFunc)
-roblox.com##+js(set, Roblox.PageHeartbeatEvent, undefined)
 ||roblox.com/js/RobloxEventStream.js$script
 ||roblox.com/worker-resources
 @@||www.roblox.com/worker-resources/script/?component=ChallengeWebWorkers$script,first-party
@@ -2970,13 +2949,6 @@ music.youtube.com##ytmusic-player-bar:style(bottom:0px !important;)
 ||gg.google.
 ||id.google.
 !#endif
-userstyles.org##+js(set, window.google, {})
-userstyles.org##+js(set, window.google.accounts, {})
-userstyles.org##+js(set, window.google.accounts.id, {})
-userstyles.org##+js(set, window.google.accounts.id.cancel, noopFunc)
-userstyles.org##+js(set, window.google.accounts.id.init, noopFunc)
-userstyles.org##+js(set, window.google.accounts.id.initialize, noopFunc)
-userstyles.org##+js(set, window.google.accounts.id.prompt, noopFunc)
 ||redditstatic.com/shreddit/br/1/google-one-tap-client-
 ||dropboxstatic.com/static/metaserver/static/css/google_one_tap-
 @@||identitytoolkit.googleapis.com^$domain=app.roll20.net|character.ai|crypt.ee|www.theverge.com
@@ -7230,25 +7202,12 @@ github.com###wcpConsentBannerCtrl
 !#else
 ||telemetry.mozilla.org^$denyallow=dictionary.telemetry.mozilla.org|docs.telemetry.mozilla.org|probeinfo.telemetry.mozilla.org|public-data.telemetry.mozilla.org
 !#endif
-bugzilla.mozilla.org##+js(set-cookie, moz-consent-pref, yes)
-accounts.firefox.com##+js(set, Glean, undefined)
-developer.mozilla.org##+js(set, Glean, undefined)
-developer.mozilla.org##+js(set-cookie, moz-1st-party-data-opt-out, true)
 ||firefox.com/nimbus-experiments
-firefox.com##+js(set-local-storage-item, __fxa_storage.experiment.generalizedReactApp, $remove$)
-firefox.com##+js(set-local-storage-item, __fxa_storage.experiment.keyStretchV2, $remove$)
 ||mofoprod.net/static/wagtail_ab_testing$script
 ||mofoprod.net/*/js/tracker.$script
-www.mozillafoundation.org##+js(set, navigator.doNotTrack, 1)
 ||mozilla.org/__cspreport
 ||firefox.com/_/csp-violation
 ||firefox.com/metrics
-firefox.com##+js(set-local-storage-item, appLifetimeMetrics, $remove$)
-firefox.com##+js(set-local-storage-item, events, $remove$)
-firefox.com##+js(set-local-storage-item, glean_session_last_active, $remove$)
-firefox.com##+js(set-local-storage-item, pingLifetimeMetrics, $remove$)
-firefox.com##+js(set-local-storage-item, pings, $remove$)
-firefox.com##+js(set-local-storage-item, userLifetimeMetrics, $remove$)
 ||firefox.com/media/js/fxa.$script
 ||firefox.com/media/js/data.$script
 ||firefox.com/media/js/gtm-snippet.$script
@@ -7259,11 +7218,6 @@ firefox.com##+js(set-local-storage-item, userLifetimeMetrics, $remove$)
 ||developer.mozilla.org/submit/
 ||mozilla.org/static/js/gtag$script
 ||mozilla.org/pong
-mozilla.org##+js(set-local-storage-item, appLifetimeMetrics, $remove$)
-mozilla.org##+js(set-local-storage-item, events, $remove$)
-mozilla.org##+js(set-local-storage-item, glean_session_last_active, $remove$)
-mozilla.org##+js(set-local-storage-item, pings, $remove$)
-mozilla.org##+js(set-local-storage-item, userLifetimeMetrics, $remove$)
 ||mozilla.org/media/js/fxa.$script
 ||mozilla.org/media/js/data.$script
 ||mozilla.org/media/js/glean.$script
@@ -7406,8 +7360,6 @@ mozilla.org##+js(set-local-storage-item, userLifetimeMetrics, $remove$)
 ||plausible.
 !#endif
 /plausible.js$script
-cobalt.tools##+js(set-local-storage-item, plausible_ignore, true)
-openverse.org##+js(set-local-storage-item, plausible_ignore, true)
 ||a.imput.net^
 ||analytics.flipperdevices.com^
 ||analytics.freesound.org^
@@ -7611,27 +7563,11 @@ porkbun.com###pbUserPrefs
 ||gitlab.com/-/track_namespace_visits
 ||gitlab.com/api/v*/usage_data
 ||gitlab.com/assets/webpack/tracker.$script
-gitlab.com##+js(set, gl, {})
-gitlab.com##+js(set, gl.client, undefined)
-gitlab.com##+js(set, gl.duoEvents, undefined)
-gitlab.com##+js(set, gl.experiments, undefined)
-gitlab.com##+js(set, gl.ga4MeasurementId, undefined)
-gitlab.com##+js(set, gl.lazyLoader, undefined)
-gitlab.com##+js(set, gl.maskedDefaultReferrerUrl, undefined)
-gitlab.com##+js(set, gl.onlySendDuoEvents, undefined)
-gitlab.com##+js(set, gl.snowplowPseudonymizedPageUrl, undefined)
-gitlab.com##+js(set, gl.snowplowStandardContext, undefined)
-gitlab.com##+js(set, snowplow, undefined)
-gitlab.com##+js(set, snowplowOptions, undefined)
-gitlab.com##+js(set, snowplowPlugins, undefined)
 @@||gitlab.com^$xmlhttprequest,first-party,badfilter
 ||canva.com/_ajax/ae/createBatch
 ||canva.com/_online
 ||canva.com/v*/traces
 ||canva.com/web/*.sentry_browser.js$script
-canva.com##+js(set, Sentry, undefined)
-canva.com##+js(set, __SENTRY__, undefined)
-canva.com##+js(set, __sentry_config__, undefined)
 ||canva.com/_ajax/privacypreference
 ||mlstatic.com/frontend-assets/snoopy$script
 ||calendly.com/api/booking/analytics
@@ -7652,40 +7588,10 @@ www.ashemaletube.com##.wgt-container
 ||xvideos.com/zoneload
 ||privacyguidesusercontent.com/assets/plugins/discourse-presence-$script
 ||privacyguides.net/presence
-shinycolors.enza.fun##+js(set, primEnv.TRACKING_URI, undefined)
 ||instructure.com/api/v*/ping
-instructure.com##+js(set, ENV.current_user_usage_metrics_id, undefined)
-instructure.com##+js(set, ENV.DATA_COLLECTION_ENDPOINT, undefined)
-instructure.com##+js(set, ENV.FEATURES.lti_registrations_usage_data, false)
-instructure.com##+js(set, ENV.FEATURES.lti_registrations_usage_data_dev, false)
-instructure.com##+js(set, ENV.FEATURES.send_usage_metrics, false)
-instructure.com##+js(set, ENV.page_view_update_url, undefined)
-instructure.com##+js(set, ENV.PENDO_APP_ID, undefined)
-instructure.com##+js(set, ENV.ping_url, undefined)
-instructure.com##+js(set, INST.logPageViews, false)
 ||nytimes.com/graphql
-www.huffpost.com##+js(set, window.disableAdsWebview, true)
-www.huffpost.com##+js(set, window.HP.cetEnabled, false)
-www.huffpost.com##+js(set, window.HP.params.abEntryShoppingRecircs.doNotPublishEvent, true)
-www.huffpost.com##+js(set, window.HP.params.abShopsenseTest.doNotPublishEvent, true)
-www.huffpost.com##+js(set, window.HP.params.edition, '')
-www.huffpost.com##+js(set, window.HP.params.features.adsFree, true)
-www.huffpost.com##+js(set, window.HP.pvDisabled, true)
-www.huffpost.com##+js(set, window.HP.tracking, {})
-www.huffpost.com##+js(set, window.HUFFPOST.cetEnabled, false)
-www.huffpost.com##+js(set, window.HUFFPOST.params.abEntryShoppingRecircs.doNotPublishEvent, true)
-www.huffpost.com##+js(set, window.HUFFPOST.params.abShopsenseTest.doNotPublishEvent, true)
-www.huffpost.com##+js(set, window.HUFFPOST.params.edition, '')
-www.huffpost.com##+js(set, window.HUFFPOST.params.features.adsFree, true)
-www.huffpost.com##+js(set, window.HUFFPOST.pvDisabled, true)
-www.huffpost.com##+js(set, window.HUFFPOST.tracking, {})
-www.huffpost.com##+js(set, window._sp_.config.baseEndpoint, '')
-www.huffpost.com##+js(set, window._sp_queue, undefined)
-www.huffpost.com##+js(set-local-storage-item, campaign-toaster-seen, 1)
 www.huffpost.com##.campaign-toaster
 www.huffpost.com##.top-ad-recirc
-www.huffpost.com##+js(set, window.HP.sp_consent, false)
-www.huffpost.com##+js(set, window.HUFFPOST.sp_consent, false)
 ||dropbox.com/2/campaigns_toolkit/
 ||dropbox.com/2/megaphone_chat/get_best_chat_campaigns
 ||dropboxstatic.com/static/atlas/file_viewer/scl_oboe_folder_bundle_amd/dist/c_ccpa_$script
@@ -7726,9 +7632,7 @@ www.huffpost.com##+js(set, window.HUFFPOST.sp_consent, false)
 ||plaid.com/link/workflow/event
 ||plaid.com/link/workflow/poll
 ||privacy.com/api/v*/feature-flags
-quizlet.com##+js(set-cookie, gpcsignal, true)
 ||quizlet.com/static/qw5r9bny
-quizlet.com##+js(set-local-storage-item, snowplowOutQueue_snowplow_sp, $remove$)
 ||quizlet.com^$removeparam=funnelUUID
 @@||lgcorporationproduction0fxcu0qx.org.coveo.com/rest/search/v2?organizationId=lgcorporationproduction0fxcu0qx^$xmlhttprequest,domain=www.lg.com
 @@||platform.cloud.coveo.com/rest/search/v2?organizationId=lgelectronicsusaproductionh9cyypz4^$xmlhttprequest,domain=www.lg.com
@@ -7742,13 +7646,6 @@ quizlet.com##+js(set-local-storage-item, snowplowOutQueue_snowplow_sp, $remove$)
 ||vhlcentral.com/packs/js/inactivity_timeout-$script
 ||vhlcentral.com/packs/js/runtime~inactivity_timeout-$script
 ||vhlcentral.com/websocket
-m3a.vhlcentral.com##+js(set, DD_RUM, undefined)
-m3a.vhlcentral.com##+js(set, pubnub_token, undefined)
-m3a.vhlcentral.com##+js(set, statsAggregator, undefined)
-m3a.vhlcentral.com##+js(set, VHL.CarlinDispatch, undefined)
-m3a.vhlcentral.com##+js(set, VHL.Chat, undefined)
-m3a.vhlcentral.com##+js(set, VHL.CommonNg.initialize_liveperson_monitor, noopFunc)
-m3a.vhlcentral.com##+js(set, VHL.Stats, undefined)
 ||figma.com/?gpc_code
 ||figma.com/api/figment-proxy
 ||figma.com/api/geoip
@@ -7861,7 +7758,6 @@ dmv-written-test.com###bottom-home-affiliate
 ||xhamster.com/api/models/vast
 ||xhcdn.com/xh-desktop/js/async-$script
 ||xhamster.com/api/front/cookie-mgmt
-xhamster.com##+js(set-cookie, cookie_accept, yes)
 ||vk.com/js/api/share.js$script
 /everflow.js$script
 ||kaptcha.com/collect/sdk$important,domain=~balance.vanillagift.com|~cb2.com
@@ -7870,10 +7766,6 @@ xhamster.com##+js(set-cookie, cookie_accept, yes)
 /js/chat.js$script
 /eProtect-api$script
 ||jimmyjohns.com/GHzDhy7F
-jimmyjohns.com##+js(set-local-storage-item, mprtcl-v4, $remove$)
-jimmyjohns.com##+js(set-local-storage-item, mprtcl-v4-id-cache, $remove$)
-jimmyjohns.com##+js(set-local-storage-item, optimizely-vuid, $remove$)
-jimmyjohns.com##+js(set-local-storage-item, OptimizelyUserId, $remove$)
 /bugsnag.js$script
 /bugsnag.min.js$script
 /utag.js$script
@@ -7887,11 +7779,6 @@ jimmyjohns.com##+js(set-local-storage-item, OptimizelyUserId, $remove$)
 ||cvs.com/retail-component-server/v*/p-9c525a4c.js$script
 ||cvs.com/retail-component-server/v*/ui/footer$xmlhttprequest
 ||cvs.com/retail-component-server/v*/wc-retail-footer.esm.js$script
-cvs.com##+js(set, window.updatePageNameForWebVitals, noopFunc)
-cvs.com##+js(set, window.utag, noopFunc)
-cvs.com##+js(set, window.utag.link, noopFunc)
-cvs.com##+js(set, window.utag.track, noopFunc)
-cvs.com##+js(set, window.utag.view, noopFunc)
 /quantum-cvs.js
 ||jwpcdn.com/player/v/*/vast.js$script
 /jwpsrv.js$script
@@ -7922,7 +7809,6 @@ cvs.com##+js(set, window.utag.view, noopFunc)
 ||tfd.com/async.js$script
 ||thefreedictionary.com/_/tr.ashx
 ||chipotle.com/content/dam/chipotle/icons-and-animations/privacyoptions
-chipotle.com##+js(set-cookie, gpcsignal, true)
 ||liveperson.com^$badfilter
 ||liveperson.com^$domain=~www.chipotle.com|~liveperson.com
 ||liveperson.net^$badfilter
@@ -7987,21 +7873,6 @@ andybelseymodels.wixsite.com###WIX_ADS
 ||theguardian.com/wrapper/
 guim.co.uk$removeparam=rum
 theguardian.com##.article-body-commercial-selector > gu-island
-theguardian.com##+js(cookie-remover, bwid)
-theguardian.com##+js(cookie-remover, bwid_withoutSameSiteForIncompatibleClients)
-theguardian.com##+js(cookie-remover, consentDateUsnat)
-theguardian.com##+js(cookie-remover, GU_mvt_id)
-theguardian.com##+js(cookie-remover, usnatUUID)
-www.theguardian.com##+js(cookie-remover, GU_geo_country)
-www.theguardian.com##+js(set-local-storage-item, _sp_local_state, $remove$)
-www.theguardian.com##+js(set-local-storage-item, _sp_non_keyed_local_state, $remove$)
-www.theguardian.com##+js(set-local-storage-item, _sp_user_consent_7417, $remove$)
-www.theguardian.com##+js(set-local-storage-item, gu.ab.participations, $remove$)
-www.theguardian.com##+js(set-local-storage-item, gu.adManagerGroup, $remove$)
-www.theguardian.com##+js(set-local-storage-item, gu.history.articleCountsThisWeek, $remove$)
-www.theguardian.com##+js(set-local-storage-item, gu.history.dailyArticleCount, $remove$)
-www.theguardian.com##+js(set-local-storage-item, gu.history.weeklyArticleCount, $remove$)
-www.theguardian.com##+js(set-local-storage-item, ophan_follow, $remove$)
 @@||api.nextgen.guardianapps.co.uk/geolocation^$xmlhttprequest,domain=www.theguardian.com
 @@||assets.guim.co.uk/assets/SetAdTargeting-importable.client.web.fcd262f29385aaeee614.js$script,domain=www.theguardian.com
 @@||sourcepoint.theguardian.com/unified/usnat.11c650752ac05f434b75.bundle.js$script,domain=www.theguardian.com
@@ -8061,17 +7932,8 @@ www.theguardian.com##+js(set-local-storage-item, ophan_follow, $remove$)
 ||finnair.com/h8u_e/La/r2L/2d/nIjqxXpt
 ||finnair.com/timegeo
 /cnn-adfuel-$script
-www.cnn.com##+js(cookie-remover, _dd_s)
 ||discomax.com/adtech
-www.cnn.com##+js(set-local-storage-item, wbdLTP, null)
-cnn.com##+js(set-cookie, SecGpc, 1)
 cnn.com##.ad-feedback-link-container
-cnn.com##+js(set, window.apstag, {})
-cnn.com##+js(set, window.apstag.init, noopFunc)
-cnn.com##+js(set, window.dianomiReloadContext, null)
-cnn.com##+js(set, window.trackMetrics, noopFunc)
-cnn.com##+js(set, window.turner_getGuid, noopFunc)
-cnn.com##+js(set, window.turner_getTransactionId, noopFunc)
 ||truthsocial.com/api/v*/truth/ads
 /innovid.js$script
 ||espncdn.com/ad/
@@ -8124,8 +7986,6 @@ reddit.com###redesign-beta-optin-btn
 ||redditstatic.com/shreddit/br/*/w3-report-from-$script
 ||redditstatic.com/shreddit/sentry-$script
 ||redditstatic.com/ads/
-reddit.com##+js(set, EventTracker, undefined)
-reddit.com##+js(set, Fingerprint2, undefined)
 ||myschoolapp.com/api/page/logview
 /adrum-ext.$script
 /adrum-latest.js$script
@@ -8282,20 +8142,7 @@ reddit.com##+js(set, Fingerprint2, undefined)
 ||grubhub.com/assets/dll/load-taplytics-$script
 ||grubhub.com/clickstream
 ||grubhub.com/libs/braze/$script
-bsky.app##+js(set-local-storage-item, STATSIG_LOCAL_STORAGE_LOGGING_REQUEST, $remove$)
-bsky.app##+js(set-local-storage-item, STATSIG_LOCAL_STORAGE_STABLE_ID, '')
-send.vis.ee##+js(set-local-storage-item, ab_experiments, '')
 ||duckduckgo.com/ac
-duckduckgo.com##+js(set-cookie, 1, -1)
-duckduckgo.com##+js(set-cookie, ao, -1)
-duckduckgo.com##+js(set-cookie, ak, -1)
-duckduckgo.com##+js(set-cookie, ax, -1)
-duckduckgo.com##+js(set-cookie, ap, -1)
-duckduckgo.com##+js(set-cookie, aq, -1)
-duckduckgo.com##+js(set-cookie, h, 1)
-proton.me##+js(set-cookie, no-offer, 1)
-browserleaks.com##+js(set-cookie, bl_attr, 1)
-browserleaks.com##+js(set-cookie, bl_gaq, 1)
 ||cedexis.net^$third-party
 ||vsee.me/ms/logs
 ||starlink.com/api/logging
@@ -8328,19 +8175,9 @@ browserleaks.com##+js(set-cookie, bl_gaq, 1)
 ||discord.com/api/v*/users/@me/survey
 ||discord.com/api/*/typing
 ||discord.com/error-reporting-proxy
-discord.com##+js(set, DiscordErrors, undefined)
-discord.com##+js(set, GLOBAL_ENV.ACTIVITY_APPLICATION_HOST, undefined)
-discord.com##+js(set, GLOBAL_ENV.ADS_MANAGER_ENDPOINT, undefined)
-discord.com##+js(set, GLOBAL_ENV.MARKETING_ENDPOINT, undefined)
-discord.com##+js(set, GLOBAL_ENV.SEO_ENDPOINT, undefined)
 ||discord.com/api/v*/family-center
 ||127.0.0.1^$domain=discord.com
 ||scdn.co^$domain=discord.com
-login.aa.com##+js(set, BOOMR, {})
-login.aa.com##+js(set, BOOMR.snippetStart, {})
-login.aa.com##+js(set, BOOMR_API_key, undefined)
-login.aa.com##+js(set, BOOMR_lstart, undefined)
-login.aa.com##+js(set, BOOMR_onload, undefined)
 ||aainflight.com/assets/citi-80k-
 ||aainflight.com/assets/lingokid-
 ||aainflight.com/assets/super-girl-
@@ -13856,51 +13693,18 @@ www.aainflight.com##._sponsorContainer_pfqu5_1
 /api/*/envelope/?sentry_key
 /api/*/envelope/?sentry_version
 @@||cdn.ravenjs.com/*/raven.min.js^$script,domain=shinycolors.enza.fun
-bsky.app##+js(set, __SENTRY__, {})
-bsky.app##+js(set, _sentryDebugIdIdentifier, undefined)
-bsky.app##+js(set, _sentryDebugIds, undefined)
-bsky.app##+js(set, SENTRY_RELEASE, undefined)
 ||crypt.ee/api/errors
 ||crypt.ee/js/housekeeping.js$script
 ||crypt.ee/js/lib/sentry/bundle.es5.min.js$script
-crypt.ee##+js(set, Sentry, undefined)
-crypt.ee##+js(set, __SENTRY__, undefined)
-crypt.ee##+js(set, breadcrumb, noopFunc)
-crypt.ee##+js(set, env, '')
-crypt.ee##+js(set, setSentryTag, noopFunc)
 ||discord.com/assets/sentry.$script
-discord.com##+js(set, GLOBAL_ENV.SENTRY_RELEASE, undefined)
-discord.com##+js(set, GLOBAL_ENV.SENTRY_TAGS, undefined)
 ||figma.com/api/sentry
 ||fundraiseup.com/checkout-sentry-vendor.$script
 ||fundraiseup.com/sentry.$script
 ||gitlab.com/assets/webpack/sentry.$script
-gitlab.com##+js(set, _Sentry, undefined)
-gitlab.com##+js(set, __SENTRY__, undefined)
-gitlab.com##+js(set, __sentry_instrumentation_handlers__, undefined)
-instructure.com##+js(set, __SENTRY__, undefined)
-instructure.com##+js(set, _sentryDebugIdIdentifier, undefined)
-instructure.com##+js(set, _sentryDebugIds, undefined)
-instructure.com##+js(set, ENV.SENTRY_FRONTEND, undefined)
-instructure.com##+js(set, SENTRY_RELEASE, undefined)
-accounts.firefox.com##+js(set, __SENTRY__, undefined)
-accounts.firefox.com##+js(set, _sentryDebugIdIdentifier, undefined)
-accounts.firefox.com##+js(set, _sentryDebugIds, undefined)
 ||plaid.com/sentry
-proton.me##+js(set, __SENTRY__, undefined)
-proton.me##+js(set, SENTRY_RELEASE, undefined)
-reddit.com##+js(set, __SENTRY__, undefined)
-reddit.com##+js(set, CLIENT_CONFIG.W3_REPORTING_WEB_VITAL_REPORTS_URL, undefined)
-reddit.com##+js(set, SENTRY_CONFIG, undefined)
-reddit.com##+js(set, Sentry, undefined)
 ||rbxcdn.com/*-Sentry.js$script
-roblox.com##+js(set, __SENTRY__, undefined)
 ||tineye.com/sentry-ingest
 ||truthsocial.com/packs/js/error-$script
-truthsocial.com##+js(set-session-storage-item, sentryReplaySession, $remove$)
-x.com##+js(set, _sentryDebugIdIdentifier, undefined)
-x.com##+js(set, _sentryDebugIds, undefined)
-x.com##+js(set, SENTRY_RELEASE, undefined)
 ||aem-kakao-collector-8g8eydvy.kgslb.com^
 ||aem-kakao-collector.onkakao.net^
 ||analytics.plaid.com^
@@ -14867,14 +14671,6 @@ x.com##+js(set, SENTRY_RELEASE, undefined)
 ||ads-twitter.com^$important
 ||analytics.twitter.com^$important
 ||analytics.x.com^$important
-twitter.com##+js(cookie-remover, _twitter_sess)
-twitter.com##+js(cookie-remover, ads_prefs)
-twitter.com##+js(set-cookie, dnt, 1)
-twitter.com##+js(set-cookie, twtr_pixel_opt_in, N)
-x.com##+js(cookie-remover, _twitter_sess)
-x.com##+js(cookie-remover, ads_prefs)
-x.com##+js(set-cookie, dnt, 1)
-x.com##+js(set-cookie, twtr_pixel_opt_in, N)
 ||x.com/i/api/*/promoted_content
 ||platform.twitter.com^$important
 ||platform.twitter.map.fastly.net^$important,domain=~cdn.cms-twdigitalassets.com

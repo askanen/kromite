@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: QTK4hjkm3rdCeoxlvshXmA
-! Version: 202612111842
+! Checksum: E/9n7c77JDHv/P7xZYbbtA
+! Version: 202612112042
 ! Title: Latvian List
-! Last modified: 11 Dec 2026 18:42 UTC
+! Last modified: 11 Dec 2026 20:42 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://forums.lanik.us/viewforum.php?f=99-latvian-list
 !
@@ -356,11 +356,6 @@ kurzemnieks.lv##.banner-container.header
 la.lv##.side-banner
 lasi.lv##.article-advertisement
 lattelecom.lv##[id^="fixme_"]
-liepajniekiem.lv##+js(nano-setInterval-booster)
-liepajniekiem.lv##+js(set, window.LIEPAJNIEKIEM_ADBLOCK, null)
-liepajniekiem.lv##+js(set, window.LIEPAJNIEKIEM_ADBLOCK_COUNTER, 999)
-liepajniekiem.lv##+js(set, window.LIEPAJNIEKIEM_HAS_ADBLOCK, 0)
-liepajniekiem.lv##+js(set, window.liepajniekiemStats.event, function() {})
 lsm.lv##.adbox
 mail.inbox.lv##tr[id^="row"]
 miljons.com###opencredit

@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: Fo750NKashihcPo3uUEQ1w
-! Version: 202612111842
+! Checksum: 3EhG0Nsz7misAtkE2BWfaA
+! Version: 202612112042
 ! Title: EasyList Lithuania
-! Last modified: 11 Dec 2026 18:42 UTC
+! Last modified: 11 Dec 2026 20:42 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://github.com/EasyList-Lithuania/easylist_lithuania
 !
@@ -670,24 +670,13 @@ _Adcash|$popup
 ! ——— Specific to uBlock Origin and AdGuard ———
 autoplius.lt#?#.background[data-url*="ttps://bit.ly/"]:style(visibility: hidden !important;)
 lrytas.lt#?#.LStatic__inner:style(padding-top: 0 !important)
-torrent.ai,torrent.lt##+js(acis, onload, shuffleArray)
 torrent.ai,torrent.lt#?#.main>.fixed_userbar:style(margin-bottom: unset !important)
 torrent.ai,torrent.lt#?#.main>#header:style(margin-top: unset !important)
 m.delfi.lt#?##mdelfi_latest_news:style(min-height: unset !important)
-delfi.lt##+js(no-setTimeout-if, location)
-delfi.lt##+js(no-setTimeout-if, Banner)
-delfi.lt##+js(set-constant, _dlf.adfree, 1)
 imones.lt##.brandpage-wrapper:style(margin-top: unset !important)
-player.eltitbus.xyz##+js(aopr, BetterJsPop)
-player.filmux.to##+js(aopr, BetterJsPop)
-player.filmux.to##+js(nowoif, , 10, obj)
-simpsonaionline.net##+js(aopr, canRunAds)
 ||161.97.106.129/info.mp4$media,1p,redirect=noopmp3-0.1s
-37.16.75.37##+js(nowoif)
 lkl.lt##.partner-item:upward(.bg-gray-100)
 15min.lt##.wrapper:style(margin-top: 0 !important)
-15min.lt##+js(aopr, _renderAdblock)
-15min.lt##+js(set, isASFailed, true)
 ! ——— Narrow blocking rules ———
 /images/banners/*$domain=dumblas.com|onlyoffice.com|viskasvestuvems.eu
 /lt/davise/*$domain=torrent.ai|torrent.lt

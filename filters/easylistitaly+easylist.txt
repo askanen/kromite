@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: nBLuJ7rjtrVHmA4nTSyLIQ
-! Version: 202612111842
+! Checksum: iJsNyXc27KB3H+rbgttUkw
+! Version: 202612112042
 ! Title: EasyList Italy+EasyList
-! Last modified: 11 Dec 2026 18:42 UTC
+! Last modified: 11 Dec 2026 20:42 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 !
@@ -25634,6 +25634,7 @@ browsershots.org#@#.advert_area
 ||brigeching.com^
 ||briggie.org^
 ||bright-depression.pro^
+||brightborder.me^
 ||brightborder.org^
 ||brightcloudridge.com^
 ||brightcoral.biz^
@@ -26535,6 +26536,7 @@ browsershots.org#@#.advert_area
 ||casalemedia.com^
 ||casalfinical.cfd^
 ||casalpieing.cyou^
+||casato.org^
 ||cascarapharynx.cyou^
 ||casedesuvre.com^
 ||caseours.com^
@@ -27684,6 +27686,7 @@ browsershots.org#@#.advert_area
 ||cnwmynibckcyo.site^
 ||cnwxcobwiviow.online^
 ||cnxquqrhrpoyn.online^
+||cnxuihheghjhq.website^
 ||cnzgraidqkkhw.site^
 ||co5457chu.com^
 ||coactorchantor.com^
@@ -36780,6 +36783,7 @@ browsershots.org#@#.advert_area
 ||hardtopupgully.com^
 ||hardypistol.com^
 ||haredtengere.cfd^
+||hareldpupfishosseins.cfd^
 ||harenutreroofopsonia.cyou^
 ||haresmodus.com^
 ||hargzcacgltoe.site^
@@ -39225,6 +39229,7 @@ browsershots.org#@#.advert_area
 ||intrafic22.com^
 ||intraptempo.cfd^
 ||intricatewhilevertically.com^
+||introsflossy.com^
 ||introsnullify.com^
 ||intrudeimpolitetortoise.com^
 ||intrustedzone.site^
@@ -39367,6 +39372,7 @@ browsershots.org#@#.advert_area
 ||iquafmthmludb.website^
 ||iqwkkpchugfbk.space^
 ||iqxmdmynywhjn.online^
+||iqxwrpgefakdi.online^
 ||iqyhvzvpshtva.online^
 ||iqzjdpmkzglge.online^
 ||ir5lbqhvy3qpfkq8c5m.rest^
@@ -41096,6 +41102,7 @@ browsershots.org#@#.advert_area
 ||kavblcvs.com^
 ||kavcapfpjbhpn.space^
 ||kavekduhupvky.space^
+||kavkudpbsqcxo.website^
 ||kawakaukuleleistrian.cfd^
 ||kawgsmxzbdrzs.site^
 ||kawtsayrnwyar.store^
@@ -49077,6 +49084,7 @@ browsershots.org#@#.advert_area
 ||papkexvye.com^
 ||papmeatidigbo.com^
 ||papuavictusteether.cfd^
+||papxhwugruatm.space^
 ||papyraldanai.com^
 ||papyrignomon.qpon^
 ||paqxspfbapsai.site^
@@ -52025,6 +52033,7 @@ browsershots.org#@#.advert_area
 ||qrnoxigommwfk.space^
 ||qrpqnjbslsmey.site^
 ||qrqdlorgwt.com^
+||qrqkfrvojiydz.site^
 ||qrrergjizojhi.site^
 ||qrrgdoitmfu.com^
 ||qrtxfpiviodkq.website^
@@ -52647,6 +52656,7 @@ browsershots.org#@#.advert_area
 ||rblezsuhrvhor.space^
 ||rbmdajfpbggpy.site^
 ||rbnfyqwhkwffg.website^
+||rboiexddajdaq.website^
 ||rbp-gen1.site^
 ||rbpksavddouil.store^
 ||rbqcg6g.de^
@@ -52727,6 +52737,7 @@ browsershots.org#@#.advert_area
 ||rdtnrsjxybybd.site^
 ||rdtracer.com^
 ||rdtrck2.com^
+||rdujfyiyqkviw.online^
 ||rdvlhzwyebieq.website^
 ||rdvykytzscyex.site^
 ||rdwfbrzboplva.website^
@@ -53069,6 +53080,7 @@ browsershots.org#@#.advert_area
 ||remoterkittershutoku.qpon^
 ||removalchest.com^
 ||removedidentification.com^
+||remrevote.com^
 ||remwukymdcakx.space^
 ||renamelegumen.com^
 ||renamereptiliantrance.com^
@@ -53528,6 +53540,7 @@ browsershots.org#@#.advert_area
 ||risksundraws.click^
 ||rispitsy.com^
 ||risqugirsh.com^
+||risselfeudshornish.cyou^
 ||rissolejugged.rest^
 ||ritfbtbqnmvxw.space^
 ||rittersjatki.com^
@@ -53878,6 +53891,7 @@ browsershots.org#@#.advert_area
 ||rovingllanero.com^
 ||rovno.xyz^
 ||rovomghrtungt.online^
+||rovudxjpdvfvy.online^
 ||rowwurqlhyyuu.online^
 ||roxby.org^
 ||roxot-panel.com^
@@ -54658,6 +54672,7 @@ browsershots.org#@#.advert_area
 ||sbocncioyllgz.online^
 ||sbolajrhszpoc.website^
 ||sbqtcdlhovfag.website^
+||sbraohyebzstt.space^
 ||sbrxizryixvpz.space^
 ||sbrxqximkoeig.website^
 ||sbsbetlinfevn.site^
@@ -54673,6 +54688,7 @@ browsershots.org#@#.advert_area
 ||scagsdamlike.cyou^
 ||scakuvap.com^
 ||scaldsheetdeterrent.com^
+||scalesbushily.com^
 ||scalibur.io^
 ||scalpdoubtless.com^
 ||scalpracoccyx.cfd^
@@ -61833,6 +61849,7 @@ browsershots.org#@#.advert_area
 ||voiknrayaanxl.space^
 ||voiphdbeskwpj.online^
 ||voirpfhavircs.online^
+||vojezyzodgbez.website^
 ||vojrkbqkhgtme.online^
 ||voldarinis.com^
 ||volumesundue.com^
@@ -62526,6 +62543,7 @@ browsershots.org#@#.advert_area
 ||wcjqnakugigmf.site^
 ||wclpvybetahei.site^
 ||wcmcs.net^
+||wcnyezkfcccfn.site^
 ||wcouljzipqyua.site^
 ||wcpbcjxxopfjo.site^
 ||wcqhsdaymcusc.space^
@@ -63108,6 +63126,7 @@ browsershots.org#@#.advert_area
 ||wiufscrwsopgb.site^
 ||wiumlqifnhvl.com^
 ||wivesaccelerateyielded.com^
+||wixnhmblkkhaz.website^
 ||wixryklofyrlu.space^
 ||wiykhucxqaxun.space^
 ||wiyqdatgczefl.space^
@@ -64602,6 +64621,7 @@ browsershots.org#@#.advert_area
 ||xugsrpmdnvcwq.website^
 ||xuiqgxgelvkxi.website^
 ||xujrbpvwwaspc.online^
+||xukajeaswexxc.website^
 ||xukvpqiosbkjf.space^
 ||xulbpebhgqnku.space^
 ||xulryfwligvot.site^
@@ -76784,6 +76804,7 @@ deepai.org###primis-ads
 slashfilm.com###primis-container
 forums.redflagdeals.com###primisContainer
 walgreens.com###prod-sponsored
+nordstrom.com###product-recommendations-shelf-pdp-carousel
 programmerhumor.io###product-widget
 bluejaysnation.com,canucksarmy.com,dailyfaceoff.com,flamesnation.ca,oilersnation.com,theleafsnation.com###promo-container
 sslshopper.com###promo-outer

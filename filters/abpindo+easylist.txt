@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: 5M6oG8Jh99SUJfkk4biO5g
-! Version: 202612111842
+! Checksum: 84rZEG2b13YdoVVczri/rA
+! Version: 202612112052
 ! Title: ABPindo+EasyList
-! Last modified: 11 Dec 2026 18:42 UTC
+! Last modified: 11 Dec 2026 20:52 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://github.com/ABPindo/indonesianadblockrules/
 !
@@ -531,61 +531,11 @@ $popup,domain=animekompi.*|kiryuu.*|kiryuu03.*|komikstation.co|komikstation.org|
 ! Rules using uBO-only modifiers: redirect, redirect-rule, to, and scriptlets.
 ! These are excluded from main filter files to keep AGLint strict on ABP syntax.
 ! --------------------------------------------------------------------------- !
-semprot.com##+js(abort-current-script, Math.random, arv_24)
-dicrotin.*,nokephub.*##+js(abort-on-property-read, SGPB_POPUP_PARAMS)
-animekompi.*##+js(abort-on-property-write, MutationObserver)
-kingbokep.*##+js(acis, checkAdsStatus)
-indoporntube.com##+js(acis, document.querySelector, adsbygoogle)
-lk21semi.*##+js(acs, chp_ads_blocker_detector)
-kuyhaa.me##+js(acs, document.addEventListener, window.open)
-doroni.me##+js(acs, getComputedStyle, , cpm)
-01ntn.top,02.cosmicscans.to,91porn.com,bokepindo24.com,luciferdonghua.in,okepindo.com##+js(aeld)
-info.vebma.com##+js(aeld, click, linkOpened)
-websitebokep.com##+js(aeld, click, player.seeking)
-komikdewasa.art##+js(aeld, click, tampilkanUrl)
-moutogami.com##+js(aeld, load, /adblock/i)
-3gpterbaru.com##+js(aopr, LieDetector)
-gudangmovies21.chat##+js(aopr, SGPB_POPUP_PARAMS)
-simontokx.tv##+js(aopr, ujiPopups)
-i-jav.space,pemersatu.*##+js(aopw, document.body.innerHTML)
-bahasteknologi.com,jenismac.com##+js(nano-sib)
-mudah.my##+js(no-fetch-if, ads.google.com)
-thejakartapost.com##+js(no-fetch-if, adsbygoogle)
-netq.me##+js(no-fetch-if, clarity.ms)
-moenime.com##+js(no-fetch-if, trafficbass.com)
-jurnalistekno.id,tutwuri.id##+js(no-xhr-if, googlesyndication)
-asalunik.com##+js(nobab)
-193.142.147.230,5.253.86.213,ainzscans.net,jenismac.com##+js(noeval-if, /chp_?ad/)
-netq.me##+js(nostif, console)
-moviekhhd.biz##+js(nostif, location.href, 3000)
-123av.com,anichin.moe,anichin.top,bokepindo69.*,brobokep.org,cosmicscans.*,igodesu.tv,indobo.com,indoporntube.com,jurnalistekno.id,kawanfilm21.co,kimcilonly.*,kingbokep.*,kiryuu.id,kiryuu.org,kiryuu01.com,kiryuu02.*,kisahterlarang.site,komikcast02.com,ngicstream.site,nimegami.*,njavtv.com,simontokx.tv,streamget.win,sukasex.net,sukasex.tv,tantecentil.fans,tv1.lk21official.*,westmanga.*##+js(nowoif)
-video.pemersatu.org##+js(rc, ad, div, stay)
-okezone.com##+js(rc, content-wrap)
-inews.id##+js(rc, content-wrap|wrap-all)
-sindonews.com##+js(rc, t480)
-tipskerja.com##+js(refresh-defuser)
-3gpterbaru.com,duniaseksi.com##+js(rmnt, script, /decodeURIComponent\(escape|fairAdblock/)
-pemersatu.link##+js(rmnt, script, __PEX__)
-almaftuchin.com,indokontraktor.com,niadi.net##+js(rmnt, script, adblock)
-wisatalova.com##+js(rmnt, script, hargamenu)
-katadata.co.id##+js(rmnt, script, modalAdsPopup)
-kisahterlarang.site,layarwibu.com,sukasex.net,sukasex.tv##+js(rmnt, script, popupUrl)
-gramedia.com##+js(rmnt, script, replaceState, condition, shope.ee)
-carisinyal.com##+js(rmnt, script, showModal)
 sukasex.tv##.responsive-player > iframe + div[style*="z-index"]
 3gpterbaru.com,duniaseksi.com##^script:has-text(/decodeURIComponent\(escape|fairAdblock/)
 anichin.watch##a:has(img[src$=".gif"])
 anichin.co,idlixku.com##a[target*="blank"]:has(> img)
 ! --- network rules with redirect/redirect-rule/to --------------------------- !
-videyindo.space##+js(aeld, click, popMagic)
-doujin.desu.xxx##+js(aeld, contextmenu)
-madouqu.com##+js(aopw, HTMLAnchorElement.prototype.target)
-info-menarik.net##+js(aopw, ai_front)
-crotpedia.net##+js(noeval-if, ads)
-bokepindo69.live,bokeptod.in,dodz.pro,kimcilonly.de,kingbokep.media,videyindo.space##+js(nowoif)
-pemersatufun.site##+js(rc, kamucurang|kamucurang-fader, div, stay)
-madouqu.com##+js(remove-attr, target, .pagination a, end stay)
-dodz.pro##+js(set-constant, bait_b3j4hu231, true)
 /wp-content/uploads/*$media,redirect=noopmp4-1s,domain=nokephub.*
 gendis.id#?#style:has-text(mgwidget)
 ||animekompi.sbs/wp-content/uploads/$media,redirect=noopmp4-1s
@@ -1406,7 +1356,6 @@ videye.pro###welcome-message
 komikpoi.com###wp-iklan-overlay
 bioskop78.com###wrap > center
 gooto.com###zone_3
-shinigami.asia,shinigami.mx##+js(set-session-storage-item, showAds, -32767)
 marketeers.com##.-mx-\[24px\]
 doroni.me,doronime.id##.Content__banner
 doroni.me##.Content__banner-image
@@ -31922,6 +31871,7 @@ browsershots.org#@#.advert_area
 ||brigeching.com^
 ||briggie.org^
 ||bright-depression.pro^
+||brightborder.me^
 ||brightborder.org^
 ||brightcloudridge.com^
 ||brightcoral.biz^
@@ -32823,6 +32773,7 @@ browsershots.org#@#.advert_area
 ||casalemedia.com^
 ||casalfinical.cfd^
 ||casalpieing.cyou^
+||casato.org^
 ||cascarapharynx.cyou^
 ||casedesuvre.com^
 ||caseours.com^
@@ -33972,6 +33923,7 @@ browsershots.org#@#.advert_area
 ||cnwmynibckcyo.site^
 ||cnwxcobwiviow.online^
 ||cnxquqrhrpoyn.online^
+||cnxuihheghjhq.website^
 ||cnzgraidqkkhw.site^
 ||co5457chu.com^
 ||coactorchantor.com^
@@ -42806,6 +42758,7 @@ browsershots.org#@#.advert_area
 ||gxvdzkmvwmgua.online^
 ||gxvlkzwimkiyb.site^
 ||gxxbifvsjhseu.space^
+||gxxjnurfdtirl.online^
 ||gxxoijakeoete.website^
 ||gxyvfniyctnrd.site^
 ||gxyzkmsksthas.website^
@@ -43068,6 +43021,7 @@ browsershots.org#@#.advert_area
 ||hardtopupgully.com^
 ||hardypistol.com^
 ||haredtengere.cfd^
+||hareldpupfishosseins.cfd^
 ||harenutreroofopsonia.cyou^
 ||haresmodus.com^
 ||hargzcacgltoe.site^
@@ -45513,6 +45467,7 @@ browsershots.org#@#.advert_area
 ||intrafic22.com^
 ||intraptempo.cfd^
 ||intricatewhilevertically.com^
+||introsflossy.com^
 ||introsnullify.com^
 ||intrudeimpolitetortoise.com^
 ||intrustedzone.site^
@@ -45655,6 +45610,7 @@ browsershots.org#@#.advert_area
 ||iquafmthmludb.website^
 ||iqwkkpchugfbk.space^
 ||iqxmdmynywhjn.online^
+||iqxwrpgefakdi.online^
 ||iqyhvzvpshtva.online^
 ||iqzjdpmkzglge.online^
 ||ir5lbqhvy3qpfkq8c5m.rest^
@@ -47384,6 +47340,7 @@ browsershots.org#@#.advert_area
 ||kavblcvs.com^
 ||kavcapfpjbhpn.space^
 ||kavekduhupvky.space^
+||kavkudpbsqcxo.website^
 ||kawakaukuleleistrian.cfd^
 ||kawgsmxzbdrzs.site^
 ||kawtsayrnwyar.store^
@@ -50655,6 +50612,7 @@ browsershots.org#@#.advert_area
 ||mdvywvdkbpcdv.site^
 ||mdwalochrmnsy.online^
 ||mdwezxaqxzfmg.site^
+||mdxlrtngidwrk.com^
 ||mdyhysyezdigw.online^
 ||mdyjjnmwhhcpa.site^
 ||mdzbdsviaifss.website^
@@ -55365,6 +55323,7 @@ browsershots.org#@#.advert_area
 ||papkexvye.com^
 ||papmeatidigbo.com^
 ||papuavictusteether.cfd^
+||papxhwugruatm.space^
 ||papyraldanai.com^
 ||papyrignomon.qpon^
 ||paqxspfbapsai.site^
@@ -58313,6 +58272,7 @@ browsershots.org#@#.advert_area
 ||qrnoxigommwfk.space^
 ||qrpqnjbslsmey.site^
 ||qrqdlorgwt.com^
+||qrqkfrvojiydz.site^
 ||qrrergjizojhi.site^
 ||qrrgdoitmfu.com^
 ||qrtxfpiviodkq.website^
@@ -58935,6 +58895,7 @@ browsershots.org#@#.advert_area
 ||rblezsuhrvhor.space^
 ||rbmdajfpbggpy.site^
 ||rbnfyqwhkwffg.website^
+||rboiexddajdaq.website^
 ||rbp-gen1.site^
 ||rbpksavddouil.store^
 ||rbqcg6g.de^
@@ -59015,6 +58976,7 @@ browsershots.org#@#.advert_area
 ||rdtnrsjxybybd.site^
 ||rdtracer.com^
 ||rdtrck2.com^
+||rdujfyiyqkviw.online^
 ||rdvlhzwyebieq.website^
 ||rdvykytzscyex.site^
 ||rdwfbrzboplva.website^
@@ -59357,6 +59319,7 @@ browsershots.org#@#.advert_area
 ||remoterkittershutoku.qpon^
 ||removalchest.com^
 ||removedidentification.com^
+||remrevote.com^
 ||remwukymdcakx.space^
 ||renamelegumen.com^
 ||renamereptiliantrance.com^
@@ -59816,6 +59779,7 @@ browsershots.org#@#.advert_area
 ||risksundraws.click^
 ||rispitsy.com^
 ||risqugirsh.com^
+||risselfeudshornish.cyou^
 ||rissolejugged.rest^
 ||ritfbtbqnmvxw.space^
 ||rittersjatki.com^
@@ -60166,6 +60130,7 @@ browsershots.org#@#.advert_area
 ||rovingllanero.com^
 ||rovno.xyz^
 ||rovomghrtungt.online^
+||rovudxjpdvfvy.online^
 ||rowwurqlhyyuu.online^
 ||roxby.org^
 ||roxot-panel.com^
@@ -60946,6 +60911,7 @@ browsershots.org#@#.advert_area
 ||sbocncioyllgz.online^
 ||sbolajrhszpoc.website^
 ||sbqtcdlhovfag.website^
+||sbraohyebzstt.space^
 ||sbrxizryixvpz.space^
 ||sbrxqximkoeig.website^
 ||sbsbetlinfevn.site^
@@ -60961,6 +60927,7 @@ browsershots.org#@#.advert_area
 ||scagsdamlike.cyou^
 ||scakuvap.com^
 ||scaldsheetdeterrent.com^
+||scalesbushily.com^
 ||scalibur.io^
 ||scalpdoubtless.com^
 ||scalpracoccyx.cfd^
@@ -68121,6 +68088,7 @@ browsershots.org#@#.advert_area
 ||voiknrayaanxl.space^
 ||voiphdbeskwpj.online^
 ||voirpfhavircs.online^
+||vojezyzodgbez.website^
 ||vojrkbqkhgtme.online^
 ||voldarinis.com^
 ||volumesundue.com^
@@ -68814,6 +68782,7 @@ browsershots.org#@#.advert_area
 ||wcjqnakugigmf.site^
 ||wclpvybetahei.site^
 ||wcmcs.net^
+||wcnyezkfcccfn.site^
 ||wcouljzipqyua.site^
 ||wcpbcjxxopfjo.site^
 ||wcqhsdaymcusc.space^
@@ -69396,6 +69365,7 @@ browsershots.org#@#.advert_area
 ||wiufscrwsopgb.site^
 ||wiumlqifnhvl.com^
 ||wivesaccelerateyielded.com^
+||wixnhmblkkhaz.website^
 ||wixryklofyrlu.space^
 ||wiykhucxqaxun.space^
 ||wiyqdatgczefl.space^
@@ -70890,6 +70860,7 @@ browsershots.org#@#.advert_area
 ||xugsrpmdnvcwq.website^
 ||xuiqgxgelvkxi.website^
 ||xujrbpvwwaspc.online^
+||xukajeaswexxc.website^
 ||xukvpqiosbkjf.space^
 ||xulbpebhgqnku.space^
 ||xulryfwligvot.site^
@@ -83072,6 +83043,7 @@ deepai.org###primis-ads
 slashfilm.com###primis-container
 forums.redflagdeals.com###primisContainer
 walgreens.com###prod-sponsored
+nordstrom.com###product-recommendations-shelf-pdp-carousel
 programmerhumor.io###product-widget
 bluejaysnation.com,canucksarmy.com,dailyfaceoff.com,flamesnation.ca,oilersnation.com,theleafsnation.com###promo-container
 sslshopper.com###promo-outer
