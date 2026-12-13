@@ -1,175 +1,99 @@
-# CROMITE PRIVACY POLICY
+# Kromite privacy policy
 
-## SUMMARY
-This document describes the features in Cromite that communicate with third-party services: some of these settings are active by default but can be easy deactivated via the user interface.
--	Automatic browser update check (disabled by default)
-<br>Cromite check address “https://github.com/uazo/cromite/releases/download” once a day
+Kromite collects no data. It has no account, no analytics, no crash reporting and no installation counter: the
+maintainers never receive anything about you or how you use the browser.
 
--	Download of selected adblock subscription (enabled by default)
-<br>Cromite check user-selected urls in the adblock section once a day. 
-By default, some subscriptions from https://easylist-downloads.adblockplus.org are automatically selected.
+This page lists what Kromite itself connects to, what those services can see, and what stays on your device. Websites
+you visit and services you choose (search engine, extensions, filter lists you add) apply their own privacy policies.
 
-Please note that all browsing data are recorded on disk and that access protection to such data is delegated to the operating system. In windows, only the cookie value information is encrypted by default through the api provided by Windows. Exactly like chromium, all other information is recorded in unencrypted mode.
+## Connections made by default
 
-## BY FEATURE
+| What | Where | When | What the server sees |
+|---|---|---|---|
+| Ad blocker filter lists | `askanen.github.io/kromite/filters/` and, for the Kromite experimental list, `raw.githubusercontent.com` | at most once a day | your IP address and which lists you use |
+| Secure DNS | Quad9, then Digitale Gesellschaft, Control D and AdGuard if the previous one refuses or fails | each time a site name is resolved | your IP address and the site names you resolve |
+| Fonts for the fingerprinting protection (Android) | `askanen.github.io/kromite/components/` | once, about 60 MB | your IP address |
 
-Below is the list of features you can find in Cromite, compared to those exposed by default in chromium.
+**Filter lists** are copies of the public lists (EasyList, EasyPrivacy, Fanboy's lists…) that a daily job publishes
+on Kromite's GitHub Pages site, so the list authors' servers don't see you. Downloads carry no cookies and can't be
+redirected to another server. Lists you add yourself are downloaded from their own address.
 
-#### OMNIBOX
-Cromite do not send any data to your default search engine by default, but you can enable suggestions query by ui. They can be turned on by checking "Improve search suggestion" under ""Privacy and Security" of Cromite settings.
+**Secure DNS** uses DNS-over-HTTPS in secure mode: your DNS queries are encrypted and never go to the system or
+plaintext DNS. All four providers are unfiltered. A query goes to the next provider only when the previous one refuses
+or fails, so usually only Quad9 sees it. Kromite sends no background test queries to the providers in secure mode.
+You can pick another provider or turn secure DNS off in the settings.
 
-Please note that autocomplete, when activated, is on also for incognito windows.
+**Fonts**: the font set is the one Cromite publishes, signed by uazo. Once installed, it is not checked again.
 
-When on, Cromite sends the text you've typed into the omnibox to your default search engine. Cromite will not send any signal to your default search engine when you focus in the omnibox, do not send the URL of the currently displayed search engine results page but your IP address and certain cookies are also sent to your default search engine with all requests.
+GitHub (Microsoft) hosts all of Kromite's downloads and keeps its own logs under the
+[GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The Kromite maintainers have no access to these logs and run no analytics.
 
-Cromite do not preconnect to your default search engine in the background.
+Chromium checks whether IPv6 works by opening a UDP socket to RIPE NCC's `k.root-servers.net` (`2001:7fd::1`) instead
+of a Google address; no data is sent. When a page fails with a DNS error, the error page may resolve `www.ripe.net`
+to tell whether you are offline.
 
-If Cromite determines that your typing may contain sensitive information, such as authentication credentials, local file names, or URL data that is normally encrypted, it will not send the typed text.
+## Connections you can turn on
 
-If Google is your default search engine, when you select one of the omnibox suggestions, Cromite sends your original search query, the suggestion you selected, and the position of the suggestion back to Google. You can change that behavior by changing the default search engine with “Google Eng”.
-"X-Geo HTTP" request header is never sent even if you authorise the use of geolocalisation in the device.
+- **Update check (Android):** off unless you tick it at first start or in About Kromite. Kromite then asks
+  `github.com/askanen/kromite/releases` for the latest version at most every 3 days (an hour later after a failure).
+  On Windows and Linux there is no built-in update check.
+- **Search suggestions:** off by default. When on, what you type in the address bar is sent to your search engine
+  (DuckDuckGo by default), with your IP address and its cookies. Text that looks like a password, a local file name or
+  a URL that is normally encrypted is never sent. A single word is always searched, never looked up as a host name.
+- **Extension updates (desktop):** off by default. When on, the list of your extensions is sent to Google's servers.
+- **Native Android autofill:** off by default. When on, the address of the page is sent to the autofill app you chose.
+- **Extensions:** an extension you install can read and change what you browse, depending on its permissions. Its own
+  privacy policy applies.
 
-Please note that if you use a search provider as your default search engine, queries are sent and recorded according to that provider's privacy policy.
+Kromite offers neither Google nor Microsoft Bing as a search engine. If you add one yourself, its privacy policy
+applies to your searches.
 
-Cromite never sends the information to your DNS provider if you enter a single word. For example, if your router has the host name 'router' and you type 'router' in the omnibox, you will never be able to browse https://router/ but only search for the word 'router' with your default search provider.
+## What websites see
 
-#### NETWORKS PREDICTIONS
-The prediction service may initiate actions such as DNS prefetching, TCP and TLS preconnection, and prefetching of web pages.
-Network predictions are disabled by default and cannot be reactivated. in detail, all these features are disabled by default:
--	Browser-initiated prefetch, like omnibox prefetch
--	Webpage/AMP/Custom tabs prefetching
--	Tunneled prefetch through a CONNECT proxy operated by external organization
+Kromite keeps Cromite's protections against fingerprinting and adds its own:
 
-#### NEW TAB PAGE
-Cromite's New Tab page displays certain sites preset by the Chromium team by default.
+- **Discretion mode** (on by default): websites get English and a random time zone, drawn again at each page load.
+- **Reduced language list:** only the base language you prefer, without region, if Discretion mode is off.
+- **ClearURLs:** tracking parameters are removed from links before they are opened. The rules are built into Kromite,
+  nothing is downloaded.
+- **LocalCDN:** 96 common web libraries are served from copies built into Kromite, so public CDNs don't see the
+  pages you visit.
+- **Permissions** (location, camera, microphone, clipboard, Bluetooth, USB, local network…) are blocked by default.
+  You can allow them per site.
+- **Unencrypted HTTP** is blocked by default.
+- WebGL and JavaScript JIT are off by default; no X-Geo header is ever sent.
 
-Cromite is neither an affiliate nor receives any remuneration for the links displayed.
+These protections are not complete. If you need strong anonymity, use [Tor Browser](https://www.torproject.org/download/).
 
-The list of presented sites is modified according to your browsing history and favorites and is recorded locally and never sent. If you disable the saving of the navigation history, this list will not be automatically updated.
+## Disabled features
 
-Cromite never attempts to update this list with suggestions nor to modify the content of the NTP page in any way with external sources, not even if you modify the search engine.
+These Chromium features are disabled and can't be turned back on: Safe Browsing, unwanted software protection
+(Windows), crash and log upload, usage statistics, RLZ, Chrome Variations, sign-in and sync, Privacy Sandbox, Translate,
+spelling suggestions, Touch to Search, image descriptions, speech to text, SSL certificate reporting, push messaging,
+network time, surveys, media licence and DRM provisioning, Data Saver (only the `Save-Data` header can be sent), and
+network predictions (DNS prefetch, preconnect, page prefetch).
 
-#### TOUCH TO SEARCH
-Touch to Search is disabled and cannot be re-enabled.
+Google components are never downloaded or updated. Crashes are recorded only on the device (`chrome://crashes`).
 
-#### SEARCH WITH GOOGLE LENS
-On Android, if Google is selected as the default search engine, touching & holding on an image will present you with an option to initiate a search with Google Lens.
-A tap on that menu item will redirect you to the image search page and the image bytes of the selected image will be sent to the website. No other information is sent.
+## Data on your device
 
-#### SAFE BROWSING PROTECTION
-Safe Browsing protection is disabled and cannot be re-enabled.
+By default, Kromite keeps no history, deletes the cache, passwords and form data at startup, and on Android closes
+tabs on exit. You can change these settings.
 
-#### UNWANTED SOFTWARE PROTECTION
-Unwanted software protection in Windows is disabled and cannot be re-enabled.
+Browsing data is stored on disk without encryption, as in Chromium; protecting it is left to the operating system. On
+Windows, only cookies are encrypted. Incognito mode keeps its data in memory and deletes it when the last incognito
+window closes; it doesn't hide your browsing from websites, your network or your internet provider.
 
-#### LOG AND CRASH UPLOAD
-Log and crash upload are disabled and cannot be re-enabled. Crash information is recorded locally and accessible via chrome://crashes but is not sent outside the device.
+The new tab page shows sites built from your own browsing, stored locally and never sent.
 
-#### OFFLINE INDICATOR
-Cromite checks for Internet access by sending a request to RIPE www.ripe.net, NCC k.root-servers.net (2001:7fd::1 anycasted) in the event of problems to determine whether you’re offline and display an offline indicator.
+## Android and Google
 
-#### SOFTWARE UPDATES
-In Cromite for Android there is a feature to check for automatic updates, but it is deactivated by default. In the other platforms, no automatic check for browser updates is currently active.
+Kromite removes the references to Google Play services, Firebase Cloud Messaging, Play In-App Updates and ML Kit, so
+it sends no browsing data to Google directly. Android itself may still collect information through its own APIs; an
+alternative Android system reduces that risk.
 
-On desktop platforms it is possible to activate the automatic update of extensions, which is deactivated by default. Please note that the extension update sends the list of extensions installed on the device to the Google servers.
+## Contact and changes
 
-In Android, the installation of PWAs is disabled and cannot be re-enabled.
-
-Cromite does not download or update any google components.
-
-Cromite, by default, downloads from www.cromite.org a zip containing the fonts it uses for anti-fingerpriting protection. If the zip has already been downloaded, no connection is made again.
-In www.cromite.org, no log is active.
-
-#### NETWORK TIME
-Cromite never uses network time to verify SSL certificates, and no call is made to verify it.
-
-#### COUNTING INSTALLATIONS
-I do not know the number of installations made by users, nor is any information about it sent outside the application: no unique token is built or sent. RLZ is disabled and cannot be re-enabled.
-
-#### USAGE STATISTICS
-Cromite does not generate any usage statistics nor is there any built-in AI software that clusters your behavior.
-
-#### SURVEYS IN CROMITE
-Surveys in Cromite is disabled and cannot be re-enabled.
-
-#### SUGGESTIONS FOR SPELLING ERRORS
-Suggestions for spelling errors is disabled and cannot be re-enabled.
-
-#### TRANSLATE
-Translate is disabled and cannot be re-enabled.
-
-#### IMAGE DESCRIPTIONS FOR SCREEN READER USERS
-Image Descriptions for screen reader users is disabled and cannot be re-enabled.
-
-#### BROWSER SIGN IN AND SYNC
-Browser Sign In and sync is disabled and cannot be re-enabled. X-Chrome-Connected header is never sent. Google FLOC and Privacy Sandbox are disabled and cannot be re-enabled. No special api is granted to account.google.com
-
-#### AUTOFILL AND PASSWORD MANAGEMENT
-Autofill and Password Management are only local feature: Cromite does not send any information externally.
-
-In android, Cromite uses the native Autofill framework by default, effectively sending the url of the page you are browsing to the application you chose. Sending this information is mandatory to the protocol. You can turn off support through settings.
-
-#### PAYMENTS
-Cromite supports the PaymentRequest API (disabled by default) by allowing you to pay for purchases with credit cards. Information is not shared with the merchant until you agree.
-
-#### GEOLOCATION
-Cromite supports the Geolocation API, which provides access to fine-grained user location information with your consent. By default, Cromite will request your permission when a web page asks for your location information, and does not send any location information to the web page unless you explicitly consent.
-
-In settings, by clicking “Site Settings” and scrolling to the “Location” section, you can choose to allow all sites to receive your location information, have Cromite ask you every time (the default), or block all sites from receiving your location information. You can also configure exceptions for specific web sites.
-
-In the Android version of Cromite, your default search engine never receives your location when you conduct a search.
-
-#### SPEECH TO TEXT
-Speech to text is disabled and cannot be re-enabled.
-
-#### SSL CERTIFICATE REPORTING
-SSL certificate reporting is disabled and cannot be re-enabled.
-
-#### INSTALLED APPLICATIONS AND EXTENSIONS
-Cromite for desktop allows the installation of extensions manually or via the Chrome Web Store. Extensions that you choose to install can request access to additional capabilities. These additional permissions may change the way your data is collected and shared, as extensions and applications might have access to data regarding the websites you visit, and might be capable of monitoring or modifying your interactions with the web.
-
-Note also that interactions with and data collected by these third-party applications and extensions are governed by their own privacy policies, not Cromite's privacy policy.
-
-#### PUSH MESSAGING
-Push messaging is disabled and cannot be re-enabled
-
-#### CUSTOM TABS
-Custom tabs are disabled by default but you can re-enable.
-
-On Android devices, an app developer may use a Custom Tab to show web content when you click on a URL from their app. A Custom Tab may look different from a regular tab, for example it may have app-specified visual style, and the absence of an editable URL bar. Despite the different visual style a Custom Tab may have, the data sent and received in the Custom Tab, such as cookies, saved passwords and browsing history function the same way they do in a normal Cromite tab. 
-
-With Cromite Custom Tabs, an Android app developer cannot specify custom actions in the browser toolbar and overflow menu that are relevant to their app, for example,"share", “save page”, “copy URL” and the exchange of information between the application and the website is inhibited.
-
-An application cannot request Cromite to pre-render a given URL in the background.
-
-Trusted Web Activities (TWA) are not supported.
-
-#### CONTINUE WHERE YOU LEFT OFF
-By default, Cromite displays the list of tabs opened in the previous session: this feature effectively extends a browsing session across restarts. You can deactivate this behaviour in the settings. Remember that the list of open tabs is on disk and not encrypted.
-
-In android it is possible to activate 'Open NTP at startup' (enabled by default) which minimises this behaviour by not automatically loading any tabs at startup. Also in android, it is possible to disable the saving of screenshots of sites, used in tab view mode.
-
-It is also possible to configure Cromite to delete all information, including the browser history, when reopening (or closing, on the desktop) the browser.
-
-#### CHROME VARIATIONS
-Chrome Variations is disabled and cannot be re-enabled
-
-#### MEDIA LICENSES AND DRM PROVISIONING
-Media licenses and MediaDrm provisioning is disabled and cannot be re-enabled
-
-#### DATA SAVER
-Data Saver is disabled and cannot be re-enabled. You can enable only the use of “Save-Data” http header.
-
-#### INCOGNITO MODE
-Incognito mode in Cromite is a temporary only-in-memory browsing mode. It ensures that you don’t leave browsing history and cookies on your device. The browsing history and cookies are deleted only once you have closed the last incognito window. Incognito mode cannot make you invisible on the internet. Websites that you navigate to may record your visits. Going incognito doesn’t hide your browsing from your employer, your internet service provider, or the websites you visit.
-
-#### SECURITY KEY
-Security Key are actually disabled by default.
-
-#### BLUETOOTH
-Cromite supports the Web Bluetooth API, which provides websites with access to nearby Bluetooth Low Energy devices with your consent.
-
-Cromite does not let any page communicate with a device unless you explicitly consent. When a web page asks to pair with a device, Cromite will ask you to choose which device the web page should access, if any. Selecting a device for one page does not give other pages access to the device you have chosen, and does not allow that page to access other devices. Currently, permission for a page to communicate with a device is usually revoked when the page is reloaded, and is always revoked when Cromite is restarted.
-
-#### CROMITE DATA THAT ANDROID SENDS TO GOOGLE
-In Cromite all references to the google play service api are removed, so no browsing information is sent directly to Google. It is however possible that some information can be retrieved via other android APIs. In order to minimize that risk, you can use of alternative OSs.
+Questions about this policy go in the [issues](https://github.com/askanen/kromite/issues). Changes are recorded in the
+[history of this file](https://github.com/askanen/kromite/commits/master/docs/PRIVACY_POLICY.md).
