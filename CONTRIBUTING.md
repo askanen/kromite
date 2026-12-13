@@ -111,8 +111,7 @@ Contributions that look generated and not reviewed will be closed without discus
 
 ## Code of conduct
 
-Be respectful. Harassment, insults and personal attacks are not tolerated, in issues, pull requests or commits. The
-maintainer moderates and may lock conversations, close issues or block users who do not follow this rule.
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). It applies to issues, pull requests, commits and Discussions.
 
 ## Licence
 
