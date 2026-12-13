@@ -1,8 +1,8 @@
 [Adblock Plus 1.1]
-! Checksum: QAFensnJh3mFn3prFVTORQ
-! Version: 202612121922
+! Checksum: caq4u9SRtn9daNBFjmCNmg
+! Version: 202612131852
 ! Title: EasyList Germany
-! Last modified: 12 Dec 2026 19:22 UTC
+! Last modified: 13 Dec 2026 18:52 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.github.io/
 ! Licence: https://easylist.github.io/pages/licence.html

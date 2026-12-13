@@ -1,8 +1,8 @@
 [Adblock Plus 3.1]
-! Checksum: svdGmQqLCMO9xClbO04gWg
-! Version: 202612121922
+! Checksum: rGNJjk4h+52OZtet3k7LmQ
+! Version: 202612131852
 ! Title: ABP filters
-! Last modified: 12 Dec 2026 19:22 UTC
+! Last modified: 13 Dec 2026 18:52 UTC
 ! Expires: 1 hours (update frequency)
 ! Homepage: https://gitlab.com/eyeo/anti-cv/abp-filters-anti-cv
 !
@@ -798,6 +798,7 @@ marketwatch.com#$#hide-if-contains-visible-text /Advertisement/ 'div[class^="con
 ||coastspark.pro^
 ||colorfulalmond.com^
 ||colorfulbonsai.com^
+||colorfulcandle.info^
 ||colorfulsunset.com^
 ||colourpike.com^
 ||comannualrallybran.com^
@@ -1319,6 +1320,7 @@ marketwatch.com#$#hide-if-contains-visible-text /Advertisement/ 'div[class^="con
 ||ouchvibration.com^
 ||ouchwhere.com^
 ||owllotus.org^
+||owltulip.com^
 ||ownbricks.com^
 ||pacevice.com^
 ||palateonce.com^
@@ -1451,6 +1453,7 @@ marketwatch.com#$#hide-if-contains-visible-text /Advertisement/ 'div[class^="con
 ||robustkettle.info^
 ||robustlamp.com^
 ||robustloaf.com^
+||robustwillow.org^
 ||rogerouch.com^
 ||roundoddeven.com^
 ||roundvast.com^
@@ -1569,6 +1572,7 @@ marketwatch.com#$#hide-if-contains-visible-text /Advertisement/ 'div[class^="con
 ||stonewillow.biz^
 ||strictlybeneath.com^
 ||stronganise.me^
+||strongcork.com^
 ||stronglark.com^
 ||strongpasta.com^
 ||suddenlyany.com^
