@@ -9,9 +9,9 @@ zone of the user, on desktop (chrome://settings) and Android.
   default) turns the Kromite-Reduce-Accept-Language patch on or off.
 - New "Privacy control" page (chrome://settings/privacy-control): the
   Discretion mode and its settings, which can be turned on or off one by
-  one. By default the Discretion mode is on with the random time zone
-  only:
-  - English (off by default): websites get English in the
+  one. By default the Discretion mode is on with English (en-US) and the
+  random time zone:
+  - English (on by default, en-US): websites get English in the
     Accept-Language header, navigator.languages and Intl; the language
     of Kromite is unchanged. It comes before the reduced language list.
     The region is en-US (the languages of a default Chrome in the US,
@@ -1444,10 +1444,10 @@ diff --git a/components/content_settings/core/browser/content_settings_pref_prov
    }
  
    registry->RegisterStringPref(prefs::kContentSettingsCustomTimezone, std::string());
-+  // Discretion mode is on by default with the random time zone only: the
-+  // English language is a choice of the user.
++  // Discretion mode is on by default with English (en-US) and the random
++  // time zone: the full protection, each part can be turned off.
 +  registry->RegisterBooleanPref(prefs::kDiscretionModeEnabled, true);
-+  registry->RegisterBooleanPref(prefs::kDiscretionModeEnglishUS, false);
++  registry->RegisterBooleanPref(prefs::kDiscretionModeEnglishUS, true);
 +  registry->RegisterBooleanPref(prefs::kDiscretionModeRandomTimezone, true);
 +  registry->RegisterIntegerPref(prefs::kDiscretionModeEnglishRegion,
 +                                prefs::kDiscretionEnglishRegionUS);
