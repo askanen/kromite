@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: 10aJQAS6NRsNpOGt+8qISg
-! Version: 202612131852
+! Checksum: M/0JFx675UiEap0AdASQvQ
+! Version: 202612142041
 ! Title: RU, UA, UZ, KZ
-! Last modified: 13 Dec 2026 18:52 UTC
+! Last modified: 14 Dec 2026 20:41 UTC
 ! Expires: 1 days (фильтр обновляется автоматически каждые 2 дня)
 ! Homepage: https://forums.lanik.us/viewforum.php?f=102
 !
@@ -2163,7 +2163,7 @@ www.kinopoisk.ru##body[class*="body"] {overflow:auto;}
 /play/?ref=*/play/*$third-party,subdocument
 /player/ads.php?cp.host=$xmlhttprequest
 /plugins/adhelper/*
-/plugins/kinobalancer/assets/front/vdeos/otvetai$media,~third-party
+/plugins/kinobalancer/assets/front/*/otvetai$media,~third-party
 /plz.somechange.js?
 /popin.js$domain=~lacoste.com
 /popin4.js
@@ -13294,6 +13294,7 @@ gastronom.ru##.adfox-banner
 www.onliner.by##.adfox-banner-background
 magnit.ru##.adfox-carousel-skeleton-wrapper
 profile.ru##.adfox-hidden
+www.kinopoisk.ru##.adfox-slot
 smotrim.ru##.adfox-topline
 baby.ru##.adfox-video-desk
 ren.tv##.adfox-wrapper
@@ -19943,6 +19944,7 @@ sdamgia.ru##div[style="margin:0; position:relative"]
 holm.ru##div[style="max-height:250px"]
 gagadget.com##div[style="min-height: 249px;"]
 news.ru##div[style="min-height: 250px; margin: 15px 0"]
+wifigid.ru##div[style="min-height: 250px;"]
 meteopost.com##div[style="min-height: 300px;"]
 football24.ua##div[style="min-height: 375px;"]
 my.mosenergosbyt.ru#?#div[style="min-height: 50px;"]:-abp-has(> img[src*="/file/id_content:"])
@@ -24095,10 +24097,10 @@ igdz1.ru^$script,domain=igdz.ru
 ! ловушка для обфускации дзена: главная, статьи, новости, погода
 /^https:\/\/static\.dzeninfra\.ru\/s3\/zen-apps\/[^?]*\/(?:[^/?0-9]*[0-9]){5}[^/?]*(?:\?.*)?$/$script
 /^https:\/\/static\.dzeninfra\.ru\/s3\/zen-apps\/[^?]*\/[^/?]*\.(?:d|mode|mobe|mob)\.bundle\..*$/$script
+://dzen.ru/pogoda/$script,xmlhttprequest
 ||dzen.ru/a/$csp=script-src 'unsafe-inline' 'unsafe-eval' data: static.dzeninfra.ru/react/ static.dzeninfra.ru/s3/zen-apps/ static.dzeninfra.ru/s3/zen-lib/ yandex.ru/ads/ vk.com/dist/ vk.com/js/api/videoplayer.js vk.com/dist/public/api/
 ||dzen.ru/articles$csp=script-src 'unsafe-inline' 'unsafe-eval' data: static.dzeninfra.ru/react/ static.dzeninfra.ru/s3/zen-apps/ static.dzeninfra.ru/s3/zen-lib/ yandex.ru/ads/ vk.com/dist/ vk.com/js/api/videoplayer.js vk.com/dist/public/api/
 ||dzen.ru/news$csp=script-src 'unsafe-inline' 'unsafe-eval' data: static.dzeninfra.ru/react/ static.dzeninfra.ru/s3/zen-apps/ static.dzeninfra.ru/s3/zen-lib/ yandex.ru/ads/ vk.com/dist/ vk.com/js/api/videoplayer.js vk.com/dist/public/api/
-||dzen.ru/pogoda/$script,xmlhttprequest
 ||static.dzeninfra.ru/s3/zen-apps/*/*/*/$script
 !
 $csp=script-src-attr 'none',domain=eurointegration.com.ua|sportanalytic.com|notebookcheck-ru.com|businessua.com
@@ -24133,7 +24135,7 @@ https://*adtech_uid=$~third-party,xmlhttprequest,domain=livejournal.com|olegmaka
 ||newsyou.info/wp-content/plugins/gtranslate/
 ||newsyou.info^$csp=script-src-elem 'self' https:
 ||ng72.ru^$csp=script-src 'self' 'unsafe-eval' https:
-||pikabu.ru/ajax/*?vnH9h=$xmlhttprequest
+||pikabu.ru/ajax/*?voH9h=$xmlhttprequest
 ||ritsatv.ru^$csp=script-src
 ||ritsatv.ru^$popup
 ||ritsatv.ru^$~document
@@ -24231,6 +24233,7 @@ pikabu.ru#?#article:-abp-has(> .story__main > div[class] > span:empty)
 pikabu.ru#?#article:-abp-has(> .story__main > div[class] ~ :empty ~ div[class])
 pikabu.ru#?#article:-abp-has(> .story__main > div[class] ~ :not([class]))
 pikabu.ru#?#article:-abp-has(> .story__main > div[class] ~ span)
+pikabu.ru#?#article:-abp-has(> .story__main > span:empty)
 pikabu.ru#?#article:-abp-has(> .story__main:not(:-abp-has(*)))
 kp.kg,kp.kz,kp.ru,md.kp.media#?#body > #app div:-abp-properties(background-color: rgb(225, 231, 235))
 sdamgia.ru##center > div[id][style]
@@ -25772,12 +25775,12 @@ www.ukr.net##[data-report-ad-id]
 @@://yandex.ru/|$generichide
 @@||yandex.ru/ads/system/adsdk.js|$script,domain=yandex.ru
 ya.ru##.i-mini-bem[class*="banner"]
-ya.ru##[style*="feed"][style*="min-height:"]
+ya.ru##.rythm-feed-ssr
 ya.ru##body > div[data-hydration-id] > [href^="https://yabs.yandex.ru/count/"] + div
 ya.ru##body > div[data-hydration-id] > div > [src^="https://yabs.yandex.ru/count/"] + div
-ya.ru##html[class*="secltion_top "] main > div[class*="__"] ~ div[class*="__"] ~ div[class*="__"] > div
+ya.ru##html[class*="secliton_top "] main > div[class*="__"] ~ div[class*="__"] ~ div[class*="__"] > div
 ya.ru##section[class^="reaso"]
-ya.ru##section[style*="secltion-items-count:"]
+ya.ru##section[style*="secliton-items-count:"]
 ya.ru##ul[class*="-section__list"]
 ya.ru,yandex.ru,yandex.*##.AdvProductGallery
 ya.ru,yandex.ru,yandex.*##.AdvSnippetFeature
@@ -25974,6 +25977,7 @@ dzen.ru,sportsdzen.ru##a[href*="://t.mail.ru/redir/"]
 dzen.ru##a[href^="https://trk.mail.ru/"]
 dzen.ru#?#article:-abp-has(> div[data-ad-type])
 dzen.ru#?#div:-abp-has(> .adv-skeleton___main)
+dzen.ru##div[class*=" Advert"][class*="fullScreenContainer"]
 dzen.ru##div[class*="--corner-banner_"]
 dzen.ru##div[class*="-top-ad-"]
 dzen.ru##div[class*="_isRtb-"]

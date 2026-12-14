@@ -1,8 +1,8 @@
 [Adblock Plus 1.1]
-! Checksum: Wczb05qWDvYFwpU6S/DqJw
-! Version: 202612131852
+! Checksum: KE7XP1zSWZybHuQjE+L9iA
+! Version: 202612142041
 ! Title: EasyPrivacy
-! Last modified: 13 Dec 2026 18:52 UTC
+! Last modified: 14 Dec 2026 20:41 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 ! Licence: https://easylist.to/pages/licence.html
@@ -484,6 +484,7 @@
 /b/stats?
 /ba_tracking.js
 /baiduStatistics.js
+/baker?dtstmp=
 /banalytics.js
 /base/es5/bundle.js
 /base/es6/bundle.js
@@ -3580,7 +3581,6 @@ omni.soundestlink.com$image
 ||admediasales.com^
 ||admetrics.events^
 ||adnext.co^
-||adnz.co^
 ||adrsbl.io^
 ||adrtx.net^
 ||adscore.com^
@@ -7981,9 +7981,6 @@ $third-party,xmlhttprequest,domain=opensubtitles.org
 ||ade.googlesyndication.com^
 ||adfox.yandex.ru^
 ||adlog.com.com^
-||adnz.co/api/ws-events-sink/
-||adnz.co/dmp/publisher.js
-||adnz.co/header.js
 ||adobedc.net/collector/
 ||adora-cdn.com/adora-start.js
 ||ads-tracking.beop.io^
@@ -10504,6 +10501,7 @@ $third-party,xmlhttprequest,domain=opensubtitles.org
 ||stats.datahjaelp.net^
 ||stats.edicy.com^
 ||stats.esecured.net^
+||stats.ext.v35.us^
 ||stats.externulls.com^
 ||stats.externulls.com^$domain=beeg.com
 ||stats.flixhq.live^
@@ -11133,6 +11131,7 @@ $third-party,xmlhttprequest,domain=opensubtitles.org
 ||websdk.appsflyer.com^
 ||websdk.appsflyersdk.com^
 ||webservices.websitepros.com^
+||webstats.ghostbuster.ai^
 ||webstats.thaindian.com^
 ||websuccess-data.com/tracker.js
 ||webtrack.chd01.com^
@@ -11549,7 +11548,6 @@ $third-party,xmlhttprequest,domain=opensubtitles.org
 ||ablida.net^$third-party
 ||adc-srv.net/retargeting.php
 ||adm24.de/hp_counter/$third-party
-||adnz.co/semantiq/semantiq.js
 ||advantage.digitalsunray.com^
 ||aftonbladet.se/trafikfonden/
 ||agitos.de/content/track?
@@ -52898,6 +52896,7 @@ $csp=child-src 'none'; frame-src *; worker-src 'none',domain=thepiratebay.org|vi
 ||rac.ruutu.fi^
 ||rantapallo.fi/s/redirect/tracking?
 ||stat.mtv3.fi^
+||stats.eprice.fi^
 ||stats.fonecta.fi^
 ||teamtailor.com/pageview
 ||ts.fi/Statistics/Log$image
