@@ -2211,9 +2211,8 @@ diff --git a/media/base/media_switches.h b/media/base/media_switches.h
 diff --git a/net/base/features.cc b/net/base/features.cc
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -1182,5 +1182,6 @@ BASE_FEATURE(kPostHandshakeIpPoolingAllEndpoints,
- BASE_FEATURE(kProactiveIpPoolingForInFlightJobs,
-              base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1187,4 +1187,5 @@ BASE_FEATURE(kTLSKeyExchangeECCPreferP384, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kSuppressTLS12FalseStart, base::FEATURE_ENABLED_BY_DEFAULT);
  
 +#include "cromite_flags/net_base_features_cc.inc"
  }  // namespace net::features
@@ -2221,9 +2220,9 @@ diff --git a/net/base/features.cc b/net/base/features.cc
 diff --git a/net/base/features.h b/net/base/features.h
 --- a/net/base/features.h
 +++ b/net/base/features.h
-@@ -1178,6 +1178,7 @@ NET_EXPORT BASE_DECLARE_FEATURE(kPostHandshakeIpPoolingAllEndpoints);
- // resolved IP endpoints.
- NET_EXPORT BASE_DECLARE_FEATURE(kProactiveIpPoolingForInFlightJobs);
+@@ -1189,6 +1189,7 @@ NET_EXPORT BASE_DECLARE_FEATURE(kTLSKeyExchangeECCPreferP384);
+ // deployed.
+ NET_EXPORT BASE_DECLARE_FEATURE(kSuppressTLS12FalseStart);
  
 +#include "cromite_flags/net_base_features_h.inc"
  }  // namespace net::features

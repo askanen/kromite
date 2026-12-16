@@ -2190,7 +2190,7 @@ diff --git a/components/search_provider_logos/BUILD.gn b/components/search_provi
 -    "google_logo_api.h",
      "logo_cache.cc",
      "logo_cache.h",
-     "logo_common.cc",
+     "logo_cache_dir.h",
 diff --git a/components/search_provider_logos/logo_service_impl.cc b/components/search_provider_logos/logo_service_impl.cc
 --- a/components/search_provider_logos/logo_service_impl.cc
 +++ b/components/search_provider_logos/logo_service_impl.cc

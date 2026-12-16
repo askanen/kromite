@@ -10,17 +10,13 @@ A privacy-focused [Chromium](https://www.chromium.org/Home) browser with built-i
 based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [Bromite](https://github.com/bromite/bromite) by csagan5.
 
 <a href="https://github.com/askanen/kromite/releases/latest"><img src="https://img.shields.io/github/v/release/askanen/kromite?label=release&color=e6b012" alt="current Kromite release" /></a>
-<img src="https://img.shields.io/badge/Chromium-159.0.8154.59-4285f4" alt="Chromium version" />
+<img src="https://img.shields.io/badge/Chromium-159.0.8154.107-4285f4" alt="Chromium version" />
 <a href="https://github.com/uazo/cromite"><img src="https://img.shields.io/badge/based%20on-Cromite-5e9a42" alt="based on Cromite" /></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="license" /></a>
 
 [Goals](#goals) · [Kromite and Cromite](#kromite-and-cromite) · [Releases](#releases) · [Docs](#docs) · [Contributing](#contributing) · [Credits](#credits) · [License](#license)
 
 </div>
-
-> [!NOTE]
-> **Status:** the first Kromite release, based on Chromium 159.0.8154.59, is available for Android arm64,
-> Windows x64 and Linux x64.
 
 Kromite is available for **Android arm64-v8a** (Android 10 and above), **Windows x64** and **Linux x64**.
 
@@ -55,7 +51,7 @@ The two browsers never share a profile, and Kromite does not import anything fro
 
 | | Cromite | Kromite |
 |---|---|---|
-| Chromium base | 153 | 159.0.8154.59 |
+| Chromium base | 153 | 159.0.8154.107 |
 | Android package | `org.cromite.cromite` | `org.askanen.kromite` |
 | Linux profile | `~/.config/chromium` | `~/.config/kromite` |
 | Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |

@@ -138,8 +138,8 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
 +    // public static final String EXPERIMENTS_DISABLE =
 +    //         "org.chromium.chrome.browser.customtabs.EXPERIMENTS_DISABLE";
  
-     /** Extra that contains the verified FileHandlingData bundle. */
-     public static final String EXTRA_VERIFIED_FILE_HANDLING_DATA =
+     /**
+      * Extra that, if set, makes the Custom Tab Activity's height to be x pixels, the Custom Tab
 @@ -697,7 +697,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
                                      TrustedWebActivityIntentBuilder.EXTRA_SCREEN_ORIENTATION,
                                      ScreenOrientation.DEFAULT)));
