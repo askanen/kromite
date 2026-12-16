@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: 9eDLj8nXanNduc6x1BHsdw
-! Version: 202612142041
+! Checksum: Lazw5p6c78P1WdYzCKrqdw
+! Version: 202612160012
 ! Title: Japanese Filters
-! Last modified: 14 Dec 2026 20:41 UTC
+! Last modified: 16 Dec 2026 00:12 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://gitlab.com/eyeo/filterlists/japanesefilters
 ! Licence: https://gitlab.com/eyeo/filterlists/japanesefilters/-/blob/main/LICENSE
