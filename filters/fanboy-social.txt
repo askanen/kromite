@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: v6kYzrICBKq3LH1ASYZqjQ
-! Version: 202612161442
+! Checksum: J/Zz1yKnPBVU8hPXvd6ICQ
+! Version: 202612171042
 ! Title: Fanboy's Social Blocking List
-! Last modified: 16 Dec 2026 14:42 UTC
+! Last modified: 17 Dec 2026 10:42 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 ! License: http://creativecommons.org/licenses/by/3.0/
@@ -10617,6 +10617,7 @@ cbssports.com##.SocialIconsBar
 kosu.org,suntimes.com,tageblatt.de##.SocialLink
 complex.com##.SocialLinks__SocialButtonsContainer-sc-vif6xs-0
 itprotoday.com##.SocialShare
+sbs.com.au##.SocialShareSection-module__qe0nXW__shareSection
 timesnownews.com##.SocialShare_followrow__SHotd
 worldathletics.org##.SocialShare_root__3h83X
 sf.gazetteer.co,streetsblog.org##.SocialSharing_socialSharingItems__wdJu8
@@ -14024,6 +14025,7 @@ advocate.com,comicsands.com#@#.sticky-share
 tmstor.es#@#.top_social
 swingliteracy.com#@#.tve_social_items
 nothiefsallowed.com#@#.twitter-timeline
+m.bilibili.com#@#.video-share
 google.com#@#SHARE-BUTTON
 geki-cine.jp,heiwa-9inday.jp,hypnosismic-anime.com,idolmaster-official.jp,mamodan-plus.clony.co.jp,monsterhunternow.belugacpn.jp,ranking.sanrio.co.jp,ufret.jp#@#a[href^="https://twitter.com/intent/tweet?"]
 petsmart.com,ranking.sanrio.co.jp#@#a[href^="https://www.facebook.com/sharer/sharer.php"]

@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: 7br1TnM43SwFiNCGdQrl/g
-! Version: 202612161442
+! Checksum: jSQRnnSuaFqQG+5D4oTRLA
+! Version: 202612171042
 ! Title: Fanboy's Notifications Blocking List
-! Last modified: 16 Dec 2026 14:42 UTC
+! Last modified: 17 Dec 2026 10:42 UTC
 ! Expires: 1 days (update frequency)
 ! License: http://creativecommons.org/licenses/by/3.0/
 ! Please report any unblocked content or problems by email or in our forums
@@ -784,6 +784,7 @@ wallapop.com##div[class^="app-smart-banner_"]
 ! aerzteblatt.de###pushy
 segre.com###body_modal_5bNRsFSmILUgICbhc8pp
 diarimes.com###body_modal_mLuzd6bcGWwnVCvfwvBU
+aviacionline.com###google-follow
 ecuavisa.com###modalNotification
 toy-people.com###notification_alert_container
 hesport.com###notification_pp

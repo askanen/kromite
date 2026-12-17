@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: R6IiuD39oxrpTBwHLYrj7g
-! Version: 202612161442
+! Checksum: Lq16sTo6U+or5jwk+EQA4A
+! Version: 202612171042
 ! Title: Dandelion Sprout's Nordic Filters
-! Last modified: 16 Dec 2026 14:42 UTC
+! Last modified: 17 Dec 2026 10:42 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://github.com/DandelionSprout/adfilt/blob/master/Wiki/General-info.md
 !

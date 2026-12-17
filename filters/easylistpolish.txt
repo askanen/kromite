@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: Nosy4PYSmI4uXZVIUpT6nA
-! Version: 202612161442
+! Checksum: i8C1WlVO1VeQeFzE1Ch3bQ
+! Version: 202612171042
 ! Title: EasyList Polish
-! Last modified: 16 Dec 2026 14:42 UTC
+! Last modified: 17 Dec 2026 10:42 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 ! Licence: https://easylist.to/pages/licence.html
@@ -2049,6 +2049,7 @@ goryiludzie.pl##.rad
 futbolnews.pl,zzapolowy.com##.ranking
 money.pl##.ranks-reports
 tvpolice.com.pl##.rbox
+empik.com##.react-box-container:has(.productsList__product a[href*="sponsored=true"])
 poprostupycha.com.pl##.recipe-ads
 naszekielce.com##.region-banner
 axn.pl##.region-header-ad-space
@@ -2098,6 +2099,7 @@ hifi.pl##.rgt
 stoczniowcy.pl##.right
 gazetagazeta.com##.right > a > img
 kinomoc.com##.rkads
+radio.opole.pl##.rma
 realmadryt.pl##.rmpl-adsense-desktop
 tromil.pl##.rotator-ceneo
 bytomski.pl##.rotatorTop

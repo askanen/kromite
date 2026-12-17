@@ -1,8 +1,8 @@
 [Adblock Plus 3.1]
-! Checksum: E5ySoRO7hwLUT0EsHgdcsQ
-! Version: 202612161442
+! Checksum: 75s8IAhVbLpOlKP6tJyDEg
+! Version: 202612171042
 ! Title: ABP filters
-! Last modified: 16 Dec 2026 14:42 UTC
+! Last modified: 17 Dec 2026 10:42 UTC
 ! Expires: 1 hours (update frequency)
 ! Homepage: https://gitlab.com/eyeo/anti-cv/abp-filters-anti-cv
 !
@@ -1057,6 +1057,7 @@ marketwatch.com#$#hide-if-contains-visible-text /Advertisement/ 'div[class^="con
 ||giftedlemon.com^
 ||gladeriver.pro^
 ||gladlythattoady.com^
+||glitterpumps.com^
 ||gloriousacorn.com^
 ||gloriousalder.com^
 ||gloriousberry.info^
@@ -1267,8 +1268,10 @@ marketwatch.com#$#hide-if-contains-visible-text /Advertisement/ 'div[class^="con
 ||mechanicallydrug.com^
 ||mehcleverly.com^
 ||mehpfftjoy.com^
+||mercurymouth.com^
 ||meritvainlydarn.com^
 ||merrilyoval.com^
+||metrotogether.com^
 ||m.funandnews.de^
 ||middlegadzooks.com^
 ||midwifemoist.com^
@@ -1291,6 +1294,7 @@ marketwatch.com#$#hide-if-contains-visible-text /Advertisement/ 'div[class^="con
 ||mossnight.com^
 ||mostlyfor.com^
 ||mothdesert.com^
+||motivatenurses.com^
 ||mountainmoon.me^
 ||mountainwillow.pro^
 ||mountainzenith.mobi^
@@ -4220,8 +4224,12 @@ winfuture.de#$#hide-if-matches-xpath './/span[.="ANZEIGE"]/ancestor::div[contain
 celleheute.de#$#hide-if-matches-xpath '//*[@data-image-info]/img[contains(@style,"440")]/ancestor::div[@id][@class][1]//parent::div[@data-hook]/parent::div[@id and @class]'; hide-if-matches-xpath './/a[@data-testid]/*[@data-image-info]/img[contains(@style,"300")]/ancestor::a[@target]/parent::div[@id][@class][1]'; hide-if-contains-visible-text /Anzeige/ 'p>span[class][style]';
 freenet.de#$#hide-if-matches-xpath '//div[@class]/img[@referrerpolicy]/ancestor::div[@class][1]'
 xnxx-sexfilme.com#$#hide-if-matches-xpath './/span[contains(text(),"Advertisement")]/parent::div[@class][1]'; hide-if-matches-xpath './/div[contains(@class,"logo")]/ancestor::div[@data-ga_action="join"]/ancestor::aside[@id][1]';
-onvista.de#$#hide-if-contains /^Werbung$/ div.rounded-2xl 'div.rounded-2xl span ^^sh^^ span'; hide-if-contains /^Werbung$/ .ov-carousel__item '.ov-carousel__item span ^^sh^^ span'
+onvista.de#$#hide-if-contains /^Werbung$/ 'div.rounded-2xl > div.rounded-none, div.rounded-2xl' 'div.rounded-2xl span:not(th span) ^^sh^^ span'; hide-if-contains /^Werbung$/ .ov-carousel__item '.ov-carousel__item span ^^sh^^ span'
 onvista.de#$#replace-fetch-response '"scopeCode":"DISPLAY"' '"scopeCode":"X"'
+onvista.de##div:has(> div.rounded-lg.p-3 a[href="/ratgeber/broker-vergleich"])
+onvista.de##section:has(> div.mb-2 div.subline > span.mr-1:first-child:empty)
+onvista.de##table:has(> thead th:nth-last-child(2) > div.text-sm.font-thin > span:first-child:empty) :is(th, td):nth-last-child(2)
+onvista.de#$#hide-if-contains /^W[^a-z]*e[^a-z]*r[^a-z]*b[^a-z]*u[^a-z]*n[^a-z]*g$/ section 'section div.subline'; hide-if-contains '/W[^a-z]*e[^a-z]*r[^a-z]*b[^a-z]*u[^a-z]*n[^a-z]*g von/' '.ov-carousel__inner > div' '.ov-carousel__inner > div div.text-sm'
 ||xnxx-sexfilme.com/*==/^$domain=xnxx-sexfilme.com
 ||xnxx-sexfilme.com/*froload.js?v=2^$domain=xnxx-sexfilme.com
 ||pushpad.xyz^$third-party,domain=xnxx-sexfilme.com
@@ -4702,7 +4710,7 @@ anime47.best,clipvn.fit,comong.info,forum.timfshare.com,xxsexhihi.cc,honghotduon
 metruyenchu.com#$#abort-on-property-write window.onclick
 linkneverdie.net,linkneverdie.top,linkneverdie2.com#$#abort-current-inline-script document.createElement optad; abort-on-property-read pushOnPageGala
 viet69z.top#$#abort-on-property-read Math.round
-buomtv.guru,phimvtv.org,animehay17.site,cliphot69.garden,phimsexmoi3xs.net,damconuong.cafe,demo.14412882.com,doctruyen3qhub.co,dualeotruyentj.com,hentaivkl.pro,hhtq5.vip,qmanga.art,javtiful.com,luottruyen22.com,lxmanga.top,misskon.com,mupsexphim.com,phim18hd.site,www.baprang1.com,hotphimxxxhay.com,quatvn.here,sayhentai.cx,ftscontent.com,sexdiary.club,streamvl.top,truyenqqko.com,truyenvn.sbs,vevocloud.com,viet69.be,viet69vn.at,sexviet88z.org,www.sieutamphim.cloud,yurineko.*#$#abort-current-inline-script WebAssembly instantiate
+buomtv.guru,sexmoihay.net,animehay18.site,cliphot69.garden,phimsexmoi3xs.net,damconuong.cafe,demo.14412882.com,doctruyen3qhub.co,dualeotruyentj.com,hentaivkl.pro,hhtq5.vip,qmanga.art,javtiful.com,luottruyen22.com,lxmanga.top,misskon.com,mupsexphim.com,phim18hd.site,www.baprang1.com,hotphimxxxhay.com,quatvn.here,sayhentai.cx,ftscontent.com,sexdiary.club,streamvl.top,truyenqqko.com,truyenvn.sbs,vevocloud.com,viet69.nz,viet69vn.at,sexviet88z.org,www.sieutamphim.cloud,yurineko.*#$#abort-current-inline-script WebAssembly instantiate
 javgiga.wordpress.com,www.baprang1.com#$#abort-on-property-read localStorage
 xnhau.nz#$#prevent-listener click /acquirecardedsullen|POPUNDER_INTERVAL|lastPopunderTime/; abort-current-inline-script document.addEventListener lastPopunderTime;
 xnhau.nz#$#prevent-window-open /^/
@@ -4711,7 +4719,7 @@ www.baprang1.com#$#abort-current-inline-script document.createElement script
 dualeotruyentj.com#$#abort-current-inline-script document.addEventListener popunder
 lxmanga.top#$#abort-current-inline-script $ PopUnder
 www.toptruyenzone15.com#$#abort-current-inline-script Promise instance
-animehay17.site#$#abort-current-inline-script document.addEventListener window.open; override-property-read list_link_popup emptyArray
+animehay18.site#$#abort-current-inline-script document.addEventListener window.open; override-property-read list_link_popup emptyArray
 audiotruyenfull.com#$#abort-on-property-read adpiaListUrl
 vailonxx.me#$#abort-current-inline-script jQuery window.open
 tctruyen.org#$#abort-current-inline-script $ popup
@@ -4719,7 +4727,7 @@ cunghocvui.com#$#abort-current-inline-script document.addEventListener opened_wi
 yanhh3d.you,x.chinav.sex#$#abort-current-inline-script document.addEventListener opup
 www.toptruyenzone15.com#$#abort-current-inline-script setTimeout open
 www.pumpcrate.com#$#abort-current-inline-script addEvent popu
-www.sieutamphim.cloud,freeplayervideo.com,player-cdn.com,playhydrax.com,hopphim.online,streamc.xyz,qmhv3.buzz,qmh.garden#$#override-property-read open noopFunc
+www.sieutamphim.cloud,freeplayervideo.com,player-cdn.com,playhydrax.com,hopphim.online,streamc.xyz,qmhv3.fun,qmh.garden#$#override-property-read open noopFunc
 abysscdn.com,freeplayervideo.com,player-cdn.com,playhydrax.com#$#abort-current-inline-script document.getElementById openPop
 nettruyenar.com#$#abort-on-property-read links
 hhvsub1.com#$#abort-current-inline-script WebAssembly globalThis
@@ -4740,13 +4748,13 @@ subnhanh.plus#$#abort-current-inline-script $ pop
 quykhu.com#$#abort-current-inline-script document.addEventListener atob
 www.asu.baby#$#abort-on-property-read initialAdURLs
 cap3.video#$#prevent-listener click /setTimeout|e\\.target/; prevent-listener click d .art-control-fullscreen; prevent-listener fullscreenchange e.target;
-animehay17.site#$#prevent-listener click popup
-aukin.org,motphimz.to,phimmoic.vc#$#prevent-listener click ads
+animehay18.site#$#prevent-listener click popup
+rophimz.vc,motphimz.to,phimmoic.vc#$#prevent-listener click ads
 laodong.vn#$#abort-current-inline-script window.addEventListener AdBlock
 18tube.uk#$#abort-current-inline-script document.addEventListener ads
 motchillw.ac,fcloud.live#$#prevent-listener click links
 motchillw.ac#$#prevent-listener click sessionStorage
-qmhv3.buzz,qmh.garden#$#abort-on-property-read sessionStorage
+qmhv3.fun,qmh.garden#$#abort-on-property-read sessionStorage
 beatvn.online#$#abort-current-inline-script document.addEventListener Redirect
 onflix.lat#$#prevent-listener click fast_link
 tophim.xyz#$#prevent-listener click pop
@@ -5446,7 +5454,6 @@ open.spotify.com#$#use-blob
 ||acclaimedbread.com^
 ||accostdubbeh.com^
 ||acerbityaisle.com^
-||acidicshoulder.pro^
 ||acorusdawdler.com^
 ||acoupfoughty.com^
 ||acrosemeconin.com^
@@ -5476,7 +5483,6 @@ open.spotify.com#$#use-blob
 ||algiersreests.com^
 ||aliaspresumerudder.com^
 ||allicinarenig.com^
-||allooparmack.com^
 ||alluviopurreic.com^
 ||allworkovergot.com^
 ||alvanhaybox.com^
@@ -5603,6 +5609,7 @@ open.spotify.com#$#use-blob
 ||bronchiallonym.com^
 ||broosnighed.com^
 ||bruisedpaperworkmetre.com^
+||brunettesir.com^
 ||bskxjshuangwaiwai.com^
 ||bubblessudsman.com^
 ||buisthainan.com^
@@ -5616,6 +5623,7 @@ open.spotify.com#$#use-blob
 ||bytefrom2010.com^
 ||cabalsoftish.com^
 ||cainginpenicil.com^
+||calechethorias.com^
 ||calmlydagesh.com^
 ||calyxesdefames.com^
 ||camarongabertduftry.cyou^
@@ -5736,9 +5744,9 @@ open.spotify.com#$#use-blob
 ||deposedassuage.com^
 ||depurgeholour.com^
 ||dernergazeful.com^
+||dessstudded.click^
 ||detergesateens.com^
 ||detinetcallant.com^
-||dewwormyoni.com^
 ||dhunchifidia.com^
 ||diagnosedecorationvideotape.com^
 ||diamberproetid.com^
@@ -5808,7 +5816,6 @@ open.spotify.com#$#use-blob
 ||ermanibuddie.com^
 ||erodiumblanc.com^
 ||erodiumvodums.com^
-||espiglebumpy.com^
 ||espleestrick.com^
 ||estocsbedirty.rest^
 ||esturecarnies.com^
@@ -5855,7 +5862,6 @@ open.spotify.com#$#use-blob
 ||fixuresrethink.cfd^
 ||fizzledesire.com^
 ||flakespunishmentscythe.com^
-||flayburelly.com^
 ||flossedmoiled.com^
 ||focheglyzy.com^
 ||fogramcolcine.com^
@@ -6103,6 +6109,7 @@ open.spotify.com#$#use-blob
 ||lawscrax.com^
 ||laymanesprit.com^
 ||lcqeurxbcj.icu^
+||leading-permit.com^
 ||leakyheliaea.cfd^
 ||leaninghaed.shop^
 ||lebbekperjury.com^
@@ -6181,6 +6188,7 @@ open.spotify.com#$#use-blob
 ||mockingeduardo.com^
 ||modern-oven.com^
 ||moduletmeowed.cyou^
+||mohabatsquints.com^
 ||mohurnoose.com^
 ||moluccadecoyed.com^
 ||momentsjuergen.com^
@@ -6270,6 +6278,7 @@ open.spotify.com#$#use-blob
 ||outrailfoulish.com^
 ||ovalprocess.pro^
 ||overjoyedbicycle.com^
+||oxbrakeax.com^
 ||oxidesearching.com^
 ||oxyacidalogia.com^
 ||pagurusfibrose.com^
@@ -6334,6 +6343,7 @@ open.spotify.com#$#use-blob
 ||punkasananym.com^
 ||punyconvert.com^
 ||pwpamtcvrg.icu^
+||pycnidwindill.com^
 ||pyxisdewrot.com^
 ||qs251.com^
 ||quarrelsomebitter.com^
@@ -6346,6 +6356,7 @@ open.spotify.com#$#use-blob
 ||quintwoy.com^
 ||quinzehoddins.com^
 ||quixoticwar.com^
+||quvopax.com^
 ||qzaaqrzuzxi.com^
 ||radarcatalystmomentumindustries.com^
 ||raggedapproaching.com^
@@ -6499,9 +6510,7 @@ open.spotify.com#$#use-blob
 ||splitolivile.qpon^
 ||spoonscoerect.cyou^
 ||squeasyfantoms.com^
-||stageseila.com^
 ||standardiscoordinatorva.my^
-||stanielbriss.com^
 ||stanzytkyx.com^
 ||stareobjectedcipher.com^
 ||startsequin.cfd^
@@ -6609,7 +6618,6 @@ open.spotify.com#$#use-blob
 ||towerloftier.com^
 ||townistchechia.com^
 ||tqbjevhkgw.icu^
-||traumatic-smell.com^
 ||treetopwynn.cfd^
 ||trekrollresist.com^
 ||trickysnivey.com^
