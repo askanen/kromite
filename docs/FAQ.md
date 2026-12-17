@@ -123,4 +123,4 @@ You can turn this off and allow apps to be opened:
 </details>
 
 ## Do you accept donations?
-No. If you want to support the work Kromite is built on, consider [donating to Cromite](https://www.paypal.com/pools/c/9hEHZ6tElk).
+No.

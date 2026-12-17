@@ -305,8 +305,7 @@ Kromite would not exist without:
 
 ## Donate
 
-Kromite does not ask for donations. If you want to support the work it is built on, please consider donating to
-Cromite through [PayPal](https://www.paypal.com/pools/c/9hEHZ6tElk).
+Kromite does not ask for donations.
 
 ## License
 
