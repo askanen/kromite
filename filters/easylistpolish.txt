@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: i8C1WlVO1VeQeFzE1Ch3bQ
-! Version: 202612171042
+! Checksum: Afq0EPJ6eLo6eILeQWfgiQ
+! Version: 202612181022
 ! Title: EasyList Polish
-! Last modified: 17 Dec 2026 10:42 UTC
+! Last modified: 18 Dec 2026 10:22 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 ! Licence: https://easylist.to/pages/licence.html
@@ -688,6 +688,7 @@ src="https://podhaleregion.pl/wp-content/uploads/2025/01/BANER-3-PODHALE-REGION-
 ||pultusk24.pl/static/files/inline_images/118/inline__1_8524.png
 ||pultusk24.pl/static/files/inline_images/118/inline__1_8687.png
 ||pultusk24.pl/static/files/inline_images/118/inline__1_9228.png
+||radio5.com.pl/wp-content/uploads/2026/08/baner.jpg
 ||radiosudety24.pl^*^sad^$image
 ||redefineadpl.hit.gemius.pl^$domain=polsatnews.pl|polsatsport.pl
 ||rehabilitacyjne.pl^*_maxim.

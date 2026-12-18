@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: ByGPSG+dI0n+lIJEI/FEiQ
-! Version: 202612171042
+! Checksum: flMYUL005jUNh0h/Nn0Zww
+! Version: 202612181022
 ! Title: EasyList Czech and Slovak
-! Last modified: 17 Dec 2026 10:42 UTC
+! Last modified: 18 Dec 2026 10:22 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://adblock.sk/
 !
