@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: 0B8oBMStGd/IJ7mMpXDxRA
-! Version: 202612181022
+! Checksum: xzOpz9GZD7UUyL2htIIDkg
+! Version: 202612190952
 ! Title: ROList
-! Last modified: 18 Dec 2026 10:22 UTC
+! Last modified: 19 Dec 2026 09:52 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://www.zoso.ro/rolist/
 !

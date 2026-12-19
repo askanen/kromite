@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: fY7h6Og5O01b07rmBkF6Rw
-! Version: 202612181022
+! Checksum: kfs6NZ1qd4TZgavEPxFxRw
+! Version: 202612190952
 ! Title: Global Filters
-! Last modified: 18 Dec 2026 10:22 UTC
+! Last modified: 19 Dec 2026 09:52 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://gitlab.com/eyeo/filterlists/globalfilters
 ! Licence: https://gitlab.com/eyeo/filterlists/globalfilters/-/blob/main/LICENSE
