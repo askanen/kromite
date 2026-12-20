@@ -14,11 +14,13 @@ discussion of a patch before you write it.
 ## Kromite or Cromite?
 
 Kromite is based on [Cromite](https://github.com/uazo/cromite): most of its patches come from there, ported to recent
-Chromium versions. Before reporting a bug, check whether it also happens in the latest Cromite release.
+Chromium versions. Cromite is not actively maintained at the moment, so bugs inherited from Cromite are accepted here.
 
-- **The bug also happens in Cromite:** report it to [Cromite](https://github.com/uazo/cromite/issues), not here.
-- **The bug only happens in Kromite:** it comes from the port to a newer Chromium or from a Kromite patch
-  (`build/patches/Kromite-*.patch`). Report it here.
+- **The bug happens in Kromite, whether or not it also happens in Cromite:** report it here. If you can, say whether the
+  latest Cromite release has it too, and link the Cromite issue if there is one.
+- **Do NOT copy and paste an existing Cromite issue.** Report only what you see today, in the latest Kromite release, in
+  your own words. Kromite has moved to Chromium 159, and soon 160: Chromium itself has probably fixed some of the old
+  Cromite bugs. Copied issues will be closed.
 - **The bug also happens in Chromium:** report it to the
   [Chromium issue tracker](https://issues.chromium.org/issues), after reading the
   [bug reporting guidelines](https://www.chromium.org/for-testers/bug-reporting-guidelines).
