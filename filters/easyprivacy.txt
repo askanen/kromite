@@ -1,8 +1,8 @@
 [Adblock Plus 1.1]
-! Checksum: BYRI+6/1Y2u7FBhahFt5ZA
-! Version: 202612190951
+! Checksum: +fwoW7dqJN1cgoFIBCJxxg
+! Version: 202612200952
 ! Title: EasyPrivacy
-! Last modified: 19 Dec 2026 09:51 UTC
+! Last modified: 20 Dec 2026 09:52 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 ! Licence: https://easylist.to/pages/licence.html
@@ -469,6 +469,7 @@
 /awpys.log
 /awstats.js
 /awstats_misc_tracker
+/ayAnalytics.js
 /azion-pulse.js
 /aztracker.js
 /azzas-tracker-web@
@@ -13476,6 +13477,7 @@ $third-party,xmlhttprequest,domain=opensubtitles.org
 ||domaintools.com/buffer.pgif?
 ||dominos.co.uk/qRgAwS/
 ||dotesports.com/sp.js
+||download.amd.com/js/analytics/analyticscore-min.js
 ||dp.shoprunner.com^
 ||dribbble.com/client_app/events
 ||dribbble.com/client_app/screenshot_boost_ad_events
