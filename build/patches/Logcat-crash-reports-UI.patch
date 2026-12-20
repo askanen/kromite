@@ -20,9 +20,9 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../MinidumpUploadCallable.java               |  24 +--
  .../minidump_uploader/MinidumpUploader.java   |  34 +---
  .../upload_list/text_log_upload_list.cc       |   1 +
- components/upload_list/upload_list.cc         |  14 ++
+ components/upload_list/upload_list.cc         |  13 ++
  components/upload_list/upload_list.h          |   9 +
- 17 files changed, 389 insertions(+), 141 deletions(-)
+ 17 files changed, 388 insertions(+), 141 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/crash/MinidumpUploadServiceImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/crash/MinidumpUploadServiceImpl.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/crash/MinidumpUploadServiceImpl.java
@@ -906,19 +906,18 @@ diff --git a/components/upload_list/text_log_upload_list.cc b/components/upload_
 diff --git a/components/upload_list/upload_list.cc b/components/upload_list/upload_list.cc
 --- a/components/upload_list/upload_list.cc
 +++ b/components/upload_list/upload_list.cc
-@@ -99,6 +99,11 @@ std::vector<const UploadList::UploadInfo*> UploadList::GetUploads(
+@@ -99,6 +99,10 @@ std::vector<const UploadList::UploadInfo*> UploadList::GetUploads(
    return uploads;
  }
  
 +void UploadList::RequestNewExtraction() {
 +  // only available for Android. overrided in crash_upload_list_android.cc
-+  NOTREACHED();
 +}
 +
  void UploadList::OnLoadComplete(
      std::vector<std::unique_ptr<UploadInfo>> uploads) {
    uploads_ = std::move(uploads);
-@@ -111,3 +116,12 @@ void UploadList::OnClearComplete() {
+@@ -111,3 +115,12 @@ void UploadList::OnClearComplete() {
    if (!clear_callback_.is_null())
      std::move(clear_callback_).Run();
  }
