@@ -5,7 +5,7 @@ contact_links:
     about: Ask how to do something in Kromite. Bug reports only in issues.
   - name: Feature idea
     url: https://github.com/askanen/kromite/discussions/categories/ideas
-    about: Discuss an idea before it becomes a patch proposal.
+    about: Discuss an idea before it becomes a patch proposal. Requests to enable WebGL, WebRTC or JIT by default will be closed.
   - name: Translations
     url: https://github.com/askanen/kromite/discussions/categories/translations
     about: Help translate Kromite.

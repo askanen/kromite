@@ -11,6 +11,13 @@ Kromite accepts two kinds of contributions:
 Everything goes through [GitHub issues](https://github.com/askanen/kromite/issues): questions, bug reports, and the
 discussion of a patch before you write it.
 
+## When to expect a reply
+
+- **Issues** come first: usually 48 to 72 hours.
+- **Discussions** are not a priority: allow at least 7 days. Only relevant ones get a reply.
+
+Please do not mention the maintainer to get a faster reply.
+
 ## Kromite or Cromite?
 
 Kromite is based on [Cromite](https://github.com/uazo/cromite): most of its patches come from there, ported to recent
@@ -42,6 +49,18 @@ Useful information for a crash:
 
 Kromite has no private channel for security reports: open a public issue. Vulnerabilities in Chromium itself go to the
 [Chromium security team](https://www.chromium.org/Home/chromium-security/reporting-security-bugs/).
+
+## Defaults that will not change
+
+Kromite takes Chromium, removes Google from it and reduces its attack surface, while staying pleasant to use every day.
+
+WebGL, WebRTC and JavaScript JIT (with WebAssembly) are part of that attack surface. They stay blocked by default, and
+there will be no "compatibility mode" that turns them all on. You can allow each one for a site, or for all sites, in
+Settings > Privacy and security > Site settings.
+
+Issues and discussions asking to change these defaults will be closed without a reply.
+
+Bug reports are still welcome, for example if a site stays broken after you allowed the feature it needs.
 
 ## Submitting a patch
 
