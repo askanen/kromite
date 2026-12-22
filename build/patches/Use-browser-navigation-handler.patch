@@ -5,13 +5,17 @@ Subject: Use browser navigation handler
 Added a flag in the settings to restore the pre-A12 navigation mode.
 Pulling the edge to the right will go backwards, pulling it further forwards.
 
+When going forward is possible from this edge, the native back animation
+of Chromium (phones with about 8 GB of RAM or more) is not started: it
+needs the direction at the start of the gesture, and always went back.
+
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  .../GestureNavigationProperties.java          |  4 +--
  .../GestureNavigationViewBinder.java          |  6 ++--
  .../HistoryNavigationCoordinator.java         |  4 +++
  .../gesturenav/HistoryNavigationLayout.java   |  6 ++--
- .../browser/gesturenav/NavigationHandler.java | 12 +++++--
+ .../browser/gesturenav/NavigationHandler.java | 15 ++++++---
  .../browser/gesturenav/SideSlideLayout.java   | 25 +++++++++++---
  .../tabbed_mode/TabbedRootUiCoordinator.java  |  4 ++-
  .../cromite/sUseBrowserNavigationHandler.java | 33 +++++++++++++++++++
@@ -21,7 +25,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../Use-browser-navigation-handler.inc        | 12 +++++++
  .../Use-browser-navigation-handler.inc        |  3 ++
  .../Use-browser-navigation-handler.inc        |  1 +
- 14 files changed, 134 insertions(+), 17 deletions(-)
+ 14 files changed, 136 insertions(+), 18 deletions(-)
  create mode 100644 chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/sUseBrowserNavigationHandler.java
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Use-browser-navigation-handler.grdp
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Use-browser-navigation-handler.inc
@@ -140,7 +144,17 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/gesturenav/Navi
          mModel.set(EDGE, mInitiatingEdge);
          if (canNavigate(forward)) {
              // Correct swipe, reset mIncorrectEdgeSwipeCount.
-@@ -603,12 +607,14 @@ class NavigationHandler implements TouchEventObserver {
+@@ -360,7 +364,8 @@ class NavigationHandler implements TouchEventObserver {
+ 
+             if (willUpdateTabHistory(forward)) {
+                 assert mTab != null;
+-                if (GestureNavigationUtils.allowTransition(mTab, forward)) {
++                if (!mModel.get(CANFORWARD)
++                        && GestureNavigationUtils.allowTransition(mTab, forward)) {
+                     if (BackForwardTransitionAnimationManager.shouldAnimateNavigationTransition(
+                             forward, initiatingEdge)) {
+                         // Always force to show the top control at the start of the gesture.
+@@ -603,12 +608,14 @@ class NavigationHandler implements TouchEventObserver {
      }
  
      private boolean isForward() {

@@ -19,6 +19,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../developer_private_functions.cc            |   3 +-
  .../browser/extensions/extension_tab_util.cc  |   2 +-
  .../page_live_state_decorator_helper.cc       |  17 ++
+ .../prefs/pref_service_incognito_allowlist.cc |   4 +
  .../tabmodel/IncognitoTabModelImpl.java       |  10 +-
  .../tabmodel/IncognitoTabModelObserver.java   |   3 +
  .../extension_action_delegate_android.cc      |   1 +
@@ -52,7 +53,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  components/tabs/impl/tab_strip_collection.cc  |   4 +-
  .../chromium/ui/listmenu/ListMenuHost.java    |   4 +
  .../ui/widget/AnchoredPopupWindow.java        |   7 +
- 46 files changed, 617 insertions(+), 188 deletions(-)
+ 47 files changed, 621 insertions(+), 188 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
@@ -470,6 +471,20 @@ diff --git a/chrome/browser/performance_manager/decorators/helpers/page_live_sta
    absl::flat_hash_map<const TabModel*, std::unique_ptr<ActiveTabTracker>>
        tracker_map_ GUARDED_BY_CONTEXT(sequence_checker_);
  
+diff --git a/chrome/browser/prefs/pref_service_incognito_allowlist.cc b/chrome/browser/prefs/pref_service_incognito_allowlist.cc
+--- a/chrome/browser/prefs/pref_service_incognito_allowlist.cc
++++ b/chrome/browser/prefs/pref_service_incognito_allowlist.cc
+@@ -162,6 +162,10 @@ const char* const kPersistentPrefNames[] = {
+     prefs::kPartnerBookmarkMappings,
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
++#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
++    prefs::kPinExtensionsMenuButton,
++#endif
++
+ #if BUILDFLAG(IS_ANDROID)
+     // Clipboard modification state is updated over all profiles.
+     prefs::kClipboardLastModifiedTime,
 diff --git a/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browser/tabmodel/IncognitoTabModelImpl.java b/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browser/tabmodel/IncognitoTabModelImpl.java
 --- a/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browser/tabmodel/IncognitoTabModelImpl.java
 +++ b/chrome/browser/tabmodel/android/java/src/org/chromium/chrome/browser/tabmodel/IncognitoTabModelImpl.java
