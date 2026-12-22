@@ -31,10 +31,10 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  chrome/common/pref_names.h                    |  3 +
  ...-referrals-in-cross-origin-navigation.grdp | 18 ++++
  .../content/internal/context_menu_download.cc | 10 ++
- .../renderer_host/navigation_request.cc       |  9 ++
+ .../renderer_host/navigation_request.cc       | 12 ++-
  .../network/public/cpp/resource_request.h     |  2 +-
  .../renderer_preferences.h                    |  1 +
- 23 files changed, 386 insertions(+), 1 deletion(-)
+ 23 files changed, 388 insertions(+), 2 deletions(-)
  create mode 100644 chrome/android/java/res/layout/radio_button_group_referer_policy_preference.xml
  create mode 100644 chrome/android/java/res/xml/referer_policy_preferences.xml
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/RadioButtonGroupRefererSettings.java
@@ -643,10 +643,11 @@ diff --git a/components/download/content/internal/context_menu_download.cc b/com
 diff --git a/content/browser/renderer_host/navigation_request.cc b/content/browser/renderer_host/navigation_request.cc
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
-@@ -433,6 +433,15 @@ void AddAdditionalRequestHeaders(
+@@ -433,6 +433,16 @@ void AddAdditionalRequestHeaders(
          blink::mojom::Referrer(GURL(), network::mojom::ReferrerPolicy::kNever);
    }
  
++  const network::mojom::ReferrerPolicy origin_policy = referrer->policy;
 +  if (render_prefs.enable_referrers && render_prefs.referrers_policy == 2 &&
 +        !net::registry_controlled_domains::SameDomainOrHost(
 +          referrer->url, url, net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES) &&
@@ -659,6 +660,15 @@ diff --git a/content/browser/renderer_host/navigation_request.cc b/content/brows
    // Next, set the HTTP Origin if needed.
    std::optional<std::string> existing_origin =
        headers->GetHeader(net::HttpRequestHeaders::kOrigin);
+@@ -440,7 +450,7 @@ void AddAdditionalRequestHeaders(
+   if (needs_http_origin) {
+     url::Origin origin_header_value = initiator_origin.value_or(url::Origin());
+     origin_header_value = Referrer::SanitizeOriginForRequest(
+-        url, origin_header_value, referrer->policy);
++        url, origin_header_value, origin_policy);
+     std::string serialized_origin = origin_header_value.Serialize();
+     headers->SetHeader(net::HttpRequestHeaders::kOrigin, serialized_origin);
+   } else if (!is_browser_initiated && !is_history) {
 diff --git a/services/network/public/cpp/resource_request.h b/services/network/public/cpp/resource_request.h
 --- a/services/network/public/cpp/resource_request.h
 +++ b/services/network/public/cpp/resource_request.h

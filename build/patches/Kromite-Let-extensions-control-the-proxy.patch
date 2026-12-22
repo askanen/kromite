@@ -1,0 +1,303 @@
+From: askanen <hello@askanen.ch>
+Date: Tue, 22 Dec 2026 22:51:31 +0100
+Subject: Let extensions control the proxy
+
+chrome.proxy had no effect (issue #11). Add-a-proxy-configuration-page
+makes the tracker of the profile read LocalState, and the values set by
+extensions only exist in the preferences of the profile.
+
+- The tracker of the profile reads the preferences of the profile again,
+  so the order is the one of Chromium: policy, extension, command line,
+  user.
+- chrome://proxy still writes to LocalState. The value is copied to the
+  user layer of the profile before its tracker is created, then at every
+  change, in each loaded profile, incognito included. An existing profile
+  whose proxy is only in LocalState gets it before its first network
+  context is created: there is no direct connection after the update.
+- An extension that is not allowed in incognito does not change the proxy
+  there: the value of chrome://proxy applies.
+- The first migration from the profile to LocalState only takes the value
+  of the user, not the one of an extension, a policy or the command line.
+- chrome://proxy shows and edits the LocalState value, and tells when an
+  extension controls the proxy of the profile.
+- The system requests (updates, filter lists) still follow LocalState.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ chrome/app/kromite_proxy_config_strings.grdp |  3 ++
+ chrome/browser/net/proxy_config_monitor.cc   | 11 +++++
+ chrome/browser/net/proxy_config_monitor.h    |  2 +
+ chrome/browser/net/proxy_service_factory.cc  | 25 +++++++++---
+ chrome/browser/net/proxy_service_factory.h   |  3 ++
+ chrome/browser/resources/proxy_config.html   |  1 +
+ chrome/browser/resources/proxy_config.js     |  5 +++
+ chrome/browser/ui/webui/proxy_config_ui.cc   | 42 +++++++++++---------
+ 8 files changed, 69 insertions(+), 23 deletions(-)
+
+diff --git a/chrome/app/kromite_proxy_config_strings.grdp b/chrome/app/kromite_proxy_config_strings.grdp
+--- a/chrome/app/kromite_proxy_config_strings.grdp
++++ b/chrome/app/kromite_proxy_config_strings.grdp
+@@ -6,6 +6,9 @@
+   <message name="IDS_KROMITE_PROXY_CONFIG_LOADING" desc="Shown briefly on the proxy configuration page while the current configuration is loading.">
+     Loading...
+   </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_EXTENSION_CONTROLLED" desc="Notice at the top of the proxy configuration page, shown when a browser extension sets the proxy. The settings of the page then only apply to the requests of the browser itself.">
++    An extension controls the proxy. The settings below only apply to the browser's own requests, such as updates and filter lists.
++  </message>
+   <message name="IDS_KROMITE_PROXY_CONFIG_RESET" desc="Button on the proxy configuration page that reloads the configuration currently in use.">
+     Reset
+   </message>
+diff --git a/chrome/browser/net/proxy_config_monitor.cc b/chrome/browser/net/proxy_config_monitor.cc
+--- a/chrome/browser/net/proxy_config_monitor.cc
++++ b/chrome/browser/net/proxy_config_monitor.cc
+@@ -7,6 +7,7 @@
+ #include <optional>
+ #include <utility>
+ 
++#include "base/functional/bind.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "build/build_config.h"
+ #include "build/chromeos_buildflags.h"
+@@ -16,6 +17,7 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "components/enterprise/buildflags/buildflags.h"
+ #include "components/proxy_config/pref_proxy_config_tracker_impl.h"
++#include "components/proxy_config/proxy_config_pref_names.h"
+ #include "content/public/browser/browser_thread.h"
+ #include "extensions/buildflags/buildflags.h"
+ #include "mojo/public/cpp/bindings/pending_remote.h"
+@@ -66,6 +68,15 @@ ProxyConfigMonitor::ProxyConfigMonitor(Profile* profile,
+             profile->GetPrefs(), g_browser_process->local_state(),
+             profile->GetProfilePolicyConnector()->policy_service(),
+             enterprise_proxy_service, record_affiliation_metrics);
++#if !BUILDFLAG(IS_CHROMEOS)
++    PrefService* local_state = g_browser_process->local_state();
++    local_state_change_registrar_.Init(local_state);
++    local_state_change_registrar_.Add(
++        proxy_config::prefs::kProxy,
++        base::BindRepeating(&ProxyServiceFactory::CopyUserProxyToProfile,
++                            base::Unretained(profile->GetPrefs()),
++                            base::Unretained(local_state)));
++#endif
+   }
+ 
+   proxy_config_service_ = ProxyServiceFactory::CreateProxyConfigService(
+diff --git a/chrome/browser/net/proxy_config_monitor.h b/chrome/browser/net/proxy_config_monitor.h
+--- a/chrome/browser/net/proxy_config_monitor.h
++++ b/chrome/browser/net/proxy_config_monitor.h
+@@ -11,6 +11,7 @@
+ 
+ #include "base/memory/raw_ptr.h"
+ #include "build/buildflag.h"
++#include "components/prefs/pref_change_registrar.h"
+ #include "extensions/buildflags/buildflags.h"
+ #include "mojo/public/cpp/bindings/receiver_set.h"
+ #include "mojo/public/cpp/bindings/remote_set.h"
+@@ -94,6 +95,7 @@ class ProxyConfigMonitor : public net::ProxyConfigService::Observer,
+   std::unique_ptr<net::ProxyConfigService> proxy_config_service_;
+   // Monitors global and Profile prefs related to proxy configuration.
+   std::unique_ptr<PrefProxyConfigTracker> pref_proxy_config_tracker_;
++  PrefChangeRegistrar local_state_change_registrar_;
+ 
+   mojo::ReceiverSet<network::mojom::ProxyConfigPollerClient>
+       poller_receiver_set_;
+diff --git a/chrome/browser/net/proxy_service_factory.cc b/chrome/browser/net/proxy_service_factory.cc
+--- a/chrome/browser/net/proxy_service_factory.cc
++++ b/chrome/browser/net/proxy_service_factory.cc
+@@ -67,20 +67,23 @@ ProxyServiceFactory::CreatePrefProxyConfigTrackerOfProfile(
+ #else
+   // Migrate from profile_prefs to local_state_prefs
+   if (!local_state_prefs->GetBoolean("proxy_migrated")) {
+-    const base::DictValue& dict =
+-        profile_prefs->GetDict(proxy_config::prefs::kProxy);
++    const base::Value* user_proxy =
++        profile_prefs->GetUserPrefValue(proxy_config::prefs::kProxy);
+ 
+     LOG(INFO) << "CreatePrefProxyConfigTrackerOfProfile: Migration from profile to "
+               << "local state";
+ 
+-    const base::Value /*ProxyConfigDictionary*/ proxy_dict(dict.Clone());
+-    local_state_prefs->Set(proxy_config::prefs::kProxy, proxy_dict);
++    local_state_prefs->Set(proxy_config::prefs::kProxy,
++                           user_proxy ? *user_proxy
++                                      : *profile_prefs->GetDefaultPrefValue(
++                                            proxy_config::prefs::kProxy));
+ 
+     local_state_prefs->SetBoolean("proxy_migrated", true);
+     local_state_prefs->CommitPendingWrite();
+   }
++  CopyUserProxyToProfile(profile_prefs, local_state_prefs);
+   return std::make_unique<PrefProxyConfigTrackerImpl>(
+-      local_state_prefs, /*proxy_config_service_task_runner=*/nullptr,
++      profile_prefs, /*proxy_config_service_task_runner=*/nullptr,
+       policy_service, enterprise_proxy_service, record_affiliation_metrics);
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ }
+@@ -99,6 +102,18 @@ ProxyServiceFactory::CreatePrefProxyConfigTrackerOfLocalState(
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ }
+ 
++void ProxyServiceFactory::CopyUserProxyToProfile(
++    PrefService* profile_prefs,
++    PrefService* local_state_prefs) {
++  const base::Value* user_proxy =
++      local_state_prefs->GetUserPrefValue(proxy_config::prefs::kProxy);
++  if (user_proxy) {
++    profile_prefs->Set(proxy_config::prefs::kProxy, *user_proxy);
++  } else {
++    profile_prefs->ClearPref(proxy_config::prefs::kProxy);
++  }
++}
++
+ // static
+ void ProxyServiceFactory::RegisterPrefs(PrefRegistrySimple* registry) {
+   registry->RegisterBooleanPref("proxy_migrated", false);
+diff --git a/chrome/browser/net/proxy_service_factory.h b/chrome/browser/net/proxy_service_factory.h
+--- a/chrome/browser/net/proxy_service_factory.h
++++ b/chrome/browser/net/proxy_service_factory.h
+@@ -48,6 +48,9 @@ class ProxyServiceFactory {
+       enterprise_net::EnterpriseProxyService* enterprise_proxy_service,
+       bool record_affiliation_metrics = false);
+ 
++  static void CopyUserProxyToProfile(PrefService* profile_prefs,
++                                     PrefService* local_state_prefs);
++
+   static void RegisterPrefs(PrefRegistrySimple* registry);
+ 
+   // Creates a PrefProxyConfigTracker that tracks local state only. This tracker
+diff --git a/chrome/browser/resources/proxy_config.html b/chrome/browser/resources/proxy_config.html
+--- a/chrome/browser/resources/proxy_config.html
++++ b/chrome/browser/resources/proxy_config.html
+@@ -37,6 +37,7 @@
+     -->
+     <div id="state-main" hidden>
+       <h2>$i18n{proxyTitle}</h2>
++      <p id="extension-controlled" class="warning" hidden>$i18n{proxyExtensionControlled}</p>
+       <button id="reset">$i18n{proxyReset}</button>
+       <div class="section-container">
+         $i18n{proxyResetDescription}
+diff --git a/chrome/browser/resources/proxy_config.js b/chrome/browser/resources/proxy_config.js
+--- a/chrome/browser/resources/proxy_config.js
++++ b/chrome/browser/resources/proxy_config.js
+@@ -40,6 +40,7 @@ var ProxyConfigView = (function() {
+   var kIdApplyButton = 'apply';
+   var kIdResetButton = 'reset';
+   var kIdClearButton = 'clear';
++  var kIdExtensionControlled = 'extension-controlled';
+ 
+   var kIdModeEmpty = 'empty';
+   var kIdModeDirect = 'direct';
+@@ -131,6 +132,10 @@ var ProxyConfigView = (function() {
+       $(kIdStateDivMain).hidden = false;
+     },
+ 
++    onExtensionControlChanged: function(controlled) {
++      $(kIdExtensionControlled).hidden = !controlled;
++    },
++
+     /**
+      * Set current configuration to an empty (default) one.
+      */
+diff --git a/chrome/browser/ui/webui/proxy_config_ui.cc b/chrome/browser/ui/webui/proxy_config_ui.cc
+--- a/chrome/browser/ui/webui/proxy_config_ui.cc
++++ b/chrome/browser/ui/webui/proxy_config_ui.cc
+@@ -33,12 +33,12 @@
+ #include "base/values.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/net/proxy_service_factory.h"
+-#include "chrome/browser/policy/profile_policy_connector.h"
+ #include "chrome/browser/platform_util.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/common/url_constants.h"
+ #include "chrome/grit/browser_resources.h"
+ #include "chrome/grit/generated_resources.h"
++#include "components/prefs/pref_change_registrar.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/proxy_config/pref_proxy_config_tracker_impl.h"
+ #include "components/proxy_config/proxy_config_pref_names.h"
+@@ -109,6 +109,8 @@ class ProxyConfigMessageHandler
+  private:
+   // Not owned.
+   raw_ptr<PrefService> pref_service_;
++  raw_ptr<PrefService> profile_prefs_;
++  PrefChangeRegistrar profile_pref_change_registrar_;
+   std::unique_ptr<net::ProxyConfigService> proxy_config_service_;
+   // Monitors global and Profile prefs related to proxy configuration.
+   std::unique_ptr<PrefProxyConfigTracker> pref_proxy_config_tracker_;
+@@ -118,6 +120,8 @@ class ProxyConfigMessageHandler
+ 
+   void apply(const net::ProxyConfig& config);
+ 
++  void NotifyExtensionControl();
++
+   base::WeakPtrFactory<ProxyConfigMessageHandler> weak_ptr_factory_{this};
+ };
+ 
+@@ -125,26 +129,13 @@ ProxyConfigMessageHandler::ProxyConfigMessageHandler(Profile *profile) {
+ 
+   // used to set new configuration preferences
+   pref_service_ = g_browser_process->local_state();
++  profile_prefs_ = profile->GetPrefs();
+   // observer is explicitly added only later in enableNotifyUIWithState
+   is_observing_ = false;
+ 
+-// If this is the ChromeOS sign-in profile, just create the tracker from global
+-// state.
+-#if defined(OS_CHROMEOS)
+-  if (chromeos::ProfileHelper::IsSigninProfile(profile)) {
+-    pref_proxy_config_tracker_.reset(
+-        ProxyServiceFactory::CreatePrefProxyConfigTrackerOfLocalState(
+-            g_browser_process->local_state()));
+-  }
+-#endif  // defined(OS_CHROMEOS)
+-
+-  if (!pref_proxy_config_tracker_) {
+-    pref_proxy_config_tracker_ =
+-        ProxyServiceFactory::CreatePrefProxyConfigTrackerOfProfile(
+-            profile->GetPrefs(), g_browser_process->local_state(),
+-            profile->GetProfilePolicyConnector()->policy_service(),
+-            /* enterprise_proxy_service */ nullptr);
+-  }
++  pref_proxy_config_tracker_ =
++      ProxyServiceFactory::CreatePrefProxyConfigTrackerOfLocalState(
++          pref_service_);
+ 
+   proxy_config_service_ = ProxyServiceFactory::CreateProxyConfigService(
+       pref_proxy_config_tracker_.get(), nullptr);
+@@ -261,6 +252,11 @@ void ProxyConfigMessageHandler::OnEnableNotifyUIWithState(
+   if (!is_observing_) {
+     is_observing_ = true;
+     proxy_config_service_->AddObserver(this);
++    profile_pref_change_registrar_.Init(profile_prefs_);
++    profile_pref_change_registrar_.Add(
++        proxy_config::prefs::kProxy,
++        base::BindRepeating(&ProxyConfigMessageHandler::NotifyExtensionControl,
++                            base::Unretained(this)));
+   }
+ 
+   net::ProxyConfigWithAnnotation config;
+@@ -275,6 +271,14 @@ void ProxyConfigMessageHandler::OnEnableNotifyUIWithState(
+   }
+ 
+   OnProxyConfigChanged(config, availability);
++  NotifyExtensionControl();
++}
++
++void ProxyConfigMessageHandler::NotifyExtensionControl() {
++  web_ui()->CallJavascriptFunctionUnsafe(
++      "ProxyConfigView.getInstance().onExtensionControlChanged",
++      base::Value(profile_prefs_->FindPreference(proxy_config::prefs::kProxy)
++                      ->IsExtensionControlled()));
+ }
+ 
+ void ProxyConfigMessageHandler::OnClear(const base::ListValue& list) {
+@@ -425,6 +429,8 @@ ProxyConfigUI::ProxyConfigUI(content::WebUI* web_ui) : WebUIController(web_ui) {
+   static constexpr webui::LocalizedString kStrings[] = {
+       {"proxyTitle", IDS_KROMITE_PROXY_CONFIG_TITLE},
+       {"proxyLoading", IDS_KROMITE_PROXY_CONFIG_LOADING},
++      {"proxyExtensionControlled",
++       IDS_KROMITE_PROXY_CONFIG_EXTENSION_CONTROLLED},
+       {"proxyReset", IDS_KROMITE_PROXY_CONFIG_RESET},
+       {"proxyResetDescription", IDS_KROMITE_PROXY_CONFIG_RESET_DESCRIPTION},
+       {"proxySystemDefault", IDS_KROMITE_PROXY_CONFIG_SYSTEM_DEFAULT},
+--
