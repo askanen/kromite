@@ -26,7 +26,8 @@ Permissions:
 Preferences:
 - Native Android autofill is off, and payment methods need a check
   each time they are filled.
-- History, cache, passwords and form data are deleted on startup.
+- History, cache and form data are deleted on startup; saved passwords
+  are kept. The warning about missing hardware AES is off.
 - History is not kept ("No history").
 - Tabs are closed on exit on Android.
 - Secure DNS is on in secure mode with Quad9 by default, also when no
@@ -70,14 +71,15 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../ContentSettingsResources.java             |  9 +-
  .../android/website_preference_bridge.cc      |  3 +-
  .../Kromite-Better-Cromite-defaults.grdp      | 10 +++
- components/browsing_data/core/pref_names.cc   |  9 +-
+ components/browsing_data/core/pref_names.cc   |  7 +-
  .../core/browser/content_settings_registry.cc | 86 ++++++++++---------
  .../browser/permission_settings_registry.cc   | 21 ++---
  .../core/distilled_page_prefs.cc              |  3 +-
  .../Kromite-Better-Cromite-defaults.inc       |  3 +
  .../show-ntp-at-startup.inc                   |  3 +-
+ ...g-message-for-unsupported-hardware-aes.inc |  2 +-
  net/dns/public/doh_provider_entry.cc          |  3 +-
- 27 files changed, 136 insertions(+), 85 deletions(-)
+ 28 files changed, 136 insertions(+), 85 deletions(-)
  create mode 100644 components/browser_ui/strings/bromite_content_settings/Kromite-Better-Cromite-defaults.grdp
  create mode 100644 cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/Kromite-Better-Cromite-defaults.inc
 
@@ -440,7 +442,7 @@ diff --git a/components/browsing_data/core/pref_names.cc b/components/browsing_d
    registry->RegisterBooleanPref(kDeleteSiteSettings, false);
    registry->RegisterIntegerPref(kClearBrowsingDataHistoryNoticeShownTimes, 0);
  
-+  // Kromite: delete history, cache, passwords and form data at startup.
++  // Kromite: delete history, cache and form data at startup.
    registry->RegisterBooleanPref(
 -      kDeleteBrowsingHistoryAtStart, false);
 +      kDeleteBrowsingHistoryAtStart, true);
@@ -452,8 +454,7 @@ diff --git a/components/browsing_data/core/pref_names.cc b/components/browsing_d
    registry->RegisterBooleanPref(
        kDeleteCookiesAtStart, false);
    registry->RegisterBooleanPref(
--      kDeletePasswordsAtStart, false);
-+      kDeletePasswordsAtStart, true);
+       kDeletePasswordsAtStart, false);
    registry->RegisterBooleanPref(
 -      kDeleteFormDataAtStart, false);
 +      kDeleteFormDataAtStart, true);
@@ -884,6 +885,15 @@ diff --git a/cromite_flags/chrome/browser/flags/android/chrome_feature_list_cc/s
 +// Kromite: disabled by default.
  CROMITE_FEATURE(kShowNtpAtStartupAndroid,
                  "ShowNtpAtStartupAndroid",
+-                base::FEATURE_ENABLED_BY_DEFAULT);
++                base::FEATURE_DISABLED_BY_DEFAULT);
+diff --git a/cromite_flags/content/public/common/content_features_cc/Warning-message-for-unsupported-hardware-aes.inc b/cromite_flags/content/public/common/content_features_cc/Warning-message-for-unsupported-hardware-aes.inc
+--- a/cromite_flags/content/public/common/content_features_cc/Warning-message-for-unsupported-hardware-aes.inc
++++ b/cromite_flags/content/public/common/content_features_cc/Warning-message-for-unsupported-hardware-aes.inc
+@@ -1,4 +1,4 @@
+ // Show a warning message to user if aes hardware is not found
+ CROMITE_FEATURE(kNoAESHardwareMessage,
+                 "NoAESHardwareMessage",
 -                base::FEATURE_ENABLED_BY_DEFAULT);
 +                base::FEATURE_DISABLED_BY_DEFAULT);
 diff --git a/net/dns/public/doh_provider_entry.cc b/net/dns/public/doh_provider_entry.cc
