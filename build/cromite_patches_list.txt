@@ -361,6 +361,7 @@ Kromite-Better-Cromite-defaults.patch
 Kromite-Disable-AI-Mode.patch
 Kromite-Fix-Windows-font-crash.patch
 Kromite-Fix-adblock-security.patch
+Kromite-Translatable-proxy-and-developer-options.patch
 Kromite-Vendor-adblock-rust.patch
 Kromite-Adblock-rust-engine.patch
 Kromite-Adblock-rust-settings.patch

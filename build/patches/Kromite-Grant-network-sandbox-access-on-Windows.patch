@@ -76,7 +76,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1786,6 +1786,7 @@ source_set("core") {
+@@ -1805,6 +1805,7 @@ source_set("core") {
        "//chrome/browser/win",
        "//chrome/browser/win:chrome_process_finder",
        "//chrome/browser/win:cloud_synced_folder_checker",
@@ -95,7 +95,7 @@ diff --git a/chrome/browser/chrome_browser_main_win.cc b/chrome/browser/chrome_b
  #include "chrome/browser/win/remove_app_compat_entries.h"
  #include "chrome/browser/win/util_win_service.h"
  #include "chrome/common/channel_info.h"
-@@ -690,6 +691,19 @@ int ChromeBrowserMainPartsWin::PreCreateThreads() {
+@@ -688,6 +689,19 @@ int ChromeBrowserMainPartsWin::PreCreateThreads() {
    MaybeLoadAllImportsForCoreDlls(
        features::EagerlyResolveCoreDllsImportsTiming::kPreCreateThreads);
  

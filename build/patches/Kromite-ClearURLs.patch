@@ -15,8 +15,8 @@ ClearURLs add-on is used.
   embedded: 2 MiB, JSON depth 8, 2000 providers, 1000 patterns per list,
   1024 characters per pattern at most.
   - rules, rawRules, exceptions and redirections are used.
-    referralMarketing is a separate setting, off by default (ClearURLs
-    keeps these parameters by default too). completeProvider (blocking a
+    referralMarketing is a separate setting, on by default (ClearURLs
+    keeps these parameters by default). completeProvider (blocking a
     whole domain) is left to the ad blocker; forceRedirection is not
     needed; providers limited to other methods than GET are skipped.
   - Parameter rules must match the whole name: "^(?:rule)$". The URL
@@ -57,7 +57,7 @@ ClearURLs add-on is used.
   that it does not rebuild everything that includes
   content_browser_client.h.
 - Settings: profile prefs kromite.clearurls.enabled (on by default) and
-  kromite.clearurls.referral_marketing (off), in a new section of
+  kromite.clearurls.referral_marketing (on), in a new section of
   chrome://settings/privacy-control and of the Privacy control settings
   on Android. A change applies to the next page load. The
   KromiteClearURLs feature is a kill switch
@@ -225,9 +225,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -326,6 +326,7 @@ are declared in tools/grit/grit_args.gni.
-       <part file="kromite_settings_strings.grdp" />
+@@ -318,6 +318,7 @@ are declared in tools/grit/grit_args.gni.
        <part file="kromite_cleartext_strings.grdp" />
+       <part file="kromite_proxy_config_strings.grdp" />
        <part file="kromite_adblock_rust_strings.grdp" />
 +      <part file="kromite_clearurls_strings.grdp" />
        <if expr="not is_android">
@@ -236,14 +236,14 @@ diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources
 diff --git a/chrome/app/generated_resources.grd.gritdeps b/chrome/app/generated_resources.grd.gritdeps
 --- a/chrome/app/generated_resources.grd.gritdeps
 +++ b/chrome/app/generated_resources.grd.gritdeps
-@@ -13,6 +13,7 @@ chrome/app/glic_strings.grdp
+@@ -11,6 +11,7 @@ chrome/app/glic_strings.grdp
  chrome/app/gmc_strings.grdp
  chrome/app/kromite_adblock_rust_strings.grdp
  chrome/app/kromite_cleartext_strings.grdp
 +chrome/app/kromite_clearurls_strings.grdp
+ chrome/app/kromite_proxy_config_strings.grdp
  chrome/app/kromite_settings_strings.grdp
  chrome/app/media_live_preview_strings.grdp
- chrome/app/media_router_strings.grdp
 diff --git a/chrome/app/kromite_clearurls_strings.grdp b/chrome/app/kromite_clearurls_strings.grdp
 new file mode 100644
 --- /dev/null
@@ -283,7 +283,7 @@ diff --git a/chrome/app/kromite_settings_strings.grdp b/chrome/app/kromite_setti
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -2324,6 +2324,7 @@ source_set("browser") {
+@@ -2349,6 +2349,7 @@ source_set("browser") {
      "//base",
      "//build:cromite_buildflags",
      "//cc",
@@ -294,7 +294,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 diff --git a/chrome/browser/browser_resources.grd b/chrome/browser/browser_resources.grd
 --- a/chrome/browser/browser_resources.grd
 +++ b/chrome/browser/browser_resources.grd
-@@ -106,6 +106,8 @@
+@@ -110,6 +110,8 @@
        </if>
  
        <include name="IDR_AD_NETWORK_HASHES" file="resources\ad_networks.dat" type="BINDATA" />
@@ -314,7 +314,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #include "chrome/browser/content_settings/cookie_settings_factory.h"
  #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
  #include "chrome/browser/contextual_tasks/contextual_tasks_ui_service.h"
-@@ -261,6 +262,7 @@
+@@ -263,6 +264,7 @@
  #include "components/autofill/core/common/autofill_switches.h"
  #include "components/blocked_content/popup_blocker.h"
  #include "components/captive_portal/core/buildflags.h"
@@ -322,7 +322,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #include "components/content_settings/browser/page_specific_content_settings.h"
  #include "components/content_settings/browser/ui/javascript_optimizer_setting.h"
  #include "components/content_settings/core/browser/content_settings_utils.h"
-@@ -378,6 +380,7 @@
+@@ -379,6 +381,7 @@
  #include "content/public/browser/client_certificate_delegate.h"
  #include "content/public/browser/digital_identity_provider.h"
  #include "content/public/browser/file_url_loader.h"
@@ -330,7 +330,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #include "content/public/browser/global_routing_id.h"
  #include "content/public/browser/internal_webui_config.h"
  #include "content/public/browser/isolated_web_apps_policy.h"
-@@ -1583,6 +1586,14 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
+@@ -1706,6 +1709,14 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
  }
  
  ChromeContentBrowserClient::ChromeContentBrowserClient() {
@@ -345,14 +345,14 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(ENABLE_PLUGINS)
    extra_parts_.push_back(
        std::make_unique<ChromeContentBrowserClientPluginsPart>());
-@@ -1648,6 +1659,10 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
+@@ -1771,6 +1782,10 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
      user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterBooleanPref(prefs::kDisable3DAPIs, false);
    registry->RegisterBooleanPref(prefs::kEnableHyperlinkAuditing, false);
 +  // Kromite: ClearURLs (chrome://settings/privacy-control).
 +  registry->RegisterBooleanPref(clearurls::prefs::kClearUrlsEnabled, true);
 +  registry->RegisterBooleanPref(clearurls::prefs::kClearUrlsReferralMarketing,
-+                                false);
++                                true);
    // Register user prefs for mapping SitePerProcess and IsolateOrigins in
    // user policy in addition to the same named ones in Local State (which are
    // used for mapping the command-line flags).
@@ -797,7 +797,7 @@ new file mode 100644
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
-@@ -1008,6 +1008,7 @@ source_set("extensions") {
+@@ -1017,6 +1017,7 @@ source_set("extensions") {
        "//chrome/browser/ui/tabs:tab_enums",
        "//chrome/browser/web_applications",
        "//components/cbor",
@@ -808,7 +808,7 @@ diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUIL
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -42,6 +42,7 @@
+@@ -41,6 +41,7 @@
  #include "components/autofill/core/common/autofill_prefs.h"
  #include "components/bookmarks/common/bookmark_pref_names.h"
  #include "components/browsing_data/core/pref_names.h"
@@ -816,7 +816,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
  #include "components/commerce/core/pref_names.h"
  #include "components/component_updater/pref_names.h"
  #include "components/compose/buildflags.h"
-@@ -540,6 +541,10 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -523,6 +524,10 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kNumber;
    (*s_allowlist)[::prefs::kDiscretionModeRandomTimezone] =
        settings_api::PrefType::kBoolean;
@@ -830,7 +830,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/preferences/BUILD.gn b/chrome/browser/preferences/BUILD.gn
 --- a/chrome/browser/preferences/BUILD.gn
 +++ b/chrome/browser/preferences/BUILD.gn
-@@ -62,6 +62,7 @@ java_cpp_strings("java_pref_names_srcjar") {
+@@ -63,6 +63,7 @@ java_cpp_strings("java_pref_names_srcjar") {
      "//components/adblock/rust_engine/common/pref_names.h",
      "//components/autofill/core/common/autofill_prefs.h",
      "//components/bookmarks/common/bookmark_pref_names.h",
@@ -951,7 +951,7 @@ diff --git a/chrome/browser/ui/android/strings/cromite_android_chrome_strings_gr
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2705,6 +2705,13 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2645,6 +2645,13 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"kromiteDiscretionRandomTimezoneSubLabel",
         IDS_SETTINGS_KROMITE_DISCRETION_RANDOM_TIMEZONE_SUB_LABEL},
        {"kromitePrivacyControlNote", IDS_SETTINGS_KROMITE_PRIVACY_CONTROL_NOTE},
@@ -2692,15 +2692,15 @@ new file mode 100644
 diff --git a/content/browser/loader/navigation_url_loader_impl.cc b/content/browser/loader/navigation_url_loader_impl.cc
 --- a/content/browser/loader/navigation_url_loader_impl.cc
 +++ b/content/browser/loader/navigation_url_loader_impl.cc
-@@ -60,6 +60,7 @@
- #include "content/browser/web_package/signed_exchange_utils.h"
- #include "content/browser/webui/url_data_manager_backend.h"
- #include "content/common/navigation_params_utils.h"
+@@ -68,6 +68,7 @@
+ #include "content/public/browser/client_hints_controller_delegate.h"
+ #include "content/public/browser/content_browser_client.h"
+ #include "content/public/browser/download_utils.h"
 +#include "content/public/browser/first_navigation_interceptor.h"
- #include "content/public/browser/browser_context.h"
- #include "content/public/browser/browser_task_traits.h"
- #include "content/public/browser/browser_thread.h"
-@@ -749,6 +750,15 @@ void NavigationURLLoaderImpl::Start() {
+ #include "content/public/browser/frame_accept_header.h"
+ #include "content/public/browser/navigation_handle.h"
+ #include "content/public/browser/navigation_ui_data.h"
+@@ -752,6 +753,15 @@ void NavigationURLLoaderImpl::Start() {
  void NavigationURLLoaderImpl::CreateInterceptors() {
    TRACE_EVENT("navigation", "NavigationURLLoaderImpl::CreateInterceptors",
                perfetto::Flow::FromPointer(this));
@@ -2719,7 +2719,7 @@ diff --git a/content/browser/loader/navigation_url_loader_impl.cc b/content/brow
 diff --git a/content/public/browser/BUILD.gn b/content/public/browser/BUILD.gn
 --- a/content/public/browser/BUILD.gn
 +++ b/content/public/browser/BUILD.gn
-@@ -190,6 +190,8 @@ source_set("browser_sources") {
+@@ -189,6 +189,8 @@ source_set("browser_sources") {
      "file_system_access_permission_grant.h",
      "file_system_access_write_item.cc",
      "file_system_access_write_item.h",
@@ -2995,8 +2995,8 @@ new file mode 100644
 +Short Name: clearurls
 +URL: https://gitlab.com/ClearURLs/rules
 +Version: N/A
-+Revision: c10b137afb58
-+Date: 2026-12-07
++Revision: 0024e1640fb7
++Date: 2026-12-21
 +Update Mechanism: Manual (update_rules.py)
 +License: LGPL-3.0
 +License File: LICENSE
@@ -3016,7 +3016,7 @@ new file mode 100644
 +
 +Local Modifications:
 +None. SHA-256 of data.min.json:
-+9492a2277f8cdec15a2a6ba0baef71a4725ff9f9534ee2c0850990cb85360fba
++a5caba925ac314621c6f007bed3c9192bb20e225cec30571ab4a557e90683da1
 diff --git a/third_party/clearurls/data.min.json b/third_party/clearurls/data.min.json
 new file mode 100644
 --- /dev/null
@@ -3170,7 +3170,6 @@ new file mode 100644
 +                "dcr",
 +                "ie",
 +                "sei",
-+                "sa",
 +                "dpr",
 +                "btn[a-z]*",
 +                "usg",
@@ -3409,6 +3408,7 @@ new file mode 100644
 +            "rules": [
 +                "feature",
 +                "gclid",
++                "is",
 +                "kw" ,
 +                "si",
 +                "pp"
@@ -6122,7 +6122,7 @@ new file mode 100644
 +            ],
 +            "forceRedirection": false
 +        },
-+        "office-partner.de": { 
++        "office-partner.de": {
 +            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*?office-partner\\.de",
 +            "completeProvider": false,
 +            "rules": [
@@ -6135,7 +6135,7 @@ new file mode 100644
 +            "redirections": [],
 +            "forceRedirection": false
 +        },
-+        "mozgcp.net": { 
++        "mozgcp.net": {
 +            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*?mozgcp\\.net",
 +            "completeProvider": false,
 +            "rules": [],

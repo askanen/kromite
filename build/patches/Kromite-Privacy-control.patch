@@ -69,7 +69,6 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../language/settings/LanguageSettings.java   |  19 +++
  chrome/browser/language/site_languages.cc     |  47 +++++-
  .../net/profile_network_context_service.cc    |  10 ++
- chrome/browser/preferences/BUILD.gn           |   1 +
  chrome/browser/resources/settings/BUILD.gn    |   3 +
  .../languages_page/languages_page.html.ts     |   5 +
  .../settings/languages_page/languages_page.ts |   1 +
@@ -77,10 +76,10 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../privacy_page/privacy_control_page.css     |  22 +++
  .../privacy_page/privacy_control_page.html.ts |  51 +++++++
  .../privacy_page/privacy_control_page.ts      |  88 +++++++++++
- .../privacy_page/privacy_page.html.ts         |   6 +
+ .../privacy_page/privacy_page.html.ts         |   7 +
  .../settings/privacy_page/privacy_page.ts     |  13 ++
  .../privacy_page/privacy_page_index.html      |   9 ++
- chrome/browser/resources/settings/route.ts    |   2 +
+ chrome/browser/resources/settings/route.ts    |   3 +
  chrome/browser/resources/settings/router.ts   |   1 +
  .../Kromite-Privacy-control.grdp              |  45 ++++++
  chrome/browser/ui/prefs/pref_watcher.cc       |   8 +
@@ -109,7 +108,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../renderer/content_settings_agent_impl.h    |   2 +
  .../language/core/browser/language_prefs.cc   |   1 +
  components/language/core/browser/pref_names.h |   3 +
- .../renderer_host/render_process_host_impl.cc |  14 +-
+ .../renderer_host/render_process_host_impl.cc |  12 +-
  content/browser/storage_partition_impl.cc     |   4 +
  .../public/browser/content_browser_client.cc  |   6 +
  .../public/browser/content_browser_client.h   |   7 +
@@ -121,7 +120,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../timezone/external_language_controller.cc  |  62 ++++++++
  .../timezone/external_language_controller.h   |  34 +++++
  .../renderer/core/workers/worker_navigator.cc |   8 +
- 70 files changed, 1400 insertions(+), 10 deletions(-)
+ 69 files changed, 1400 insertions(+), 9 deletions(-)
  create mode 100644 chrome/android/java/res/xml/privacy_control_preferences.xml
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacyControlSettings.java
  create mode 100644 chrome/app/kromite_settings_strings.grdp
@@ -141,7 +140,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/android/chrome_java_resources.gni b/chrome/android/chrome_java_resources.gni
 --- a/chrome/android/chrome_java_resources.gni
 +++ b/chrome/android/chrome_java_resources.gni
-@@ -679,6 +679,7 @@ chrome_java_resources = [
+@@ -654,6 +654,7 @@ chrome_java_resources = [
    "java/res/xml/developer_preferences.xml",
    "java/res/xml/do_not_track_preferences.xml",
    "java/res/xml/gpc_preferences.xml",
@@ -152,7 +151,7 @@ diff --git a/chrome/android/chrome_java_resources.gni b/chrome/android/chrome_ja
 diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
-@@ -1021,6 +1021,7 @@ chrome_java_sources = [
+@@ -996,6 +996,7 @@ chrome_java_sources = [
    "java/src/org/chromium/chrome/browser/policy/PolicyAuditor.java",
    "java/src/org/chromium/chrome/browser/policy/PolicyAuditorBridge.java",
    "java/src/org/chromium/chrome/browser/privacy/settings/GpcSettings.java",
@@ -378,7 +377,7 @@ new file mode 100644
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -323,6 +323,7 @@ are declared in tools/grit/grit_args.gni.
+@@ -314,6 +314,7 @@ are declared in tools/grit/grit_args.gni.
  
        <!-- Settings specific strings -->
        <part file="settings_strings.grdp" />
@@ -389,14 +388,14 @@ diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources
 diff --git a/chrome/app/generated_resources.grd.gritdeps b/chrome/app/generated_resources.grd.gritdeps
 --- a/chrome/app/generated_resources.grd.gritdeps
 +++ b/chrome/app/generated_resources.grd.gritdeps
-@@ -11,6 +11,7 @@ chrome/app/chromeos_strings.grdp
+@@ -9,6 +9,7 @@ chrome/app/certificate_manager.grdp
  chrome/app/extensions_strings.grdp
  chrome/app/glic_strings.grdp
  chrome/app/gmc_strings.grdp
 +chrome/app/kromite_settings_strings.grdp
  chrome/app/media_live_preview_strings.grdp
  chrome/app/media_router_strings.grdp
- chrome/app/nearby_share_strings.grdp
+ chrome/app/password_manager_ui_strings.grdp
 diff --git a/chrome/app/kromite_settings_strings.grdp b/chrome/app/kromite_settings_strings.grdp
 new file mode 100644
 --- /dev/null
@@ -448,15 +447,15 @@ new file mode 100644
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -251,6 +251,7 @@
+@@ -254,6 +254,7 @@
  #include "chrome/common/renderer_configuration.mojom.h"
  #include "chrome/common/request_header_integrity/buildflags.h"
  #include "chrome/common/secure_origin_allowlist.h"
 +#include "chrome/common/site_language_url_loader_throttle.h"
  #include "chrome/common/url_constants.h"
  #include "chrome/common/webui_url_constants.h"
- #include "chrome/common/webui_url_utils.h"
-@@ -2640,6 +2641,20 @@ bool ChromeContentBrowserClient::ShouldSwapBrowsingInstancesForNavigation(
+ #include "chrome/installer/util/google_update_settings.h"
+@@ -2741,6 +2742,20 @@ bool ChromeContentBrowserClient::ShouldSwapBrowsingInstancesForNavigation(
      SiteInstance* site_instance,
      const GURL& current_effective_url,
      const GURL& destination_effective_url) {
@@ -477,7 +476,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    return ChromeContentBrowserClientExtensionsPart::
        ShouldSwapBrowsingInstancesForNavigation(
-@@ -2649,6 +2664,18 @@ bool ChromeContentBrowserClient::ShouldSwapBrowsingInstancesForNavigation(
+@@ -2750,6 +2765,18 @@ bool ChromeContentBrowserClient::ShouldSwapBrowsingInstancesForNavigation(
  #endif
  }
  
@@ -496,7 +495,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  std::vector<url::Origin>
  ChromeContentBrowserClient::GetOriginsRequiringDedicatedProcess() {
    std::vector<url::Origin> isolated_origin_list;
-@@ -6299,6 +6326,33 @@ GetClientDataHeader(content::FrameTreeNodeId frame_tree_node_id) {
+@@ -6395,6 +6422,33 @@ GetClientDataHeader(content::FrameTreeNodeId frame_tree_node_id) {
        std::move(dynamic_params));
  #endif // }
  
@@ -530,7 +529,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  std::vector<std::unique_ptr<blink::URLLoaderThrottle>>
  ChromeContentBrowserClient::CreateURLLoaderThrottles(
      const network::ResourceRequest& request,
-@@ -6324,6 +6378,19 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
+@@ -6428,6 +6482,19 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
    ChromeNavigationUIData* chrome_navigation_ui_data =
        static_cast<ChromeNavigationUIData*>(navigation_ui_data);
  
@@ -550,7 +549,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
    if (auto safe_browsing_throttle = MaybeCreateSafeBrowsingURLLoaderThrottle(
            request, browser_context, wc_getter, frame_tree_node_id,
-@@ -10144,6 +10211,9 @@ void ChromeContentBrowserClient::UpdateCorsExemptHeaderForPrefetch(
+@@ -10314,6 +10381,9 @@ void ChromeContentBrowserClient::UpdateCorsExemptHeaderForPrefetch(
    }
  #endif
    glic::UpdateCorsExemptHeaders(params);
@@ -563,7 +562,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
 diff --git a/chrome/browser/chrome_content_browser_client.h b/chrome/browser/chrome_content_browser_client.h
 --- a/chrome/browser/chrome_content_browser_client.h
 +++ b/chrome/browser/chrome_content_browser_client.h
-@@ -314,6 +314,9 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
+@@ -318,6 +318,9 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
        content::SiteInstance* site_instance,
        const GURL& current_effective_url,
        const GURL& destination_effective_url) override;
@@ -576,7 +575,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.h b/chrome/browser/chr
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -516,6 +516,16 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -499,6 +499,16 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kBoolean;
    (*s_allowlist)[::prefs::kEnableGPC] = settings_api::PrefType::kBoolean;
  
@@ -593,7 +592,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
    // Sync and personalization page.
    (*s_allowlist)[::prefs::kSearchSuggestEnabled] =
        settings_api::PrefType::kBoolean;
-@@ -548,6 +558,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -531,6 +541,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kList;
    (*s_allowlist)[::language::prefs::kAcceptLanguages] =
        settings_api::PrefType::kString;
@@ -605,7 +604,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/language/BUILD.gn b/chrome/browser/language/BUILD.gn
 --- a/chrome/browser/language/BUILD.gn
 +++ b/chrome/browser/language/BUILD.gn
-@@ -23,6 +23,7 @@ source_set("site_languages") {
+@@ -24,6 +24,7 @@ source_set("site_languages") {
    deps = [
      "//base",
      "//chrome/browser:browser_features",
@@ -759,7 +758,7 @@ diff --git a/chrome/browser/language/site_languages.cc b/chrome/browser/language
 diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/browser/net/profile_network_context_service.cc
 --- a/chrome/browser/net/profile_network_context_service.cc
 +++ b/chrome/browser/net/profile_network_context_service.cc
-@@ -555,6 +555,16 @@ ProfileNetworkContextService::ProfileNetworkContextService(Profile* profile)
+@@ -556,6 +556,16 @@ ProfileNetworkContextService::ProfileNetworkContextService(Profile* profile)
  
    pref_change_registrar_.Init(profile_prefs);
  
@@ -776,21 +775,10 @@ diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/brow
    // When any of the following CT preferences change, we schedule an update
    // to aggregate the actual update using a |ct_policy_update_timer_|.
    pref_change_registrar_.Add(
-diff --git a/chrome/browser/preferences/BUILD.gn b/chrome/browser/preferences/BUILD.gn
---- a/chrome/browser/preferences/BUILD.gn
-+++ b/chrome/browser/preferences/BUILD.gn
-@@ -62,6 +62,7 @@ java_cpp_strings("java_pref_names_srcjar") {
-     "//components/autofill/core/common/autofill_prefs.h",
-     "//components/bookmarks/common/bookmark_pref_names.h",
-     "//components/commerce/core/pref_names.h",
-+    "//components/content_settings/core/common/pref_names.h",
-     "//components/embedder_support/pref_names.h",
-     "//components/enterprise/browser/reporting/common_pref_names.cc",
-     "//components/feed/core/common/pref_names.cc",
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -359,6 +359,8 @@ build_webui("build") {
+@@ -377,6 +377,8 @@ build_webui("build") {
      "privacy_page/hats_browser_proxy.ts",
      "privacy_page/personalization_options.html.ts",
      "privacy_page/personalization_options.ts",
@@ -799,18 +787,18 @@ diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resourc
      "privacy_page/privacy_guide/constants.ts",
      "privacy_page/privacy_guide/privacy_guide_availability_mixin.ts",
      "privacy_page/privacy_guide/privacy_guide_availability_mixin_lit.ts",
-@@ -717,6 +719,7 @@ build_webui("build") {
+@@ -744,6 +746,7 @@ build_webui("build") {
      "privacy_page/cookies_page.css",
      "privacy_page/do_not_track_toggle.css",
      "privacy_page/personalization_options.css",
 +    "privacy_page/privacy_control_page.css",
      "privacy_page/privacy_guide/privacy_guide_completion_fragment.css",
      "privacy_page/privacy_guide/privacy_guide_dialog.css",
-     "privacy_page/privacy_guide/privacy_guide_fragment_shared.css",
+     "privacy_page/privacy_guide/privacy_guide_fragment_shared_lit.css",
 diff --git a/chrome/browser/resources/settings/languages_page/languages_page.html.ts b/chrome/browser/resources/settings/languages_page/languages_page.html.ts
 --- a/chrome/browser/resources/settings/languages_page/languages_page.html.ts
 +++ b/chrome/browser/resources/settings/languages_page/languages_page.html.ts
-@@ -59,6 +59,11 @@ export function getHtml(this: SettingsLanguagesPageElement) {
+@@ -61,6 +61,11 @@ export function getHtml(this: SettingsLanguagesPageElement) {
          </div>
        `)}
      </div>
@@ -836,7 +824,7 @@ diff --git a/chrome/browser/resources/settings/languages_page/languages_page.ts 
 diff --git a/chrome/browser/resources/settings/lazy_load.ts b/chrome/browser/resources/settings/lazy_load.ts
 --- a/chrome/browser/resources/settings/lazy_load.ts
 +++ b/chrome/browser/resources/settings/lazy_load.ts
-@@ -29,6 +29,7 @@ import './clear_browsing_data_dialog/clear_browsing_data_dialog.js';
+@@ -30,6 +30,7 @@ import './clear_browsing_data_dialog/clear_browsing_data_dialog.js';
  import './clear_browsing_data_dialog/clear_browsing_data_time_picker.js';
  import './glic_page/glic_login_permissions_page.js';
  import './privacy_page/cookies_page.js';
@@ -844,7 +832,7 @@ diff --git a/chrome/browser/resources/settings/lazy_load.ts b/chrome/browser/res
  import './privacy_page/privacy_guide/privacy_guide_dialog.js';
  import './privacy_page/privacy_guide/privacy_guide_page.js';
  import './privacy_page/security/security_keys_subpage.js';
-@@ -267,6 +268,7 @@ export {NetworkPredictionOptions} from './performance_page/constants.js';
+@@ -268,6 +269,7 @@ export {NetworkPredictionOptions} from './performance_page/constants.js';
  export {SettingsCookiesPageElement} from './privacy_page/cookies_page.js';
  export {SettingsDoNotTrackToggleElement} from './privacy_page/do_not_track_toggle.js';
  export {SettingsPersonalizationOptionsElement} from './privacy_page/personalization_options.js';
@@ -1031,13 +1019,14 @@ new file mode 100644
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -62,6 +62,12 @@ export function getHtml(this: SettingsPrivacyPageElement) {
-       sub-label="$i18n{siteSettingsSublabel}"
+@@ -66,6 +66,13 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+       label="$i18n{siteSettings}" sub-label="$i18n{siteSettingsSublabel}"
        @click="${this.onSiteSettingsLinkRowClick_}"
        role-description="$i18n{subpageArrowRoleDescription}">
 +  </cr-link-row>
-+  <cr-link-row id="privacyControlLinkRow" start-icon="settings:language"
-+      class="hr" label="$i18n{kromitePrivacyControlTitle}"
++  <cr-link-row id="privacyControlLinkRow"
++      start-icon="${routes.PRIVACY_CONTROL.getIcon()}" class="hr"
++      label="$i18n{kromitePrivacyControlTitle}"
 +      sub-label="$i18n{kromitePrivacyControlDescription}"
 +      @click="${this.onPrivacyControlClick_}"
 +      role-description="$i18n{subpageArrowRoleDescription}">
@@ -1047,7 +1036,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -155,6 +155,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -153,6 +153,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
      Router.getInstance().navigateTo(routes.COOKIES);
    }
  
@@ -1060,7 +1049,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
    protected onReferersPolicySettingsControlChange_(): void {
      const policy =
          PrefService.getInstance().getPref('referrers_policy').value;
-@@ -255,6 +261,10 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -253,6 +259,10 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
        map.set(routes.COOKIES.path, '#thirdPartyCookiesLinkRow');
      }
  
@@ -1071,7 +1060,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
      if (routes.PRIVACY_GUIDE) {
        map.set(routes.PRIVACY_GUIDE.path, '#privacyGuideLinkRow');
      }
-@@ -277,6 +287,9 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -275,6 +285,9 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
        case 'cookies':
          triggerId = 'thirdPartyCookiesLinkRow';
          break;
@@ -1103,11 +1092,12 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page_index.h
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -43,6 +43,8 @@ function addPrivacyChildRoutes(r: Partial<SettingsRoutes>) {
+@@ -55,6 +55,9 @@ function addPrivacyChildRoutes(r: Partial<SettingsRoutes>) {
  
-   r.COOKIES = r.PRIVACY.createChild('/cookies');
+   r.COOKIES = r.PRIVACY.createChild('/cookies', 'privacy:cookie');
  
-+  r.PRIVACY_CONTROL = r.PRIVACY.createChild('/privacy-control');
++  r.PRIVACY_CONTROL =
++      r.PRIVACY.createChild('/privacy-control', 'settings:language');
 +
    if (loadTimeData.getBoolean('enableSecurityKeysSubpage')) {
      r.SECURITY_KEYS = r.SECURITY.createChild('/securityKeys');
@@ -1115,7 +1105,7 @@ diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resourc
 diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resources/settings/router.ts
 --- a/chrome/browser/resources/settings/router.ts
 +++ b/chrome/browser/resources/settings/router.ts
-@@ -56,6 +56,7 @@ export interface SettingsRoutes {
+@@ -58,6 +58,7 @@ export interface SettingsRoutes {
    PERFORMANCE: Route;
    PRELOADING: Route;
    PRIVACY: Route;
@@ -1176,15 +1166,15 @@ new file mode 100644
 diff --git a/chrome/browser/ui/prefs/pref_watcher.cc b/chrome/browser/ui/prefs/pref_watcher.cc
 --- a/chrome/browser/ui/prefs/pref_watcher.cc
 +++ b/chrome/browser/ui/prefs/pref_watcher.cc
-@@ -25,6 +25,7 @@
+@@ -24,6 +24,7 @@
+ #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
  #include "chrome/common/pref_names.h"
  #include "components/adblock/core/common/adblock_prefs.h"
- #include "components/autofill/core/common/autofill_prefs.h"
 +#include "components/content_settings/core/common/pref_names.h"
  #include "components/keyed_service/core/keyed_service.h"
  #include "components/language/core/browser/pref_names.h"
  #include "components/live_caption/pref_names.h"
-@@ -177,6 +178,13 @@ PrefWatcher::PrefWatcher(Profile* profile) : profile_(profile) {
+@@ -163,6 +164,13 @@ PrefWatcher::PrefWatcher(Profile* profile) : profile_(profile) {
                                       renderer_callback);
    profile_pref_change_registrar_.Add(prefs::kEnableGPC,
                                       renderer_callback);
@@ -1196,12 +1186,12 @@ diff --git a/chrome/browser/ui/prefs/pref_watcher.cc b/chrome/browser/ui/prefs/p
 +  profile_pref_change_registrar_.Add(prefs::kDiscretionModeEnglishUS,
 +                                     renderer_callback);
    profile_pref_change_registrar_.Add(
-       autofill::prefs::kAutofillAtMemoryDoubleCtrlTriggerEnabled,
+       prefs::kWebRTCDiagnosticLogCollectionAllowedForOrigins,
        renderer_callback);
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -1495,6 +1495,10 @@ void AddLanguagesStrings(content::WebUIDataSource* html_source,
+@@ -1585,6 +1585,10 @@ void AddLanguagesStrings(content::WebUIDataSource* html_source,
         IDS_SETTINGS_LANGUAGES_PREFERRED_LANGUAGES_HEADER},
        {"preferredLanguagesDesc",
         IDS_SETTINGS_LANGUAGES_PREFERRED_LANGUAGES_DESC},
@@ -1212,7 +1202,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
        {"moveToTop", IDS_SETTINGS_LANGUAGES_LANGUAGES_LIST_MOVE_TO_TOP},
        {"moveUp", IDS_SETTINGS_LANGUAGES_LANGUAGES_LIST_MOVE_UP},
        {"moveDown", IDS_SETTINGS_LANGUAGES_LANGUAGES_LIST_MOVE_DOWN},
-@@ -2675,6 +2679,27 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2615,6 +2619,27 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"gpc", IDS_SETTINGS_ENABLE_GPC},
        {"gpcDialogTitle", IDS_SETTINGS_ENABLE_GPC_DIALOG_TITLE},
        {"gpcDialogMessage", IDS_SETTINGS_ENABLE_GPC_DIALOG_TEXT},
@@ -1406,7 +1396,7 @@ diff --git a/chrome/renderer/url_loader_throttle_provider_impl.cc b/chrome/rende
  #include "components/no_state_prefetch/renderer/no_state_prefetch_helper.h"
  #include "components/safe_browsing/core/common/features.h"
  #include "components/signin/public/base/signin_buildflags.h"
-@@ -187,6 +189,18 @@ URLLoaderThrottleProviderImpl::CreateThrottles(
+@@ -191,6 +193,18 @@ URLLoaderThrottleProviderImpl::CreateThrottles(
    DCHECK(!is_frame_resource ||
           type_ == blink::URLLoaderThrottleProviderType::kFrame);
  
@@ -1440,7 +1430,7 @@ diff --git a/components/content_settings/browser/page_specific_content_settings.
 diff --git a/components/content_settings/core/browser/content_settings_pref_provider.cc b/components/content_settings/core/browser/content_settings_pref_provider.cc
 --- a/components/content_settings/core/browser/content_settings_pref_provider.cc
 +++ b/components/content_settings/core/browser/content_settings_pref_provider.cc
-@@ -116,6 +116,13 @@ void PrefProvider::RegisterProfilePrefs(
+@@ -119,6 +119,13 @@ void PrefProvider::RegisterProfilePrefs(
    }
  
    registry->RegisterStringPref(prefs::kContentSettingsCustomTimezone, std::string());
@@ -1457,7 +1447,7 @@ diff --git a/components/content_settings/core/browser/content_settings_pref_prov
 diff --git a/components/content_settings/core/browser/content_settings_utils.cc b/components/content_settings/core/browser/content_settings_utils.cc
 --- a/components/content_settings/core/browser/content_settings_utils.cc
 +++ b/components/content_settings/core/browser/content_settings_utils.cc
-@@ -161,6 +161,28 @@ void GetRendererContentSettingRules(const HostContentSettingsMap* map,
+@@ -163,6 +163,28 @@ void GetRendererContentSettingRules(const HostContentSettingsMap* map,
    std::string timezone;
    map->GetTimezoneOverrideValue(timezone);
    rules->timezone_override_value = timezone;
@@ -1513,7 +1503,7 @@ diff --git a/components/content_settings/core/browser/host_content_settings_map.
  
    auto policy_provider_ptr =
        std::make_unique<content_settings::PolicyProvider>(prefs_);
-@@ -747,6 +750,30 @@ void HostContentSettingsMap::SetClockForTesting(const base::Clock* clock) {
+@@ -745,6 +748,30 @@ void HostContentSettingsMap::SetClockForTesting(const base::Clock* clock) {
    }
  }
  
@@ -1570,7 +1560,7 @@ diff --git a/components/content_settings/core/browser/host_content_settings_map.
    void SetTimezoneOverrideValue(const std::string& custom_timezone);
  
   private:
-@@ -575,6 +591,9 @@ class HostContentSettingsMap : public content_settings::Observer,
+@@ -573,6 +589,9 @@ class HostContentSettingsMap : public content_settings::Observer,
    // Whether this settings map is for an incognito or guest session.
    bool is_off_the_record_;
  
@@ -1583,7 +1573,7 @@ diff --git a/components/content_settings/core/browser/host_content_settings_map.
 diff --git a/components/content_settings/core/common/BUILD.gn b/components/content_settings/core/common/BUILD.gn
 --- a/components/content_settings/core/common/BUILD.gn
 +++ b/components/content_settings/core/common/BUILD.gn
-@@ -25,6 +25,8 @@ static_library("common") {
+@@ -29,6 +29,8 @@ static_library("common") {
      "content_settings_uma_constants.h",
      "content_settings_utils.cc",
      "content_settings_utils.h",
@@ -1614,7 +1604,7 @@ diff --git a/components/content_settings/core/common/content_settings.h b/compon
 diff --git a/components/content_settings/core/common/content_settings.mojom b/components/content_settings/core/common/content_settings.mojom
 --- a/components/content_settings/core/common/content_settings.mojom
 +++ b/components/content_settings/core/common/content_settings.mojom
-@@ -94,4 +94,7 @@ struct RendererContentSettingRules {
+@@ -92,4 +92,7 @@ struct RendererContentSettingRules {
    array<ContentSettingRuleSource> settings_rules;
    array<ContentSettingPatternSource> mixed_content_rules;
    string timezone_override_value;
@@ -1625,7 +1615,7 @@ diff --git a/components/content_settings/core/common/content_settings.mojom b/co
 diff --git a/components/content_settings/core/common/content_settings_mojom_traits.cc b/components/content_settings/core/common/content_settings_mojom_traits.cc
 --- a/components/content_settings/core/common/content_settings_mojom_traits.cc
 +++ b/components/content_settings/core/common/content_settings_mojom_traits.cc
-@@ -127,6 +127,9 @@ bool StructTraits<content_settings::mojom::RendererContentSettingRulesDataView,
+@@ -125,6 +125,9 @@ bool StructTraits<content_settings::mojom::RendererContentSettingRulesDataView,
                    RendererContentSettingRules>::
      Read(content_settings::mojom::RendererContentSettingRulesDataView data,
           RendererContentSettingRules* out) {
@@ -1638,7 +1628,7 @@ diff --git a/components/content_settings/core/common/content_settings_mojom_trai
 diff --git a/components/content_settings/core/common/content_settings_mojom_traits.h b/components/content_settings/core/common/content_settings_mojom_traits.h
 --- a/components/content_settings/core/common/content_settings_mojom_traits.h
 +++ b/components/content_settings/core/common/content_settings_mojom_traits.h
-@@ -219,6 +219,18 @@ struct StructTraits<
+@@ -214,6 +214,18 @@ struct StructTraits<
      return r.timezone_override_value;
    }
  
@@ -1836,7 +1826,7 @@ diff --git a/components/content_settings/core/common/features.cc b/components/co
 +++ b/components/content_settings/core/common/features.cc
 @@ -53,6 +53,14 @@ BASE_FEATURE(kLeftHandSideSensorActivityIndicators,
  BASE_FEATURE(kBlockV8OptimizerOnUnfamiliarSites,
-              base::FEATURE_ENABLED_BY_DEFAULT);
+              base::FEATURE_DISABLED_BY_DEFAULT);
  
 +bool IsEnabledByFlagOrSetting(const base::Feature& feature, bool setting) {
 +  if (base::FeatureList::GetInstance() &&
@@ -1875,7 +1865,7 @@ diff --git a/components/content_settings/core/common/features.h b/components/con
 diff --git a/components/content_settings/core/common/pref_names.h b/components/content_settings/core/common/pref_names.h
 --- a/components/content_settings/core/common/pref_names.h
 +++ b/components/content_settings/core/common/pref_names.h
-@@ -287,6 +287,20 @@ inline constexpr char kDesktopSiteWindowSettingEnabled[] =
+@@ -310,6 +310,20 @@ inline constexpr char kDesktopSiteWindowSettingEnabled[] =
  inline constexpr char kContentSettingsCustomTimezone[] =
      "profile.content_settings.custom_timezone";
  
@@ -1936,7 +1926,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc
  #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
  #include "third_party/blink/public/common/associated_interfaces/associated_interface_registry.h"
  #include "third_party/blink/public/platform/browser_interface_broker_proxy.h"
-@@ -34,6 +38,7 @@
+@@ -35,6 +39,7 @@
  #include "third_party/blink/public/web/web_view.h"
  #include "url/gurl.h"
  #include "url/origin.h"
@@ -1944,7 +1934,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc
  #include "url/url_constants.h"
  
  using blink::WebDocument;
-@@ -544,10 +549,41 @@ bool ContentSettingsAgentImpl::UpdateOverrides() {
+@@ -561,10 +566,41 @@ bool ContentSettingsAgentImpl::UpdateOverrides() {
      setting = GetContentSetting(
          ContentSettingsType::TIMEZONE_OVERRIDE, setting);
    }
@@ -1986,7 +1976,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc
  bool ContentSettingsAgentImpl::UpdateTimeZoneOverride(
      ContentSetting setting,
      const std::string& timezone_override_value) {
-@@ -577,7 +613,34 @@ bool ContentSettingsAgentImpl::UpdateTimeZoneOverride(
+@@ -605,7 +641,34 @@ bool ContentSettingsAgentImpl::UpdateTimeZoneOverride(
    if (setting == CONTENT_SETTING_BLOCK) {
      // timezone random
      UErrorCode ec = U_ZERO_ERROR;
@@ -2033,7 +2023,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.h 
  #include "third_party/blink/renderer/core/timezone/external_timezone_controller.h"
  #include "third_party/icu/source/common/unicode/strenum.h"
  #include "third_party/icu/source/i18n/unicode/timezone.h"
-@@ -185,6 +186,7 @@ class ContentSettingsAgentImpl
+@@ -183,6 +184,7 @@ class ContentSettingsAgentImpl
    mojo::AssociatedReceiverSet<mojom::ContentSettingsAgent> receivers_;
  
    bool UpdateOverrides();
@@ -2044,7 +2034,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.h 
 diff --git a/components/language/core/browser/language_prefs.cc b/components/language/core/browser/language_prefs.cc
 --- a/components/language/core/browser/language_prefs.cc
 +++ b/components/language/core/browser/language_prefs.cc
-@@ -62,6 +62,7 @@ void LanguagePrefs::RegisterProfilePrefs(
+@@ -60,6 +60,7 @@ void LanguagePrefs::RegisterProfilePrefs(
                                 user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
  
    registry->RegisterListPref(language::prefs::kForcedLanguages);
@@ -2068,7 +2058,7 @@ diff --git a/components/language/core/browser/pref_names.h b/components/language
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -5508,6 +5508,15 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
+@@ -5531,6 +5531,15 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
  
    bool is_unmatched_service_worker = site_instance->is_for_service_worker();
    BrowserContext* browser_context = site_instance->GetBrowserContext();
@@ -2084,7 +2074,7 @@ diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content
    // First, attempt to reuse an existing RenderProcessHost if necessary.
    switch (process_reuse_policy) {
      case ProcessReusePolicy::kProcessPerSite: {
-@@ -5559,7 +5568,8 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
+@@ -5582,7 +5591,8 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
          UnmatchedServiceWorkerProcessTracker::MatchWithSite(site_instance);
    }
  
@@ -2094,19 +2084,10 @@ diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content
      // If not (or if none found), see if an empty host can be used.
      render_process_host =
          FindEmptyBackgroundHostForReuse(browser_context, site_instance);
-@@ -5571,7 +5581,7 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
-   }
- 
-   // See if the embedder prefers using an existing process.
--  if (!render_process_host &&
-+  if (!render_process_host && !new_process_required &&
-       GetContentClient()->browser()->ShouldTryToUseExistingProcessHost(
-           browser_context, site_info.site_url())) {
-     render_process_host = GetExistingProcessHost(site_instance);
 diff --git a/content/browser/storage_partition_impl.cc b/content/browser/storage_partition_impl.cc
 --- a/content/browser/storage_partition_impl.cc
 +++ b/content/browser/storage_partition_impl.cc
-@@ -140,6 +140,7 @@
+@@ -141,6 +141,7 @@
  #include "net/cookies/cookie_setting_override.h"
  #include "net/disk_cache/backend_experiment.h"
  #include "net/disk_cache/buildflags.h"
@@ -2114,7 +2095,7 @@ diff --git a/content/browser/storage_partition_impl.cc b/content/browser/storage
  #include "net/ssl/client_cert_store.h"
  #include "services/cert_verifier/public/mojom/cert_verifier_service_factory.mojom.h"
  #include "services/network/public/cpp/constants.h"
-@@ -3581,6 +3582,9 @@ void StoragePartitionImpl::InitNetworkContext() {
+@@ -3610,6 +3611,9 @@ void StoragePartitionImpl::InitNetworkContext() {
    context_params->cors_exempt_header_list.push_back(
        GetCorsExemptRequestedWithHeaderName());
    context_params->cors_exempt_header_list.push_back("Last-Event-ID");
@@ -2127,7 +2108,7 @@ diff --git a/content/browser/storage_partition_impl.cc b/content/browser/storage
 diff --git a/content/public/browser/content_browser_client.cc b/content/public/browser/content_browser_client.cc
 --- a/content/public/browser/content_browser_client.cc
 +++ b/content/public/browser/content_browser_client.cc
-@@ -353,6 +353,12 @@ bool ContentBrowserClient::ShouldTryToUseExistingProcessHost(
+@@ -366,6 +366,12 @@ bool ContentBrowserClient::ShouldSwapBrowsingInstancesForNavigation(
    return false;
  }
  
@@ -2137,15 +2118,15 @@ diff --git a/content/public/browser/content_browser_client.cc b/content/public/b
 +  return false;
 +}
 +
- bool ContentBrowserClient::ShouldEmbeddedFramesTryToReuseExistingProcess(
-     RenderFrameHost* outermost_main_frame) {
-   return true;
+ bool ContentBrowserClient::ShouldIsolateErrorPage(bool in_main_frame) {
+   return in_main_frame ||
+          base::FeatureList::IsEnabled(features::kIsolateSubframeErrorPages);
 diff --git a/content/public/browser/content_browser_client.h b/content/public/browser/content_browser_client.h
 --- a/content/public/browser/content_browser_client.h
 +++ b/content/public/browser/content_browser_client.h
-@@ -761,6 +761,13 @@ class CONTENT_EXPORT ContentBrowserClient {
-       BrowserContext* browser_context,
-       const GURL& url);
+@@ -794,6 +794,13 @@ class CONTENT_EXPORT ContentBrowserClient {
+       const GURL& current_effective_url,
+       const GURL& destination_effective_url);
  
 +  // Kromite: returns true if each document of `site_url` must get a new
 +  // renderer process, with no reuse of an existing one (except a service
@@ -2154,9 +2135,9 @@ diff --git a/content/public/browser/content_browser_client.h b/content/public/br
 +      BrowserContext* browser_context,
 +      const GURL& site_url);
 +
-   // Returns whether or not embedded frames (subframes or embedded main frames)
-   // of |outermost_main_frame| should try to aggressively reuse existing
-   // processes, even when below process limit.  This gets called when navigating
+   // Returns true if error page should be isolated in its own process.
+   virtual bool ShouldIsolateErrorPage(bool in_main_frame);
+ 
 diff --git a/cromite_flags/chrome/browser/about_flags_cc/Kromite-Privacy-control.inc b/cromite_flags/chrome/browser/about_flags_cc/Kromite-Privacy-control.inc
 new file mode 100644
 --- /dev/null

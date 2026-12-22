@@ -14,8 +14,8 @@ Register a synthetic pref for every Cromite category too.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- chrome/browser/resources/settings_shared/prefs2/pref_service.ts | 17 ++++++++++++++++-
- 1 file changed, 16 insertions(+), 1 deletion(-)
+ .../settings_shared/prefs2/pref_service.ts       | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)
 
 diff --git a/chrome/browser/resources/settings_shared/prefs2/pref_service.ts b/chrome/browser/resources/settings_shared/prefs2/pref_service.ts
 --- a/chrome/browser/resources/settings_shared/prefs2/pref_service.ts

@@ -35,6 +35,8 @@ ever turned back on.
   WebMCPContinuations: disabled in a Cromite include for the Blink
   features. Pages cannot use document.modelContext to give tools to AI
   agents, and the origin trial is closed.
+- The optimization of the AI Mode page action of the omnibox, which
+  Google enables by default in this version: disabled.
 - The in-product help of AI Mode, of the contextual search of the new
   tab page, of the Lens icon of the omnibox popup ("Ask Google about
   this page") and of Fusebox attachments: disabled.
@@ -55,6 +57,7 @@ kAimEnabled and kAim3pEntrypoint, which are off.
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  .../browser/ui/omnibox/omnibox_next_features.cc  |  3 +++
+ chrome/browser/ui/ui_features.cc                 |  2 ++
  .../variations/composebox_fieldtrial.cc          |  4 ++++
  components/contextual_tasks/public/features.cc   |  2 ++
  .../public/feature_constants.cc                  |  5 +++++
@@ -64,7 +67,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../omnibox/common/omnibox_feature_configs.cc    |  2 ++
  components/omnibox/common/omnibox_features.cc    |  2 ++
  .../features_cc/Kromite-Disable-AI-Mode.inc      |  6 ++++++
- 10 files changed, 44 insertions(+), 1 deletion(-)
+ 11 files changed, 46 insertions(+), 1 deletion(-)
  create mode 100644 cromite_flags/third_party/blink/common/features_cc/Kromite-Disable-AI-Mode.inc
 
 diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser/ui/omnibox/omnibox_next_features.cc
@@ -79,7 +82,7 @@ diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser
  
  // If enabled, the Omnibox Popup will enable a different UI state when on a
  // webpage.
-@@ -212,6 +214,7 @@ BASE_FEATURE(kEnergyEffectInOmnibox, ENABLED);
+@@ -225,6 +227,7 @@ BASE_FEATURE(kEnergyEffectInOmnibox, ENABLED);
  
  // If enabled, the Ai Mode button will be dynamically shown in the omnibox.
  BASE_FEATURE(kWebUIOmniboxDynamicAiModeButton, ENABLED);
@@ -87,10 +90,22 @@ diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser
  
  // If enabled, prevents closing the AIM popup while file chooser is open.
  // Disabled due to focus restoration and popup deactivation issues.
+diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
+--- a/chrome/browser/ui/ui_features.cc
++++ b/chrome/browser/ui/ui_features.cc
+@@ -430,6 +430,8 @@ BASE_FEATURE(kPageActionAnchoredMessageActiveTabOnly,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kAiModePageActionOptimization, base::FEATURE_ENABLED_BY_DEFAULT);
++// Kromite: enabled by Google in 160, AI Mode stays off.
++SET_CROMITE_FEATURE_DISABLED(kAiModePageActionOptimization);
+ 
+ BASE_FEATURE(kPageActionsFocusChangeOptimizations,
+              base::FEATURE_DISABLED_BY_DEFAULT);
 diff --git a/chrome/browser/ui/webui/new_tab_page/composebox/variations/composebox_fieldtrial.cc b/chrome/browser/ui/webui/new_tab_page/composebox/variations/composebox_fieldtrial.cc
 --- a/chrome/browser/ui/webui/new_tab_page/composebox/variations/composebox_fieldtrial.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/composebox/variations/composebox_fieldtrial.cc
-@@ -166,6 +166,8 @@ CreateQueryControllerConfigParams() {
+@@ -189,6 +189,8 @@ CreateQueryControllerConfigParams() {
  }
  
  BASE_FEATURE(kNtpComposebox, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -99,7 +114,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page/composebox/variations/composeb
  
  const base::FeatureParam<std::string> kConfigParam(&kNtpComposebox,
                                                     "NtpComposeboxConfigParam",
-@@ -252,6 +254,7 @@ bool IsNtpRealboxNextEnabled(Profile* profile) {
+@@ -270,6 +272,7 @@ bool IsNtpRealboxNextEnabled(Profile* profile) {
  }
  
  BASE_FEATURE(kNtpRealboxNext, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -107,7 +122,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page/composebox/variations/composeb
  
  const base::FeatureParam<PlaceholderText>::Option kSteadyPlaceholderOptions[] =
      {
-@@ -272,6 +275,7 @@ const base::FeatureParam<bool> kMultiLineEnabled(&kNtpRealboxNext,
+@@ -290,6 +293,7 @@ const base::FeatureParam<bool> kMultiLineEnabled(&kNtpRealboxNext,
  BASE_FEATURE(kNtpRealboxCyclingPlaceholders, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kNtpRealboxDynamicAiModeButton, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -118,19 +133,19 @@ diff --git a/chrome/browser/ui/webui/new_tab_page/composebox/variations/composeb
 diff --git a/components/contextual_tasks/public/features.cc b/components/contextual_tasks/public/features.cc
 --- a/components/contextual_tasks/public/features.cc
 +++ b/components/contextual_tasks/public/features.cc
-@@ -49,6 +49,8 @@ BASE_FEATURE(kContextualTasksSidePanel,
+@@ -101,6 +101,8 @@ BASE_FEATURE(kContextualTasksSidePanel,
               base::FEATURE_ENABLED_BY_DEFAULT
  #endif
  );
 +// Kromite: no AI Mode side panel and no interception of AI Mode URLs.
 +SET_CROMITE_FEATURE_DISABLED(kContextualTasksSidePanel);
  
- // Aligns the contextual tasks side panel to the right hand side by default.
- BASE_FEATURE(kContextualTasksSidePanelDefaultRight,
+ // Aligns the contextual tasks side panel height with the primary web contents
+ // below the browser toolbar.
 diff --git a/components/feature_engagement/public/feature_constants.cc b/components/feature_engagement/public/feature_constants.cc
 --- a/components/feature_engagement/public/feature_constants.cc
 +++ b/components/feature_engagement/public/feature_constants.cc
-@@ -80,6 +80,7 @@ BASE_FEATURE(kIPHDesktopCustomizeChromeAutoOpenFeature,
+@@ -83,6 +83,7 @@ BASE_FEATURE(kIPHDesktopCustomizeChromeAutoOpenFeature,
  BASE_FEATURE(kIPHDesktopRealboxContextualSearchFeature,
               "IPH_DesktopRealboxContextualSearchFeature",
               base::FEATURE_ENABLED_BY_DEFAULT);
@@ -138,7 +153,7 @@ diff --git a/components/feature_engagement/public/feature_constants.cc b/compone
  BASE_FEATURE(kIPHDictationFeature,
               "IPH_Dictation",
               base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -183,6 +184,7 @@ const base::FeatureParam<base::TimeDelta> kIPHLensOverlayDelayTime{
+@@ -185,6 +186,7 @@ const base::FeatureParam<base::TimeDelta> kIPHLensOverlayDelayTime{
  BASE_FEATURE(kIPHOmniboxAskGLensIconFeature,
               "IPH_OmniboxAskGLensIcon",
               base::FEATURE_ENABLED_BY_DEFAULT);
@@ -146,7 +161,7 @@ diff --git a/components/feature_engagement/public/feature_constants.cc b/compone
  BASE_FEATURE(kIPHOmniboxEverywhereLensPromoFeature,
               "IPH_OmniboxEverywhereLensPromo",
               base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -430,9 +432,11 @@ BASE_FEATURE(kIPHAdaptiveButtonInTopToolbarCustomizationPageSummaryWebFeature,
+@@ -435,9 +437,11 @@ BASE_FEATURE(kIPHAdaptiveButtonInTopToolbarCustomizationPageSummaryWebFeature,
  BASE_FEATURE(kIPHAdaptiveButtonInTopToolbarCustomizationPageSummaryPdfFeature,
               "IPH_AdaptiveButtonInTopToolbarCustomization_PageSummary_Pdf",
               base::FEATURE_DISABLED_BY_DEFAULT);
@@ -158,7 +173,7 @@ diff --git a/components/feature_engagement/public/feature_constants.cc b/compone
  BASE_FEATURE(kIPH_AndroidTipsOptInPromo, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kIPH_AppLanguagePromo, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kIPH_ArchivedTabsAutoDeletePromo,
-@@ -579,6 +583,7 @@ BASE_FEATURE(kIPHFeedCardMenuFeature,
+@@ -584,6 +588,7 @@ BASE_FEATURE(kIPHFeedCardMenuFeature,
  BASE_FEATURE(kIPHFuseboxAttachmentFeature,
               "IPH_FuseboxAttachment",
               base::FEATURE_ENABLED_BY_DEFAULT);
@@ -169,16 +184,16 @@ diff --git a/components/feature_engagement/public/feature_constants.cc b/compone
 diff --git a/components/lens/lens_features.cc b/components/lens/lens_features.cc
 --- a/components/lens/lens_features.cc
 +++ b/components/lens/lens_features.cc
-@@ -93,6 +93,9 @@ BASE_FEATURE(kLensSearchNotFoundOnPageToast,
+@@ -86,6 +86,9 @@ BASE_FEATURE(kLensSearchNotFoundOnPageToast,
  
  BASE_FEATURE(kLensSearchAimM3, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kLensSearchAimM3EnUs, base::FEATURE_ENABLED_BY_DEFAULT);
 +// Kromite: Lens does not hand its results over to AI Mode.
 +SET_CROMITE_FEATURE_DISABLED(kLensSearchAimM3);
 +SET_CROMITE_FEATURE_DISABLED(kLensSearchAimM3EnUs);
- BASE_FEATURE(kLensSearchAimM3UseAimEligibility,
-              base::FEATURE_DISABLED_BY_DEFAULT);
  
+ BASE_FEATURE(kLensSearchReinvocationAffordance,
+              base::FEATURE_DISABLED_BY_DEFAULT);
 diff --git a/components/omnibox/browser/aim_eligibility_service_features.cc b/components/omnibox/browser/aim_eligibility_service_features.cc
 --- a/components/omnibox/browser/aim_eligibility_service_features.cc
 +++ b/components/omnibox/browser/aim_eligibility_service_features.cc
@@ -257,7 +272,7 @@ diff --git a/components/omnibox/browser/aim_eligibility_service_features.cc b/co
 diff --git a/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java b/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
 --- a/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
 +++ b/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
-@@ -169,7 +169,7 @@ public class OmniboxFeatures {
+@@ -165,7 +165,7 @@ public class OmniboxFeatures {
                      FeatureState.ENABLED_IN_PROD);
  
      private static final CachedFlag sOmniboxMultimodalInput =
@@ -281,7 +296,7 @@ diff --git a/components/omnibox/common/omnibox_feature_configs.cc b/components/o
 diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/common/omnibox_features.cc
 --- a/components/omnibox/common/omnibox_features.cc
 +++ b/components/omnibox/common/omnibox_features.cc
-@@ -192,6 +192,8 @@ const base::FeatureParam<bool> kShowRhsAimHint{&kDynamicAimSubmit,
+@@ -186,6 +186,8 @@ const base::FeatureParam<bool> kShowRhsAimHint{&kDynamicAimSubmit,
  
  // When enabled, the multimodal input button is shown in the Omnibox.
  BASE_FEATURE(kOmniboxMultimodalInput, ENABLED);

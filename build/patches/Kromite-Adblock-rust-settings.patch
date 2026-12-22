@@ -40,10 +40,10 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -325,6 +325,7 @@ are declared in tools/grit/grit_args.gni.
-       <part file="settings_strings.grdp" />
+@@ -317,6 +317,7 @@ are declared in tools/grit/grit_args.gni.
        <part file="kromite_settings_strings.grdp" />
        <part file="kromite_cleartext_strings.grdp" />
+       <part file="kromite_proxy_config_strings.grdp" />
 +      <part file="kromite_adblock_rust_strings.grdp" />
        <if expr="not is_android">
          <part file="shared_settings_strings.grdp"/>
@@ -51,14 +51,14 @@ diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources
 diff --git a/chrome/app/generated_resources.grd.gritdeps b/chrome/app/generated_resources.grd.gritdeps
 --- a/chrome/app/generated_resources.grd.gritdeps
 +++ b/chrome/app/generated_resources.grd.gritdeps
-@@ -11,6 +11,7 @@ chrome/app/chromeos_strings.grdp
+@@ -9,6 +9,7 @@ chrome/app/certificate_manager.grdp
  chrome/app/extensions_strings.grdp
  chrome/app/glic_strings.grdp
  chrome/app/gmc_strings.grdp
 +chrome/app/kromite_adblock_rust_strings.grdp
  chrome/app/kromite_cleartext_strings.grdp
+ chrome/app/kromite_proxy_config_strings.grdp
  chrome/app/kromite_settings_strings.grdp
- chrome/app/media_live_preview_strings.grdp
 diff --git a/chrome/app/kromite_adblock_rust_strings.grdp b/chrome/app/kromite_adblock_rust_strings.grdp
 new file mode 100644
 --- /dev/null
@@ -94,7 +94,7 @@ new file mode 100644
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1311,6 +1311,7 @@ source_set("core") {
+@@ -1320,6 +1320,7 @@ source_set("core") {
      "//chrome/services/speech/buildflags",
      "//components/actor/core",
      "//components/actor/public/mojom:mojo_bindings",
@@ -343,7 +343,7 @@ new file mode 100644
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
-@@ -663,7 +663,10 @@ source_set("extensions") {
+@@ -665,7 +665,10 @@ source_set("extensions") {
      "api/eyeo_filtering_private/eyeo_filtering_private_api.h",
    ]
  
@@ -358,7 +358,7 @@ diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUIL
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -38,6 +38,7 @@
+@@ -37,6 +37,7 @@
  #include "chrome/common/extensions/api/settings_private.h"
  #include "chrome/common/pref_names.h"
  #include "components/adblock/core/common/adblock_prefs.h"
@@ -366,7 +366,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
  #include "components/autofill/core/common/autofill_prefs.h"
  #include "components/bookmarks/common/bookmark_pref_names.h"
  #include "components/browsing_data/core/pref_names.h"
-@@ -123,6 +124,10 @@
+@@ -124,6 +125,10 @@
  #include "chrome/browser/ui/toasts/toast_features.h"  // nogncheck
  #endif
  
@@ -377,7 +377,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
  namespace {
  
  #if BUILDFLAG(IS_CHROMEOS)
-@@ -238,6 +243,13 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -233,6 +238,13 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kList;
    (*s_allowlist)[adblock::common::prefs::kAdblockCustomFiltersLegacy] =
        settings_api::PrefType::kList;
@@ -394,7 +394,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 diff --git a/chrome/browser/preferences/BUILD.gn b/chrome/browser/preferences/BUILD.gn
 --- a/chrome/browser/preferences/BUILD.gn
 +++ b/chrome/browser/preferences/BUILD.gn
-@@ -59,6 +59,7 @@ java_cpp_strings("java_pref_names_srcjar") {
+@@ -60,6 +60,7 @@ java_cpp_strings("java_pref_names_srcjar") {
      "//chrome/browser/ui/safety_hub/safety_hub_prefs.h",
      "//chrome/common/pref_names.h",
      "//components/adblock/core/common/adblock_prefs.cc",
@@ -530,7 +530,7 @@ new file mode 100644
 diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui/settings/BUILD.gn
 --- a/chrome/browser/ui/webui/settings/BUILD.gn
 +++ b/chrome/browser/ui/webui/settings/BUILD.gn
-@@ -324,6 +324,7 @@ source_set("impl") {
+@@ -325,6 +325,7 @@ source_set("impl") {
      "//chrome/browser/webauthn",
      "//chrome/browser/webauthn:local_credential_management",
      "//chrome/common",
@@ -541,15 +541,15 @@ diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -76,6 +76,7 @@
+@@ -77,6 +77,7 @@
  #include "chrome/common/url_constants.h"
  #include "chrome/grit/branded_strings.h"
  #include "chrome/grit/generated_resources.h"
 +#include "components/adblock/rust_engine/buildflags.h"
- #include "components/autofill/content/browser/content_autofill_client.h"
- #include "components/autofill/core/browser/data_manager/payments/payments_data_manager.h"
- #include "components/autofill/core/browser/data_manager/personal_data_manager.h"
-@@ -192,6 +193,10 @@
+ #include "components/autofill/core/browser/payments/payments_service_url.h"
+ #include "components/autofill/core/common/autofill_features.h"
+ #include "components/autofill/core/common/autofill_payments_features.h"
+@@ -182,6 +183,10 @@
  #include "device/vr/public/cpp/features.h"
  #endif
  
@@ -560,7 +560,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
  namespace settings {
  namespace {
  
-@@ -4639,6 +4644,36 @@ void AddShortcutInputStrings(content::WebUIDataSource* html_source) {
+@@ -4564,6 +4569,36 @@ void AddShortcutInputStrings(content::WebUIDataSource* html_source) {
    html_source->AddLocalizedStrings(kShortcutInputStrings);
  }
  
@@ -597,8 +597,8 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
  }  // namespace
  
  extern void AddPrivacySandboxStrings(content::WebUIDataSource* html_source,
-@@ -4672,6 +4707,7 @@ void AddLocalizedStrings(content::WebUIDataSource* html_source,
-   AddGeicStrings(html_source);
+@@ -4608,6 +4643,7 @@ void AddLocalizedStrings(content::WebUIDataSource* html_source,
+   AddGeicStrings(html_source, profile);
    AddGeneralStrings(html_source);
    AddGlicStrings(html_source, profile);
 +  AddKromiteAdblockStrings(html_source);

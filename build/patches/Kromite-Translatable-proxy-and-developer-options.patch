@@ -1,0 +1,328 @@
+From: askanen <hello@askanen.ch>
+Date: Tue, 15 Dec 2026 04:21:09 +0100
+Subject: Translatable proxy page and developer options
+
+The chrome://proxy page (Add-a-proxy-configuration-page) and some entries
+of the Android Developer options had their English text written in the
+HTML and XML files, so no translation could reach them (issue #5).
+
+- chrome://proxy: its texts move to kromite_proxy_config_strings.grdp
+  (generated_resources.grd) and the page uses $i18n{} replacements.
+- Developer options: Tracing, the two Kromite test switches, Test
+  GWP-ASan and the hint move to Android string resources.
+
+The English texts are unchanged, except "PAC format" and "Fallback",
+split from their sentence so the link stays in the page.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ .../java/res/xml/developer_preferences.xml    | 14 ++---
+ chrome/app/generated_resources.grd            |  1 +
+ chrome/app/generated_resources.grd.gritdeps   |  1 +
+ chrome/app/kromite_proxy_config_strings.grdp  | 57 +++++++++++++++++++
+ chrome/browser/resources/proxy_config.html    | 44 +++++++-------
+ ...romite-Translatable-developer-options.grdp | 21 +++++++
+ chrome/browser/ui/webui/BUILD.gn              |  2 +
+ chrome/browser/ui/webui/proxy_config_ui.cc    | 23 ++++++++
+ 8 files changed, 134 insertions(+), 29 deletions(-)
+ create mode 100644 chrome/app/kromite_proxy_config_strings.grdp
+ create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Kromite-Translatable-developer-options.grdp
+
+diff --git a/chrome/android/java/res/xml/developer_preferences.xml b/chrome/android/java/res/xml/developer_preferences.xml
+--- a/chrome/android/java/res/xml/developer_preferences.xml
++++ b/chrome/android/java/res/xml/developer_preferences.xml
+@@ -11,28 +11,28 @@ found in the LICENSE file.
+     <org.chromium.components.browser_ui.settings.ChromeBasePreference
+         android:fragment="org.chromium.chrome.browser.tracing.settings.TracingSettings"
+         android:key="tracing"
+-        android:title="Tracing" />
++        android:title="@string/kromite_developer_tracing_title" />
+     <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
+         android:key="enable_cromite_test_support"
+-        android:title="Enable support for kromite test"
+-        android:summary="Setting allows the activation of specific APIs used for kromite testing. Do not activate if you do not know what you are doing."
++        android:title="@string/kromite_developer_test_support_title"
++        android:summary="@string/kromite_developer_test_support_summary"
+         app:featureName="enable-cromite-test-support"
+         app:needRestart="true" />
+     <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
+         android:key="act_as_webview"
+-        android:title="Enable webview support for kromite test"
+-        android:summary="Setting allows the activation of specific APIs used for kromite testing. Do not activate if you do not know what you are doing."
++        android:title="@string/kromite_developer_webview_test_support_title"
++        android:summary="@string/kromite_developer_test_support_summary"
+         app:featureName="act-as-webview"
+         app:needRestart="true" />
+     <Preference
+         android:key="test_gwp_asan"
+-        android:title="Test Gwp Asan"/>
++        android:title="@string/kromite_developer_test_gwp_asan_title"/>
+     <org.chromium.components.browser_ui.settings.TextMessagePreference
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:enabled="false"
+         android:key="beta_stable_hint"
+-        android:title="Hint: You can also enable Developer options on Beta/Stable channels by tapping the Chrome version in &quot;Settings > About Chrome&quot; multiple times."
++        android:title="@string/kromite_developer_options_hint"
+         app:allowDividerAbove="false"
+         app:allowDividerBelow="false" />
+     <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
+diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
+--- a/chrome/app/generated_resources.grd
++++ b/chrome/app/generated_resources.grd
+@@ -316,6 +316,7 @@ are declared in tools/grit/grit_args.gni.
+       <part file="settings_strings.grdp" />
+       <part file="kromite_settings_strings.grdp" />
+       <part file="kromite_cleartext_strings.grdp" />
++      <part file="kromite_proxy_config_strings.grdp" />
+       <if expr="not is_android">
+         <part file="shared_settings_strings.grdp"/>
+         <part file="settings_search_tag_strings.grdp" />
+diff --git a/chrome/app/generated_resources.grd.gritdeps b/chrome/app/generated_resources.grd.gritdeps
+--- a/chrome/app/generated_resources.grd.gritdeps
++++ b/chrome/app/generated_resources.grd.gritdeps
+@@ -10,6 +10,7 @@ chrome/app/extensions_strings.grdp
+ chrome/app/glic_strings.grdp
+ chrome/app/gmc_strings.grdp
+ chrome/app/kromite_cleartext_strings.grdp
++chrome/app/kromite_proxy_config_strings.grdp
+ chrome/app/kromite_settings_strings.grdp
+ chrome/app/media_live_preview_strings.grdp
+ chrome/app/media_router_strings.grdp
+diff --git a/chrome/app/kromite_proxy_config_strings.grdp b/chrome/app/kromite_proxy_config_strings.grdp
+new file mode 100644
+--- /dev/null
++++ b/chrome/app/kromite_proxy_config_strings.grdp
+@@ -0,0 +1,57 @@
++<?xml version="1.0" encoding="utf-8"?>
++<grit-part>
++  <message name="IDS_KROMITE_PROXY_CONFIG_TITLE" desc="Title of the proxy configuration page (chrome://proxy), shown as the page title and heading.">
++    Proxy configuration
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_LOADING" desc="Shown briefly on the proxy configuration page while the current configuration is loading.">
++    Loading...
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_RESET" desc="Button on the proxy configuration page that reloads the configuration currently in use.">
++    Reset
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_RESET_DESCRIPTION" desc="Explanation under the Reset button on the proxy configuration page.">
++    Reset will update the displayed configuration to match the one currently in use.
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_SYSTEM_DEFAULT" desc="Radio button on the proxy configuration page: use the proxy settings of the operating system.">
++    System Default
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_DIRECT" desc="Radio button on the proxy configuration page: connect directly, without a proxy.">
++    Direct
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_AUTO_DETECT" desc="Radio button on the proxy configuration page: detect the proxy automatically with WPAD over DHCP or DNS. Do not translate WPAD, DHCP and DNS.">
++    Auto-detect (WPAD DHCP/DNS)
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_USE_PAC_URL" desc="Radio button on the proxy configuration page, followed by a text field for the address of a PAC (proxy auto-configuration) script. Do not translate PAC.">
++    Use PAC URL:
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_PAC_MANDATORY" desc="Checkbox on the proxy configuration page. When checked, the browser does not connect directly if the PAC script fails. Do not translate PAC.">
++    Do not allow fallback to direct connection in case PAC script fails
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_SINGLE_LIST" desc="Radio button on the proxy configuration page: one proxy list for every scheme (HTTP, HTTPS, FTP...). Followed by a link to the description of the PAC format and a text field.">
++    Use a single proxy list for all schemes
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_PAC_FORMAT" desc="Link on the proxy configuration page to the description of the PAC (proxy auto-configuration) format, shown in parentheses after several options. Do not translate PAC.">
++    PAC format
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_LIST_PER_SCHEME" desc="Radio button on the proxy configuration page: a separate proxy list for each scheme (HTTP, HTTPS, FTP and a fallback list).">
++    Use a proxy list per scheme:
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_FALLBACK" desc="Label of the proxy list used for addresses that are not HTTP, HTTPS or FTP, on the proxy configuration page. Followed by a link to the PAC format and a text field.">
++    Fallback, used when the URL does not match any of the standard schemes
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_BYPASS_RULES" desc="Explanation above the text field of the bypass rules (addresses that do not go through the proxy), on the proxy configuration page.">
++    Bypass rules (a list of matching expressions for the hostname separated by comma or semicolon, can use asterisk; matches against port numbers and IPv4/IPv6); in use only with single or per-scheme proxy lists.
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_REVERSE_BYPASS" desc="Checkbox on the proxy configuration page. When checked, only the addresses matching the bypass rules go through the proxy.">
++    Reverse the meaning of bypass rules
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_APPLY" desc="Button on the proxy configuration page that saves and applies the configuration.">
++    Apply
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_CLEAR" desc="Button on the proxy configuration page that removes the proxy configuration set on this page.">
++    Clear
++  </message>
++  <message name="IDS_KROMITE_PROXY_CONFIG_CLEAR_DESCRIPTION" desc="Explanation under the Clear button on the proxy configuration page.">
++    Clicking on Clear will remove any proxy configuration preference currently in effect.
++  </message>
++</grit-part>
+diff --git a/chrome/browser/resources/proxy_config.html b/chrome/browser/resources/proxy_config.html
+--- a/chrome/browser/resources/proxy_config.html
++++ b/chrome/browser/resources/proxy_config.html
+@@ -14,7 +14,7 @@
+ <script type="module" src="chrome://proxy/proxy_config.js"></script>
+ <link rel="stylesheet" href="chrome://resources/css/text_defaults.css">
+ <link rel="stylesheet" href="proxy_config.css">
+-<title>Proxy configuration</title>
++<title>$i18n{proxyTitle}</title>
+ </head>
+ <body>
+   <div id="main-container">
+@@ -25,8 +25,8 @@
+       =========================================================================
+     -->
+     <div id="state-pending">
+-      <h2>Proxy configuration</h2>
+-      Loading...
++      <h2>$i18n{proxyTitle}</h2>
++      $i18n{proxyLoading}
+     </div>
+ 
+     <!--
+@@ -36,39 +36,39 @@
+       =========================================================================
+     -->
+     <div id="state-main" hidden>
+-      <h2>Proxy configuration</h2>
+-      <button id="reset">Reset</button>
++      <h2>$i18n{proxyTitle}</h2>
++      <button id="reset">$i18n{proxyReset}</button>
+       <div class="section-container">
+-        Reset will update the displayed configuration to match the one currently in use.
++        $i18n{proxyResetDescription}
+       </div>
+       <div class="section-container">
+-          <input type="radio" id="empty" name="mode" value="empty"><label for="empty">System Default</label><br/>
+-          <input type="radio" id="direct" name="mode" value="direct"><label for="direct">Direct</label><br/>
+-          <input type="radio" id="auto-detect" name="mode" value="auto-detect"><label for="auto-detect">Auto-detect (WPAD DHCP/DNS)</label><br/>
+-          <input type="radio" id="use-pac-url" name="mode" value="use-pac-url"><label for="use-pac-url">Use PAC URL: <input id='pac-url' value="" size="40" /></label>
+-          <p><input type="checkbox" id="pac-mandatory" name="pac-mandatory"><label for="pac-mandatory">Do not allow fallback to direct connection in case PAC script fails</label></p>
+-          <input type="radio" id="use-single-list" name="mode" value="use-single-list"><label for="use-single-list">Use a single proxy list for all schemes (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">PAC format</a>):
++          <input type="radio" id="empty" name="mode" value="empty"><label for="empty">$i18n{proxySystemDefault}</label><br/>
++          <input type="radio" id="direct" name="mode" value="direct"><label for="direct">$i18n{proxyDirect}</label><br/>
++          <input type="radio" id="auto-detect" name="mode" value="auto-detect"><label for="auto-detect">$i18n{proxyAutoDetect}</label><br/>
++          <input type="radio" id="use-pac-url" name="mode" value="use-pac-url"><label for="use-pac-url">$i18n{proxyUsePacUrl} <input id='pac-url' value="" size="40" /></label>
++          <p><input type="checkbox" id="pac-mandatory" name="pac-mandatory"><label for="pac-mandatory">$i18n{proxyPacMandatory}</label></p>
++          <input type="radio" id="use-single-list" name="mode" value="use-single-list"><label for="use-single-list">$i18n{proxySingleList} (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">$i18n{proxyPacFormat}</a>):
+               <textarea id="single-proxies"></textarea>
+             </label><br/>
+-          <input type="radio" id="use-list-per-scheme" name="mode" value="use-list-per-scheme"><label for="use-list-per-scheme">Use a proxy list per scheme:</label><br/>
+-              <label for="use-list-per-scheme">HTTP (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">PAC format</a>):<br/>
++          <input type="radio" id="use-list-per-scheme" name="mode" value="use-list-per-scheme"><label for="use-list-per-scheme">$i18n{proxyListPerScheme}</label><br/>
++              <label for="use-list-per-scheme">HTTP (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">$i18n{proxyPacFormat}</a>):<br/>
+               <textarea id="http-proxies"></textarea></label><br/>
+-              <label for="use-list-per-scheme">HTTPS (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">PAC format</a>):<br/>
++              <label for="use-list-per-scheme">HTTPS (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">$i18n{proxyPacFormat}</a>):<br/>
+               <textarea id="https-proxies"></textarea></label><br/>
+-              <label for="use-list-per-scheme">FTP (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">PAC format</a>):<br/>
++              <label for="use-list-per-scheme">FTP (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">$i18n{proxyPacFormat}</a>):<br/>
+               <textarea id="ftp-proxies"></textarea></label><br/>
+-              <label for="use-list-per-scheme">Fallback (used when the URL does not match any of the standard schemes, <a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">PAC format</a>):<br/>
++              <label for="use-list-per-scheme">$i18n{proxyFallback} (<a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_(PAC)_file#Description">$i18n{proxyPacFormat}</a>):<br/>
+               <textarea id="fallback-proxies"></textarea></label>
+           <div class="outline-box">
+-            Bypass rules (a list of matching expressions for the hostname separated by comma or semicolon, can use asterisk; matches against port numbers and IPv4/IPv6); in use only with single or per-scheme proxy lists.<br/>
++            $i18n{proxyBypassRules}<br/>
+             <textarea id="bypass-rules"></textarea><br/>
+-            <input type="checkbox" id="reverse-bypass" name="reverse-bypass"><label for="reverse-bypass">Reverse the meaning of bypass rules</label>
++            <input type="checkbox" id="reverse-bypass" name="reverse-bypass"><label for="reverse-bypass">$i18n{proxyReverseBypass}</label>
+           </div>
+       </div>
+-      <button id="apply">Apply</button>
+-      <button id="clear">Clear</button>
++      <button id="apply">$i18n{proxyApply}</button>
++      <button id="clear">$i18n{proxyClear}</button>
+       <div class="section-container">
+-        Clicking on Clear will remove any proxy configuration preference currently in effect.
++        $i18n{proxyClearDescription}
+       </div>
+     </div>
+ 
+diff --git a/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Kromite-Translatable-developer-options.grdp b/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Kromite-Translatable-developer-options.grdp
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Kromite-Translatable-developer-options.grdp
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<grit-part>
++    <message name="IDS_KROMITE_DEVELOPER_TRACING_TITLE" desc="Title of the entry that opens the tracing settings, in Developer options. [CHAR_LIMIT=32]">
++        Tracing
++    </message>
++    <message name="IDS_KROMITE_DEVELOPER_TEST_SUPPORT_TITLE" desc="Title of a switch in Developer options that turns on test APIs used by the Kromite test suite.">
++        Enable support for Kromite test
++    </message>
++    <message name="IDS_KROMITE_DEVELOPER_WEBVIEW_TEST_SUPPORT_TITLE" desc="Title of a switch in Developer options that makes the browser act as a WebView for the Kromite test suite. Do not translate WebView.">
++        Enable WebView support for Kromite test
++    </message>
++    <message name="IDS_KROMITE_DEVELOPER_TEST_SUPPORT_SUMMARY" desc="Summary under the two Kromite test switches in Developer options.">
++        Setting allows the activation of specific APIs used for Kromite testing. Do not activate if you do not know what you are doing.
++    </message>
++    <message name="IDS_KROMITE_DEVELOPER_TEST_GWP_ASAN_TITLE" desc="Title of an entry in Developer options that triggers a test of GWP-ASan, a memory error detector. Do not translate GWP-ASan.">
++        Test GWP-ASan
++    </message>
++    <message name="IDS_KROMITE_DEVELOPER_OPTIONS_HINT" desc="Hint at the bottom of Developer options, explaining how to show them.">
++        Hint: You can also enable Developer options by tapping the Kromite version in "Settings > About Kromite" multiple times.
++    </message>
++</grit-part>
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -51,6 +51,7 @@ source_set("configs") {
+     ":ntp_tiles_internals_ui",
+     ":signin_internals_ui",
+     ":webui",
++    "//chrome/app:generated_resources",
+     "//chrome/browser/actor/ui:actor_overlay",
+     "//chrome/browser/browser_actuator/internals",
+     "//chrome/browser/contextual_tasks:ui",
+@@ -103,6 +104,7 @@ source_set("configs") {
+     "//components/webui/user_actions",
+     "//skia",
+     "//third_party/abseil-cpp:absl",
++    "//ui/base",
+     "//ui/webui:buildflags",
+   ]
+ 
+diff --git a/chrome/browser/ui/webui/proxy_config_ui.cc b/chrome/browser/ui/webui/proxy_config_ui.cc
+--- a/chrome/browser/ui/webui/proxy_config_ui.cc
++++ b/chrome/browser/ui/webui/proxy_config_ui.cc
+@@ -38,6 +38,7 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/common/url_constants.h"
+ #include "chrome/grit/browser_resources.h"
++#include "chrome/grit/generated_resources.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/proxy_config/pref_proxy_config_tracker_impl.h"
+ #include "components/proxy_config/proxy_config_pref_names.h"
+@@ -49,6 +50,7 @@
+ #include "content/public/browser/web_ui_data_source.h"
+ #include "content/public/browser/web_ui_message_handler.h"
+ #include "net/base/proxy_string_util.h"
++#include "ui/base/webui/web_ui_util.h"
+ 
+ #include "url/gurl.h"
+ 
+@@ -420,6 +422,27 @@ ProxyConfigUI::ProxyConfigUI(content::WebUI* web_ui) : WebUIController(web_ui) {
+       content::WebUIDataSource::CreateAndAdd(web_ui->GetWebContents()->GetBrowserContext(),
+           chrome::kChromeUIProxyConfigHost);
+ 
++  static constexpr webui::LocalizedString kStrings[] = {
++      {"proxyTitle", IDS_KROMITE_PROXY_CONFIG_TITLE},
++      {"proxyLoading", IDS_KROMITE_PROXY_CONFIG_LOADING},
++      {"proxyReset", IDS_KROMITE_PROXY_CONFIG_RESET},
++      {"proxyResetDescription", IDS_KROMITE_PROXY_CONFIG_RESET_DESCRIPTION},
++      {"proxySystemDefault", IDS_KROMITE_PROXY_CONFIG_SYSTEM_DEFAULT},
++      {"proxyDirect", IDS_KROMITE_PROXY_CONFIG_DIRECT},
++      {"proxyAutoDetect", IDS_KROMITE_PROXY_CONFIG_AUTO_DETECT},
++      {"proxyUsePacUrl", IDS_KROMITE_PROXY_CONFIG_USE_PAC_URL},
++      {"proxyPacMandatory", IDS_KROMITE_PROXY_CONFIG_PAC_MANDATORY},
++      {"proxySingleList", IDS_KROMITE_PROXY_CONFIG_SINGLE_LIST},
++      {"proxyPacFormat", IDS_KROMITE_PROXY_CONFIG_PAC_FORMAT},
++      {"proxyListPerScheme", IDS_KROMITE_PROXY_CONFIG_LIST_PER_SCHEME},
++      {"proxyFallback", IDS_KROMITE_PROXY_CONFIG_FALLBACK},
++      {"proxyBypassRules", IDS_KROMITE_PROXY_CONFIG_BYPASS_RULES},
++      {"proxyReverseBypass", IDS_KROMITE_PROXY_CONFIG_REVERSE_BYPASS},
++      {"proxyApply", IDS_KROMITE_PROXY_CONFIG_APPLY},
++      {"proxyClear", IDS_KROMITE_PROXY_CONFIG_CLEAR},
++      {"proxyClearDescription", IDS_KROMITE_PROXY_CONFIG_CLEAR_DESCRIPTION},
++  };
++  source->AddLocalizedStrings(kStrings);
+   source->UseStringsJs();
+   source->AddResourcePath("proxy_config.js", IDR_PROXY_CONFIG_JS);
+   source->SetDefaultResource(IDR_PROXY_CONFIG_HTML);
+--

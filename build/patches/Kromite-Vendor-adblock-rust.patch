@@ -35,13 +35,12 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  third_party/rust/adblock/v0_13/BUILD.gn       |  124 +
  .../rust/adblock/v0_13/README.chromium        |   11 +
- third_party/rust/aho_corasick/v1/BUILD.gn     |    2 +-
  third_party/rust/arrayvec/v0_7/BUILD.gn       |   77 +
  .../rust/arrayvec/v0_7/README.chromium        |   11 +
  third_party/rust/bitflags/v2/BUILD.gn         |    6 +
  .../rust/chromium_crates_io/Cargo.lock        |   86 +
  .../rust/chromium_crates_io/Cargo.toml        |    9 +
- .../rust/chromium_crates_io/gnrt_config.toml  |   48 +-
+ .../rust/chromium_crates_io/gnrt_config.toml  |   36 +-
  ...-Backport-hash-index-fix-from-0.13.7.patch |   97 +
  .../0001-Always-verify-flatbuffer.patch       |   39 +
  .../adblock-v0_13/0002-Limit-regex-size.patch |   57 +
@@ -246,7 +245,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../rust/rustc_hash/v2/README.chromium        |   11 +
  third_party/rust/seahash/v4/BUILD.gn          |   74 +
  third_party/rust/seahash/v4/README.chromium   |   11 +
- 213 files changed, 44459 insertions(+), 6 deletions(-)
+ 212 files changed, 44447 insertions(+), 4 deletions(-)
  create mode 100644 third_party/rust/adblock/v0_13/BUILD.gn
  create mode 100644 third_party/rust/adblock/v0_13/README.chromium
  create mode 100644 third_party/rust/arrayvec/v0_7/BUILD.gn
@@ -599,18 +598,6 @@ new file mode 100644
 +Security Critical: yes
 +
 +Description: Native Rust module for Adblock Plus syntax (e.g. EasyList, EasyPrivacy) filter parsing and matching.
-diff --git a/third_party/rust/aho_corasick/v1/BUILD.gn b/third_party/rust/aho_corasick/v1/BUILD.gn
---- a/third_party/rust/aho_corasick/v1/BUILD.gn
-+++ b/third_party/rust/aho_corasick/v1/BUILD.gn
-@@ -58,7 +58,7 @@ cargo_crate("lib") {
-   cargo_pkg_repository = "https://github.com/BurntSushi/aho-corasick"
-   cargo_pkg_version = "1.1.5"
- 
--  allow_unsafe = false
-+  allow_unsafe = true
- 
-   deps = [ "//third_party/rust/memchr/v2:lib" ]
-   features = [
 diff --git a/third_party/rust/arrayvec/v0_7/BUILD.gn b/third_party/rust/arrayvec/v0_7/BUILD.gn
 new file mode 100644
 --- /dev/null
@@ -755,8 +742,8 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.lock b/third_party/rust/c
 +
  [[package]]
  name = "addr2line"
- version = "0.25.1"
-@@ -78,6 +99,11 @@ name = "array-init"
+ version = "0.27.1"
+@@ -91,6 +112,11 @@ name = "array-init"
  version = "2.1.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  
@@ -768,7 +755,7 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.lock b/third_party/rust/c
  [[package]]
  name = "autocfg"
  version = "1.5.1"
-@@ -152,6 +178,9 @@ dependencies = [
+@@ -165,6 +191,9 @@ dependencies = [
  name = "bitflags"
  version = "2.13.2"
  source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -777,8 +764,8 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.lock b/third_party/rust/c
 +]
  
  [[package]]
- name = "build_id2"
-@@ -234,6 +263,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ name = "brotli-decompressor"
+@@ -256,6 +285,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  name = "chromium"
  version = "0.1.0"
  dependencies = [
@@ -786,7 +773,7 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.lock b/third_party/rust/c
   "antlr4rust",
   "anyhow",
   "base64",
-@@ -660,6 +690,15 @@ dependencies = [
+@@ -684,6 +714,15 @@ dependencies = [
   "writeable",
  ]
  
@@ -801,8 +788,8 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.lock b/third_party/rust/c
 +
  [[package]]
  name = "flate2"
- version = "1.1.10"
-@@ -1208,6 +1247,25 @@ name = "icu_time_data"
+ version = "1.1.11"
+@@ -1245,6 +1284,25 @@ name = "icu_time_data"
  version = "2.4.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  
@@ -828,7 +815,7 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.lock b/third_party/rust/c
  [[package]]
  name = "image"
  version = "0.25.10"
-@@ -1764,6 +1822,11 @@ dependencies = [
+@@ -1801,6 +1859,11 @@ dependencies = [
   "windows-link",
  ]
  
@@ -840,7 +827,7 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.lock b/third_party/rust/c
  [[package]]
  name = "pin-project-lite"
  version = "0.2.17"
-@@ -1964,6 +2027,19 @@ dependencies = [
+@@ -2001,6 +2064,19 @@ dependencies = [
   "rustc-demangle",
  ]
  
@@ -860,7 +847,7 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.lock b/third_party/rust/c
  [[package]]
  name = "rustfft"
  version = "6.4.1"
-@@ -2005,6 +2081,16 @@ name = "scratch"
+@@ -2042,6 +2118,16 @@ name = "scratch"
  version = "1.0.9"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  
@@ -899,7 +886,7 @@ diff --git a/third_party/rust/chromium_crates_io/Cargo.toml b/third_party/rust/c
 diff --git a/third_party/rust/chromium_crates_io/gnrt_config.toml b/third_party/rust/chromium_crates_io/gnrt_config.toml
 --- a/third_party/rust/chromium_crates_io/gnrt_config.toml
 +++ b/third_party/rust/chromium_crates_io/gnrt_config.toml
-@@ -121,6 +121,15 @@ removed_librs_template = "removed_lib.rs.hbs"
+@@ -120,6 +120,15 @@ removed_librs_template = "removed_lib.rs.hbs"
  remove_crates = []
  root = "chromium"
  
@@ -913,37 +900,23 @@ diff --git a/third_party/rust/chromium_crates_io/gnrt_config.toml b/third_party/
 +ban_features = ['embedded-domain-resolver', 'css-validation', 'resource-assembler', 'content-blocking', 'debug-info']
 +
  [crate.addr2line]
- allow_first_party_usage = false
  extra_kv = { allow_unsafe = true }
-@@ -136,7 +145,10 @@ extra_kv = { allow_unsafe = true }
- [crate.aho-corasick]
- group = 'safe'
- allow_first_party_usage = false
--extra_kv = { allow_unsafe = false }
-+# Kromite: the crate does use unsafe code (src/automaton.rs, src/ahocorasick.rs):
-+# with allow_unsafe = false it does not build. Upstream never builds it (regex
-+# was test-only); adblock-rust needs it through regex (perf-literal).
-+extra_kv = { allow_unsafe = true }
  
- [crate.android_system_properties]
- extra_kv = { allow_unsafe = true }
-@@ -160,6 +172,10 @@ allow_unsafe = true
+@@ -162,6 +171,9 @@ allow_unsafe = true
  [crate.array-init]
  extra_kv = { allow_unsafe = true }
  
 +[crate.arrayvec]
-+allow_first_party_usage = false
 +extra_kv = { allow_unsafe = true }
 +
  [crate.autocfg.extra_kv]
  allow_unsafe = false
  
-@@ -374,6 +390,14 @@ allow_unsafe = false
+@@ -377,6 +389,13 @@ allow_unsafe = false
  [crate.fixed_decimal.extra_kv]
  allow_unsafe = true
  
 +[crate.flatbuffers]
-+allow_first_party_usage = false
 +extra_kv = { allow_unsafe = true }
 +# The build script only detects a nightly compiler to enable unstable
 +# features (trusted_len). Without it the stable code paths are used.
@@ -953,58 +926,53 @@ diff --git a/third_party/rust/chromium_crates_io/gnrt_config.toml b/third_party/
  [crate.flate2]
  ban_features = [
      # `any_zlib` feature is banned because Chromium does not use the `zlib`
-@@ -555,6 +579,14 @@ group = 'safe'
- allow_first_party_usage = true
+@@ -557,6 +576,12 @@ allow_unsafe = true
+ group = 'safe'
  extra_kv = { allow_unsafe = false }
  
 +[crate.idna]
-+allow_first_party_usage = false
 +extra_kv = { allow_unsafe = true }
 +
 +[crate.idna_adapter]
-+allow_first_party_usage = false
 +extra_kv = { allow_unsafe = false }
 +
  [crate.image]
  extra_input_roots = ['../README.md']
  extra_kv = { allow_unsafe = true }
-@@ -781,6 +813,10 @@ extra_kv = { allow_unsafe = true }
+@@ -783,6 +808,9 @@ extra_kv = { allow_unsafe = true }
  [crate.parking_lot_core]
  extra_kv = { allow_unsafe = true }
  
 +[crate.percent-encoding]
-+allow_first_party_usage = false
 +extra_kv = { allow_unsafe = true }
 +
  [crate.png.extra_kv]
  allow_unsafe = false
  # Web tests (aka WPT tests, also formerly known as Layout Tests) require fast
-@@ -842,7 +878,7 @@ extra_kv = { allow_unsafe = true }
+@@ -848,7 +876,7 @@ extra_kv = { allow_unsafe = true }
  extra_kv = { allow_unsafe = false }
  
  [crate.regex]
 -group = 'test'
 +# Kromite: shipped for adblock-rust (was 'test' only).
- allow_first_party_usage = false
  extra_kv = { allow_unsafe = true }
  
-@@ -865,6 +901,10 @@ allow_unsafe = false
+ [crate.regex-automata.extra_kv]
+@@ -870,6 +898,9 @@ allow_unsafe = false
  extra_kv = { allow_unsafe = true }
  shipped = false
  
 +[crate.rustc-hash]
-+allow_first_party_usage = false
 +extra_kv = { allow_unsafe = false }
 +
  [crate.rustfft]
  extra_kv = { allow_unsafe = true }
  
-@@ -884,6 +924,10 @@ extra_kv = { allow_unsafe = true }
+@@ -888,6 +919,9 @@ extra_kv = { allow_unsafe = true }
  [crate.scopeguard]
  extra_kv = { allow_unsafe = true }
  
 +[crate.seahash]
-+allow_first_party_usage = false
 +extra_kv = { allow_unsafe = true }
 +
  [crate.serde]

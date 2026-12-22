@@ -84,7 +84,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
 --- a/chrome/android/java/res/xml/privacy_preferences.xml
 +++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -141,7 +141,7 @@ found in the LICENSE file.
+@@ -152,7 +152,7 @@ found in the LICENSE file.
          android:key="close_tabs_on_exit"
          android:title="@string/close_tabs_on_exit_title"
          android:summary="@string/close_tabs_on_exit_summary"
@@ -108,7 +108,7 @@ diff --git a/chrome/android/java/res/xml/privacy_preferences_cromite.xml b/chrom
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -2661,10 +2661,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -2689,10 +2689,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                          ActivityRestoreState.NUM_ENTRIES);
              }
  
@@ -124,7 +124,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
 diff --git a/chrome/browser/download/download_prefs.cc b/chrome/browser/download/download_prefs.cc
 --- a/chrome/browser/download/download_prefs.cc
 +++ b/chrome/browser/download/download_prefs.cc
-@@ -382,8 +382,10 @@ void DownloadPrefs::RegisterProfilePrefs(
+@@ -404,8 +404,10 @@ void DownloadPrefs::RegisterProfilePrefs(
    registry->RegisterBooleanPref(prefs::kOpenPdfDownloadInSystemReader, false);
  #endif
  #if BUILDFLAG(IS_ANDROID)
@@ -178,7 +178,7 @@ diff --git a/chrome/browser/net/secure_dns_config.h b/chrome/browser/net/secure_
 diff --git a/chrome/browser/net/stub_resolver_config_reader.cc b/chrome/browser/net/stub_resolver_config_reader.cc
 --- a/chrome/browser/net/stub_resolver_config_reader.cc
 +++ b/chrome/browser/net/stub_resolver_config_reader.cc
-@@ -436,7 +436,9 @@ SecureDnsConfig StubResolverConfigReader::GetAndUpdateConfiguration(
+@@ -433,7 +433,9 @@ SecureDnsConfig StubResolverConfigReader::GetAndUpdateConfiguration(
          GetDnsOverHttpsConfigSource()->GetDnsOverHttpsTemplates());
      if (secure_dns_mode == net::SecureDnsMode::kSecure &&
            GetDnsOverHttpsConfigSource()->GetDnsOverHttpsTemplates().empty()) {
@@ -192,7 +192,7 @@ diff --git a/chrome/browser/net/stub_resolver_config_reader.cc b/chrome/browser/
 diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/profile_impl.cc
 --- a/chrome/browser/profiles/profile_impl.cc
 +++ b/chrome/browser/profiles/profile_impl.cc
-@@ -403,7 +403,8 @@ std::unique_ptr<Profile> Profile::CreateProfile(const base::FilePath& path,
+@@ -400,7 +400,8 @@ std::unique_ptr<Profile> Profile::CreateProfile(const base::FilePath& path,
  void ProfileImpl::RegisterProfilePrefs(
      user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterBooleanPref(prefs::kSavingBrowserHistoryDisabled, false);
@@ -205,10 +205,10 @@ diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/p
 diff --git a/chrome/browser/resources/settings/site_settings/automatic_downloads_page.html b/chrome/browser/resources/settings/site_settings/automatic_downloads_page.html
 --- a/chrome/browser/resources/settings/site_settings/automatic_downloads_page.html
 +++ b/chrome/browser/resources/settings/site_settings/automatic_downloads_page.html
-@@ -8,6 +8,8 @@
+@@ -11,6 +11,8 @@ import {ContentSettingsTypes} from './constants.js';
    </div>
    <settings-category-default-radio-group
-       category="[[contentSettingsTypesEnum_.AUTOMATIC_DOWNLOADS]]"
+       .category="${ContentSettingsTypes.AUTOMATIC_DOWNLOADS}"
 +      allow-option-label="$i18n{siteSettingsAutomaticDownloadsAllowed}"
 +      allow-option-icon="cr:download"
        ask-option-label="$i18n{siteSettingsAutomaticDownloadsAsk}"
@@ -271,7 +271,7 @@ diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/brow
 diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/prefs/prefs_tab_helper.cc
 --- a/chrome/browser/ui/prefs/prefs_tab_helper.cc
 +++ b/chrome/browser/ui/prefs/prefs_tab_helper.cc
-@@ -427,8 +427,8 @@ void PrefsTabHelper::RegisterProfilePrefs(
+@@ -437,8 +437,8 @@ void PrefsTabHelper::RegisterProfilePrefs(
  #if BUILDFLAG(IS_ANDROID)
    registry->RegisterDoublePref(browser_ui::prefs::kWebKitFontScaleFactor, 1.0);
    registry->RegisterIntegerPref(prefs::kAccessibilityTextSizeContrastFactor, 0);
@@ -285,7 +285,7 @@ diff --git a/chrome/browser/ui/prefs/prefs_tab_helper.cc b/chrome/browser/ui/pre
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -3795,6 +3795,9 @@ void AddSiteSettingsStrings(content::WebUIDataSource* html_source,
+@@ -3724,6 +3724,9 @@ void AddSiteSettingsStrings(content::WebUIDataSource* html_source,
         IDS_SETTINGS_SITE_SETTINGS_AR_BLOCKED_EXCEPTIONS},
        {"siteSettingsAutomaticDownloadsDescription",
         IDS_SETTINGS_SITE_SETTINGS_AUTOMATIC_DOWNLOADS_DESCRIPTION},
@@ -345,7 +345,7 @@ diff --git a/components/adblock/core/subscription/subscription_config.cc b/compo
 diff --git a/components/autofill/core/common/autofill_prefs.cc b/components/autofill/core/common/autofill_prefs.cc
 --- a/components/autofill/core/common/autofill_prefs.cc
 +++ b/components/autofill/core/common/autofill_prefs.cc
-@@ -112,7 +112,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+@@ -143,7 +143,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterBooleanPref(kAutofillCreditCardFidoAuthOfferCheckboxState,
                                  true);
  #endif
@@ -355,7 +355,7 @@ diff --git a/components/autofill/core/common/autofill_prefs.cc b/components/auto
    registry->RegisterBooleanPref(prefs::kAutofillAndroidIncognitoEnabled, false);
    registry->RegisterIntegerPref(kAutocompleteLastVersionRetentionPolicy, 0);
    registry->RegisterStringPref(kAutofillUploadEncodingSeed, "");
-@@ -129,13 +130,14 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+@@ -160,13 +161,14 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
    if (base::android::device_info::is_automotive()) {
      registry->RegisterBooleanPref(kAutofillPaymentMethodsMandatoryReauth, true);
    } else {
@@ -463,7 +463,7 @@ diff --git a/components/browsing_data/core/pref_names.cc b/components/browsing_d
 diff --git a/components/content_settings/core/browser/content_settings_registry.cc b/components/content_settings/core/browser/content_settings_registry.cc
 --- a/components/content_settings/core/browser/content_settings_registry.cc
 +++ b/components/content_settings/core/browser/content_settings_registry.cc
-@@ -84,6 +84,10 @@ void ContentSettingsRegistry::Init() {
+@@ -88,6 +88,10 @@ void ContentSettingsRegistry::Init() {
    // If a permission is DELETED, please update
    // PrefProvider::DiscardOrMigrateObsoletePreferences() and
    // DefaultProvider::DiscardOrMigrateObsoletePreferences() accordingly.
@@ -474,7 +474,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
  
    Register(
        ContentSettingsType::COOKIES, "cookies", CONTENT_SETTING_ALLOW,
-@@ -145,8 +149,9 @@ void ContentSettingsRegistry::Init() {
+@@ -149,8 +153,9 @@ void ContentSettingsRegistry::Init() {
             ContentSettingsInfo::INHERIT_IN_INCOGNITO,
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_AND_INSECURE_ORIGINS);
  
@@ -486,7 +486,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
             WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
-@@ -170,7 +175,7 @@ void ContentSettingsRegistry::Init() {
+@@ -175,7 +180,7 @@ void ContentSettingsRegistry::Init() {
  
    Register(
        ContentSettingsType::MEDIASTREAM_MIC, "media-stream-mic",
@@ -495,7 +495,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
        /*allowlisted_primary_schemes=*/{kChromeUIScheme, kChromeDevToolsScheme},
        /*valid_settings=*/
        {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -183,7 +188,7 @@ void ContentSettingsRegistry::Init() {
+@@ -188,7 +193,7 @@ void ContentSettingsRegistry::Init() {
  
    Register(
        ContentSettingsType::MEDIASTREAM_CAMERA, "media-stream-camera",
@@ -504,7 +504,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
        /*allowlisted_primary_schemes=*/{kChromeUIScheme, kChromeDevToolsScheme},
        /*valid_settings=*/
        {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -195,7 +200,7 @@ void ContentSettingsRegistry::Init() {
+@@ -200,7 +205,7 @@ void ContentSettingsRegistry::Init() {
        PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::AUTOMATIC_DOWNLOADS, "automatic-downloads",
@@ -513,7 +513,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/
             {kChromeUIScheme, kChromeDevToolsScheme, kExtensionScheme},
             /*valid_settings=*/
-@@ -206,7 +211,7 @@ void ContentSettingsRegistry::Init() {
+@@ -211,7 +216,7 @@ void ContentSettingsRegistry::Init() {
             ContentSettingsInfo::INHERIT_IN_INCOGNITO,
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
@@ -522,7 +522,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -233,7 +238,7 @@ void ContentSettingsRegistry::Init() {
+@@ -238,7 +243,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::PERSISTENT_STORAGE, "durable-storage",
@@ -531,7 +531,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -327,7 +332,7 @@ void ContentSettingsRegistry::Init() {
+@@ -332,7 +337,7 @@ void ContentSettingsRegistry::Init() {
  
  #if BUILDFLAG(IS_ANDROID)
    Register(ContentSettingsType::BLUETOOTH_GUARD, "bluetooth-guard",
@@ -540,7 +540,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
  #else
    Register(ContentSettingsType::BLUETOOTH_GUARD, "bluetooth-guard2",
             CONTENT_SETTING_BLOCK, WebsiteSettingsInfo::UNSYNCABLE,
-@@ -355,7 +360,7 @@ void ContentSettingsRegistry::Init() {
+@@ -369,7 +374,7 @@ void ContentSettingsRegistry::Init() {
  
    Register(
        ContentSettingsType::CLIPBOARD_READ_WRITE, "clipboard",
@@ -549,7 +549,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
        /*allowlisted_primary_schemes=*/{kChromeUIScheme, kChromeDevToolsScheme},
        /*valid_settings=*/
        {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -366,7 +371,7 @@ void ContentSettingsRegistry::Init() {
+@@ -380,7 +385,7 @@ void ContentSettingsRegistry::Init() {
        PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::PAYMENT_HANDLER, "payment-handler",
@@ -558,7 +558,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/{CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK},
             WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
-@@ -375,7 +380,7 @@ void ContentSettingsRegistry::Init() {
+@@ -389,7 +394,7 @@ void ContentSettingsRegistry::Init() {
             ContentSettingsInfo::INHERIT_IN_INCOGNITO,
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
@@ -567,7 +567,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/{CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
             WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
-@@ -385,7 +390,7 @@ void ContentSettingsRegistry::Init() {
+@@ -399,7 +404,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::SERIAL_GUARD, "serial-guard",
@@ -576,7 +576,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/{CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
             WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
-@@ -395,7 +400,7 @@ void ContentSettingsRegistry::Init() {
+@@ -409,7 +414,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::BLUETOOTH_SCANNING, "bluetooth-scanning",
@@ -585,7 +585,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/{CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
             WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
-@@ -404,7 +409,7 @@ void ContentSettingsRegistry::Init() {
+@@ -418,7 +423,7 @@ void ContentSettingsRegistry::Init() {
             ContentSettingsInfo::INHERIT_IF_LESS_PERMISSIVE,
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
@@ -594,7 +594,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/{CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
             WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
-@@ -414,7 +419,7 @@ void ContentSettingsRegistry::Init() {
+@@ -428,7 +433,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::FILE_SYSTEM_ACCESS_EXTENDED_PERMISSION,
@@ -603,7 +603,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -424,7 +429,7 @@ void ContentSettingsRegistry::Init() {
+@@ -438,7 +443,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::FILE_SYSTEM_ACCESS_RESTORE_PERMISSION,
@@ -612,7 +612,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -434,7 +439,7 @@ void ContentSettingsRegistry::Init() {
+@@ -448,7 +453,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::FILE_SYSTEM_WRITE_GUARD,
@@ -621,7 +621,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE,
             /*allowlisted_primary_schemes=*/{kChromeDevToolsScheme},
             /*valid_settings=*/
-@@ -446,7 +451,7 @@ void ContentSettingsRegistry::Init() {
+@@ -460,7 +465,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::FILE_SYSTEM_READ_GUARD,
@@ -630,7 +630,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -458,7 +463,7 @@ void ContentSettingsRegistry::Init() {
+@@ -472,7 +477,7 @@ void ContentSettingsRegistry::Init() {
  
    // The "nfc" name should not be used in the future to avoid name collisions.
    // See crbug.com/1275576
@@ -639,7 +639,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -468,7 +473,7 @@ void ContentSettingsRegistry::Init() {
+@@ -482,7 +487,7 @@ void ContentSettingsRegistry::Init() {
             ContentSettingsInfo::INHERIT_IF_LESS_PERMISSIVE,
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
@@ -648,7 +648,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -478,7 +483,7 @@ void ContentSettingsRegistry::Init() {
+@@ -492,7 +497,7 @@ void ContentSettingsRegistry::Init() {
             ContentSettingsInfo::INHERIT_IF_LESS_PERMISSIVE,
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
@@ -657,7 +657,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -489,7 +494,7 @@ void ContentSettingsRegistry::Init() {
+@@ -503,7 +508,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::HAND_TRACKING, "hand-tracking",
@@ -666,7 +666,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -500,7 +505,7 @@ void ContentSettingsRegistry::Init() {
+@@ -514,7 +519,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::STORAGE_ACCESS, "storage-access",
@@ -675,7 +675,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -524,7 +529,7 @@ void ContentSettingsRegistry::Init() {
+@@ -538,7 +543,7 @@ void ContentSettingsRegistry::Init() {
    // now it remains on the legacy "window-placement" key (see
    // crbug.com/40842072).
    Register(ContentSettingsType::WINDOW_MANAGEMENT, "window-placement",
@@ -684,7 +684,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -534,8 +539,9 @@ void ContentSettingsRegistry::Init() {
+@@ -548,8 +553,9 @@ void ContentSettingsRegistry::Init() {
             ContentSettingsInfo::INHERIT_IF_LESS_PERMISSIVE,
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_AND_INSECURE_ORIGINS);
  
@@ -696,7 +696,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
             WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
-@@ -544,7 +550,7 @@ void ContentSettingsRegistry::Init() {
+@@ -558,7 +564,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::IDLE_DETECTION, "idle-detection",
@@ -705,7 +705,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -606,7 +612,7 @@ void ContentSettingsRegistry::Init() {
+@@ -620,7 +626,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_AND_INSECURE_ORIGINS);
  
    Register(ContentSettingsType::FEDERATED_IDENTITY_API, "webid-api",
@@ -714,7 +714,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/{CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK},
             WebsiteSettingsInfo::GENERIC_SINGLE_ORIGIN_SCOPE,
-@@ -635,7 +641,7 @@ void ContentSettingsRegistry::Init() {
+@@ -649,7 +655,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::AUTO_PICTURE_IN_PICTURE,
@@ -723,7 +723,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -646,7 +652,7 @@ void ContentSettingsRegistry::Init() {
+@@ -660,7 +666,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::CAPTURED_SURFACE_CONTROL,
@@ -732,7 +732,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             WebsiteSettingsInfo::UNSYNCABLE,
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
-@@ -689,7 +695,7 @@ void ContentSettingsRegistry::Init() {
+@@ -703,7 +709,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::SPEAKER_SELECTION, "speaker-selection",
@@ -741,7 +741,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -699,7 +705,7 @@ void ContentSettingsRegistry::Init() {
+@@ -713,7 +719,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::DIRECT_SOCKETS, "direct-sockets",
@@ -750,7 +750,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK},
-@@ -709,7 +715,7 @@ void ContentSettingsRegistry::Init() {
+@@ -723,7 +729,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::KEYBOARD_LOCK, "keyboard-lock",
@@ -759,7 +759,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -719,7 +725,7 @@ void ContentSettingsRegistry::Init() {
+@@ -733,7 +739,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::POINTER_LOCK, "pointer-lock",
@@ -768,7 +768,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_ASK, CONTENT_SETTING_BLOCK},
-@@ -742,7 +748,7 @@ void ContentSettingsRegistry::Init() {
+@@ -756,7 +762,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::WEB_APP_INSTALLATION, "web-app-installation",
@@ -777,7 +777,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -752,7 +758,7 @@ void ContentSettingsRegistry::Init() {
+@@ -766,7 +772,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::CONTROLLED_FRAME, "controlled-frame",
@@ -786,7 +786,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK},
-@@ -763,7 +769,7 @@ void ContentSettingsRegistry::Init() {
+@@ -777,7 +783,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::LOCAL_NETWORK_ACCESS, "local-network-access",
@@ -795,7 +795,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -774,7 +780,7 @@ void ContentSettingsRegistry::Init() {
+@@ -788,7 +794,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::LOCAL_NETWORK, "local-network",
@@ -804,7 +804,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -785,7 +791,7 @@ void ContentSettingsRegistry::Init() {
+@@ -799,7 +805,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::LOOPBACK_NETWORK, "loopback-network",
@@ -813,7 +813,7 @@ diff --git a/components/content_settings/core/browser/content_settings_registry.
             /*allowlisted_primary_schemes=*/{},
             /*valid_settings=*/
             {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
-@@ -806,7 +812,7 @@ void ContentSettingsRegistry::Init() {
+@@ -820,7 +826,7 @@ void ContentSettingsRegistry::Init() {
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
  
    Register(ContentSettingsType::SUB_APPS_WITHOUT_PROMPTS,
@@ -856,7 +856,7 @@ diff --git a/components/content_settings/core/browser/permission_settings_regist
 diff --git a/components/web_distiller/core/distilled_page_prefs.cc b/components/web_distiller/core/distilled_page_prefs.cc
 --- a/components/web_distiller/core/distilled_page_prefs.cc
 +++ b/components/web_distiller/core/distilled_page_prefs.cc
-@@ -55,8 +55,9 @@ void DistilledPagePrefs::RegisterProfilePrefs(PrefRegistrySimple* registry) {
+@@ -57,8 +57,9 @@ void DistilledPagePrefs::RegisterProfilePrefs(PrefRegistrySimple* registry) {
        prefs::kFont, static_cast<int32_t>(mojom::FontFamily::kSansSerif));
    registry->RegisterDoublePref(prefs::kFontScale, kDefaultFontScale);
    registry->RegisterBooleanPref(prefs::kLinksEnabled, true);

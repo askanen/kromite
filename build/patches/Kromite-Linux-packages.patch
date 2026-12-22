@@ -9,9 +9,9 @@ Build Kromite .deb and .rpm packages with the Chromium installer targets
   org.askanen.kromite desktop id and the Kromite name, description and
   links;
 - the packages add no package repository and no signing key to the
-  system, and install no daily cron job: the Chromium packages add the
-  Google repository (dl.google.com) and its key, which Kromite does not
-  use. On removal, nothing of them is cleaned up either.
+  system, and install no daily cron job or systemd timer: the Chromium
+  packages add the Google repository (dl.google.com) and its key, which
+  Kromite does not use. On removal, nothing of them is cleaned up either.
 
 The dependencies, the desktop entry, the AppArmor profile, the man page
 and the alternatives are unchanged.
@@ -19,18 +19,18 @@ and the alternatives are unchanged.
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
  chrome/installer/linux/BUILD.gn               |  2 +-
- .../linux/common/chromium-browser.info        | 28 ++++-----
- chrome/installer/linux/debian/build.py        | 31 +---------
- chrome/installer/linux/debian/postinst        |  8 +--
- chrome/installer/linux/debian/postrm          | 16 -----
- chrome/installer/linux/rpm/build.py           | 14 +----
- .../installer/linux/rpm/chrome.spec.template  | 60 ++++++++++---------
- 7 files changed, 51 insertions(+), 108 deletions(-)
+ .../linux/common/chromium-browser.info        | 28 +++----
+ chrome/installer/linux/debian/build.py        | 31 +------
+ chrome/installer/linux/debian/postinst        |  8 +-
+ chrome/installer/linux/debian/postrm          | 16 ----
+ chrome/installer/linux/rpm/build.py           | 37 +-------
+ .../installer/linux/rpm/chrome.spec.template  | 84 ++++++++-----------
+ 7 files changed, 52 insertions(+), 154 deletions(-)
 
 diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
 --- a/chrome/installer/linux/BUILD.gn
 +++ b/chrome/installer/linux/BUILD.gn
-@@ -568,7 +568,7 @@ template("linux_package") {
+@@ -596,7 +596,7 @@ template("linux_package") {
    if (is_chrome_branded) {
      package = "google-chrome"
    } else {
@@ -193,7 +193,7 @@ diff --git a/chrome/installer/linux/debian/postrm b/chrome/installer/linux/debia
 diff --git a/chrome/installer/linux/rpm/build.py b/chrome/installer/linux/rpm/build.py
 --- a/chrome/installer/linux/rpm/build.py
 +++ b/chrome/installer/linux/rpm/build.py
-@@ -108,22 +108,10 @@ def main() -> None:
+@@ -108,44 +108,11 @@ def main() -> None:
          inst = installer.Installer(config)
  
          inst.prep_staging_common()
@@ -202,17 +202,40 @@ diff --git a/chrome/installer/linux/rpm/build.py b/chrome/installer/linux/rpm/bu
 -            installer.StandardPermissions.EXECUTABLE
 -        )
  
-+        # Kromite: no daily cron job (it adds the vendor's package repository).
++        # Kromite: no daily cron job nor systemd timer (they add the vendor's
++        # package repository).
          inst.stage_install_common()
  
 -        logging.info(f"Staging RPM install files in '{staging_dir}'...")
--        cron_file = staging_dir / "etc/cron.daily" / config.info_vars["PACKAGE"]
+-        package = config.info_vars["PACKAGE"]
+-        install_dir = config.info_vars["INSTALLDIR"]
+-        cron_dir = staging_dir / install_dir.lstrip("/") / "cron"
+-        cron_dir.mkdir(parents=True, exist_ok=True)
+-        cron_dir.chmod(installer.StandardPermissions.EXECUTABLE)
+-        cron_file = cron_dir / package
 -        installer.process_template(
 -            output_dir / "installer/common/rpmrepo.cron",
 -            cron_file,
 -            config.get_template_context(),
 -        )
 -        cron_file.chmod(installer.StandardPermissions.EXECUTABLE)
+-        # Keep the cron.daily entry for systems with a cron daemon; the
+-        # systemd timer covers systems without one (crbug.com/325838110).
+-        os.symlink(
+-            os.path.join(install_dir, "cron", package),
+-            staging_dir / "etc/cron.daily" / package,
+-        )
+-
+-        unit_dir = staging_dir / "usr/lib/systemd/system"
+-        unit_dir.mkdir(parents=True, exist_ok=True)
+-        for ext in ("service", "timer"):
+-            unit_file = unit_dir / f"{package}-repo.{ext}"
+-            installer.process_template(
+-                output_dir / f"installer/common/rpmrepo.{ext}",
+-                unit_file,
+-                config.get_template_context(),
+-            )
+-            unit_file.chmod(installer.StandardPermissions.REGULAR)
 -
          # do_package logic
          logging.info(f"Packaging {args.arch}...")
@@ -220,7 +243,7 @@ diff --git a/chrome/installer/linux/rpm/build.py b/chrome/installer/linux/rpm/bu
 diff --git a/chrome/installer/linux/rpm/chrome.spec.template b/chrome/installer/linux/rpm/chrome.spec.template
 --- a/chrome/installer/linux/rpm/chrome.spec.template
 +++ b/chrome/installer/linux/rpm/chrome.spec.template
-@@ -58,13 +58,12 @@ if [ -z "@@INSTALLDIR" -o ! -d "@@staging_dir/@@INSTALLDIR" ] ; then
+@@ -59,13 +59,12 @@ if [ -z "@@INSTALLDIR" -o ! -d "@@staging_dir/@@INSTALLDIR" ] ; then
  fi
  
  install -m 755 -d \
@@ -235,15 +258,19 @@ diff --git a/chrome/installer/linux/rpm/chrome.spec.template b/chrome/installer/
  cp -a --no-preserve=ownership "@@staging_dir/opt/" "$RPM_BUILD_ROOT/"
  cp -a --no-preserve=ownership "@@staging_dir/usr/" "$RPM_BUILD_ROOT/"
  
-@@ -87,7 +86,6 @@ rm -rf "$RPM_BUILD_ROOT"
+@@ -88,11 +87,8 @@ rm -rf "$RPM_BUILD_ROOT"
  
  # Be explicit about the files we scatter throughout the system we don't
  # accidentally "own" stuff that's not ours (crbug.com/40194046).
 -/etc/cron.daily/@@PACKAGE
  %ghost %attr(755,root,root) /usr/bin/@@package_orig
  /usr/bin/@@usr_bin_symlink_name
- /usr/share/appdata/@@PACKAGE.appdata.xml
-@@ -118,7 +116,22 @@ exit 0
+-/usr/lib/systemd/system/@@PACKAGE-repo.service
+-/usr/lib/systemd/system/@@PACKAGE-repo.timer
+ /usr/share/applications/@@PACKAGE.desktop
+ /usr/share/applications/@@rdn_desktop.desktop
+ /usr/share/gnome-control-center/default-apps/@@PACKAGE.xml
+@@ -121,7 +117,22 @@ exit 0
  
  @@include@@../common/postinst.include
  
@@ -267,7 +294,7 @@ diff --git a/chrome/installer/linux/rpm/chrome.spec.template b/chrome/installer/
  
  @@include@@../common/symlinks.include
  
-@@ -127,28 +140,6 @@ add_nss_symlinks
+@@ -130,28 +141,6 @@ add_nss_symlinks
  
  remove_udev_symlinks
  
@@ -280,7 +307,7 @@ diff --git a/chrome/installer/linux/rpm/chrome.spec.template b/chrome/installer/
 -if [ "$repo_add_once" = "true" ]; then
 -  determine_rpm_package_manager
 -
--  for PACKAGEMANAGER in ${PACKAGEMANAGERS[*]}
+-  for PACKAGEMANAGER in $PACKAGEMANAGERS
 -  do
 -    case $PACKAGEMANAGER in
 -    "yum")
@@ -296,7 +323,25 @@ diff --git a/chrome/installer/linux/rpm/chrome.spec.template b/chrome/installer/
  CHANNEL=@@channel
  case $CHANNEL in
    stable )
-@@ -182,7 +173,22 @@ elif [ "$1" -eq "1" ]; then
+@@ -171,17 +160,6 @@ esac
+ %{_sbindir}/update-alternatives --install /usr/bin/@@package_orig \
+   @@package_orig /usr/bin/@@usr_bin_symlink_name $PRIORITY
+ 
+-# Run the daily repo/key job from a systemd timer, since many systems have
+-# no cron daemon (crbug.com/325838110). "systemctl mask" opts out. Enabling
+-# works without a running systemd (e.g. in containers); starting does not.
+-if command -v systemctl >/dev/null 2>&1; then
+-  systemctl --no-reload enable @@PACKAGE-repo.timer >/dev/null 2>&1 || :
+-  if [ -d /run/systemd/system ]; then
+-    systemctl daemon-reload >/dev/null 2>&1 || :
+-    systemctl start @@PACKAGE-repo.timer >/dev/null 2>&1 || :
+-  fi
+-fi
+-
+ exit 0
+ 
+ 
+@@ -196,7 +174,22 @@ elif [ "$1" -eq "1" ]; then
    mode="upgrade"
  fi
  
@@ -320,4 +365,27 @@ diff --git a/chrome/installer/linux/rpm/chrome.spec.template b/chrome/installer/
  
  @@include@@../common/symlinks.include
  
+@@ -209,13 +202,6 @@ if [ "$mode" = "uninstall" ]; then
+ 
+   %{_sbindir}/update-alternatives --remove @@package_orig \
+     /usr/bin/@@usr_bin_symlink_name
+-
+-  if command -v systemctl >/dev/null 2>&1; then
+-    systemctl --no-reload disable @@PACKAGE-repo.timer >/dev/null 2>&1 || :
+-    if [ -d /run/systemd/system ]; then
+-      systemctl stop @@PACKAGE-repo.timer >/dev/null 2>&1 || :
+-    fi
+-  fi
+ fi
+ 
+ # On Debian we only remove when we purge. However, RPM has no equivalent to
+@@ -242,8 +228,4 @@ exit 0
+ #------------------------------------------------------------------------------
+ %postun
+ 
+-if [ "$1" -eq "0" ] && [ -d /run/systemd/system ]; then
+-  systemctl daemon-reload >/dev/null 2>&1 || :
+-fi
+-
+ exit 0
 --

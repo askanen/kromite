@@ -47,7 +47,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  chrome/app/generated_resources.grd.gritdeps   |  1 +
  chrome/app/kromite_cleartext_strings.grdp     | 20 +++++
  .../api/settings_private/prefs_util.cc        |  3 +
- .../metrics/chrome_feature_list_creator.cc    | 24 ++++--
+ .../metrics/chrome_feature_list_creator.cc    | 17 ++++-
  chrome/browser/prefs/browser_prefs.cc         |  2 +
  .../privacy_page/security/security_page.css   |  1 +
  .../security/security_page.html.ts            | 28 +++++++
@@ -59,7 +59,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../Add-IsCleartextPermitted-flag.inc         |  4 +-
  .../Add-IsCleartextPermitted-flag.inc         |  9 ++-
  net/url_request/url_request_http_job.cc       |  7 +-
- 20 files changed, 305 insertions(+), 12 deletions(-)
+ 20 files changed, 302 insertions(+), 8 deletions(-)
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/CleartextHttpSettings.java
  create mode 100644 chrome/app/kromite_cleartext_strings.grdp
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Kromite-Block-cleartext-HTTP.grdp
@@ -67,7 +67,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
-@@ -1020,6 +1020,7 @@ chrome_java_sources = [
+@@ -995,6 +995,7 @@ chrome_java_sources = [
    "java/src/org/chromium/chrome/browser/settings/AdBlockPreferences.java",
    "java/src/org/chromium/chrome/browser/policy/PolicyAuditor.java",
    "java/src/org/chromium/chrome/browser/policy/PolicyAuditorBridge.java",
@@ -172,7 +172,7 @@ new file mode 100644
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-@@ -333,6 +333,14 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+@@ -336,6 +336,14 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
              httpsFirstModeLegacySwitchPref.setSummary(getContext().getString(summaryId));
          }
  
@@ -190,7 +190,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -324,6 +324,7 @@ are declared in tools/grit/grit_args.gni.
+@@ -315,6 +315,7 @@ are declared in tools/grit/grit_args.gni.
        <!-- Settings specific strings -->
        <part file="settings_strings.grdp" />
        <part file="kromite_settings_strings.grdp" />
@@ -201,7 +201,7 @@ diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources
 diff --git a/chrome/app/generated_resources.grd.gritdeps b/chrome/app/generated_resources.grd.gritdeps
 --- a/chrome/app/generated_resources.grd.gritdeps
 +++ b/chrome/app/generated_resources.grd.gritdeps
-@@ -11,6 +11,7 @@ chrome/app/chromeos_strings.grdp
+@@ -9,6 +9,7 @@ chrome/app/certificate_manager.grdp
  chrome/app/extensions_strings.grdp
  chrome/app/glic_strings.grdp
  chrome/app/gmc_strings.grdp
@@ -237,7 +237,7 @@ new file mode 100644
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -503,6 +503,9 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -486,6 +486,9 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kNumber;
    (*s_allowlist)[::safe_browsing::kGeneratedSecuritySettingsBundlePref] =
        settings_api::PrefType::kNumber;
@@ -256,58 +256,47 @@ diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/brow
  
 +#include <functional>
  #include <memory>
+ #include <string>
  #include <utility>
- #include <vector>
-@@ -27,6 +28,7 @@
+@@ -22,6 +23,7 @@
  #include "chrome/browser/prefs/chrome_pref_service_factory.h"
  #include "chrome/common/chrome_paths.h"
- #include "chrome/common/chrome_switches.h"
+ #include "chrome/common/crash_keys.h"
 +#include "chrome/common/pref_names.h"
- #include "chrome/installer/util/initial_preferences.h"
- #include "components/content_settings/core/common/features.h"
  #include "components/network_time/network_time_tracker.h"
-@@ -39,6 +41,7 @@
- #include "components/webui/flags/pref_service_flags_storage.h"
+ #include "components/prefs/pref_registry_simple.h"
+ #include "components/variations/feature_list_creator/feature_list_creator.h"
+@@ -32,6 +34,7 @@
+ #include "components/webui/flags/flags_state.h"
+ #include "components/webui/flags/flags_storage.h"
  #include "content/public/common/content_switch_dependent_feature_overrides.h"
- #include "content/public/common/content_switches.h"
 +#include "net/base/features.h"
- #include "services/network/public/cpp/network_switches.h"
- #include "services/network/public/cpp/shared_url_loader_factory.h"
  #include "ui/base/resource/resource_bundle.h"
-@@ -269,13 +272,24 @@ void ChromeFeatureListCreator::SetUpFieldTrials() {
-       about_flags::RegisterAllFeatureVariationParameters(&flags_storage,
-                                                          feature_list.get());
  
+ #if BUILDFLAG(IS_ANDROID)
+@@ -246,5 +249,17 @@ ChromeFeatureListCreator::GetPlatformFieldTrials() {
+ std::vector<base::FeatureList::FeatureOverrideInfo>
+ ChromeFeatureListCreator::GetExtraFeatureOverrides(
+     const base::CommandLine& command_line) {
+-  return content::GetSwitchDependentFeatureOverrides(command_line);
 +  std::vector<base::FeatureList::FeatureOverrideInfo> extra_overrides =
-+      content::GetSwitchDependentFeatureOverrides(
-+          *base::CommandLine::ForCurrentProcess());
++      content::GetSwitchDependentFeatureOverrides(command_line);
 +  // Kromite: the "Allow unencrypted HTTP connections" setting. Extra
 +  // overrides are registered after --enable-features and --disable-features,
 +  // which also carry chrome://flags: the cleartext-permitted flag wins when it
 +  // is set.
-+  if (local_state_->GetBoolean(prefs::kKromiteAllowCleartextHttp)) {
++  if (local_state_ &&
++      local_state_->GetBoolean(prefs::kKromiteAllowCleartextHttp)) {
 +    extra_overrides.emplace_back(
 +        std::cref(net::features::kIsCleartextPermitted),
 +        base::FeatureList::OVERRIDE_ENABLE_FEATURE);
 +  }
-+
-   variations::VariationsService* variations_service =
-       metrics_services_manager_->GetVariationsService();
--  variations_service->SetUpFieldTrials(
--      variation_ids,
--      content::GetSwitchDependentFeatureOverrides(
--          *base::CommandLine::ForCurrentProcess()),
--      std::move(feature_list), browser_field_trials_.get());
-+  variations_service->SetUpFieldTrials(variation_ids, extra_overrides,
-+                                       std::move(feature_list),
-+                                       browser_field_trials_.get());
-   metrics_services_manager_client_->OnFieldTrialsInitialized();
- 
-   initial_seed_.reset();
++  return extra_overrides;
+ }
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1869,6 +1869,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1913,6 +1913,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
                               base::Time(), PrefRegistry::LOSSY_PREF);
    registry->RegisterBooleanPref(
        policy::policy_prefs::kIntensiveWakeUpThrottlingEnabled, false);
@@ -359,7 +348,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
    ${!this.enableHttpsFirstModeNewSettings_ ? html`
      <settings-toggle-button id="httpsOnlyModeToggle"
          pref-key="generated.https_first_mode_enabled"
-@@ -224,6 +239,19 @@ export function getHtml(this: SettingsSecurityPageElement) {
+@@ -228,6 +243,19 @@ export function getHtml(this: SettingsSecurityPageElement) {
          @close="${this.onDisableSafebrowsingDialogClose_}">
      </settings-simple-confirmation-dialog>
    ` : ''}
@@ -397,8 +386,8 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
 +import '../../relaunch_confirmation_dialog.js';
  import '../../settings_page/settings_subpage.js';
  import '../../simple_confirmation_dialog.js';
- import './secure_dns.js';
-@@ -33,10 +35,12 @@ import type {SettingsToggleButtonElement} from '../../controls/settings_toggle_b
+ // <if expr="not is_chromeos">
+@@ -35,10 +37,12 @@ import type {SettingsToggleButtonElement} from '../../controls/settings_toggle_b
  import {loadTimeData} from '../../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../../metrics_browser_proxy.js';
  import {MetricsBrowserProxyImpl, PrivacyElementInteractions, SafeBrowsingInteractions} from '../../metrics_browser_proxy.js';
@@ -411,7 +400,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
  import {ContentSettingsTypes} from '../../site_settings/constants.js';
  import type {SiteSettingsBrowserProxy} from '../../site_settings/site_settings_browser_proxy.js';
  import {SiteSettingsBrowserProxyImpl} from '../../site_settings/site_settings_browser_proxy.js';
-@@ -62,6 +66,7 @@ export enum HttpsFirstModeSetting {
+@@ -64,6 +68,7 @@ export enum HttpsFirstModeSetting {
  
  export interface SettingsSecurityPageElement {
    $: {
@@ -419,7 +408,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
      passwordsLeakToggle: SettingsToggleButtonElement,
      safeBrowsingDisabled: SettingsCollapseRadioButtonElement,
      safeBrowsingEnhanced: SettingsCollapseRadioButtonElement,
-@@ -85,8 +90,8 @@ function toSecurityPageInteraction(setting: SafeBrowsingSetting):
+@@ -87,8 +92,8 @@ function toSecurityPageInteraction(setting: SafeBrowsingSetting):
  }
  
  const SettingsSecurityPageElementBase =
@@ -430,15 +419,15 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
  
  export class SettingsSecurityPageElement extends
      SettingsSecurityPageElementBase {
-@@ -127,6 +132,7 @@ export class SettingsSecurityPageElement extends
-       enableHashPrefixRealTimeLookups_: {type: Boolean},
-       hideExtendedReportingRadioButton_: {type: Boolean},
+@@ -113,6 +118,7 @@ export class SettingsSecurityPageElement extends
+ 
+       javascriptOptimizerSubLabel_: {type: String},
        showDisableSafebrowsingDialog_: {type: Boolean},
 +      showAllowCleartextHttpDialog_: {type: Boolean},
  
        /**
         * A timestamp that records the last time the user visited this page or
-@@ -150,6 +156,7 @@ export class SettingsSecurityPageElement extends
+@@ -136,6 +142,7 @@ export class SettingsSecurityPageElement extends
        httpsFirstModePref_: {type: Object},
        passwordLeakDetectionPref_: {type: Object},
        passwordManagerLeakDetectionPref_: {type: Object},
@@ -446,15 +435,15 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
      };
    }
  
-@@ -164,6 +171,7 @@ export class SettingsSecurityPageElement extends
-   protected accessor enableSecurityKeysSubpage_: boolean =
+@@ -158,6 +165,7 @@ export class SettingsSecurityPageElement extends
+   protected readonly enableSecurityKeysSubpage_: boolean =
        loadTimeData.getBoolean('enableSecurityKeysSubpage');
    protected accessor showDisableSafebrowsingDialog_: boolean = false;
 +  protected accessor showAllowCleartextHttpDialog_: boolean = false;
-   private accessor enableHashPrefixRealTimeLookups_: boolean =
+   private readonly enableHashPrefixRealTimeLookups_: boolean =
        loadTimeData.getBoolean('enableHashPrefixRealTimeLookups');
    protected accessor httpsFirstModeUncheckedValues_: HttpsFirstModeSetting[] =
-@@ -190,6 +198,8 @@ export class SettingsSecurityPageElement extends
+@@ -184,6 +192,8 @@ export class SettingsSecurityPageElement extends
        chrome.settingsPrivate.PrefObject<boolean>|undefined;
    private accessor passwordManagerLeakDetectionPref_:
        chrome.settingsPrivate.PrefObject<boolean>|undefined;
@@ -463,7 +452,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
  
    private metricsBrowserProxy_: MetricsBrowserProxy =
        MetricsBrowserProxyImpl.getInstance();
-@@ -205,6 +215,7 @@ export class SettingsSecurityPageElement extends
+@@ -199,6 +209,7 @@ export class SettingsSecurityPageElement extends
        'generated.password_leak_detection': 'passwordLeakDetectionPref_',
        'profile.password_manager_leak_detection':
            'passwordManagerLeakDetectionPref_',
@@ -471,7 +460,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
      });
    }
  
-@@ -509,6 +520,49 @@ export class SettingsSecurityPageElement extends
+@@ -503,6 +514,49 @@ export class SettingsSecurityPageElement extends
      focusWithoutInk(this.$.safeBrowsingDisabled);
    }
  
@@ -610,7 +599,7 @@ diff --git a/chrome/browser/ui/webui/settings/security_settings_provider.cc b/ch
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2745,6 +2745,16 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2685,6 +2685,16 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"manageCertificates", IDS_SETTINGS_MANAGE_CERTIFICATES},
        {"manageCertificatesDescription",
         IDS_SETTINGS_MANAGE_CERTIFICATES_DESCRIPTION},
@@ -630,7 +619,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
 diff --git a/chrome/common/pref_names.h b/chrome/common/pref_names.h
 --- a/chrome/common/pref_names.h
 +++ b/chrome/common/pref_names.h
-@@ -2332,6 +2332,12 @@ inline constexpr char kBackgroundModePortalAutostartGranted[] =
+@@ -2314,6 +2314,12 @@ inline constexpr char kBackgroundModePortalAutostartGranted[] =
  inline constexpr char kHardwareAccelerationModeEnabled[] =
      "hardware_acceleration_mode.enabled";
  
@@ -673,7 +662,7 @@ diff --git a/cromite_flags/net/base/features_cc/Add-IsCleartextPermitted-flag.in
 diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_request_http_job.cc
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
-@@ -396,7 +396,12 @@ std::unique_ptr<URLRequestJob> URLRequestHttpJob::Create(URLRequest* request) {
+@@ -402,7 +402,12 @@ std::unique_ptr<URLRequestJob> URLRequestHttpJob::Create(URLRequest* request) {
        }
      }
  
