@@ -375,3 +375,4 @@ Kromite-Fix-AAC-audio-on-Android.patch
 Kromite-Fix-Cromite-site-settings-default.patch
 Kromite-Fix-adblock-internals-blank-page.patch
 Kromite-Grant-network-sandbox-access-on-Windows.patch
+Kromite-Fix-crash-when-closing-a-window-on-KDE.patch

@@ -34,6 +34,10 @@ built-in updater can notify you of new versions (you can turn it on at first sta
 Yes, experimentally: extensions are on by default and can be turned off in Settings > Developer options. They can't be
 installed from the Chrome Web Store, only by hand.
 
+## Can an AI agent control Kromite?
+Not with tools like `browse`, whose extension connects to a program on your device. Kromite blocks these connections to
+reduce its attack surface.
+
 ## Why do push notifications not work on this website?
 Chromium delivers [Push API](https://w3c.github.io/push-api/) messages through Google's cloud messaging service.
 Kromite disables it, so push notifications from websites can't work.
@@ -123,4 +127,5 @@ You can turn this off and allow apps to be opened:
 </details>
 
 ## Do you accept donations?
-No.
+Yes, through [askanen's GitHub Sponsors page](https://github.com/sponsors/askanen). They are optional: Kromite is free,
+and donating doesn't unlock features or get requests handled faster.

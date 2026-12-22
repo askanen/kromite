@@ -36,7 +36,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../ui/messages/snackbar/Snackbar.java        |  16 +++
  .../ui/messages/snackbar/SnackbarManager.java |   6 +
  .../ui/messages/snackbar/SnackbarView.java    |  10 ++
- .../web_contents/web_contents_android.cc      |  16 +++
+ .../web_contents/web_contents_android.cc      |  15 +++
  .../web_contents/web_contents_android.h       |   1 +
  .../browser/web_contents/web_contents_impl.cc |   2 +
  .../browser/webcontents/WebContentsImpl.java  |   8 ++
@@ -49,7 +49,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../blink/renderer/core/frame/local_frame.cc  |   2 +
  .../main_thread/frame_scheduler_impl.cc       |   2 +
  .../main_thread/page_scheduler_impl.cc        |   9 +-
- 29 files changed, 320 insertions(+), 9 deletions(-)
+ 29 files changed, 319 insertions(+), 9 deletions(-)
  create mode 100644 chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/cromite/sAskForRestartOnConnectionChange.java
  create mode 100644 chrome/browser/ui/android/strings/cromite_android_chrome_strings_grd/Ask-for-restart-on-connection-change.grdp
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Ask-for-restart-on-connection-change.inc
@@ -566,21 +566,20 @@ diff --git a/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/bro
 diff --git a/content/browser/web_contents/web_contents_android.cc b/content/browser/web_contents/web_contents_android.cc
 --- a/content/browser/web_contents/web_contents_android.cc
 +++ b/content/browser/web_contents/web_contents_android.cc
-@@ -880,6 +880,22 @@ void WebContentsAndroid::SetFocus(JNIEnv* env, bool focused) {
+@@ -880,6 +880,21 @@ void WebContentsAndroid::SetFocus(JNIEnv* env, bool focused) {
    view->SetFocus(focused);
  }
  
 +void WebContentsAndroid::SetPageFrozen(JNIEnv* env, jboolean frozen) {
-+  // shutdown service workers
-+  BrowserContext* browser_context =
-+      web_contents_->GetBrowserContext();
-+  browser_context->ForEachLoadedStoragePartition(
-+      [](StoragePartition* partition) {
-+        scoped_refptr<ServiceWorkerContextWrapper> context =
-+            static_cast<ServiceWorkerContextWrapper*>(
-+                partition->GetServiceWorkerContext());
-+        context->Shutdown();
-+      });
++  if (frozen) {
++    BrowserContext* browser_context =
++        web_contents_->GetBrowserContext();
++    browser_context->ForEachLoadedStoragePartition(
++        [](StoragePartition* partition) {
++          partition->GetServiceWorkerContext()->StopAllServiceWorkers(
++              base::DoNothing());
++        });
++  }
 +
 +  SuspendAllMediaPlayers(env);
 +  web_contents_->SetPageFrozen(frozen);
@@ -603,7 +602,7 @@ diff --git a/content/browser/web_contents/web_contents_android.h b/content/brows
 diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -4471,8 +4471,10 @@ void WebContentsImpl::Stop() {
+@@ -4496,8 +4496,10 @@ void WebContentsImpl::Stop() {
  void WebContentsImpl::SetPageFrozen(bool frozen) {
    TRACE_EVENT1("content", "WebContentsImpl::SetPageFrozen", "frozen", frozen);
  
@@ -699,7 +698,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink/renderer/core/dom/document.cc
 --- a/third_party/blink/renderer/core/dom/document.cc
 +++ b/third_party/blink/renderer/core/dom/document.cc
-@@ -4796,6 +4796,7 @@ void Document::DispatchUnloadEvents(
+@@ -4822,6 +4822,7 @@ void Document::DispatchUnloadEvents(
  }
  
  void Document::DispatchFreezeEvent() {

@@ -46,7 +46,7 @@ suit Cromite logic.
  components/adblock/content/browser/BUILD.gn   |   24 +-
  .../content/browser/adblock_blocking_page.cc  |  183 +
  .../content/browser/adblock_blocking_page.h   |   75 +
- .../browser/adblock_content_browser_client.h  |  241 +-
+ .../browser/adblock_content_browser_client.h  |  243 +-
  .../browser/adblock_internals_page_handler.cc |    9 +-
  .../browser/adblock_url_loader_factory.cc     |   73 +-
  .../adblock_web_ui_controller_factory.cc      |    1 +
@@ -133,7 +133,7 @@ suit Cromite logic.
  .../renderer/core/exported/web_document.cc    |   13 +-
  .../blink/renderer/core/html/html_element.cc  |    8 +-
  .../definitions/adblock_private.d.ts          |   14 +
- 128 files changed, 9461 insertions(+), 715 deletions(-)
+ 128 files changed, 9463 insertions(+), 715 deletions(-)
  rename chrome/browser/adblock/android/java/res/xml/{adblock_preferences.xml => eyeo_adblock_preferences.xml} (59%)
  create mode 100644 chrome/browser/resources/settings/adblock_page/adblock_page.html
  create mode 100644 chrome/browser/resources/settings/adblock_page/adblock_page.ts
@@ -903,7 +903,7 @@ diff --git a/chrome/browser/android/tab_features.cc b/chrome/browser/android/tab
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -7155,7 +7155,9 @@ ChromeContentBrowserClient::
+@@ -7164,7 +7164,9 @@ ChromeContentBrowserClient::
  }
  
  bool ChromeContentBrowserClient::WillInterceptWebSocket(
@@ -914,7 +914,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    if (!frame) {
      return false;
-@@ -7190,9 +7192,11 @@ ChromeContentBrowserClient::GetWebSocketOptions(
+@@ -7199,9 +7201,11 @@ ChromeContentBrowserClient::GetWebSocketOptions(
  }
  
  void ChromeContentBrowserClient::CreateWebSocket(
@@ -1020,7 +1020,7 @@ diff --git a/chrome/browser/extensions/api/adblock_private/adblock_private_api.c
 +ExtensionFunction::ResponseAction AdblockPrivateStartUpdateFunction::Run() {
 +  auto* subscription_service =
 +      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          browser_context());
++          GetOriginalBrowserContext(browser_context()));
 +  subscription_service->StartUpdate();
 +  return RespondNow(NoArguments());
 +}
@@ -1036,7 +1036,7 @@ diff --git a/chrome/browser/extensions/api/adblock_private/adblock_private_api.c
 +
 +  auto* subscription_service =
 +      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          browser_context());
++          GetOriginalBrowserContext(browser_context()));
 +  subscription_service->SetPrivilegedFiltersEnabled(params->enabled);
 +  return RespondNow(NoArguments());
 +}
@@ -1048,7 +1048,7 @@ diff --git a/chrome/browser/extensions/api/adblock_private/adblock_private_api.c
 +ExtensionFunction::ResponseAction AdblockPrivateIsPrivilegedFiltersEnabledFunction::Run() {
 +  auto* subscription_service =
 +      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          browser_context());
++          GetOriginalBrowserContext(browser_context()));
 +  return RespondNow(
 +      ArgumentList(api::adblock_private::IsEnabled::Results::Create(
 +          subscription_service->IsPrivilegedFiltersEnabled())));
@@ -1772,7 +1772,7 @@ new file mode 100644
 +
 +   private removeCustomSubscription(e: Event) {
 +      const url = ((e.target as HTMLElement).id);
-+      const subscription = this.customSubscriptions.find( x => x.url = url);
++      const subscription = this.customSubscriptions.find( x => x.url === url);
 +      chrome.adblockPrivate.uninstallSubscription(subscription!.url);
 +      this.splice('customSubscriptions', this.customSubscriptions.indexOf(subscription!), 1);
 +      this.updateUI();
@@ -2749,7 +2749,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
                                                site_for_cookies, user_agent,
                                                std::move(handshake_client),
                                                std::move(options));
-@@ -216,6 +267,97 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -216,6 +267,99 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
        adblock::AdblockInternalsUI>(map);
  }
  
@@ -2768,12 +2768,14 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
 +
 +  auto* browser_context = process->GetBrowserContext();
 +  if (IsFilteringNeeded(browser_context, initiator_origin.GetURL().GetAsReferrer())) {
++    auto* eyeo_browser_context =
++        GetBrowserContextForEyeoFactories(browser_context);
 +    auto* subscription_service =
 +        adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+            browser_context);
++            eyeo_browser_context);
 +    auto* classification_runner =
 +        adblock::ResourceClassificationRunnerFactory::GetForBrowserContext(
-+            browser_context);
++            eyeo_browser_context);
 +
 +    classification_runner->CheckRequestFilterMatchForWebTransport(
 +        subscription_service->GetCurrentSnapshot(), url,
@@ -2847,7 +2849,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
  template <class ContentBrowserClientBase>
  void AdblockContentBrowserClient<ContentBrowserClientBase>::
      WillCreateURLLoaderFactory(
-@@ -256,29 +398,8 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -256,29 +400,8 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
    auto* eyeo_browser_context =
        GetBrowserContextForEyeoFactories(browser_context);
    bool use_adblock_proxy =
@@ -2879,7 +2881,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
  
    if (use_adblock_proxy) {
      auto [proxied_receiver, target_factory_remote] = factory_builder.Append();
-@@ -288,16 +409,18 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -288,16 +411,18 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
      AdblockContextData::StartProxying(
          eyeo_browser_context, initiator, std::move(proxied_receiver),
          std::move(target_factory_remote),
@@ -2899,7 +2901,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
          const net::SiteForCookies& site_for_cookies,
          const absl::optional<std::string>& user_agent,
          mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
-@@ -312,9 +435,9 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -312,9 +437,9 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
        result == adblock::FilterMatchResult::kBlockRule;
    if (!has_blocking_filter) {
      VLOG(1) << "[eyeo] Web socket allowed for " << url;
@@ -2912,7 +2914,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
                                                  std::move(handshake_client), std::move(options));
        return;
      }
-@@ -331,16 +454,42 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -331,16 +456,42 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
    VLOG(1) << "[eyeo] Web socket blocked for " << url;
  }
  
@@ -12136,7 +12138,7 @@ new file mode 100644
 diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adblock/core/sitekey_storage_impl.cc
 --- a/components/adblock/core/sitekey_storage_impl.cc
 +++ b/components/adblock/core/sitekey_storage_impl.cc
-@@ -32,16 +32,6 @@ namespace {
+@@ -33,16 +33,6 @@ namespace {
  
  SiteKey GetSitekeyHeader(
      const scoped_refptr<net::HttpResponseHeaders>& headers) {
@@ -12153,7 +12155,7 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    return {};
  }
  
-@@ -55,6 +45,8 @@ void SitekeyStorageImpl::ProcessResponseHeaders(
+@@ -56,6 +46,8 @@ void SitekeyStorageImpl::ProcessResponseHeaders(
      const GURL& request_url,
      const scoped_refptr<net::HttpResponseHeaders>& headers,
      const std::string& user_agent) {
@@ -12162,7 +12164,7 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    if (user_agent.empty()) {
      LOG(WARNING) << "[eyeo] No user agent info";
      return;
-@@ -71,6 +63,7 @@ void SitekeyStorageImpl::ProcessResponseHeaders(
+@@ -72,6 +64,7 @@ void SitekeyStorageImpl::ProcessResponseHeaders(
  
  absl::optional<std::pair<GURL, SiteKey>>
  SitekeyStorageImpl::FindSiteKeyForAnyUrl(const std::vector<GURL>& urls) const {
@@ -12170,7 +12172,7 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
    for (const auto& url : urls) {
      auto elem = url_to_sitekey_map_.find(url);
-@@ -84,6 +77,8 @@ SitekeyStorageImpl::FindSiteKeyForAnyUrl(const std::vector<GURL>& urls) const {
+@@ -85,6 +78,8 @@ SitekeyStorageImpl::FindSiteKeyForAnyUrl(const std::vector<GURL>& urls) const {
  void SitekeyStorageImpl::ProcessSiteKey(const GURL& request_url,
                                          const SiteKey& site_key,
                                          const std::string& user_agent) {
@@ -12179,7 +12181,7 @@ diff --git a/components/adblock/core/sitekey_storage_impl.cc b/components/adbloc
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
    DCHECK(!site_key.value().empty());
    auto site_key_pair = FindSiteKeyForAnyUrl({request_url});
-@@ -134,6 +129,8 @@ bool SitekeyStorageImpl::IsSitekeySignatureValid(
+@@ -135,6 +130,8 @@ bool SitekeyStorageImpl::IsSitekeySignatureValid(
      const std::string& public_key_b64,
      const std::string& signature_b64,
      const std::string& data) const {
@@ -13247,7 +13249,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/css/style_engine.cc b/third_party/blink/renderer/core/css/style_engine.cc
 --- a/third_party/blink/renderer/core/css/style_engine.cc
 +++ b/third_party/blink/renderer/core/css/style_engine.cc
-@@ -657,6 +657,14 @@ void StyleEngine::PrepareUpdateActiveStyleSheetsInShadow(
+@@ -647,6 +647,14 @@ void StyleEngine::PrepareUpdateActiveStyleSheetsInShadow(
    collection->PrepareUpdateActiveStyleSheets();
  }
  
@@ -13265,7 +13267,7 @@ diff --git a/third_party/blink/renderer/core/css/style_engine.cc b/third_party/b
 diff --git a/third_party/blink/renderer/core/css/style_engine.h b/third_party/blink/renderer/core/css/style_engine.h
 --- a/third_party/blink/renderer/core/css/style_engine.h
 +++ b/third_party/blink/renderer/core/css/style_engine.h
-@@ -298,6 +298,7 @@ class CORE_EXPORT StyleEngine final : public GarbageCollected<StyleEngine>,
+@@ -308,6 +308,7 @@ class CORE_EXPORT StyleEngine final : public GarbageCollected<StyleEngine>,
        const ComputedStyle* embedder_style) const;
    void ViewportStyleSettingChanged();
  
@@ -13276,7 +13278,7 @@ diff --git a/third_party/blink/renderer/core/css/style_engine.h b/third_party/bl
 diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_party/blink/renderer/core/dom/events/event_target.cc
 --- a/third_party/blink/renderer/core/dom/events/event_target.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_target.cc
-@@ -875,10 +875,7 @@ bool EventTarget::dispatchEventForBindings(Event* event,
+@@ -909,10 +909,7 @@ bool EventTarget::dispatchEventForBindings(Event* event,
    if (!GetExecutionContext())
      return false;
  

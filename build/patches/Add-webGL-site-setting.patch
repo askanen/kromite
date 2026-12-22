@@ -159,7 +159,7 @@ new file mode 100644
 +++ b/components/content_settings/core/browser/bromite_content_settings/webgl.inc
 @@ -0,0 +1,22 @@
 +  Register(ContentSettingsType::WEBGL, "webgl", CONTENT_SETTING_BLOCK,
-+           WebsiteSettingsInfo::SYNCABLE,
++           WebsiteSettingsInfo::UNSYNCABLE,
 +           /*allowlisted_schemes=*/{},
 +           /*valid_settings=*/{CONTENT_SETTING_ALLOW,
 +                               CONTENT_SETTING_BLOCK},

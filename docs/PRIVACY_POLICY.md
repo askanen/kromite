@@ -78,8 +78,8 @@ Google components are never downloaded or updated. Crashes are recorded only on 
 
 ## Data on your device
 
-By default, Kromite keeps no history, deletes the cache, passwords and form data at startup, and on Android closes
-tabs on exit. You can change these settings.
+By default, Kromite keeps no history and deletes the cache, passwords and form data when you close it, or at the next
+startup on Android, where tabs are also closed on exit. You can change these settings.
 
 Browsing data is stored on disk without encryption, as in Chromium; protecting it is left to the operating system. On
 Windows, only cookies are encrypted. Incognito mode keeps its data in memory and deletes it when the last incognito

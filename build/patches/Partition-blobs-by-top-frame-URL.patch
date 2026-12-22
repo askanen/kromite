@@ -47,20 +47,20 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
  .../renderer_host/render_frame_host_impl.cc   |  2 +
  .../Partition-blobs-by-top-frame-URL.inc      |  1 +
- storage/browser/blob/blob_url_registry.cc     | 31 +++++++++-
+ storage/browser/blob/blob_url_registry.cc     | 32 +++++++++-
  storage/browser/blob/blob_url_registry.h      | 11 +++-
  storage/browser/blob/blob_url_store_impl.cc   | 58 +++++++++++++++++--
  storage/browser/blob/blob_url_store_impl.h    | 15 ++++-
  storage/browser/blob/features.cc              |  1 +
  .../public/mojom/blob/blob_url_store.mojom    | 13 ++++-
  .../core/fileapi/public_url_manager.cc        | 55 +++++++++++++++++-
- 9 files changed, 173 insertions(+), 14 deletions(-)
+ 9 files changed, 174 insertions(+), 14 deletions(-)
  create mode 100644 cromite_flags/third_party/blink/common/features_cc/Partition-blobs-by-top-frame-URL.inc
 
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -14073,6 +14073,8 @@ void RenderFrameHostImpl::ReportBlockingCrossPartitionBlobURL(
+@@ -14153,6 +14153,8 @@ void RenderFrameHostImpl::ReportBlockingCrossPartitionBlobURL(
  }
  
  bool RenderFrameHostImpl::IsFullCookieAccessAllowed() {
@@ -107,7 +107,7 @@ diff --git a/storage/browser/blob/blob_url_registry.cc b/storage/browser/blob/bl
    return true;
  }
  
-@@ -184,6 +191,28 @@ BlobUrlRegistry::MappingStatus BlobUrlRegistry::IsUrlMapped(
+@@ -184,6 +191,29 @@ BlobUrlRegistry::MappingStatus BlobUrlRegistry::IsUrlMapped(
    return BlobUrlRegistry::MappingStatus::kNotMappedOther;
  }
  
@@ -125,7 +125,8 @@ diff --git a/storage/browser/blob/blob_url_registry.cc b/storage/browser/blob/bl
 +std::optional<net::SchemefulSite> BlobUrlRegistry::GetUnsafeTopLevelSite(
 +    const GURL& blob_url) const {
 +  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-+  auto it = url_to_unsafe_top_level_site_.find(blob_url);
++  auto it = url_to_unsafe_top_level_site_.find(
++      BlobUrlUtils::ClearUrlFragment(blob_url));
 +  if (it != url_to_unsafe_top_level_site_.end())
 +    return it->second;
 +  if (fallback_)

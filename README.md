@@ -10,7 +10,7 @@ A privacy-focused [Chromium](https://www.chromium.org/Home) browser with built-i
 based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [Bromite](https://github.com/bromite/bromite) by csagan5.
 
 <a href="https://github.com/askanen/kromite/releases/latest"><img src="https://img.shields.io/github/v/release/askanen/kromite?label=release&color=e6b012" alt="current Kromite release" /></a>
-<img src="https://img.shields.io/badge/Chromium-159.0.8154.112-4285f4" alt="Chromium version" />
+<img src="https://img.shields.io/badge/Chromium-159.0.8154.115-4285f4" alt="Chromium version" />
 <a href="https://github.com/uazo/cromite"><img src="https://img.shields.io/badge/based%20on-Cromite-5e9a42" alt="based on Cromite" /></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="license" /></a>
 
@@ -19,6 +19,17 @@ based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [B
 </div>
 
 Kromite is available for **Android arm64-v8a** (Android 10 and above), **Windows x64** and **Linux x64**.
+
+> [!IMPORTANT]
+> **Kromite is an independent fork, not a drop-in replacement for Cromite.** It keeps Cromite's patches on recent
+> Chromium versions, with stricter defaults:
+> - history, cache, saved passwords and form data are deleted when you close Kromite (at the next startup on Android);
+> - unencrypted HTTP is blocked, including your router or printer;
+> - websites see US English and a random time zone;
+> - site permissions, such as camera or location, are blocked until you allow them;
+> - Google and Bing are not offered as search engines.
+>
+> You can change these in the settings, and add any search engine by hand.
 
 ## Goals
 
@@ -29,10 +40,10 @@ Like Cromite, Kromite's goal is to:
 - limit the close integration between the browser and its manufacturer;
 - not let the excellent research work done by uazo with Cromite, and by csagan5 with Bromite, be lost.
 
-Kromite keeps Cromite's patches on recent Chromium versions **without changing their spirit**: every protection of
-Cromite is kept, and adapted when Chromium changes the code it relies on. In the same spirit as Cromite, Kromite would
-like to encourage closer collaboration between non-profit, open source browsers: everything we find in Cromite's
-patches is documented in [Notes for Cromite](./docs/UPSTREAM_NOTES.md), so that it can be merged back upstream.
+Kromite keeps Cromite's patches on recent Chromium versions: every protection of Cromite is kept, and adapted when
+Chromium changes the code it relies on. Like Cromite, Kromite would like to encourage closer collaboration between
+non-profit, open source browsers: everything we find in Cromite's patches is documented in
+[Notes for Cromite](./docs/UPSTREAM_NOTES.md), so that it can be merged back upstream.
 
 ## Privacy limitations
 
@@ -51,13 +62,17 @@ The two browsers never share a profile, and Kromite does not import anything fro
 
 | | Cromite | Kromite |
 |---|---|---|
-| Chromium base | 153 | 159.0.8154.112 |
+| Chromium base | 153 | 159.0.8154.115 |
 | Android package | `org.cromite.cromite` | `org.askanen.kromite` |
 | Linux profile | `~/.config/chromium` | `~/.config/kromite` |
 | Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
 | Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
 | Default search engine | Google | DuckDuckGo |
 | Google and Bing in the search engines | Yes, plus Google in English and the @gemini and @aimode shortcuts | No |
+| History, cache, passwords and form data | Kept, can be deleted automatically | Deleted at closing (at startup on Android) |
+| Unencrypted HTTP | Allowed | Blocked |
+| Time zone seen by websites | System | Random, new at each page load |
+| WebGL, WebRTC and JavaScript JIT | Blocked | Blocked |
 
 Kromite keeps all of Cromite's patches, except the tab switcher list mode, whose code was removed from Chromium. On top
 of them, Kromite adds a few patches of its own, each one in a separate file (`build/patches/Kromite-*.patch`):
@@ -85,7 +100,7 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
 - **Stricter defaults, from [celenity's Better Cromite guide](https://github.com/celenityy/better-cromite):** every
   permission a website can request (location, camera, microphone, clipboard, USB, Bluetooth, local network…) is blocked
   by default, while images, sound and automatic downloads are allowed; secure DNS with a list of providers (see below); no history kept, and
-  history, cache, passwords and form data deleted on startup; tabs closed on exit on Android; EasyPrivacy and Fanboy's
+  history, cache, passwords and form data deleted at closing (at startup on Android); tabs closed on exit on Android; EasyPrivacy and Fanboy's
   notifications and social lists subscribed, anti-circumvention filters and snippets on, 1Hosts (no longer maintained)
   dropped. Everything can be changed back in the settings.
 - **AI Mode turned off:** the AI Mode eligibility requests to Google, the AI Mode popup and buttons of the address bar
@@ -101,7 +116,8 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
 - **Fixes** for bugs inherited from Cromite: certificate exceptions not cleared with history, a crash with the
   `chromium:` scheme, ad element hiding on prerendered pages, and every tab crashing on Windows with Chromium 159
   (fonts fingerprinting mitigation), no sound in MP4 videos on Android (AAC), the "Default behavior" buttons of Cromite
-  site settings on desktop, and `chrome://adblock-internals` sometimes blank. The new Skills data of Chromium 159 is
+  site settings on desktop, `chrome://adblock-internals` sometimes blank, and closing one window that closed the whole
+  browser on KDE. The new Skills data of Chromium 159 is
   also cleared on exit.
 - **Safer ad blocker:** trackers hidden behind a DNS alias (CNAME) are blocked again (the check was broken in Cromite),
   filter list downloads carry no cookies, a list that is not a filter list (an error page, for example) can no longer
@@ -300,12 +316,16 @@ Kromite would not exist without:
   gives Kromite its stricter defaults;
 - [Vanadium](https://github.com/GrapheneOS/Vanadium), the GrapheneOS browser, for its hardened defaults and the
   reduced language list;
+- [adblock-rust](https://github.com/brave/adblock-rust), Brave's filtering engine;
+- [ClearURLs](https://github.com/ClearURLs), for its rules;
+- [LocalCDN](https://codeberg.org/nobody/LocalCDN), the extension, for the idea of serving web libraries locally;
 - the [Chromium project](https://www.chromium.org/Home) and its developers;
 - [austinhuang0131](https://github.com/austinhuang0131) for the original SVG icon, recolored for Kromite.
 
 ## Donate
 
-Kromite does not ask for donations.
+Kromite is free, and donations are optional. If you find it useful and can comfortably afford it, you can support
+[askanen on GitHub Sponsors](https://github.com/sponsors/askanen).
 
 ## License
 

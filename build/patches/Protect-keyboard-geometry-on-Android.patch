@@ -2351,7 +2351,7 @@ new file mode 100644
 +#if BUILDFLAG(IS_ANDROID)
 +
 +  Register(ContentSettingsType::PROTECTED_KEYBOARD_GEOMETRY, "keyboard_size_protection", CONTENT_SETTING_ALLOW,
-+           WebsiteSettingsInfo::SYNCABLE,
++           WebsiteSettingsInfo::UNSYNCABLE,
 +           /*allowlisted_schemes=*/{},
 +           /*valid_settings=*/{CONTENT_SETTING_ALLOW,
 +                               CONTENT_SETTING_BLOCK},

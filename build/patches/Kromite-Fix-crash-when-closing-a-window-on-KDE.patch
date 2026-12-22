@@ -1,0 +1,29 @@
+From: askanen <hello@askanen.ch>
+Date: Tue, 22 Dec 2026 04:00:00 +0000
+Subject: Fix crash when closing a window on KDE
+
+On Linux desktops with a global menu registrar (KDE Plasma), closing one
+window closed the whole browser. ~DbusAppmenu() unregisters the exported
+object, which frees it, while DbusMenu and DbusProperties still hold it in
+a raw_ptr. Chromium ignores it, but
+Supporting-Dangling-Ptr-Detection-via-BackupRefPtr turns it into a crash.
+
+Destroy the menu service before the exported object.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ chrome/browser/ui/views/frame/dbus_appmenu.cc | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/chrome/browser/ui/views/frame/dbus_appmenu.cc b/chrome/browser/ui/views/frame/dbus_appmenu.cc
+--- a/chrome/browser/ui/views/frame/dbus_appmenu.cc
++++ b/chrome/browser/ui/views/frame/dbus_appmenu.cc
+@@ -232,6 +232,7 @@ DbusAppmenu::~DbusAppmenu() {
+     return;
+   }
+ 
++  menu_service_.reset();
+   registrar->bus()->UnregisterExportedObject(dbus::ObjectPath(GetPath()));
+ 
+   for (int command : observed_commands_) {
+--

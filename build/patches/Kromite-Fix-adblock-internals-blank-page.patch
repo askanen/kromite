@@ -17,9 +17,61 @@ Use one remote for the whole page.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---
- .../content/resources/adblock_internals/adblock_internals.ts | 12 +++++++++---
- 1 file changed, 9 insertions(+), 3 deletions(-)
+ .../browser/adblock_internals_page_handler.cc | 27 +++++++++++++------
+ .../adblock_internals/adblock_internals.ts    | 12 ++++++---
+ 2 files changed, 28 insertions(+), 11 deletions(-)
 
+diff --git a/components/adblock/content/browser/adblock_internals_page_handler.cc b/components/adblock/content/browser/adblock_internals_page_handler.cc
+--- a/components/adblock/content/browser/adblock_internals_page_handler.cc
++++ b/components/adblock/content/browser/adblock_internals_page_handler.cc
+@@ -80,6 +80,10 @@ void AdblockInternalsPageHandler::GetDebugInfo(GetDebugInfoCallback callback) {
+   auto* service =
+       adblock::SubscriptionServiceFactory::GetForBrowserContext(context_);
+   auto* stats = adblock::SessionStatsFactory::GetForBrowserContext(context_);
++  if (!service || !stats) {
++    std::move(callback).Run("Not available in this profile");
++    return;
++  }
+   auto allowed = stats->GetSessionAllowedResourcesCount();
+   auto blocked = stats->GetSessionBlockedResourcesCount();
+   std::string content;
+@@ -126,10 +130,14 @@ void AdblockInternalsPageHandler::GetDebugInfo(GetDebugInfoCallback callback) {
+ 
+ void AdblockInternalsPageHandler::ToggleTestpagesFLSubscription(
+     ToggleTestpagesFLSubscriptionCallback callback) {
+-  auto* adblock_configuration =
+-      adblock::SubscriptionServiceFactory::GetForBrowserContext(context_)
+-          ->GetFilteringConfiguration(
+-              adblock::kAdblockFilteringConfigurationName);
++  auto* service =
++      adblock::SubscriptionServiceFactory::GetForBrowserContext(context_);
++  if (!service) {
++    std::move(callback).Run(false);
++    return;
++  }
++  auto* adblock_configuration = service->GetFilteringConfiguration(
++      adblock::kAdblockFilteringConfigurationName);
+   if (IsSubscribedToTestpagesFL()) {
+     adblock_configuration->RemoveFilterList(
+         adblock::TestPagesSubscriptionUrl());
+@@ -156,10 +164,13 @@ void AdblockInternalsPageHandler::OnTelemetryServiceInfoArrived(
+ }
+ 
+ bool AdblockInternalsPageHandler::IsSubscribedToTestpagesFL() const {
+-  auto* adblock_configuration =
+-      adblock::SubscriptionServiceFactory::GetForBrowserContext(context_)
+-          ->GetFilteringConfiguration(
+-              adblock::kAdblockFilteringConfigurationName);
++  auto* service =
++      adblock::SubscriptionServiceFactory::GetForBrowserContext(context_);
++  if (!service) {
++    return false;
++  }
++  auto* adblock_configuration = service->GetFilteringConfiguration(
++      adblock::kAdblockFilteringConfigurationName);
+   auto filter_lists = adblock_configuration->GetFilterLists();
+   return std::find(filter_lists.begin(), filter_lists.end(),
+                    adblock::TestPagesSubscriptionUrl()) != filter_lists.end();
 diff --git a/components/adblock/content/resources/adblock_internals/adblock_internals.ts b/components/adblock/content/resources/adblock_internals/adblock_internals.ts
 --- a/components/adblock/content/resources/adblock_internals/adblock_internals.ts
 +++ b/components/adblock/content/resources/adblock_internals/adblock_internals.ts

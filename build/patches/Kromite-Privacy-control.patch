@@ -1910,13 +1910,14 @@ diff --git a/components/content_settings/renderer/BUILD.gn b/components/content_
 diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc b/components/content_settings/renderer/content_settings_agent_impl.cc
 --- a/components/content_settings/renderer/content_settings_agent_impl.cc
 +++ b/components/content_settings/renderer/content_settings_agent_impl.cc
-@@ -8,20 +8,24 @@
+@@ -8,21 +8,25 @@
  
  #include "base/feature_list.h"
  #include "base/functional/bind.h"
 +#include "base/hash/hash.h"
  #include "base/logging.h"
  #include "base/metrics/histogram_functions.h"
+ #include "base/no_destructor.h"
  #include "base/rand_util.h"
 +#include "base/strings/strcat.h"
  #include "base/strings/string_number_conversions.h"
@@ -2033,7 +2034,7 @@ diff --git a/components/content_settings/renderer/content_settings_agent_impl.h 
  #include "third_party/icu/source/common/unicode/strenum.h"
  #include "third_party/icu/source/i18n/unicode/timezone.h"
 @@ -185,6 +186,7 @@ class ContentSettingsAgentImpl
-   std::unique_ptr<blink::ExternalTimeZoneController::TimeZoneOverride> timezone_override_;
+   mojo::AssociatedReceiverSet<mojom::ContentSettingsAgent> receivers_;
  
    bool UpdateOverrides();
 +  void UpdateSiteLanguagesOverride();

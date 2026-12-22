@@ -94,11 +94,11 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../settings_localized_strings_provider.cc    |    7 +
  components/clearurls/BUILD.gn                 |   63 +
  .../clearurls/clearurls_clean_fuzzer.cc       |   97 +
- components/clearurls/clearurls_rules.cc       |  590 +++
+ components/clearurls/clearurls_rules.cc       |  597 +++
  components/clearurls/clearurls_rules.dict     |   25 +
  components/clearurls/clearurls_rules.h        |  149 +
  .../clearurls/clearurls_rules_fuzzer.cc       |   75 +
- .../clearurls/clearurls_rules_unittest.cc     |  612 ++++
+ .../clearurls/clearurls_rules_unittest.cc     |  626 ++++
  components/clearurls/clearurls_url.dict       |   26 +
  components/clearurls/pref_names.h             |   21 +
  .../loader/navigation_url_loader_impl.cc      |   10 +
@@ -109,7 +109,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  third_party/clearurls/README.chromium         |   26 +
  third_party/clearurls/data.min.json           | 3189 +++++++++++++++++
  third_party/clearurls/update_rules.py         |  118 +
- 39 files changed, 5800 insertions(+), 4 deletions(-)
+ 39 files changed, 5821 insertions(+), 4 deletions(-)
  create mode 100644 chrome/app/kromite_clearurls_strings.grdp
  create mode 100644 chrome/browser/clearurls/BUILD.gn
  create mode 100644 chrome/browser/clearurls/clearurls_interceptor.cc
@@ -330,7 +330,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #include "content/public/browser/global_routing_id.h"
  #include "content/public/browser/internal_webui_config.h"
  #include "content/public/browser/isolated_web_apps_policy.h"
-@@ -1581,6 +1584,14 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
+@@ -1583,6 +1586,14 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
  }
  
  ChromeContentBrowserClient::ChromeContentBrowserClient() {
@@ -345,7 +345,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(ENABLE_PLUGINS)
    extra_parts_.push_back(
        std::make_unique<ChromeContentBrowserClientPluginsPart>());
-@@ -1646,6 +1657,10 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
+@@ -1648,6 +1659,10 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
      user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterBooleanPref(prefs::kDisable3DAPIs, false);
    registry->RegisterBooleanPref(prefs::kEnableHyperlinkAuditing, false);
@@ -1139,7 +1139,7 @@ diff --git a/components/clearurls/clearurls_rules.cc b/components/clearurls/clea
 new file mode 100644
 --- /dev/null
 +++ b/components/clearurls/clearurls_rules.cc
-@@ -0,0 +1,590 @@
+@@ -0,0 +1,597 @@
 +// Copyright 2026 The Kromite Authors
 +// Use of this source code is governed by a GPL-2.0-or-later license.
 +
@@ -1386,6 +1386,13 @@ new file mode 100644
 +      return ValidateRedirectTarget(value, source);
 +    }
 +    value = std::move(*decoded);
++    const std::string lower = base::ToLowerASCII(value.substr(0, 6));
++    if (IsValidRedirectInput(value) && !IsIncompleteHttpTarget(value) &&
++        !lower.starts_with("http%") && !lower.starts_with("https%")) {
++      if (std::optional<GURL> target = ValidateRedirectTarget(value, source)) {
++        return target;
++      }
++    }
 +  }
 +  return std::nullopt;
 +}
@@ -1998,7 +2005,7 @@ diff --git a/components/clearurls/clearurls_rules_unittest.cc b/components/clear
 new file mode 100644
 --- /dev/null
 +++ b/components/clearurls/clearurls_rules_unittest.cc
-@@ -0,0 +1,612 @@
+@@ -0,0 +1,626 @@
 +// Copyright 2026 The Kromite Authors
 +// Use of this source code is governed by a GPL-2.0-or-later license.
 +
@@ -2298,7 +2305,21 @@ new file mode 100644
 +            "(none)");
 +  EXPECT_EQ(decode("https://example.org/%0Aa", https_source), "(none)");
 +  EXPECT_EQ(decode("https", https_source), "(none)");
++  EXPECT_EQ(decode("http%73", https_source), "(none)");
 +  EXPECT_EQ(decode("", https_source), "(none)");
++  EXPECT_EQ(decode("https%3A%2F%2Fexample.org%2F%3Fq%3DAT%2526T", https_source),
++            "https://example.org/?q=AT%26T");
++  EXPECT_EQ(decode("https%3A%2F%2Fexample.org%2F%3Ftoken%3DAB%252BCD%252F%253D"
++                   "%253D",
++                   https_source),
++            "https://example.org/?token=AB%2BCD%2F%3D%3D");
++  EXPECT_EQ(decode("https%3A%2F%2Fexample.org%2F%3Fnext%3Dhttps%253A%252F%252F"
++                   "a.example%252F%253Fx%253D1%2526y%253D2",
++                   https_source),
++            "https://example.org/?next=https%3A%2F%2Fa.example%2F%3Fx%3D1%26y"
++            "%3D2");
++  EXPECT_EQ(decode("example.org%2Fx%3Fq%3DAT%2526T", https_source),
++            "https://example.org/x?q=AT%26T");
 +}
 +
 +// --- Synthetic rules ---------------------------------------------------------

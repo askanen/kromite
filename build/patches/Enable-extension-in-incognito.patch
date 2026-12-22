@@ -14,7 +14,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../tabbed_mode/TabbedRootUiCoordinator.java  |   4 +-
  .../browser/tabmodel/TabModelJniBridge.java   |   3 +-
  .../tabmodel/TabModelSelectorBase.java        |  14 ++
- .../browser/toolbar/ToolbarManager.java       |  37 ++--
+ .../browser/toolbar/ToolbarManager.java       |  39 +++--
  .../ContextualTasksBridgeRegistrar.java       |   2 +-
  .../developer_private_functions.cc            |   3 +-
  .../browser/extensions/extension_tab_util.cc  |   2 +-
@@ -52,7 +52,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  components/tabs/impl/tab_strip_collection.cc  |   4 +-
  .../chromium/ui/listmenu/ListMenuHost.java    |   4 +
  .../ui/widget/AnchoredPopupWindow.java        |   7 +
- 46 files changed, 613 insertions(+), 187 deletions(-)
+ 46 files changed, 615 insertions(+), 187 deletions(-)
 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
@@ -205,7 +205,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/BaseCustomTabActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/BaseCustomTabActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/BaseCustomTabActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/BaseCustomTabActivity.java
-@@ -1237,7 +1237,7 @@ public abstract class BaseCustomTabActivity extends ChromeActivity {
+@@ -1240,7 +1240,7 @@ public abstract class BaseCustomTabActivity extends ChromeActivity {
              @SupportedProfileType
              int supportedProfileType =
                      isOffTheRecord
@@ -214,7 +214,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Base
                              : SupportedProfileType.REGULAR;
              initializeChromeAndroidTask(
                      browserWindowType,
-@@ -2028,6 +2028,7 @@ public abstract class BaseCustomTabActivity extends ChromeActivity {
+@@ -2031,6 +2031,7 @@ public abstract class BaseCustomTabActivity extends ChromeActivity {
          @CustomTabsUiType int type = mIntentDataProvider.getUiType();
          switch (type) {
              case CustomTabsUiType.DEFAULT:
@@ -225,7 +225,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Base
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabIntentDataProvider.java b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabIntentDataProvider.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabIntentDataProvider.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabIntentDataProvider.java
-@@ -351,6 +351,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+@@ -339,6 +339,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
      private @Nullable Set<Origin> mAllTrustedWebActivityOrigins;
      private @Nullable String mUrlToLoad;
  
@@ -233,7 +233,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
      private List<CustomButtonParams> mCustomButtonParams;
      private @Nullable Drawable mCloseButtonIcon;
      private final List<Pair<String, PendingIntent>> mMenuEntries = new ArrayList<>();
-@@ -798,6 +799,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+@@ -786,6 +787,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
          updateExtraMenuItems(menuItems);
          maybeAddShareOption(intent, context);
  
@@ -241,7 +241,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
          logCustomTabFeatures(intent, colorScheme);
      }
  
-@@ -1461,6 +1463,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+@@ -1449,6 +1451,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
  
      @Override
      public @CustomTabProfileType int getCustomTabMode() {
@@ -389,11 +389,13 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
              }
          }
  
-@@ -4202,6 +4216,7 @@ public class ToolbarManager
+@@ -4202,6 +4216,9 @@ public class ToolbarManager
       *     if extensions are not supported on this build.
       */
      public @Nullable ExtensionsToolbarCoordinator getExtensionsToolbarCoordinator() {
-+        if (mExtensionsToolbarCoordinator == null) mInitExtensionsToolbarCoordinator.run();
++        if (mExtensionsToolbarCoordinator == null && mInitExtensionsToolbarCoordinator != null) {
++            mInitExtensionsToolbarCoordinator.run();
++        }
          return mExtensionsToolbarCoordinator;
      }
  
