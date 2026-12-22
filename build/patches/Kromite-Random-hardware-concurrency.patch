@@ -1,0 +1,329 @@
+From: askanen <hello@askanen.ch>
+Date: Tue, 22 Dec 2026 22:53:08 +0100
+Subject: Random hardwareConcurrency at each page load
+
+navigator.hardwareConcurrency was a constant (8 on desktop, 4 on
+Android). It is now 4, 6 or 8, drawn again at each page load, and never
+depends on the real number of cores.
+
+The draw uses the mechanism of the Privacy control patch: the random
+number of the session and the page load (UKM source id of the page),
+sent to the renderers with the content setting rules. The key has no
+site, so all the frames of a page get the same value, also the ones of
+another site in another process. The value is set when a document
+commits and kept until the next one. Frames and windows without a
+navigation (initial empty document) take the value of their parent or
+opener.
+
+Dedicated workers get the value of their page with their content
+settings client. Shared workers, which can have several pages, take the
+last value of their process on first use. Service workers have no page
+and keep the constant, as well as pages without a draw.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ .../worker_content_settings_client.cc         |  8 ++++-
+ .../renderer/worker_content_settings_client.h |  2 ++
+ .../core/common/discretion_languages.cc       |  8 +++++
+ .../core/common/discretion_languages.h        |  2 ++
+ .../renderer/content_settings_agent_impl.cc   | 34 +++++++++++++++++++
+ .../renderer/content_settings_agent_impl.h    |  5 +++
+ .../platform/web_content_settings_client.h    |  2 ++
+ .../core/execution_context/navigator_base.cc  | 15 +++++++-
+ .../core/execution_context/navigator_base.h   |  3 ++
+ .../frame/navigator_concurrent_hardware.cc    | 17 ++++++++++
+ .../frame/navigator_concurrent_hardware.h     |  3 ++
+ 11 files changed, 97 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/renderer/worker_content_settings_client.cc b/chrome/renderer/worker_content_settings_client.cc
+--- a/chrome/renderer/worker_content_settings_client.cc
++++ b/chrome/renderer/worker_content_settings_client.cc
+@@ -36,6 +36,7 @@ WorkerContentSettingsClient::WorkerContentSettingsClient(
+       content_settings::ContentSettingsAgentImpl::Get(render_frame);
+   if (agent) {
+     allow_running_insecure_content_ = agent->allow_running_insecure_content();
++    hardware_concurrency_ = agent->HardwareConcurrency();
+     RendererContentSettingRules* rules =
+         agent->GetRendererContentSettingRules();
+     if (rules) {
+@@ -55,7 +56,8 @@ WorkerContentSettingsClient::WorkerContentSettingsClient(
+       site_for_cookies_(other.site_for_cookies_),
+       top_frame_origin_(other.top_frame_origin_),
+       allow_running_insecure_content_(other.allow_running_insecure_content_),
+-      frame_token_(other.frame_token_) {
++      frame_token_(other.frame_token_),
++      hardware_concurrency_(other.hardware_concurrency_) {
+   other.EnsureContentSettingsManager();
+   other.content_settings_manager_->Clone(
+       pending_content_settings_manager_.InitWithNewPipeAndPassReceiver());
+@@ -161,6 +163,10 @@ bool WorkerContentSettingsClient::ShouldAutoupgradeMixedContent() {
+   return false;
+ }
+ 
++unsigned WorkerContentSettingsClient::HardwareConcurrency() {
++  return hardware_concurrency_;
++}
++
+ void WorkerContentSettingsClient::EnsureContentSettingsManager() const {
+   // Lazily bind `content_settings_manager_` so it is bound on the right thread.
+   if (content_settings_manager_)
+diff --git a/chrome/renderer/worker_content_settings_client.h b/chrome/renderer/worker_content_settings_client.h
+--- a/chrome/renderer/worker_content_settings_client.h
++++ b/chrome/renderer/worker_content_settings_client.h
+@@ -40,6 +40,7 @@ class WorkerContentSettingsClient : public blink::WebContentSettingsClient {
+   bool AllowScriptFromSource(bool enabled_per_settings,
+                              const blink::WebURL& script_url) override;
+   bool ShouldAutoupgradeMixedContent() override;
++  unsigned HardwareConcurrency() override;
+ 
+  private:
+   explicit WorkerContentSettingsClient(
+@@ -53,6 +54,7 @@ class WorkerContentSettingsClient : public blink::WebContentSettingsClient {
+   url::Origin top_frame_origin_;
+   bool allow_running_insecure_content_ = false;
+   const blink::LocalFrameToken frame_token_;
++  unsigned hardware_concurrency_ = 0;
+   std::unique_ptr<RendererContentSettingRules> content_setting_rules_;
+ 
+   // Because instances of this class are created on the parent's thread (i.e,
+diff --git a/components/content_settings/core/common/discretion_languages.cc b/components/content_settings/core/common/discretion_languages.cc
+--- a/components/content_settings/core/common/discretion_languages.cc
++++ b/components/content_settings/core/common/discretion_languages.cc
+@@ -29,6 +29,8 @@ constexpr auto kEnglishRegions = std::to_array<std::string_view>(
+     {"en-US", "en-GB", "en-CA", "en-AU", "en-IN", "en-IE", "en-NZ", "en-ZA",
+      "en-SG", "en-PH"});
+ 
++constexpr auto kHardwareConcurrencies = std::to_array<unsigned>({4, 6, 8});
++
+ uint32_t Draw(uint64_t seed, std::string_view key, std::string_view use) {
+   return base::PersistentHash(
+       base::StrCat({base::NumberToString(seed), "/", key, "/", use}));
+@@ -102,6 +104,12 @@ std::string GenerateAcceptLanguageHeader(std::string_view languages,
+   return header;
+ }
+ 
++unsigned DrawHardwareConcurrency(uint64_t seed, int64_t page_load_id) {
++  const std::string key = GetPageLoadDrawKey(std::string_view(), page_load_id);
++  return kHardwareConcurrencies[Draw(seed, key, "hardware-concurrency") %
++                                kHardwareConcurrencies.size()];
++}
++
+ void SetProcessAcceptLanguageHeader(std::string header) {
+   base::AutoLock lock(GetHeaderLock());
+   GetHeader() = std::move(header);
+diff --git a/components/content_settings/core/common/discretion_languages.h b/components/content_settings/core/common/discretion_languages.h
+--- a/components/content_settings/core/common/discretion_languages.h
++++ b/components/content_settings/core/common/discretion_languages.h
+@@ -38,6 +38,8 @@ std::string GenerateAcceptLanguageHeader(std::string_view languages,
+                                          uint64_t seed,
+                                          std::string_view key);
+ 
++unsigned DrawHardwareConcurrency(uint64_t seed, int64_t page_load_id);
++
+ // In a renderer process: the Accept-Language header of the page that the
+ // process hosts, when the Discretion mode draws a random English region;
+ // empty otherwise. Thread-safe.
+diff --git a/components/content_settings/renderer/content_settings_agent_impl.cc b/components/content_settings/renderer/content_settings_agent_impl.cc
+--- a/components/content_settings/renderer/content_settings_agent_impl.cc
++++ b/components/content_settings/renderer/content_settings_agent_impl.cc
+@@ -63,6 +63,15 @@ ProcessTimeZoneOverride& GetProcessTimeZoneOverride() {
+   return *process_override;
+ }
+ 
++unsigned GetHardwareConcurrencyOfFrame(WebFrame* frame) {
++  if (!frame || !frame->IsWebLocalFrame()) {
++    return 0;
++  }
++  ContentSettingsAgentImpl* agent = ContentSettingsAgentImpl::Get(
++      content::RenderFrame::FromWebFrame(frame->ToWebLocalFrame()));
++  return agent ? agent->HardwareConcurrency() : 0;
++}
++
+ bool IsFrameWithOpaqueOrigin(WebFrame* frame) {
+   // Storage access is keyed off the top origin and the frame's origin.
+   // It will be denied any opaque origins so have this method to return early
+@@ -120,6 +129,10 @@ ContentSettingsAgentImpl::ContentSettingsAgentImpl(
+         ContentSettingsAgentImpl::Get(main_frame);
+     allow_running_insecure_content_ = parent->allow_running_insecure_content_;
+   }
++
++  WebFrame* web_frame = render_frame->GetWebFrame();
++  hardware_concurrency_ = GetHardwareConcurrencyOfFrame(
++      web_frame->Parent() ? web_frame->Parent() : web_frame->Opener());
+ }
+ 
+ ContentSettingsAgentImpl::~ContentSettingsAgentImpl() {
+@@ -558,7 +571,13 @@ bool ContentSettingsAgentImpl::IsTimezoneChanged() {
+              ContentSettingsType::TIMEZONE_OVERRIDE, CONTENT_SETTING_ALLOW);
+ }
+ 
++unsigned ContentSettingsAgentImpl::HardwareConcurrency() {
++  return hardware_concurrency_;
++}
++
+ bool ContentSettingsAgentImpl::UpdateOverrides() {
++  UpdateHardwareConcurrency();
++
+   // Evaluate the content setting rules
+   ContentSetting setting = CONTENT_SETTING_ALLOW;
+ 
+@@ -571,6 +590,21 @@ bool ContentSettingsAgentImpl::UpdateOverrides() {
+       setting, content_setting_rules_->timezone_override_value);
+ }
+ 
++void ContentSettingsAgentImpl::UpdateHardwareConcurrency() {
++  if (unsigned parent_value = GetHardwareConcurrencyOfFrame(
++          render_frame()->GetWebFrame()->Parent())) {
++    hardware_concurrency_ = parent_value;
++  } else if (content_setting_rules_ && content_setting_rules_->page_load_id) {
++    hardware_concurrency_ =
++        DrawHardwareConcurrency(content_setting_rules_->timezone_random_seed,
++                                content_setting_rules_->page_load_id);
++  }
++  if (hardware_concurrency_) {
++    blink::NavigatorConcurrentHardware::SetPageHardwareConcurrency(
++        hardware_concurrency_);
++  }
++}
++
+ void ContentSettingsAgentImpl::UpdateSiteLanguagesOverride() {
+   // Kromite: the Discretion mode draws a random English region at each page
+   // load. The same draws as the browser (SiteLanguageURLLoaderThrottle), for
+diff --git a/components/content_settings/renderer/content_settings_agent_impl.h b/components/content_settings/renderer/content_settings_agent_impl.h
+--- a/components/content_settings/renderer/content_settings_agent_impl.h
++++ b/components/content_settings/renderer/content_settings_agent_impl.h
+@@ -24,6 +24,7 @@
+ #include "third_party/blink/public/platform/web_content_settings_client.h"
+ #include "url/origin.h"
+ 
++#include "third_party/blink/renderer/core/frame/navigator_concurrent_hardware.h"
+ #include "third_party/blink/renderer/core/timezone/external_language_controller.h"
+ #include "third_party/blink/renderer/core/timezone/external_timezone_controller.h"
+ #include "third_party/icu/source/common/unicode/strenum.h"
+@@ -116,6 +117,7 @@ class ContentSettingsAgentImpl
+       const RendererContentSettingRules& rules);
+ 
+   bool IsTimezoneChanged() override;
++  unsigned HardwareConcurrency() override;
+ 
+  protected:
+   // Allow this to be overridden by tests.
+@@ -155,6 +157,8 @@ class ContentSettingsAgentImpl
+ 
+   std::unique_ptr<RendererContentSettingRules> content_setting_rules_ = nullptr;
+ 
++  unsigned hardware_concurrency_ = 0;
++
+   // Stores if images, scripts, and plugins have actually been blocked.
+   base::EnumSet<ContentSettingsType> content_blocked_;
+ 
+@@ -185,6 +189,7 @@ class ContentSettingsAgentImpl
+ 
+   bool UpdateOverrides();
+   void UpdateSiteLanguagesOverride();
++  void UpdateHardwareConcurrency();
+   bool UpdateTimeZoneOverride(ContentSetting setting, const std::string& timezone_override_value);
+   bool UpdateLocaleOverride(ContentSetting setting);
+ };
+diff --git a/third_party/blink/public/platform/web_content_settings_client.h b/third_party/blink/public/platform/web_content_settings_client.h
+--- a/third_party/blink/public/platform/web_content_settings_client.h
++++ b/third_party/blink/public/platform/web_content_settings_client.h
+@@ -101,6 +101,8 @@ class WebContentSettingsClient {
+ 
+   virtual bool IsTimezoneChanged() { return false; }
+ 
++  virtual unsigned HardwareConcurrency() { return 0; }
++
+   virtual ~WebContentSettingsClient() = default;
+ };
+ 
+diff --git a/third_party/blink/renderer/core/execution_context/navigator_base.cc b/third_party/blink/renderer/core/execution_context/navigator_base.cc
+--- a/third_party/blink/renderer/core/execution_context/navigator_base.cc
++++ b/third_party/blink/renderer/core/execution_context/navigator_base.cc
+@@ -85,8 +85,21 @@ void NavigatorBase::Trace(Visitor* visitor) const {
+ }
+ 
+ unsigned int NavigatorBase::hardwareConcurrency() const {
++  ExecutionContext* execution_context = GetExecutionContext();
++  WebContentSettingsClient* settings =
++      GetContentSettingsClientFor(execution_context);
++  if (unsigned value = settings ? settings->HardwareConcurrency() : 0) {
++    page_hardware_concurrency_ = value;
++  } else if (!page_hardware_concurrency_ && execution_context &&
++             execution_context->IsSharedWorkerGlobalScope()) {
++    page_hardware_concurrency_ =
++        NavigatorConcurrentHardware::PageHardwareConcurrency();
++  }
++
+   unsigned int hardware_concurrency =
+-      NavigatorConcurrentHardware::hardwareConcurrency();
++      page_hardware_concurrency_
++          ? page_hardware_concurrency_
++          : NavigatorConcurrentHardware::hardwareConcurrency();
+ 
+   probe::ApplyHardwareConcurrencyOverride(
+       probe::ToCoreProbeSink(GetExecutionContext()), hardware_concurrency);
+diff --git a/third_party/blink/renderer/core/execution_context/navigator_base.h b/third_party/blink/renderer/core/execution_context/navigator_base.h
+--- a/third_party/blink/renderer/core/execution_context/navigator_base.h
++++ b/third_party/blink/renderer/core/execution_context/navigator_base.h
+@@ -59,6 +59,9 @@ class CORE_EXPORT NavigatorBase : public ScriptWrappable,
+  protected:
+   ExecutionContext* GetUAExecutionContext() const override;
+   UserAgentMetadata GetUserAgentMetadata() const override;
++
++ private:
++  mutable unsigned page_hardware_concurrency_ = 0;
+ };
+ 
+ }  // namespace blink
+diff --git a/third_party/blink/renderer/core/frame/navigator_concurrent_hardware.cc b/third_party/blink/renderer/core/frame/navigator_concurrent_hardware.cc
+--- a/third_party/blink/renderer/core/frame/navigator_concurrent_hardware.cc
++++ b/third_party/blink/renderer/core/frame/navigator_concurrent_hardware.cc
+@@ -3,11 +3,20 @@
+ // found in the LICENSE file.
+ 
+ #include "third_party/blink/renderer/core/frame/navigator_concurrent_hardware.h"
++
++#include <atomic>
++
+ #include "build/build_config.h"
+ #include "base/system/sys_info.h"
+ 
+ namespace blink {
+ 
++namespace {
++
++constinit std::atomic<unsigned> g_page_hardware_concurrency{0};
++
++}  // namespace
++
+ unsigned NavigatorConcurrentHardware::hardwareConcurrency() const {
+ #if BUILDFLAG(IS_ANDROID)
+   return static_cast<unsigned>(4);
+@@ -16,4 +25,12 @@ unsigned NavigatorConcurrentHardware::hardwareConcurrency() const {
+ #endif
+ }
+ 
++void NavigatorConcurrentHardware::SetPageHardwareConcurrency(unsigned value) {
++  g_page_hardware_concurrency.store(value, std::memory_order_relaxed);
++}
++
++unsigned NavigatorConcurrentHardware::PageHardwareConcurrency() {
++  return g_page_hardware_concurrency.load(std::memory_order_relaxed);
++}
++
+ }  // namespace blink
+diff --git a/third_party/blink/renderer/core/frame/navigator_concurrent_hardware.h b/third_party/blink/renderer/core/frame/navigator_concurrent_hardware.h
+--- a/third_party/blink/renderer/core/frame/navigator_concurrent_hardware.h
++++ b/third_party/blink/renderer/core/frame/navigator_concurrent_hardware.h
+@@ -12,6 +12,9 @@ namespace blink {
+ class CORE_EXPORT NavigatorConcurrentHardware {
+  public:
+   virtual unsigned hardwareConcurrency() const;
++
++  static void SetPageHardwareConcurrency(unsigned value);
++  static unsigned PageHardwareConcurrency();
+ };
+ 
+ }  // namespace blink
+--

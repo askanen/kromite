@@ -1,0 +1,580 @@
+From: askanen <hello@askanen.ch>
+Date: Tue, 22 Dec 2026 22:55:42 +0100
+Subject: Add site setting for the canvas, audio and text noise
+
+The noise added to canvas readback, AudioContext data and canvas or SVG
+text measurements could only be turned off for all websites, with flags
+in chrome://flags. Add one site setting for the three of them,
+"Fingerprinting noise", enabled by default and not synced, in the site
+settings and the page info of desktop and Android, for the websites that
+it breaks.
+
+A flag that turns off a noise still turns it off everywhere; otherwise
+the setting of the website of the tab decides, for all its frames, also
+the ones without a navigation, and its dedicated workers. Shared and
+service workers keep the noise.
+
+There is no general switch: the default of the category is hidden
+(set_hide_default_ui() on desktop), only exceptions can be added.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ .../privacy_page/privacy_page_index.ts        |  2 +-
+ .../settings_localized_strings_provider.cc    |  1 +
+ .../worker_content_settings_client.cc         | 22 ++++++
+ .../renderer/worker_content_settings_client.h |  3 +
+ ...miteFingerprintingNoiseContentSetting.java | 78 +++++++++++++++++++
+ ...ite-Fingerprinting-noise-site-setting.grdp | 27 +++++++
+ .../fingerprinting_noise.inc                  | 22 ++++++
+ .../core/browser/website_settings_info.h      |  3 +
+ .../FINGERPRINTING_NOISE.inc                  |  1 +
+ .../blink/renderer/core/dom/document.cc       | 12 ++-
+ .../blink/renderer/core/dom/document.h        |  2 +
+ .../execution_context/execution_context.cc    | 15 ++++
+ .../execution_context/execution_context.h     |  2 +
+ .../html/canvas/canvas_async_blob_creator.cc  |  3 +-
+ .../core/html/canvas/html_canvas_element.cc   |  5 +-
+ .../canvas2d/base_rendering_context_2d.cc     |  8 +-
+ .../modules/webaudio/analyser_handler.cc      |  4 +
+ .../modules/webaudio/offline_audio_context.cc |  4 +-
+ .../modules/webaudio/realtime_analyser.cc     | 13 +++-
+ .../modules/webaudio/realtime_analyser.h      |  5 ++
+ .../platform/graphics/image_data_buffer.cc    |  6 +-
+ .../platform/graphics/image_data_buffer.h     |  3 +-
+ 22 files changed, 226 insertions(+), 15 deletions(-)
+ create mode 100644 components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/impl/KromiteFingerprintingNoiseContentSetting.java
+ create mode 100644 components/browser_ui/strings/bromite_content_settings/Kromite-Fingerprinting-noise-site-setting.grdp
+ create mode 100644 components/content_settings/core/browser/bromite_content_settings/fingerprinting_noise.inc
+ create mode 100644 components/content_settings/core/common/bromite_content_settings/FINGERPRINTING_NOISE.inc
+
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page_index.ts b/chrome/browser/resources/settings/privacy_page/privacy_page_index.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page_index.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page_index.ts
+@@ -117,7 +117,7 @@ export class SettingsPrivacyPageIndexElement extends
+         radioGroup.setAttribute("ask-option-label", loadTimeData.getString(`brSiteSettings${name}Ask`));
+         radioGroup.setAttribute("ask-option-icon", `br-settings:${name}-off`);
+       }
+-      subpage.appendChild(radioGroup);
++      if (!obj["hide_default"]) subpage.appendChild(radioGroup);
+ 
+       let exceptions = document.createElement("category-setting-exceptions");
+       exceptions.setAttribute("category", name);
+diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -4802,6 +4802,7 @@ void AddLocalizedStrings(content::WebUIDataSource* html_source,
+         "ask");
+       dict.Set("allowed_ask",
+         content_setting->IsSettingValid(CONTENT_SETTING_ASK) ? "1" : "0");
++      dict.Set("hide_default", info->hide_default_ui());
+ 
+       std::string json_string;
+       base::JSONWriter::WriteWithOptions(
+diff --git a/chrome/renderer/worker_content_settings_client.cc b/chrome/renderer/worker_content_settings_client.cc
+--- a/chrome/renderer/worker_content_settings_client.cc
++++ b/chrome/renderer/worker_content_settings_client.cc
+@@ -163,6 +163,28 @@ bool WorkerContentSettingsClient::ShouldAutoupgradeMixedContent() {
+   return false;
+ }
+ 
++bool WorkerContentSettingsClient::AllowContentSetting(
++    ContentSettingsType type,
++    bool enabled_per_settings) {
++  if (type != ContentSettingsType::FINGERPRINTING_NOISE ||
++      !content_setting_rules_) {
++    return enabled_per_settings;
++  }
++  const GURL document_url = document_origin_.GetURL();
++  for (const ContentSettingRuleSource& info :
++       content_setting_rules_->settings_rules) {
++    if (info.type != static_cast<int>(type)) {
++      continue;
++    }
++    for (const auto& rule : info.rules) {
++      if (rule.secondary_pattern.Matches(document_url)) {
++        return rule.GetContentSetting() == CONTENT_SETTING_ALLOW;
++      }
++    }
++  }
++  return enabled_per_settings;
++}
++
+ unsigned WorkerContentSettingsClient::HardwareConcurrency() {
+   return hardware_concurrency_;
+ }
+diff --git a/chrome/renderer/worker_content_settings_client.h b/chrome/renderer/worker_content_settings_client.h
+--- a/chrome/renderer/worker_content_settings_client.h
++++ b/chrome/renderer/worker_content_settings_client.h
+@@ -40,6 +40,9 @@ class WorkerContentSettingsClient : public blink::WebContentSettingsClient {
+   bool AllowScriptFromSource(bool enabled_per_settings,
+                              const blink::WebURL& script_url) override;
+   bool ShouldAutoupgradeMixedContent() override;
++  using blink::WebContentSettingsClient::AllowContentSetting;
++  bool AllowContentSetting(ContentSettingsType type,
++                           bool enabled_per_settings) override;
+   unsigned HardwareConcurrency() override;
+ 
+  private:
+diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/impl/KromiteFingerprintingNoiseContentSetting.java b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/impl/KromiteFingerprintingNoiseContentSetting.java
+new file mode 100644
+--- /dev/null
++++ b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/impl/KromiteFingerprintingNoiseContentSetting.java
+@@ -0,0 +1,78 @@
++package org.chromium.components.browser_ui.site_settings.impl;
++
++import androidx.annotation.Nullable;
++import androidx.preference.Preference;
++
++import org.chromium.components.browser_ui.site_settings.BromiteCustomContentSetting;
++import org.chromium.components.browser_ui.site_settings.ContentSettingsResources;
++import org.chromium.components.browser_ui.site_settings.R;
++import org.chromium.components.browser_ui.site_settings.SingleCategorySettings;
++import org.chromium.components.browser_ui.site_settings.SiteSettingsCategory;
++import org.chromium.components.content_settings.ContentSetting;
++import org.chromium.components.content_settings.ContentSettingsType;
++
++public class KromiteFingerprintingNoiseContentSetting extends BromiteCustomContentSetting {
++    public KromiteFingerprintingNoiseContentSetting() {
++        super(
++                ContentSettingsType.FINGERPRINTING_NOISE,
++                ContentSetting.ALLOW,
++                ContentSetting.BLOCK,
++                true,
++                "fingerprinting_noise",
++                "fingerprinting_noise");
++    }
++
++    @Override
++    public ContentSettingsResources.ResourceItem getResourceItem() {
++        return new ContentSettingsResources.ResourceItem(
++                R.drawable.web_asset,
++                R.string.fingerprinting_noise_permission_title,
++                getDefaultEnabledValue(),
++                getDefaultDisabledValue(),
++                R.string.website_settings_category_fingerprinting_noise_enabled,
++                R.string.website_settings_category_fingerprinting_noise_disabled,
++                0);
++    }
++
++    @Override
++    public int getCategorySummary(@Nullable @ContentSetting int value) {
++        switch (value) {
++            case ContentSetting.ALLOW:
++                return R.string.website_settings_category_fingerprinting_noise_enabled;
++            case ContentSetting.BLOCK:
++                return R.string.website_settings_category_fingerprinting_noise_disabled;
++            default:
++                return 0;
++        }
++    }
++
++    @Override
++    public int getCategoryDescription() {
++        return R.string.settings_site_settings_fingerprinting_noise_description;
++    }
++
++    @Override
++    public boolean showOnlyDescriptions() {
++        return true;
++    }
++
++    @Override
++    public int getAddExceptionDialogMessage() {
++        return R.string.website_settings_category_fingerprinting_noise_disabled;
++    }
++
++    @Override
++    public @Nullable Boolean considerException(
++            SiteSettingsCategory category, @ContentSetting int value) {
++        return value != ContentSetting.BLOCK;
++    }
++
++    @Override
++    public void configureGlobalToggles(
++            SiteSettingsCategory category, SingleCategorySettings setting) {
++        Preference toggle =
++                setting.getPreferenceScreen()
++                        .findPreference(SingleCategorySettings.BINARY_RADIO_BUTTON_KEY);
++        toggle.setVisible(false);
++    }
++}
+diff --git a/components/browser_ui/strings/bromite_content_settings/Kromite-Fingerprinting-noise-site-setting.grdp b/components/browser_ui/strings/bromite_content_settings/Kromite-Fingerprinting-noise-site-setting.grdp
+new file mode 100644
+--- /dev/null
++++ b/components/browser_ui/strings/bromite_content_settings/Kromite-Fingerprinting-noise-site-setting.grdp
+@@ -0,0 +1,27 @@
++<?xml version="1.0" encoding="utf-8"?>
++<grit-part>
++  <message name="IDS_SITE_SETTINGS_TYPE_FINGERPRINTING_NOISE" desc="The label used for the fingerprinting noise site settings controls." formatter_data="android_java">
++    Fingerprinting noise
++  </message>
++  <message name="IDS_FINGERPRINTING_NOISE_PERMISSION_TITLE" desc="Title of the fingerprinting noise site setting [CHAR-LIMIT=32]" formatter_data="android_java">
++    Fingerprinting noise
++  </message>
++  <message name="IDS_SITE_SETTINGS_TYPE_FINGERPRINTING_NOISE_MID_SENTENCE" desc="The label used for the fingerprinting noise site settings controls when used mid-sentence." formatter_data="android_java">
++    fingerprinting noise
++  </message>
++  <message name="IDS_SETTINGS_SITE_SETTINGS_FINGERPRINTING_NOISE_DESCRIPTION" desc="Description of the fingerprinting noise site setting." formatter_data="android_java">
++    Slightly changes the canvas, audio and text measurements that websites read. Turn it off for a website that does not work well with it.
++  </message>
++  <message name="IDS_WEBSITE_SETTINGS_CATEGORY_FINGERPRINTING_NOISE_ENABLED" desc="Summary text explaining that the fingerprinting noise is enabled." formatter_data="android_java">
++    Enabled
++  </message>
++  <message name="IDS_WEBSITE_SETTINGS_CATEGORY_FINGERPRINTING_NOISE_DISABLED" desc="Summary text explaining that the fingerprinting noise is disabled." formatter_data="android_java">
++    Disabled
++  </message>
++  <message name="IDS_SETTINGS_SITE_SETTINGS_FINGERPRINTING_NOISE_ALLOWED_EXCEPTIONS" desc="Label for the list of sites where the fingerprinting noise is enabled.">
++    Enabled on these websites
++  </message>
++  <message name="IDS_SETTINGS_SITE_SETTINGS_FINGERPRINTING_NOISE_BLOCKED_EXCEPTIONS" desc="Label for the list of sites where the fingerprinting noise is disabled.">
++    Disabled on these websites
++  </message>
++</grit-part>
+diff --git a/components/content_settings/core/browser/bromite_content_settings/fingerprinting_noise.inc b/components/content_settings/core/browser/bromite_content_settings/fingerprinting_noise.inc
+new file mode 100644
+--- /dev/null
++++ b/components/content_settings/core/browser/bromite_content_settings/fingerprinting_noise.inc
+@@ -0,0 +1,22 @@
++  Register(ContentSettingsType::FINGERPRINTING_NOISE, "fingerprinting-noise", CONTENT_SETTING_ALLOW,
++           WebsiteSettingsInfo::UNSYNCABLE,
++           {},
++           {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK},
++           WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
++           WebsiteSettingsRegistry::ALL_PLATFORMS,
++           ContentSettingsInfo::INHERIT_IN_INCOGNITO,
++           PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_AND_INSECURE_ORIGINS);
++
++  content_settings::WebsiteSettingsRegistry::GetInstance()
++    ->GetMutable(ContentSettingsType::FINGERPRINTING_NOISE)
++    ->set_show_into_info_page()
++    .set_desktop_ui()
++    .set_hide_default_ui()
++    .set_is_renderer_content_setting()
++    .set_title_ui(IDS_SITE_SETTINGS_TYPE_FINGERPRINTING_NOISE)
++    .set_description_ui(IDS_SETTINGS_SITE_SETTINGS_FINGERPRINTING_NOISE_DESCRIPTION)
++    .set_allowed_ui(IDS_WEBSITE_SETTINGS_CATEGORY_FINGERPRINTING_NOISE_ENABLED)
++    .set_blocked_ui(IDS_WEBSITE_SETTINGS_CATEGORY_FINGERPRINTING_NOISE_DISABLED)
++    .set_allowed_exceptions_ui(IDS_SETTINGS_SITE_SETTINGS_FINGERPRINTING_NOISE_ALLOWED_EXCEPTIONS)
++    .set_blocked_exceptions_ui(IDS_SETTINGS_SITE_SETTINGS_FINGERPRINTING_NOISE_BLOCKED_EXCEPTIONS)
++    .set_mid_sentence_ui(IDS_SITE_SETTINGS_TYPE_FINGERPRINTING_NOISE_MID_SENTENCE);
+diff --git a/components/content_settings/core/browser/website_settings_info.h b/components/content_settings/core/browser/website_settings_info.h
+--- a/components/content_settings/core/browser/website_settings_info.h
++++ b/components/content_settings/core/browser/website_settings_info.h
+@@ -121,6 +121,7 @@ class WebsiteSettingsInfo {
+   bool show_into_info_page() const { return show_into_info_page_; }
+   bool is_renderer_content_setting() const { return is_renderer_content_setting_; }
+   bool desktop_ui() const { return desktop_ui_; }
++  bool hide_default_ui() const { return hide_default_ui_; }
+   std::string tag_ui() const { return tag_ui_; }
+   int title_ui() const { return title_ui_; }
+   int description_ui() const { return description_ui_; }
+@@ -134,6 +135,7 @@ class WebsiteSettingsInfo {
+   WebsiteSettingsInfo& set_show_into_info_page() { show_into_info_page_ = true; return *this; }
+   WebsiteSettingsInfo& set_is_renderer_content_setting() { is_renderer_content_setting_ = true; return *this; }
+   WebsiteSettingsInfo& set_desktop_ui() { desktop_ui_ = true; return *this; }
++  WebsiteSettingsInfo& set_hide_default_ui() { hide_default_ui_ = true; return *this; }
+   WebsiteSettingsInfo& set_tag_ui(const std::string& value) { tag_ui_ = value; return *this; }
+   WebsiteSettingsInfo& set_title_ui(int value) { title_ui_ = value; return *this; }
+   WebsiteSettingsInfo& set_description_ui(int value) { description_ui_ = value; return *this; }
+@@ -159,6 +161,7 @@ class WebsiteSettingsInfo {
+   bool show_into_info_page_ = false;
+   bool is_renderer_content_setting_ = false;
+   bool desktop_ui_ = false;
++  bool hide_default_ui_ = false;
+   std::string tag_ui_;
+   int title_ui_ = 0;
+   int description_ui_ = 0;
+diff --git a/components/content_settings/core/common/bromite_content_settings/FINGERPRINTING_NOISE.inc b/components/content_settings/core/common/bromite_content_settings/FINGERPRINTING_NOISE.inc
+new file mode 100644
+--- /dev/null
++++ b/components/content_settings/core/common/bromite_content_settings/FINGERPRINTING_NOISE.inc
+@@ -0,0 +1 @@
++  FINGERPRINTING_NOISE,
+diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink/renderer/core/dom/document.cc
+--- a/third_party/blink/renderer/core/dom/document.cc
++++ b/third_party/blink/renderer/core/dom/document.cc
+@@ -2899,11 +2899,19 @@ void Document::UpdateStyleAndLayoutTreeForThisDocument() {
+ }
+ 
+ double Document::GetNoiseFactorX() {
+-  return noise_factor_x_;
++  return FingerprintingNoiseAllowed() ? noise_factor_x_ : 1;
+ }
+ 
+ double Document::GetNoiseFactorY() {
+-  return noise_factor_y_;
++  return FingerprintingNoiseAllowed() ? noise_factor_y_ : 1;
++}
++
++bool Document::FingerprintingNoiseAllowed() {
++  if (!fingerprinting_noise_allowed_) {
++    fingerprinting_noise_allowed_ =
++        AllowFingerprintingNoise(GetExecutionContext());
++  }
++  return *fingerprinting_noise_allowed_;
+ }
+ 
+ void Document::InvalidateStyleAndLayoutForFontUpdates() {
+diff --git a/third_party/blink/renderer/core/dom/document.h b/third_party/blink/renderer/core/dom/document.h
+--- a/third_party/blink/renderer/core/dom/document.h
++++ b/third_party/blink/renderer/core/dom/document.h
+@@ -615,6 +615,7 @@ class CORE_EXPORT Document : public ContainerNode,
+   // Values for get*ClientRect fingerprint deception
+   double GetNoiseFactorX();
+   double GetNoiseFactorY();
++  bool FingerprintingNoiseAllowed();
+ 
+   V8VisibilityState visibilityState() const;
+   String visibilityStateAsString() const;
+@@ -3003,6 +3004,7 @@ class CORE_EXPORT Document : public ContainerNode,
+ 
+   double noise_factor_x_;
+   double noise_factor_y_;
++  std::optional<bool> fingerprinting_noise_allowed_;
+ 
+   // The script runner is used to run scripts of the following scheduling types:
+   // - ScriptSchedulingType::kAsync
+diff --git a/third_party/blink/renderer/core/execution_context/execution_context.cc b/third_party/blink/renderer/core/execution_context/execution_context.cc
+--- a/third_party/blink/renderer/core/execution_context/execution_context.cc
++++ b/third_party/blink/renderer/core/execution_context/execution_context.cc
+@@ -97,6 +97,21 @@ bool AllowWebgl(ExecutionContext* context) {
+   return false;
+ }
+ 
++bool AllowFingerprintingNoise(ExecutionContext* context) {
++  bool allow = true;
++  if (auto* window = DynamicTo<LocalDOMWindow>(context);
++      window && window->GetFrame()) {
++    if (auto* parent =
++            DynamicTo<LocalFrame>(window->GetFrame()->Tree().Parent())) {
++      allow = AllowFingerprintingNoise(parent->DomWindow());
++    }
++  }
++  WebContentSettingsClient* settings = GetContentSettingsClientFor(context);
++  return settings ? settings->AllowContentSetting(
++                        ContentSettingsType::FINGERPRINTING_NOISE, allow)
++                  : allow;
++}
++
+ ExecutionContext::ExecutionContext(v8::Isolate* isolate,
+                                    Agent* agent,
+                                    bool is_window)
+diff --git a/third_party/blink/renderer/core/execution_context/execution_context.h b/third_party/blink/renderer/core/execution_context/execution_context.h
+--- a/third_party/blink/renderer/core/execution_context/execution_context.h
++++ b/third_party/blink/renderer/core/execution_context/execution_context.h
+@@ -117,6 +117,8 @@ enum ReferrerPolicySource { kPolicySourceHttpHeader, kPolicySourceMetaTag };
+ 
+ CORE_EXPORT bool AllowWebgl(ExecutionContext* context);
+ 
++CORE_EXPORT bool AllowFingerprintingNoise(ExecutionContext* context);
++
+ // An environment in which script can execute. This class exposes the common
+ // properties of script execution environments on the web (i.e, common between
+ // script executing in a window and script executing in a worker), such as:
+diff --git a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
+--- a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
++++ b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
+@@ -188,7 +188,8 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
+                            std::min(info.height(), max_dimension));
+         src_data_.reset(info, src_data_.addr(), src_data_.rowBytes());
+       }
+-      if (RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled()) {
++      if (RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled() &&
++          AllowFingerprintingNoise(context)) {
+         StaticBitmapImage::ShuffleSubchannelColorData(src_data_, 0, 0);
+       }
+     }
+diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc b/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
+--- a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
++++ b/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
+@@ -70,6 +70,7 @@
+ #include "third_party/blink/renderer/core/dom/element.h"
+ #include "third_party/blink/renderer/core/dom/element_traversal.h"
+ #include "third_party/blink/renderer/core/event_type_names.h"
++#include "third_party/blink/renderer/core/execution_context/execution_context.h"
+ #include "third_party/blink/renderer/core/fileapi/file.h"
+ #include "third_party/blink/renderer/core/frame/local_dom_window.h"
+ #include "third_party/blink/renderer/core/frame/local_frame.h"
+@@ -1483,7 +1484,9 @@ String HTMLCanvasElement::ToDataURLInternal(
+     if (!data_buffer)
+       return String("data:,");
+ 
+-    String data_url = data_buffer->ToDataURL(encoding_mime_type, quality);
++    String data_url = data_buffer->ToDataURL(
++        encoding_mime_type, quality,
++        AllowFingerprintingNoise(GetTopExecutionContext()));
+     base::TimeDelta elapsed_time = base::TimeTicks::Now() - start_time;
+     float sqrt_pixels =
+         std::sqrt(image_bitmap->width()) * std::sqrt(image_bitmap->height());
+diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
+--- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
++++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
+@@ -159,6 +159,7 @@
+ #include "ui/gfx/geometry/vector2d_f.h"
+ 
+ #include "third_party/blink/renderer/core/offscreencanvas/offscreen_canvas.h"
++#include "third_party/blink/renderer/core/execution_context/execution_context.h"
+ #include "third_party/blink/renderer/core/frame/local_dom_window.h"
+ #include "third_party/blink/renderer/platform/graphics/static_bitmap_image.h"
+ 
+@@ -1692,8 +1693,11 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
+       DCHECK(!bounds.intersect(SkIRect::MakeXYWH(sx, sy, sw, sh)));
+     }
+ 
+-    if (read_pixels_successful && RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled()) {
+-      StaticBitmapImage::ShuffleSubchannelColorData(image_data->GetSkPixmap(), sx, sy);
++    if (read_pixels_successful &&
++        RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled() &&
++        AllowFingerprintingNoise(GetTopExecutionContext())) {
++      StaticBitmapImage::ShuffleSubchannelColorData(image_data->GetSkPixmap(),
++                                                    sx, sy);
+     }
+   }
+ 
+diff --git a/third_party/blink/renderer/modules/webaudio/analyser_handler.cc b/third_party/blink/renderer/modules/webaudio/analyser_handler.cc
+--- a/third_party/blink/renderer/modules/webaudio/analyser_handler.cc
++++ b/third_party/blink/renderer/modules/webaudio/analyser_handler.cc
+@@ -6,6 +6,8 @@
+ 
+ #include <bit>
+ 
++#include "third_party/blink/renderer/core/execution_context/execution_context.h"
++#include "third_party/blink/renderer/modules/webaudio/audio_node.h"
+ #include "third_party/blink/renderer/modules/webaudio/audio_node_input.h"
+ #include "third_party/blink/renderer/modules/webaudio/audio_node_output.h"
+ #include "third_party/blink/renderer/modules/webaudio/base_audio_context.h"
+@@ -28,6 +30,8 @@ AnalyserHandler::AnalyserHandler(AudioNode& node, float sample_rate)
+   AddInput();
+   channel_count_ = kDefaultNumberOfInputChannels;
+   AddOutput(kDefaultNumberOfOutputChannels);
++  analyser_.SetNoiseAllowed(
++      AllowFingerprintingNoise(node.GetExecutionContext()));
+ 
+   Initialize();
+ }
+diff --git a/third_party/blink/renderer/modules/webaudio/offline_audio_context.cc b/third_party/blink/renderer/modules/webaudio/offline_audio_context.cc
+--- a/third_party/blink/renderer/modules/webaudio/offline_audio_context.cc
++++ b/third_party/blink/renderer/modules/webaudio/offline_audio_context.cc
+@@ -677,7 +677,9 @@ void OfflineAudioContext::FireCompletionEvent(AudioBuffer* rendered_buffer) {
+     if (!rendered_buffer) {
+       return;
+     }
+-    rendered_buffer->ShuffleAudioData();
++    if (AllowFingerprintingNoise(GetExecutionContext())) {
++      rendered_buffer->ShuffleAudioData();
++    }
+ 
+     // Call the offline rendering completion event listener.
+     DispatchEvent(*OfflineAudioCompletionEvent::Create(rendered_buffer));
+diff --git a/third_party/blink/renderer/modules/webaudio/realtime_analyser.cc b/third_party/blink/renderer/modules/webaudio/realtime_analyser.cc
+--- a/third_party/blink/renderer/modules/webaudio/realtime_analyser.cc
++++ b/third_party/blink/renderer/modules/webaudio/realtime_analyser.cc
+@@ -87,6 +87,11 @@ bool RealtimeAnalyser::InitializeBuffers(unsigned render_quantum_frames) {
+          magnitude_buffer_.TryAllocate(kDefaultFFTSize / 2);
+ }
+ 
++float RealtimeAnalyser::AddNoise(float value, unsigned index) const {
++  return noise_allowed_ ? BaseAudioContext::ShuffleAudioData(value, index)
++                        : value;
++}
++
+ bool RealtimeAnalyser::SetFftSize(uint32_t size) {
+   DCHECK(IsMainThread());
+ 
+@@ -130,7 +135,7 @@ void RealtimeAnalyser::GetFloatFrequencyData(DOMFloat32Array* destination_array,
+       const float linear_value = magnitude_buffer_[i];
+       const double db_mag = audio_utilities::LinearToDecibels(linear_value);
+       auto v = static_cast<float>(db_mag);
+-      destination[i] = BaseAudioContext::ShuffleAudioData(v, i);
++      destination[i] = AddNoise(v, i);
+     }
+   }
+ }
+@@ -169,7 +174,7 @@ void RealtimeAnalyser::GetByteFrequencyData(DOMUint8Array* destination_array,
+       double scaled_value =
+           UCHAR_MAX * (db_mag - min_decibels) * range_scale_factor;
+ 
+-      scaled_value = BaseAudioContext::ShuffleAudioData(scaled_value, i);
++      scaled_value = AddNoise(scaled_value, i);
+ 
+       // Clip to valid range.
+       destination[i] =
+@@ -199,7 +204,7 @@ void RealtimeAnalyser::GetFloatTimeDomainData(
+           input_buffer_[(i + write_index - fft_size + kInputBufferSize) %
+                         kInputBufferSize];
+ 
+-      value = BaseAudioContext::ShuffleAudioData(value, i);
++      value = AddNoise(value, i);
+       destination[i] = value;
+     }
+   }
+@@ -225,7 +230,7 @@ void RealtimeAnalyser::GetByteTimeDomainData(DOMUint8Array* destination_array) {
+           input_buffer_[(i + write_index - fft_size + kInputBufferSize) %
+                         kInputBufferSize];
+ 
+-      value = BaseAudioContext::ShuffleAudioData(value, i);
++      value = AddNoise(value, i);
+ 
+       // Scale from nominal -1 -> +1 to unsigned byte.
+       const double scaled_value = 128 * (value + 1);
+diff --git a/third_party/blink/renderer/modules/webaudio/realtime_analyser.h b/third_party/blink/renderer/modules/webaudio/realtime_analyser.h
+--- a/third_party/blink/renderer/modules/webaudio/realtime_analyser.h
++++ b/third_party/blink/renderer/modules/webaudio/realtime_analyser.h
+@@ -65,6 +65,8 @@ class RealtimeAnalyser final {
+   double SmoothingTimeConstant() const { return smoothing_time_constant_; }
+   void SetSmoothingTimeConstant(double k) { smoothing_time_constant_ = k; }
+ 
++  void SetNoiseAllowed(bool allowed) { noise_allowed_ = allowed; }
++
+   void GetFloatFrequencyData(DOMFloat32Array*, double);
+   void GetByteFrequencyData(DOMUint8Array*, double);
+   void GetFloatTimeDomainData(DOMFloat32Array*);
+@@ -86,6 +88,7 @@ class RealtimeAnalyser final {
+   }
+ 
+   void DoFFTAnalysis();
++  float AddNoise(float value, unsigned index) const;
+ 
+   // The audio thread writes the input audio here.
+   AudioFloatArray input_buffer_;
+@@ -109,6 +112,8 @@ class RealtimeAnalyser final {
+ 
+   // Time at which the FFT was last computed.
+   double last_analysis_time_ = -1.0;
++
++  bool noise_allowed_ = true;
+ };
+ 
+ }  // namespace blink
+diff --git a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
+--- a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
++++ b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
+@@ -158,10 +158,12 @@ bool ImageDataBuffer::EncodeImage(const ImageEncodingMimeType mime_type,
+ }
+ 
+ String ImageDataBuffer::ToDataURL(const ImageEncodingMimeType mime_type,
+-                                  const double& quality) const {
++                                  const double& quality,
++                                  bool allow_noise) const {
+   DCHECK(is_valid_);
+   Vector<unsigned char> result;
+-  if (RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled()) {
++  if (allow_noise &&
++      RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled()) {
+     // shuffle subchannel color data within the pixmap
+     StaticBitmapImage::ShuffleSubchannelColorData(pixmap_, 0, 0);
+   }
+diff --git a/third_party/blink/renderer/platform/graphics/image_data_buffer.h b/third_party/blink/renderer/platform/graphics/image_data_buffer.h
+--- a/third_party/blink/renderer/platform/graphics/image_data_buffer.h
++++ b/third_party/blink/renderer/platform/graphics/image_data_buffer.h
+@@ -55,7 +55,8 @@ class PLATFORM_EXPORT ImageDataBuffer {
+       const gfx::HDRMetadata& hdr_metadata = gfx::HDRMetadata());
+ 
+   String ToDataURL(const ImageEncodingMimeType mime_type,
+-                   const double& quality) const;
++                   const double& quality,
++                   bool allow_noise = true) const;
+   bool EncodeImage(const ImageEncodingMimeType mime_type,
+                    const double& quality,
+                    Vector<unsigned char>* encoded_image) const;
+--
