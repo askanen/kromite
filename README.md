@@ -10,7 +10,7 @@ A privacy-focused [Chromium](https://www.chromium.org/Home) browser with built-i
 based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [Bromite](https://github.com/bromite/bromite) by csagan5.
 
 <a href="https://github.com/askanen/kromite/releases/latest"><img src="https://img.shields.io/github/v/release/askanen/kromite?label=release&color=e6b012" alt="current Kromite release" /></a>
-<img src="https://img.shields.io/badge/Chromium-159.0.8154.115-4285f4" alt="Chromium version" />
+<img src="https://img.shields.io/badge/Chromium-160.0.8195.82-4285f4" alt="Chromium version" />
 <a href="https://github.com/uazo/cromite"><img src="https://img.shields.io/badge/based%20on-Cromite-5e9a42" alt="based on Cromite" /></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="license" /></a>
 
@@ -23,11 +23,11 @@ Kromite is available for **Android arm64-v8a** (Android 10 and above), **Windows
 > [!IMPORTANT]
 > **Kromite is an independent fork, not a drop-in replacement for Cromite.** It keeps Cromite's patches on recent
 > Chromium versions, with stricter defaults:
-> - history, cache, saved passwords and form data are deleted when you close Kromite (at the next startup on Android);
+> - history, cache and form data are deleted when you close Kromite (at the next startup on Android);
 > - unencrypted HTTP is blocked, including your router or printer;
 > - websites see US English and a random time zone;
 > - site permissions, such as camera or location, are blocked until you allow them;
-> - Google and Bing are not offered as search engines.
+> - Google, Bing, Yahoo, Yandex, Baidu, Sogou and 360 are not offered as search engines.
 >
 > You can change these in the settings, and add any search engine by hand.
 
@@ -62,16 +62,17 @@ The two browsers never share a profile, and Kromite does not import anything fro
 
 | | Cromite | Kromite |
 |---|---|---|
-| Chromium base | 153 | 159.0.8154.115 |
+| Chromium base | 153 | 160.0.8195.82 |
 | Android package | `org.cromite.cromite` | `org.askanen.kromite` |
 | Linux profile | `~/.config/chromium` | `~/.config/kromite` |
 | Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
 | Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
 | Default search engine | Google | DuckDuckGo |
-| Google and Bing in the search engines | Yes, plus Google in English and the @gemini and @aimode shortcuts | No |
-| History, cache, passwords and form data | Kept, can be deleted automatically | Deleted at closing (at startup on Android) |
+| Google, Bing, Yahoo, Yandex, Baidu, Sogou and 360 in the search engines | Yes, depending on the country, plus Google in English and the @gemini and @aimode shortcuts | No |
+| History, cache and form data | Kept, can be deleted automatically | Deleted at closing (at startup on Android) |
 | Unencrypted HTTP | Allowed | Blocked |
 | Time zone seen by websites | System | Random, new at each page load |
+| Number of cores seen by websites | 8 (4 on Android) | 4, 6 or 8, random at each page load |
 | WebGL, WebRTC and JavaScript JIT | Blocked | Blocked |
 
 Kromite keeps all of Cromite's patches, except the tab switcher list mode, whose code was removed from Chromium. On top
@@ -100,7 +101,7 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
 - **Stricter defaults, from [celenity's Better Cromite guide](https://github.com/celenityy/better-cromite):** every
   permission a website can request (location, camera, microphone, clipboard, USB, Bluetooth, local network…) is blocked
   by default, while images, sound and automatic downloads are allowed; secure DNS with a list of providers (see below); no history kept, and
-  history, cache, passwords and form data deleted at closing (at startup on Android); tabs closed on exit on Android; EasyPrivacy and Fanboy's
+  history, cache and form data deleted at closing (at startup on Android); tabs closed on exit on Android; EasyPrivacy and Fanboy's
   notifications and social lists subscribed, anti-circumvention filters and snippets on, 1Hosts (no longer maintained)
   dropped. Everything can be changed back in the settings.
 - **AI Mode turned off:** the AI Mode eligibility requests to Google, the AI Mode popup and buttons of the address bar
@@ -108,8 +109,12 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
   following Vanadium. Each one can be switched back in `chrome://flags`.
 - **New Google integrations of Chromium 159 removed** on Android: Firebase Cloud Messaging, Play In-App Updates,
   Google Play services in WebAuthn and ML Kit.
-- **No Google or Bing search:** DuckDuckGo is the default search engine, and neither Google nor Microsoft Bing is
-  offered as a search engine any more, nor are the @gemini and @aimode shortcuts.
+- **No search engine run by an advertising network:** DuckDuckGo is the default, and Google, Bing, Yahoo, Yandex, Baidu,
+  Sogou and 360 are no longer offered, nor are the @gemini and @aimode shortcuts. You can add any engine by hand.
+- **A Kromite page** in the desktop settings (`chrome://settings/kromite`): the main protections in one place, with what
+  each one can break.
+- **Fingerprinting noise per site:** the canvas, audio and text noise can be turned off for a site that needs it.
+- **Random number of cores:** `navigator.hardwareConcurrency` is 4, 6 or 8, drawn at each page load, never the real one.
 - **Universal Opt-Out disabled:** Cromite's own Global Privacy Control setting stays in charge.
 - **Hardened defaults, as in Vanadium** (the GrapheneOS browser): origin-keyed processes, no default browser promos
   and no AI mode button for third-party search engines. Each one can be switched back in `chrome://flags`.

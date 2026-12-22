@@ -54,8 +54,9 @@ on in the settings.
 ## Does Kromite support casting media content?
 No, it would require Play Store binary blobs.
 
-## Why is Google not in the search engines?
-Kromite uses DuckDuckGo by default and doesn't offer Google or Microsoft Bing. You can still add any search engine:
+## Why is my search engine not in the list?
+Kromite uses DuckDuckGo by default and doesn't offer engines run by an advertising network: Google, Bing, Yahoo, Yandex,
+Baidu, Sogou and 360. You can still add any search engine, for example Google:
 
 - desktop: Settings > Search engine > Manage search engines and site search > Add, with
   `https://www.google.com/search?q=%s`, then "Make default";

@@ -46,8 +46,8 @@ to tell whether you are offline.
 - **Extensions:** an extension you install can read and change what you browse, depending on its permissions. Its own
   privacy policy applies.
 
-Kromite offers neither Google nor Microsoft Bing as a search engine. If you add one yourself, its privacy policy
-applies to your searches.
+Kromite doesn't offer Google, Bing, Yahoo, Yandex, Baidu, Sogou or 360 as search engines. If you add one yourself, its
+privacy policy applies to your searches.
 
 ## What websites see
 
@@ -78,7 +78,7 @@ Google components are never downloaded or updated. Crashes are recorded only on 
 
 ## Data on your device
 
-By default, Kromite keeps no history and deletes the cache, passwords and form data when you close it, or at the next
+By default, Kromite keeps no history and deletes the cache and form data when you close it, or at the next
 startup on Android, where tabs are also closed on exit. You can change these settings.
 
 Browsing data is stored on disk without encryption, as in Chromium; protecting it is left to the operating system. On
