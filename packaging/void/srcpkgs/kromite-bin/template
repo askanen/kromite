@@ -1,7 +1,7 @@
 pkgname=kromite-bin
-version=159.0.8154.112
+version=159.0.8154.115
 revision=1
-_commit=099e26f25d17566bf03719d16099ea0c64355e53
+_commit=58f3fbb10f883161da1886c8e33f21a6b868b201
 archs="x86_64"
 depends="bash gtk+3 liberation-fonts-ttf xdg-utils"
 short_desc="Privacy-focused Chromium browser with built-in ad blocking, based on Cromite"
@@ -10,7 +10,7 @@ license="GPL-3.0-only, BSD-3-Clause"
 homepage="https://github.com/askanen/kromite"
 distfiles="https://github.com/askanen/kromite/releases/download/v${version}-${_commit}/kromite-stable_${version}-1_amd64.deb
  https://raw.githubusercontent.com/chromium/chromium/${version}/LICENSE>chromium-LICENSE"
-checksum="f02e4856fdd8870c6d4a416e630d62b65e50e5af9e5ffcd99cdd5d47b37deee8
+checksum="8ce8702f12149d0a3e3bf80db403b43ed5d53fbf276c3745865f9c18eebc3418
  368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b"
 skip_extraction="chromium-LICENSE"
 skiprdeps="/opt/askanen/kromite/libqt5_shim.so /opt/askanen/kromite/libqt6_shim.so"

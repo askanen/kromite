@@ -4,8 +4,8 @@
 # Chromium installer, see build/patches/Kromite-Linux-packages.patch).
 
 pkgname=kromite-bin
-pkgver=159.0.8154.112
-_commit=099e26f25d17566bf03719d16099ea0c64355e53
+pkgver=159.0.8154.115
+_commit=58f3fbb10f883161da1886c8e33f21a6b868b201
 pkgrel=1
 pkgdesc="Privacy-focused Chromium browser with built-in ad blocking, based on Cromite"
 arch=('x86_64')
@@ -21,7 +21,7 @@ provides=('kromite')
 conflicts=('kromite')
 options=('!strip' '!debug')
 source=("https://github.com/askanen/kromite/releases/download/v${pkgver}-${_commit}/kromite-stable_${pkgver}-1_amd64.deb")
-sha256sums=('f02e4856fdd8870c6d4a416e630d62b65e50e5af9e5ffcd99cdd5d47b37deee8')
+sha256sums=('8ce8702f12149d0a3e3bf80db403b43ed5d53fbf276c3745865f9c18eebc3418')
 
 package() {
   bsdtar -xf data.tar.xz -C "$pkgdir"
