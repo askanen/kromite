@@ -1,90 +1,107 @@
 # Frequently Asked Questions
 
+## What is the difference between Kromite and Cromite?
+Kromite is a fork of [Cromite](https://github.com/uazo/cromite). It keeps Cromite's patches on a more recent Chromium
+and adds its own: stricter defaults, Brave's adblock-rust filtering engine, ClearURLs, LocalCDN, a secure DNS fallback
+and more. The [README](../README.md#kromite-and-cromite) lists the differences.
+
+Kromite is a separate application: you can install it next to Cromite. The two never share a profile.
+
 ## Does Google Sync/Translate/Data saver/IP protection work?
-No.
-This is not a limitation of Cromite but of all Chromium-based projects in general, as general public is not allowed to use Google's APIs for free unless when using Chromium.
+No. Only Google's own builds are allowed to use these Google APIs, so no Chromium-based project can offer them, and they
+would not be privacy-friendly anyway.
 
-Additionally, these features would not be privacy-friendly.
-
-## Does Cromite require root?
+## Does Kromite require root?
 No.
 
-## Is Cromite de-googled?
+## Is Kromite de-googled?
+Yes. If you find a connection to a cloud service, please report it in an issue.
 
-Yes, but if you were to find connections to cloud-based services please report them via the issue tracker.
+Kromite uses Cromite's [Internal firewall patch](../build/patches/Internal-firewall.patch) to block unwanted
+connections, and [ungoogled-chromium: no special hosts/domains](../build/patches/ungoogled-chromium-no-special-hosts-domains.patch)
+to remove the code that points to Google servers (despite its name, this patch has nothing to do with the
+ungoogled-chromium project). On Android, Kromite also removes the Google integrations added in Chromium 159: Firebase
+Cloud Messaging, Play In-App Updates, Google Play services in WebAuthn and ML Kit.
 
-Cromite uses [Internal firewall patch](https://github.com/uazo/cromite/blob/master/build/patches/Internal-firewall.patch) to disable unwanted connections and [ungoogled-chromium: no special hosts/domains](https://github.com/uazo/cromite/blob/master/build/patches/ungoogled-chromium-no-special-hosts-domains.patch) for the removal of all code that uses pointers to Google servers.
+## Does Kromite support DRM media?
+No. It is unclear whether a DRM licence retrieved from outside is bound to the device, and how to delete it properly.
 
-Please note that the patch is called ungoogled-chromium but has nothing to do with the project of the same name.
+## Is Kromite on the Play Store or F-Droid?
+Neither, for now. Download it from the [releases](https://github.com/askanen/kromite/releases). On Android, the
+built-in updater can notify you of new versions (you can turn it on at first start, or later in About Kromite).
 
-## Does Cromite support DRM media?
+## Does Kromite support extensions on Android?
+Yes, experimentally: extensions are on by default and can be turned off in Settings > Developer options. They can't be
+installed from the Chrome Web Store, only by hand.
 
-No, since it is unclear whether any externally retrieved DRM required licence is bound to the device and the correct way to delete it.
-
-## Is Cromite on Play Store?
-No, but there are plans to activate it.
-
-## Is Cromite on F-Droid?
-It is not on the official F-Droid repository.
-
-You can use F-Droid client to install and receive updates via [the official Cromite F-Droid repository](https://www.cromite.org/fdroid/repo).
-
-## Using Cromite will favour the monopoly of the Chromium/Blink engine, why do you develop and maintain Cromite?
-
-Many years of experience with chromium code leads me to think that it is indeed the best browser out there. Its flaws are Google's priority to its customers over its users, but I don't have that problem.
-
-## Does Cromite support extensions in Android?
-No. But there is an intention to explore this issue further.
+## Can an AI agent control Kromite?
+Not with tools like `browse`, whose extension connects to a program on your device. Kromite blocks these connections to
+reduce its attack surface.
 
 ## Why do push notifications not work on this website?
-
-The [Chromium Blink engine](https://www.chromium.org/blink) uses [GCM](https://en.wikipedia.org/wiki/Google_Cloud_Messaging) to deliver messages
-when websites use the [Push API](https://w3c.github.io/push-api/); this will not work in Cromite because cloud integrations are disabled (GCM in this case).
+Chromium delivers [Push API](https://w3c.github.io/push-api/) messages through Google's cloud messaging service.
+Kromite disables it, so push notifications from websites can't work.
 
 ## Can TWA/PWAs be installed?
+No. TWAs are generated server-side on googleapis.com, which Kromite blocks.
 
-No. TWAs will not work because they are generated server-side on googleapis.com (which is not allowed in Cromite).
+Home screen shortcuts that open a site without the browser interface are supported.
 
-What is supported is home shortcuts that launch the browser without its interface.
+## Does Kromite support the Android autofill framework?
+Yes, but it is off by default, because it sends the address of the page to the autofill app you chose. You can turn it
+on in the settings.
 
-## Does Cromite support the Android autofill framework?
+## Does Kromite support casting media content?
+No, it would require Play Store binary blobs.
 
-Yes, the native Android autofill can be used.
+## Why is Google not in the search engines?
+Kromite uses DuckDuckGo by default and doesn't offer Google or Microsoft Bing. You can still add any search engine:
 
-## Does Cromite support casting media content?
+- desktop: Settings > Search engine > Manage search engines and site search > Add, with
+  `https://www.google.com/search?q=%s`, then "Make default";
+- Android: run one search on the site, then pick it under "Recently visited" in Settings > Search engine.
 
-No, this would require Play Store binary blobs.
+## Why can't I open http:// sites?
+Kromite blocks unencrypted HTTP by default, after HTTPS upgrades had their chance. To allow it, turn the setting off in
+`chrome://settings/security` (Settings > Privacy and security on Android) and relaunch. Local devices such as routers
+and printers, and the login pages of some public Wi-Fi networks, need this.
 
-## Can you add this search engine as default?
-No. Cromite does not make any choice related to default search engines, user will have to decide during the first launch.
-You are still free to enter any search engine you prefer via the settings ui.
+## Why does WebGL not work?
+WebGL is blocked by default, as in Cromite, because it exposes a lot to fingerprinting. Allow it for one site or for
+all sites in Settings > Privacy and security > Site settings > WebGL (`chrome://settings/content/webgl`).
 
 ## Some websites show ads, how can I fix this?
-Cromite uses public lists for adblock that you see in the settings. Please check if the issue is due to the rules (and if so, report the problem in its correct repo) before requesting a check.
+Kromite blocks ads with the public filter lists listed in the ad blocker settings. If an ad gets through, check first
+whether the list is the cause and, if so, report it to the list's maintainers.
 
-## This website is not performing well with Cromite, how can I fix this?
-Cromite comes with [JavaScript JIT](https://hacks.mozilla.org/2017/02/a-crash-course-in-just-in-time-jit-compilers/) disabled by default.
-You are free if you prefer to reactivate it via settings.
+## Which ad blocker does Kromite use?
+Brave's [adblock-rust](https://github.com/brave/adblock-rust) engine decides which requests are blocked. It runs in its
+own sandboxed process and follows the lists the way uBlock Origin does (`$important`, `$badfilter`…). Cromite's eyeo
+engine takes over if adblock-rust stops answering, and you can choose the engine in the ad blocker settings.
+"Acceptable ads" are removed.
 
-## Why was AdBlock Plus used rather than uBlock?
-ADB is developed in c++ while uBlock is an extension in javascript. Currently, support for extensions is not active in Android.
+## This website is not performing well with Kromite, how can I fix this?
+Kromite comes with [JavaScript JIT](https://hacks.mozilla.org/2017/02/a-crash-course-in-just-in-time-jit-compilers/)
+disabled by default (see below). You can turn it back on for a site you trust.
 
-ADB in Cromite is enhanced with support for cname uncloaking and blocking even in workers (a unique feature of Cromite). Support for "acceptable ads" has been completely removed.
-
-## Why don't you accept donations?
-I haven't decided yet. I'm giving it a try.
+The random time zone of Discretion mode also gives each page its own processes, which uses more memory. You can turn it
+off in `chrome://settings/privacy-control` (Settings > Privacy on Android).
 
 ## Why is JIT disabled by default? How to enable JIT selectively per site?
-JIT stands for Just-In-Time compilation and is a feature of chromium v8 which is the module responsible for executing javascript code. The purpose of JIT is to compile javascript to speed up its execution.
+JIT (Just-In-Time compilation) is a feature of V8, the Chromium module that runs JavaScript: it compiles JavaScript to
+make it faster.
 
-However, the use of JIT opens up possible security holes exploited over time to scale the chromium sandbox and allow access to privileged processes by javascript. Technically, the reason is that the memory used by JIT is read/write/execute and can therefore be exploited to insert code from, for example, a UAF (use-after-free) error within a javascript callback. In addition, the activation of JIT allows the exchange of shared memory between different frames, an amazing and at the same time risky feature.
+JIT has been the source of many exploits that escape the Chromium sandbox. Its memory is readable, writable and
+executable, so a bug such as a use-after-free in a JavaScript callback can be used to insert code. JIT also allows
+shared memory between frames, a useful but risky feature.
 
-For this reason, in cromite (and its predecessor cromite) it was chosen to disable JIT by default, penalising execution but offering a smaller attack surface.
+For this reason, Bromite, Cromite and Kromite disable JIT by default: pages run slower, but the attack surface is
+smaller.
 
-If you trust the site or have performance needs or need to use WebAssembly, you can activate that feature specifically for that website via UI:
+If you trust a site, need more performance or need WebAssembly, you can turn JIT on for that site only:
 <details>
 <summary>Show me how</summary>
-  
+
 <img src="https://github.com/user-attachments/assets/e350754d-6dbf-4d86-a532-27dd390ca0ff">
 <br>
 <img src="https://github.com/user-attachments/assets/ef112ee5-f4ac-48bb-be46-9e21cbf9a165">
@@ -93,13 +110,12 @@ If you trust the site or have performance needs or need to use WebAssembly, you 
 <br>
 </details>
 
-## Youtube links doesn't open youtube app (Open links in external apps)
+## YouTube links don't open the YouTube app (Open links in external apps)
+Kromite blocks opening apps from the web by default. Along with the app, information can be passed that can't be
+filtered: a YouTube link certainly sends the address of the video, but maybe other data too, which could link your web
+browsing with your activity in the app.
 
-Cromite blocks the ability to open apps from the web by default.
-
-The reason for this is that, together with the app to be opened, information may be passed on and cannot be filtered out: for example, youtube links definitely send the url of the video, but not necessarily other data. The other information could link your web browsing with that within the app.
-
-It is however possible to disable this behaviour and allow apps to be opened.
+You can turn this off and allow apps to be opened:
 
 <details>
 <summary>Show me how</summary>
@@ -110,4 +126,6 @@ It is however possible to disable this behaviour and allow apps to be opened.
 <br>
 </details>
 
-
+## Do you accept donations?
+Yes, through [askanen's GitHub Sponsors page](https://github.com/sponsors/askanen). They are optional: Kromite is free,
+and donating doesn't unlock features or get requests handled faster.

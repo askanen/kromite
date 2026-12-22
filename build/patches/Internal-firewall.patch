@@ -32,7 +32,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  services/firewall/tools/codegen.py            |  82 +++
  services/firewall/tools/decode_template.py    |  85 +++
  services/firewall/tools/gen_builders.py       |  65 +++
- services/firewall/tools/rules.xml             |  99 ++++
+ services/firewall/tools/rules.xml             | 103 ++++
  services/firewall/tools/rules_model.py        |  35 ++
  services/network/network_context.cc           |  73 +++
  .../network/public/cpp/simple_url_loader.cc   |  17 +
@@ -41,7 +41,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../loader/fetch/url_loader/url_loader.cc     |   4 +-
  .../scripts/auditor/auditor.py                |   1 +
  .../scripts/auditor/util.py                   |   1 +
- 32 files changed, 1655 insertions(+), 22 deletions(-)
+ 32 files changed, 1659 insertions(+), 22 deletions(-)
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Internal-firewall.inc
  create mode 100644 services/firewall/public/BUILD.gn
  create mode 100644 services/firewall/public/firewall_features.cc
@@ -236,7 +236,7 @@ diff --git a/components/download/content/internal/context_menu_download.cc b/com
 diff --git a/components/download/internal/common/download_job_factory.cc b/components/download/internal/common/download_job_factory.cc
 --- a/components/download/internal/common/download_job_factory.cc
 +++ b/components/download/internal/common/download_job_factory.cc
-@@ -43,6 +43,7 @@ ConnectionType GetConnectionType(net::HttpConnectionInfo connection_info) {
+@@ -44,6 +44,7 @@ ConnectionType GetConnectionType(net::HttpConnectionInfo connection_info) {
  // Returns if the download can be parallelized.
  bool IsParallelizableDownload(const DownloadCreateInfo& create_info,
                                DownloadItem* download_item) {
@@ -1534,7 +1534,7 @@ diff --git a/services/firewall/tools/rules.xml b/services/firewall/tools/rules.x
 new file mode 100644
 --- /dev/null
 +++ b/services/firewall/tools/rules.xml
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,103 @@
 +<?xml version="1.0"?>
 +<!--
 +    This file is part of Bromite.
@@ -1568,6 +1568,8 @@ new file mode 100644
 + <item id="download_manager_resume" allowed="1"/>
 + <item id="render_view_context_menu" allowed="1"/>
 + <item id="downloads_dom_handler" allowed="1"/>
++ <item id="downloads_api_run_async" allowed="1"/>
++ <item id="download_bubble_retry_download" allowed="1"/>
 +
 + <!-- Disallow temporarily controlling the revoked list,
 +      suffers from possible privacy problems -->
@@ -1584,12 +1586,14 @@ new file mode 100644
 + <item id="blink_resource_loader_workers" allowed="1"/>
 + <item id="blink_resource_loader_manifest" allowed="1"/>
 + <item id="blink_resource_loader_xslt" allowed="1"/>
++ <item id="blink_extension_resource_loader_embed" allowed="1"/>
 + <item id="renderer_initiated_download" allowed="1"/>
 +
 + <item id="background_fetch_context" allowed="1"/>
 +
 + <!-- Allow Service Worker Navigation Preload API -->
 + <item id="service_worker_navigation_preload" allowed="1"/>
++ <item id="service_worker_race_network_request" allowed="1"/>
 +
 + <!-- Allow websockets -->
 + <item id="websocket_stream" allowed="1"/>

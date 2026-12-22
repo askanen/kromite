@@ -10,7 +10,7 @@ A privacy-focused [Chromium](https://www.chromium.org/Home) browser with built-i
 based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [Bromite](https://github.com/bromite/bromite) by csagan5.
 
 <a href="https://github.com/askanen/kromite/releases/latest"><img src="https://img.shields.io/github/v/release/askanen/kromite?label=release&color=e6b012" alt="current Kromite release" /></a>
-<img src="https://img.shields.io/badge/Chromium-159.0.8154.59-4285f4" alt="Chromium version" />
+<img src="https://img.shields.io/badge/Chromium-159.0.8154.115-4285f4" alt="Chromium version" />
 <a href="https://github.com/uazo/cromite"><img src="https://img.shields.io/badge/based%20on-Cromite-5e9a42" alt="based on Cromite" /></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="license" /></a>
 
@@ -18,11 +18,18 @@ based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [B
 
 </div>
 
-> [!NOTE]
-> **Status:** the first Kromite release, based on Chromium 159.0.8154.59, is available for Android arm64,
-> Windows x64 and Linux x64.
-
 Kromite is available for **Android arm64-v8a** (Android 10 and above), **Windows x64** and **Linux x64**.
+
+> [!IMPORTANT]
+> **Kromite is an independent fork, not a drop-in replacement for Cromite.** It keeps Cromite's patches on recent
+> Chromium versions, with stricter defaults:
+> - history, cache, saved passwords and form data are deleted when you close Kromite (at the next startup on Android);
+> - unencrypted HTTP is blocked, including your router or printer;
+> - websites see US English and a random time zone;
+> - site permissions, such as camera or location, are blocked until you allow them;
+> - Google and Bing are not offered as search engines.
+>
+> You can change these in the settings, and add any search engine by hand.
 
 ## Goals
 
@@ -33,10 +40,10 @@ Like Cromite, Kromite's goal is to:
 - limit the close integration between the browser and its manufacturer;
 - not let the excellent research work done by uazo with Cromite, and by csagan5 with Bromite, be lost.
 
-Kromite keeps Cromite's patches on recent Chromium versions **without changing their spirit**: every protection of
-Cromite is kept, and adapted when Chromium changes the code it relies on. In the same spirit as Cromite, Kromite would
-like to encourage closer collaboration between non-profit, open source browsers: everything we find in Cromite's
-patches is documented in [Notes for Cromite](./docs/UPSTREAM_NOTES.md), so that it can be merged back upstream.
+Kromite keeps Cromite's patches on recent Chromium versions: every protection of Cromite is kept, and adapted when
+Chromium changes the code it relies on. Like Cromite, Kromite would like to encourage closer collaboration between
+non-profit, open source browsers: everything we find in Cromite's patches is documented in
+[Notes for Cromite](./docs/UPSTREAM_NOTES.md), so that it can be merged back upstream.
 
 ## Privacy limitations
 
@@ -55,13 +62,17 @@ The two browsers never share a profile, and Kromite does not import anything fro
 
 | | Cromite | Kromite |
 |---|---|---|
-| Chromium base | 153 | 159.0.8154.59 |
+| Chromium base | 153 | 159.0.8154.115 |
 | Android package | `org.cromite.cromite` | `org.askanen.kromite` |
 | Linux profile | `~/.config/chromium` | `~/.config/kromite` |
 | Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
 | Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
 | Default search engine | Google | DuckDuckGo |
 | Google and Bing in the search engines | Yes, plus Google in English and the @gemini and @aimode shortcuts | No |
+| History, cache, passwords and form data | Kept, can be deleted automatically | Deleted at closing (at startup on Android) |
+| Unencrypted HTTP | Allowed | Blocked |
+| Time zone seen by websites | System | Random, new at each page load |
+| WebGL, WebRTC and JavaScript JIT | Blocked | Blocked |
 
 Kromite keeps all of Cromite's patches, except the tab switcher list mode, whose code was removed from Chromium. On top
 of them, Kromite adds a few patches of its own, each one in a separate file (`build/patches/Kromite-*.patch`):
@@ -69,8 +80,32 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
 - **New web features of Chromium 154 to 159 disabled by default**, each with a flag to turn it back on: HTML in canvas,
   the web install API, WebRTC diagnostic logging and digital credentials creation.
 - **More fingerprinting protection:** offscreen canvas throttled to 60 Hz, the `measureText()` noise also applied to
-  `shapeText()`, and a reduced language list, an idea from Vanadium: websites get the first preferred language followed
-  by the default languages of Chrome for it, as in incognito mode (`reduce-accept-language-list` in `chrome://flags`).
+  `shapeText()`, and a reduced language list, an idea from Vanadium: websites only get the base language of the first
+  preferred language, without region (`fr` for `fr-CA`), in the `Accept-Language` header, `navigator.languages` and
+  `Intl`. It is on by default and can be turned off in `chrome://settings/languages`.
+- **Discretion mode**, in a new page `chrome://settings/privacy-control` (Settings > Privacy on Android). It makes
+  you look like many other users. Language and time zone are set apart:
+  - language (on by default, `en-US`): websites get either English (`en-US`) everywhere, or a common English region
+    (`en-GB`, `en-CA`, `en-AU`…) with random `q=` weights in the `Accept-Language` header, drawn again at each page
+    load;
+  - time zone (on by default): a random time zone drawn again at each page load, or the system one.
+
+  Random draws give each page its own renderer processes, which uses more memory. Each setting also has a flag in
+  `chrome://flags` (`reduce-accept-language-list`, `discretion-english-us`, `discretion-random-english-region`,
+  `discretion-random-timezone`): on *Default*, the setting decides.
+- **Unencrypted HTTP blocked by default:** `http://` and `ws://` requests fail, after HSTS and HTTPS upgrades have
+  had their chance. A setting in `chrome://settings/security` (Settings > Privacy and security on Android) allows them
+  again, after a confirmation that explains the risk, and applies after a relaunch. Local devices (router, printer,
+  `localhost`) and captive portal pages served over HTTP need this setting.
+- **Stricter defaults, from [celenity's Better Cromite guide](https://github.com/celenityy/better-cromite):** every
+  permission a website can request (location, camera, microphone, clipboard, USB, Bluetooth, local network…) is blocked
+  by default, while images, sound and automatic downloads are allowed; secure DNS with a list of providers (see below); no history kept, and
+  history, cache, passwords and form data deleted at closing (at startup on Android); tabs closed on exit on Android; EasyPrivacy and Fanboy's
+  notifications and social lists subscribed, anti-circumvention filters and snippets on, 1Hosts (no longer maintained)
+  dropped. Everything can be changed back in the settings.
+- **AI Mode turned off:** the AI Mode eligibility requests to Google, the AI Mode popup and buttons of the address bar
+  and the new tab page, Lens hand-over to AI Mode, the contextual tasks side panel and WebMCP are disabled by default,
+  following Vanadium. Each one can be switched back in `chrome://flags`.
 - **New Google integrations of Chromium 159 removed** on Android: Firebase Cloud Messaging, Play In-App Updates,
   Google Play services in WebAuthn and ML Kit.
 - **No Google or Bing search:** DuckDuckGo is the default search engine, and neither Google nor Microsoft Bing is
@@ -79,8 +114,28 @@ of them, Kromite adds a few patches of its own, each one in a separate file (`bu
 - **Hardened defaults, as in Vanadium** (the GrapheneOS browser): origin-keyed processes, no default browser promos
   and no AI mode button for third-party search engines. Each one can be switched back in `chrome://flags`.
 - **Fixes** for bugs inherited from Cromite: certificate exceptions not cleared with history, a crash with the
-  `chromium:` scheme, and ad element hiding on prerendered pages. The new Skills data of Chromium 159 is also cleared
-  on exit.
+  `chromium:` scheme, ad element hiding on prerendered pages, and every tab crashing on Windows with Chromium 159
+  (fonts fingerprinting mitigation), no sound in MP4 videos on Android (AAC), the "Default behavior" buttons of Cromite
+  site settings on desktop, `chrome://adblock-internals` sometimes blank, and closing one window that closed the whole
+  browser on KDE. The new Skills data of Chromium 159 is
+  also cleared on exit.
+- **Safer ad blocker:** trackers hidden behind a DNS alias (CNAME) are blocked again (the check was broken in Cromite),
+  filter list downloads carry no cookies, a list that is not a filter list (an error page, for example) can no longer
+  replace the installed one, and lists can no longer redirect to another server. Filter lists are checked once a day instead of at nearly every
+  startup.
+- **adblock-rust, Brave's filtering engine, decides which requests are blocked.** It runs in its own sandboxed process,
+  with the eyeo engine as the fallback if it stops answering. `$important` and `$badfilter` rules apply as the lists
+  intend, and the sites you allow stay allowed. The engine can be changed in the ad blocker settings.
+- **ClearURLs:** tracking parameters are removed from links before they are opened, with the ClearURLs rules built
+  in. On by default, in `chrome://settings/privacy-control`.
+- **LocalCDN:** common web libraries (96 of them: jQuery, Bootstrap, Font Awesome, Google Fonts…) are served from
+  copies built into Kromite, so public CDNs do not see the pages you visit; a request still goes to the CDN when the
+  copy does not match the integrity a page asks for. On by default, in `chrome://settings/privacy`.
+- **Secure DNS fallback:** the default secure DNS is a list, Quad9 (unfiltered), Digitale Gesellschaft, Control D
+  (unfiltered) and AdGuard (unfiltered). When a provider refuses a request, as Quad9 does from France, Kromite asks the
+  next one and tries the refused provider again later. No startup probes are sent to every provider.
+- **Windows network sandbox:** Kromite grants its folder the access the network process sandbox needs, which only the
+  Chrome installer did (see below).
 - **Branding:** name, yellow logo and application identifiers.
 
 ## Docs
@@ -102,7 +157,17 @@ Each release contains the following files:
 |---|---|
 | Android arm64 | [arm64_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/arm64_ChromePublic.apk) |
 | Linux x64 | [chrome-lin64.tar.gz](https://github.com/askanen/kromite/releases/latest/download/chrome-lin64.tar.gz) |
+| Linux x64, Debian and Ubuntu | `kromite-stable_<version>-1_amd64.deb` |
+| Linux x64, Fedora and openSUSE | `kromite-stable-<version>-1.x86_64.rpm` |
 | Windows x64 | [chrome-win.zip](https://github.com/askanen/kromite/releases/latest/download/chrome-win.zip) |
+
+On Arch Linux and its derivatives, the [`kromite-bin` PKGBUILD](./packaging/aur/kromite-bin/PKGBUILD) repackages the
+`.deb` of the latest release: download it and run `makepkg -si` in its folder. It is not on the AUR yet, because AUR
+account registration is currently closed.
+
+The `.deb` and `.rpm` packages install Kromite in `/opt/askanen/kromite`, with a menu entry and the `kromite` command.
+Unlike the Chromium packages they are built from, they add no package repository nor signing key to your system: there
+are no automatic updates, install the package of each new release.
 
 And also:
 
@@ -155,17 +220,21 @@ ChromiumDirectory=.\bin
 To prevent deletion by Microsoft Defender each time the browser is updated, check the `user-data-dir` folder and
 adapt it if needed.
 
-### Enable the network process sandbox on Windows
+### Network process sandbox on Windows
 
-No installer is provided, because it is better to know exactly what is done on your system. So you must run this
-command manually on first installation:
+The network process runs in an AppContainer sandbox, which needs read access to the Kromite folder. No installer is
+provided, so Kromite grants this access itself at startup, to the two capability SIDs the Chrome installer uses, when
+its folder is dedicated to it and writable (for example `C:\Users\<you>\Kromite`, not Downloads or the Desktop
+directly). Check `chrome://sandbox`: the Network Service line should show "Network", not "Not Sandboxed". This can be
+turned off in `chrome://flags/#kromite-grant-network-sandbox-access`.
+
+If Kromite cannot do it (for example in `C:\Program Files` without administrator rights), run this command once in
+the Kromite folder, from an administrator command prompt if needed:
 
 ```bat
 cd <where_is_the_exe>
-icacls . /grant "*S-1-15-2-2:(OI)(CI)(RX)"
+icacls . /grant "*S-1-15-3-1024-3424233489-972189580-2057154623-747635277-1604371224-316187997-3786583170-1043257646:(OI)(CI)(RX)" "*S-1-15-3-1024-2302894289-466761758-1166120688-1039016420-2430351297-4240214049-4028510897-3317428798:(OI)(CI)(RX)"
 ```
-
-See [uazo/bromite-buildtools#51](https://github.com/uazo/bromite-buildtools/issues/51).
 
 ### Enable AppContainer for the renderer process on Windows
 
@@ -175,16 +244,24 @@ You can turn on the `RendererAppContainer` feature (highly recommended) from the
 --enable-features=RendererAppContainer
 ```
 
-In this case, you also need to run `icacls` as shown above.
+In this case, you also need to run this command in the Kromite folder
+(see [uazo/bromite-buildtools#51](https://github.com/uazo/bromite-buildtools/issues/51)):
+
+```bat
+cd <where_is_the_exe>
+icacls . /grant "*S-1-15-2-2:(OI)(CI)(RX)"
+```
 
 ### Auto-update on Linux
 
 Not available yet (work in progress upstream in [uazo/cromite#771](https://github.com/uazo/cromite/issues/771)).
+Install the `.deb` or `.rpm` package, or build the `kromite-bin` PKGBUILD, of each new release.
 
 ### Running Kromite on Ubuntu 24.04 and its derivatives (Kubuntu, etc.)
 
 Starting with Ubuntu 24.04, AppArmor restricts the use of unprivileged user namespaces, which the Chromium sandbox
-needs. To fix this, you have several options.
+needs. The `.deb` package installs the AppArmor profile Kromite needs. With `chrome-lin64.tar.gz`, you have several
+options.
 
 #### 1. Create an AppArmor profile for Kromite
 
@@ -218,7 +295,8 @@ it does not exist).
 ## Contributing
 
 Please report issues on [GitHub](https://github.com/askanen/kromite/issues), and check first whether the problem also
-exists in Cromite. Patches are welcome and accepted if they match the project goals.
+exists in Cromite. Patches are welcome and accepted if they match the project goals. Before opening an issue or a pull
+request, please read [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Credits
 
@@ -234,13 +312,20 @@ Kromite would not exist without:
   - [GrapheneOS](https://github.com/GrapheneOS), for some security patches
   - [Inox patchset](https://github.com/gcarq/inox-patchset) (via ungoogled-chromium)
   - [Brave Browser](https://github.com/brave/brave-core)
+- [celenity](https://github.com/celenityy), whose [Better Cromite](https://github.com/celenityy/better-cromite) guide
+  gives Kromite its stricter defaults;
+- [Vanadium](https://github.com/GrapheneOS/Vanadium), the GrapheneOS browser, for its hardened defaults and the
+  reduced language list;
+- [adblock-rust](https://github.com/brave/adblock-rust), Brave's filtering engine;
+- [ClearURLs](https://github.com/ClearURLs), for its rules;
+- [LocalCDN](https://codeberg.org/nobody/LocalCDN), the extension, for the idea of serving web libraries locally;
 - the [Chromium project](https://www.chromium.org/Home) and its developers;
 - [austinhuang0131](https://github.com/austinhuang0131) for the original SVG icon, recolored for Kromite.
 
 ## Donate
 
-Kromite does not ask for donations. If you want to support the work it is built on, please consider donating to
-Cromite through [PayPal](https://www.paypal.com/pools/c/9hEHZ6tElk).
+Kromite is free, and donations are optional. If you find it useful and can comfortably afford it, you can support
+[askanen on GitHub Sponsors](https://github.com/sponsors/askanen).
 
 ## License
 
