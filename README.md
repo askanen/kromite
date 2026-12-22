@@ -47,13 +47,31 @@ non-profit, open source browsers: everything we find in Cromite's patches is doc
 
 ## Privacy limitations
 
-> [!WARNING]
-> Kromite's privacy features, including anti-fingerprinting mitigations (which are not comprehensive), **are not to be
-> considered useful for journalists and people living in countries with freedom limitations**. Please look at
-> [Tor Browser](https://www.torproject.org/download/) in such cases (better to use the desktop version).
+Kromite does what it can to reduce tracking, but it doesn't make you anonymous:
 
-Please note that this project is not free of bugs and that changing the behaviour of a browser can be risky and not
-without problems.
+- **Your IP address** stays visible to the websites you visit, and gives them your approximate location. Only a VPN, a
+  proxy or Tor hides it.
+- **Your internet provider or network** can still see which sites you connect to, but not the pages you read over HTTPS.
+- **Websites you log in to** know who you are, whatever the browser.
+- **Fingerprinting** is made harder, not impossible: some websites may still recognise your browser.
+
+If being identified would put you at risk, use Tor Browser instead.
+
+Kromite is not free of bugs, and changing how a browser works can break some websites.
+
+### What is Tor Browser?
+
+[Tor Browser](https://www.torproject.org/download/) is a free browser made by the Tor Project, a non-profit organisation.
+It is based on Mozilla Firefox and its Gecko engine, while Kromite is based on Chromium and its Blink engine.
+
+It sends your traffic through the Tor network: three relays, run mostly by volunteers, none of which knows both who you
+are and which site you visit. Websites see the address of the last relay instead of yours. Tor Browser also tries to
+make all its users look the same.
+
+In return, pages load more slowly, and some websites block Tor or ask for more captchas.
+
+The two browsers have different uses. Kromite is made for regular, everyday browsing. Tor Browser is for more extreme
+cases, such as getting around censorship or staying anonymous.
 
 ## Kromite and Cromite
 
