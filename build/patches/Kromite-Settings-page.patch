@@ -1,0 +1,985 @@
+From: askanen <hello@askanen.ch>
+Date: Tue, 22 Dec 2026 22:51:09 +0100
+Subject: Kromite settings page
+
+Add a "Kromite" page to the desktop settings (chrome://settings/kromite),
+opened from the privacy settings and from the About page. It shows the
+main protections in one place, with their origin (Cromite or Kromite) and
+what each one can break, so that users do not have to look for them in
+several pages.
+
+- Toggles write the existing preferences: ad blocker and its engine,
+  ClearURLs, LocalCDN, third-party cookies, English and random time zone
+  of the Discretion mode, history, and the data deleted when Kromite
+  closes.
+- "Keep the browsing history" sets both the history duration (0 or 90
+  days, another duration is kept) and the deletion of the history on exit.
+  The cache and form data share one toggle.
+- Settings with a confirmation, several choices or many values are rows
+  that open their page: filter lists, Do Not Track and GPC, unencrypted
+  HTTP, secure DNS, site permissions, and WebGL, WebRTC and JIT.
+- The page also lists what Kromite does not have, the credits and the
+  version.
+
+No new preference and no change of the defaults.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ chrome/app/generated_resources.grd            |   1 +
+ chrome/app/generated_resources.grd.gritdeps   |   1 +
+ chrome/app/kromite_page_strings.grdp          | 144 +++++++++++
+ chrome/browser/resources/settings/BUILD.gn    |   3 +
+ .../settings/about_page/about_page.ts         |   6 +
+ .../about_page/about_page_action_rows.html.ts |   9 +
+ .../settings/kromite_page/kromite_page.css    |  36 +++
+ .../kromite_page/kromite_page.html.ts         | 223 ++++++++++++++++++
+ .../settings/kromite_page/kromite_page.ts     | 205 ++++++++++++++++
+ .../browser/resources/settings/lazy_load.ts   |   2 +
+ .../privacy_page/privacy_page.html.ts         |   6 +
+ .../settings/privacy_page/privacy_page.ts     |  13 +
+ .../privacy_page/privacy_page_index.html      |   9 +
+ chrome/browser/resources/settings/route.ts    |   2 +
+ chrome/browser/resources/settings/router.ts   |   1 +
+ .../settings_localized_strings_provider.cc    |  85 +++++++
+ 16 files changed, 746 insertions(+)
+ create mode 100644 chrome/app/kromite_page_strings.grdp
+ create mode 100644 chrome/browser/resources/settings/kromite_page/kromite_page.css
+ create mode 100644 chrome/browser/resources/settings/kromite_page/kromite_page.html.ts
+ create mode 100644 chrome/browser/resources/settings/kromite_page/kromite_page.ts
+
+diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
+--- a/chrome/app/generated_resources.grd
++++ b/chrome/app/generated_resources.grd
+@@ -321,6 +321,7 @@ are declared in tools/grit/grit_args.gni.
+       <part file="kromite_clearurls_strings.grdp" />
+       <part file="kromite_localcdn_strings.grdp" />
+       <if expr="not is_android">
++        <part file="kromite_page_strings.grdp" />
+         <part file="shared_settings_strings.grdp"/>
+         <part file="settings_search_tag_strings.grdp" />
+       </if>
+diff --git a/chrome/app/generated_resources.grd.gritdeps b/chrome/app/generated_resources.grd.gritdeps
+--- a/chrome/app/generated_resources.grd.gritdeps
++++ b/chrome/app/generated_resources.grd.gritdeps
+@@ -13,6 +13,7 @@ chrome/app/kromite_adblock_rust_strings.grdp
+ chrome/app/kromite_cleartext_strings.grdp
+ chrome/app/kromite_clearurls_strings.grdp
+ chrome/app/kromite_localcdn_strings.grdp
++chrome/app/kromite_page_strings.grdp
+ chrome/app/kromite_proxy_config_strings.grdp
+ chrome/app/kromite_settings_strings.grdp
+ chrome/app/media_live_preview_strings.grdp
+diff --git a/chrome/app/kromite_page_strings.grdp b/chrome/app/kromite_page_strings.grdp
+new file mode 100644
+--- /dev/null
++++ b/chrome/app/kromite_page_strings.grdp
+@@ -0,0 +1,144 @@
++<?xml version="1.0" encoding="utf-8"?>
++<grit-part>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_TITLE" desc="Title of the settings subpage about Kromite and its protections, and of the rows that open it in the privacy settings and on the About page. Kromite is the name of the browser and must not be translated.">
++    Kromite
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_DESCRIPTION" desc="Sub-label of the rows that open the Kromite settings subpage, in the privacy settings and on the About page.">
++    Protections, where they come from, and credits
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_INTRO" desc="Introduction at the top of the Kromite settings subpage. Each setting below has a label, Cromite or Kromite, which are names of browsers and must not be translated.">
++    The main protections, with what each one can break. The label shows where it comes from: Cromite, the browser Kromite is based on, or Kromite.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_ON" desc="State of a protection in the Kromite settings subpage, shown next to a row that opens another settings page: the protection is on.">
++    On
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_OFF" desc="State of a protection in the Kromite settings subpage, shown next to a row that opens another settings page: the protection is off.">
++    Off
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_ADS_HEADING" desc="Heading of the group of settings about ads and tracking, in the Kromite settings subpage.">
++    Ads and tracking
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_BLOCK_ADS_LABEL" desc="Label of the toggle that turns the ad blocker on, in the Kromite settings subpage.">
++    Block ads
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_BLOCK_ADS_SUB_LABEL" desc="Sub-label of the toggle that turns the ad blocker on. It says what can break.">
++    Some websites may refuse to open while ads are blocked.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_ADBLOCK_RUST_LABEL" desc="Label of the toggle that chooses the engine of the ad blocker. adblock-rust is the name of an ad blocking engine and must not be translated.">
++    Use the adblock-rust engine
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_ADBLOCK_RUST_SUB_LABEL" desc="Sub-label of the toggle that chooses the engine of the ad blocker. eyeo and adblock-rust are names of ad blocking engines and must not be translated.">
++    When off, the eyeo engine blocks the requests. Turn it off if a page only breaks with adblock-rust.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_FILTER_LISTS_LABEL" desc="Label of the row that opens the ad blocker settings, where the filter lists are chosen, in the Kromite settings subpage.">
++    Filter lists
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_FILTER_LISTS_SUB_LABEL" desc="Sub-label of the row that opens the ad blocker settings. EasyPrivacy and Fanboy are names of filter lists and must not be translated.">
++    EasyPrivacy and the Fanboy lists for notifications and social networks are on by default. Share buttons and embedded posts may disappear.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CLEAR_URLS_SUB_LABEL" desc="Sub-label of the toggle that removes the tracking parameters from links, in the Kromite settings subpage. It says what can break.">
++    A few links may not work without their parameters.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_LOCAL_CDN_SUB_LABEL" desc="Sub-label of the toggle that serves common web libraries locally, in the Kromite settings subpage. CDN means content delivery network.">
++    Public CDNs do not see the pages you visit. In rare cases, a page may not display properly.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_THIRD_PARTY_COOKIES_LABEL" desc="Label of the toggle that blocks third-party cookies, in the Kromite settings subpage.">
++    Block third-party cookies
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_THIRD_PARTY_COOKIES_SUB_LABEL" desc="Sub-label of the toggle that blocks third-party cookies. It says what can break.">
++    Embedded content, or signing in with an account from another website, may not work.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_WEBSITES_HEADING" desc="Heading of the group of settings about what websites learn about the user, in the Kromite settings subpage.">
++    What websites see
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_ENGLISH_SUB_LABEL" desc="Sub-label of the toggle that makes websites see English as the language of the user, in the Kromite settings subpage. The Discretion mode is a setting of the Privacy control page.">
++    Some websites may open in English. Needs the Discretion mode.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_RANDOM_TIMEZONE_SUB_LABEL" desc="Sub-label of the toggle that gives websites a random time zone, in the Kromite settings subpage. The Discretion mode is a setting of the Privacy control page.">
++    Times may be wrong on some websites, such as calendars. Needs the Discretion mode.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_PRIVACY_CONTROL_SUB_LABEL" desc="Sub-label of the row that opens the Privacy control settings subpage, from the Kromite settings subpage. The state shown next to it is the one of the Discretion mode.">
++    Turn the Discretion mode on or off, and choose the region of English
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_DO_NOT_TRACK_LABEL" desc="Label of the row that opens the settings page with Do Not Track and Global Privacy Control, in the Kromite settings subpage.">
++    Ask websites not to track you
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_DO_NOT_TRACK_SUB_LABEL" desc="Sub-label of the row that opens the settings page with Do Not Track and Global Privacy Control.">
++    Do Not Track and Global Privacy Control. Websites can ignore these requests; nothing should break.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CONNECTION_HEADING" desc="Heading of the group of settings about the network connection, in the Kromite settings subpage.">
++    Connection
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_BLOCK_HTTP_LABEL" desc="Label of the row that opens the security settings, where unencrypted HTTP connections can be allowed, in the Kromite settings subpage.">
++    Block unencrypted HTTP
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_BLOCK_HTTP_SUB_LABEL" desc="Sub-label of the row about unencrypted HTTP connections. It says what can break.">
++    Old websites, public Wi-Fi sign-in pages and local devices such as routers may not open. A change applies after a relaunch.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_SECURE_DNS_LABEL" desc="Label of the row that opens the security settings, where secure DNS is chosen, in the Kromite settings subpage.">
++    Encrypted DNS
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_SECURE_DNS_SUB_LABEL" desc="Sub-label of the row about secure DNS. It says which servers are used by default and what can break.">
++    By default, four servers in Europe and Canada, tried in turn. Local names and some company or public networks may not work.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_PERMISSIONS_HEADING" desc="Heading of the group of settings about the permissions of websites, in the Kromite settings subpage.">
++    Site permissions
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_PERMISSIONS_LABEL" desc="Label of the row that opens the site settings, in the Kromite settings subpage. By default, websites cannot ask for permissions such as the camera.">
++    Permissions refused without asking
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_PERMISSIONS_SUB_LABEL" desc="Sub-label of the row about the permissions of websites. It says what is blocked by default and what can break.">
++    Camera, microphone, location and others are blocked by default. Allow them for the websites that need them, such as video calls.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_WEBGL_LABEL" desc="Label of the row that opens the site settings, in the Kromite settings subpage. WebGL, WebRTC and JIT are names of web technologies and must not be translated.">
++    WebGL, WebRTC and JIT
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_WEBGL_SUB_LABEL" desc="Sub-label of the row about WebGL (3D graphics), WebRTC (video calls) and JIT (fast JavaScript). It says what can break and what to do.">
++    Blocked by default. 3D pages, video calls and heavy web apps may not work or may be slow: allow them website by website.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_DATA_HEADING" desc="Heading of the group of settings about the browsing data kept on the device, in the Kromite settings subpage.">
++    Data on this device
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_KEEP_HISTORY_LABEL" desc="Label of the toggle that keeps the browsing history, in the Kromite settings subpage.">
++    Keep the browsing history
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_KEEP_HISTORY_SUB_LABEL" desc="Sub-label of the toggle that keeps the browsing history.">
++    Kept for 90 days, unless you choose another duration in the privacy settings. When off, pages you visited are not suggested in the address bar.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CLEAR_CACHE_AND_FORMS_LABEL" desc="Label of the toggle that deletes the cache and the saved form data each time the browser closes.">
++    Clear the cache and form data when Kromite closes
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CLEAR_CACHE_AND_FORMS_SUB_LABEL" desc="Sub-label of the toggle that deletes the cache and the saved form data each time the browser closes.">
++    Pages load more slowly the next time, and forms are not filled in for you.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CLEAR_COOKIES_LABEL" desc="Label of the toggle that deletes the cookies and site data each time the browser closes.">
++    Clear cookies when Kromite closes
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CLEAR_COOKIES_SUB_LABEL" desc="Sub-label of the toggle that deletes the cookies and site data each time the browser closes.">
++    You are signed out of websites each time.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CLEAR_PASSWORDS_LABEL" desc="Label of the toggle that deletes all the saved passwords each time the browser closes.">
++    Delete saved passwords when Kromite closes
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CLEAR_PASSWORDS_SUB_LABEL" desc="Sub-label of the toggle that deletes all the saved passwords each time the browser closes. It is a warning.">
++    All the passwords saved in Kromite are lost each time and cannot be recovered.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_NOT_INCLUDED_HEADING" desc="Heading of the list of Chrome features that the browser does not have, in the Kromite settings subpage.">
++    Not in Kromite
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_NO_SAFE_BROWSING" desc="Sentence of the Kromite settings subpage. Safe Browsing is the name of a Google service.">
++    Safe Browsing is off, as in Cromite: Google does not warn you about dangerous websites.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_NO_GOOGLE_SERVICES" desc="Sentence of the Kromite settings subpage about the features the browser does not have. DRM means digital rights management.">
++    There are no DRM-protected videos, push messages, translation or Google account.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_NO_GOOGLE_SEARCH" desc="Sentence of the Kromite settings subpage about the search engines.">
++    Google and Bing are not offered as search engines; you can add them yourself.
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CREDITS_HEADING" desc="Heading of the list of the projects the browser is based on, in the Kromite settings subpage.">
++    Credits
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_PAGE_CREDITS_INTRO" desc="Introduction of the list of the projects the browser is based on, in the Kromite settings subpage. A list of names follows.">
++    Kromite is built on the work of these projects:
++  </message>
++</grit-part>
+diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
+--- a/chrome/browser/resources/settings/BUILD.gn
++++ b/chrome/browser/resources/settings/BUILD.gn
+@@ -300,6 +300,8 @@ build_webui("build") {
+     "home_page/home_page_index.ts",
+     "i18n_setup.ts",
+     "icons.html.ts",
++    "kromite_page/kromite_page.html.ts",
++    "kromite_page/kromite_page.ts",
+     "lazy_load.ts",
+     "metrics_browser_proxy.ts",
+     "on_startup_page/on_startup_browser_proxy.ts",
+@@ -713,6 +715,7 @@ build_webui("build") {
+     "glic_page/glic_page.css",
+     "glic_page/glic_subpage.css",
+     "home_page/home_page_index.css",
++    "kromite_page/kromite_page.css",
+     "languages_page/add_languages_dialog.css",
+     "languages_page/edit_dictionary_page.css",
+     "languages_page/languages_page.css",
+diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -32,6 +32,8 @@ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ 
+ import {loadTimeData} from '../i18n_setup.js';
+ import {RelaunchMixinLit, RestartType} from '../relaunch_mixin_lit.js';
++import {routes} from '../route.js';
++import {Router} from '../router.js';
+ import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
+ 
+ import {getCss} from './about_page.css.js';
+@@ -237,6 +239,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+     this.aboutBrowserProxy_.openHelpPage();
+   }
+ 
++  protected onKromiteClick_() {
++    Router.getInstance().navigateTo(routes.KROMITE);
++  }
++
+   // <if expr="not is_chromeos">
+   protected onRelaunchClick_() {
+     this.performRestart(RestartType.RELAUNCH);
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -4,6 +4,8 @@
+ 
+ import {html} from '//resources/lit/v3_0/lit.rollup.js';
+ 
++import {routes} from '../route.js';
++
+ import type {SettingsAboutPageElement} from './about_page.js';
+ 
+ export function getHtml(this: SettingsAboutPageElement) {
+@@ -33,6 +35,13 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
+ <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
+     label="$i18n{aboutGetHelpUsingChrome}" external>
+ </cr-link-row>
++${routes.KROMITE ? html`
++  <cr-link-row class="hr" id="kromite" @click="${this.onKromiteClick_}"
++      label="$i18n{kromitePageTitle}"
++      sub-label="$i18n{kromitePageDescription}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++  </cr-link-row>
++` : ''}
+ <if expr="_google_chrome">
+ ${this.shouldShowReportIssue_() ? html`
+   <cr-link-row class="hr" id="reportIssue" @click="${this.onReportIssueClick_}"
+diff --git a/chrome/browser/resources/settings/kromite_page/kromite_page.css b/chrome/browser/resources/settings/kromite_page/kromite_page.css
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/resources/settings/kromite_page/kromite_page.css
+@@ -0,0 +1,36 @@
++/* Copyright 2026 The Chromium Authors
++ * Use of this source code is governed by a BSD-style license that can be
++ * found in the LICENSE file. */
++
++/* #css_wrapper_metadata_start
++ * #type=style-lit
++ * #import=../settings_shared_lit.css.js
++ * #include=settings-shared-lit
++ * #css_wrapper_metadata_end */
++
++h2 {
++  padding: 16px var(--cr-section-padding) 8px var(--cr-section-padding);
++}
++
++.text {
++  padding: 0 var(--cr-section-padding) var(--cr-section-vertical-padding);
++}
++
++.origin {
++  border: 1px solid currentcolor;
++  border-radius: 4px;
++  color: var(--cr-secondary-text-color);
++  flex-shrink: 0;
++  padding: 0 6px;
++}
++
++.state {
++  color: var(--cr-secondary-text-color);
++  flex-shrink: 0;
++  margin-inline: 20px 12px;
++}
++
++ul {
++  margin: 0;
++  padding-inline-start: 20px;
++}
+diff --git a/chrome/browser/resources/settings/kromite_page/kromite_page.html.ts b/chrome/browser/resources/settings/kromite_page/kromite_page.html.ts
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/resources/settings/kromite_page/kromite_page.html.ts
+@@ -0,0 +1,223 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++import {html} from 'chrome://resources/lit/v3_0/lit.rollup.js';
++
++import {ThirdPartyCookieBlockingSetting} from '../site_settings/site_settings_browser_proxy.js';
++
++import type {SettingsKromitePageElement} from './kromite_page.js';
++
++export function getHtml(this: SettingsKromitePageElement) {
++  return html`<!--_html_template_start_-->
++<settings-subpage page-title="$i18n{kromitePageTitle}"
++    route-path="${this.routePath}">
++  <div id="intro" class="text secondary">
++    <div>$i18n{aboutProductTitle} $i18n{aboutBrowserVersion}</div>
++    <div>$i18n{kromitePageIntro}</div>
++  </div>
++
++  <h2>$i18n{kromitePageAdsHeading}</h2>
++  <settings-toggle-button id="blockAdsToggle" pref-key="adblock.enabled"
++      label="$i18n{kromitePageBlockAdsLabel}"
++      sub-label="$i18n{kromitePageBlockAdsSubLabel}"
++      @change="${this.onBlockAdsChange_}">
++    <span slot="more-actions" class="origin">Cromite</span>
++  </settings-toggle-button>
++  ${this.adblockRustAvailable_ ? html`
++    <settings-toggle-button id="adblockRustToggle" class="hr"
++        pref-key="kromite.adblock_engine"
++        .numericUncheckedValues="${this.eyeoEngineValues_}"
++        .numericCheckedValue="${this.adblockRustEngineValue_}"
++        label="$i18n{kromitePageAdblockRustLabel}"
++        sub-label="$i18n{kromitePageAdblockRustSubLabel}"
++        ?disabled="${this.isAdblockRustToggleDisabled_()}">
++      <span slot="more-actions" class="origin">Kromite</span>
++    </settings-toggle-button>
++  ` : ''}
++  <cr-link-row id="filterListsLinkRow" class="hr"
++      label="$i18n{kromitePageFilterListsLabel}"
++      sub-label="$i18n{kromitePageFilterListsSubLabel}"
++      @click="${this.onFilterListsClick_}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++    <span class="origin">Kromite</span>
++  </cr-link-row>
++  <settings-toggle-button id="clearUrlsToggle" class="hr"
++      pref-key="kromite.clearurls.enabled"
++      label="$i18n{kromiteClearUrlsLabel}"
++      sub-label="$i18n{kromitePageClearUrlsSubLabel}">
++    <span slot="more-actions" class="origin">Kromite</span>
++  </settings-toggle-button>
++  <settings-toggle-button id="localCdnToggle" class="hr"
++      pref-key="kromite.localcdn.enabled"
++      label="$i18n{kromiteLocalCdnLabel}"
++      sub-label="$i18n{kromitePageLocalCdnSubLabel}">
++    <span slot="more-actions" class="origin">Kromite</span>
++  </settings-toggle-button>
++  <settings-toggle-button id="thirdPartyCookiesToggle" class="hr"
++      pref-key="generated.third_party_cookie_blocking_setting"
++      .numericUncheckedValues="${this.allowThirdPartyCookiesValues_}"
++      .numericCheckedValue="${
++          ThirdPartyCookieBlockingSetting.BLOCK_THIRD_PARTY}"
++      label="$i18n{kromitePageThirdPartyCookiesLabel}"
++      sub-label="$i18n{kromitePageThirdPartyCookiesSubLabel}">
++    <span slot="more-actions" class="origin">Cromite</span>
++  </settings-toggle-button>
++
++  <h2>$i18n{kromitePageWebsitesHeading}</h2>
++  <settings-toggle-button id="englishToggle"
++      pref-key="profile.discretion_mode.english_us"
++      label="$i18n{kromiteDiscretionEnglishUsLabel}"
++      sub-label="$i18n{kromitePageEnglishSubLabel}"
++      ?disabled="${!this.isDiscretionModeEnabled_()}">
++    <span slot="more-actions" class="origin">Kromite</span>
++  </settings-toggle-button>
++  <settings-toggle-button id="randomTimezoneToggle" class="hr"
++      pref-key="profile.discretion_mode.random_timezone"
++      label="$i18n{kromiteDiscretionRandomTimezoneLabel}"
++      sub-label="$i18n{kromitePageRandomTimezoneSubLabel}"
++      ?disabled="${!this.isDiscretionModeEnabled_()}">
++    <span slot="more-actions" class="origin">Kromite</span>
++  </settings-toggle-button>
++  <cr-link-row id="privacyControlLinkRow" class="hr"
++      label="$i18n{kromitePrivacyControlTitle}"
++      sub-label="$i18n{kromitePagePrivacyControlSubLabel}"
++      @click="${this.onPrivacyControlClick_}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++    <span class="state">${this.getDiscretionModeState_()}</span>
++    <span class="origin">Kromite</span>
++  </cr-link-row>
++  <cr-link-row id="doNotTrackLinkRow" class="hr"
++      label="$i18n{kromitePageDoNotTrackLabel}"
++      sub-label="$i18n{kromitePageDoNotTrackSubLabel}"
++      @click="${this.onDoNotTrackClick_}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++    <span class="state">${this.getDoNotTrackState_()}</span>
++    <span class="origin">Cromite</span>
++  </cr-link-row>
++
++  <h2>$i18n{kromitePageConnectionHeading}</h2>
++  <cr-link-row id="blockHttpLinkRow" label="$i18n{kromitePageBlockHttpLabel}"
++      sub-label="$i18n{kromitePageBlockHttpSubLabel}"
++      @click="${this.onSecurityClick_}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++    <span class="state">${this.getBlockHttpState_()}</span>
++    <span class="origin">Kromite</span>
++  </cr-link-row>
++  <cr-link-row id="secureDnsLinkRow" class="hr"
++      label="$i18n{kromitePageSecureDnsLabel}"
++      sub-label="$i18n{kromitePageSecureDnsSubLabel}"
++      @click="${this.onSecurityClick_}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++    <span class="state">${this.getSecureDnsState_()}</span>
++    <span class="origin">Kromite</span>
++  </cr-link-row>
++
++  <h2>$i18n{kromitePagePermissionsHeading}</h2>
++  <cr-link-row id="permissionsLinkRow"
++      label="$i18n{kromitePagePermissionsLabel}"
++      sub-label="$i18n{kromitePagePermissionsSubLabel}"
++      @click="${this.onSiteSettingsClick_}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++    <span class="origin">Kromite</span>
++  </cr-link-row>
++  <cr-link-row id="webglLinkRow" class="hr"
++      label="$i18n{kromitePageWebglLabel}"
++      sub-label="$i18n{kromitePageWebglSubLabel}"
++      @click="${this.onSiteSettingsClick_}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++    <span class="origin">Cromite</span>
++  </cr-link-row>
++
++  <h2>$i18n{kromitePageDataHeading}</h2>
++  <settings-toggle-button id="keepHistoryToggle"
++      ?checked="${this.isHistoryKept_()}"
++      label="$i18n{kromitePageKeepHistoryLabel}"
++      sub-label="$i18n{kromitePageKeepHistorySubLabel}"
++      @change="${this.onKeepHistoryChange_}">
++    <span slot="more-actions" class="origin">Kromite</span>
++  </settings-toggle-button>
++  <settings-toggle-button id="clearCacheAndFormsToggle" class="hr"
++      ?checked="${this.areCacheAndFormsCleared_()}"
++      label="$i18n{kromitePageClearCacheAndFormsLabel}"
++      sub-label="$i18n{kromitePageClearCacheAndFormsSubLabel}"
++      @change="${this.onClearCacheAndFormsChange_}">
++    <span slot="more-actions" class="origin">Kromite</span>
++  </settings-toggle-button>
++  <settings-toggle-button id="clearCookiesToggle" class="hr"
++      pref-key="browser.clear_data.cookies_at_start"
++      label="$i18n{kromitePageClearCookiesLabel}"
++      sub-label="$i18n{kromitePageClearCookiesSubLabel}">
++    <span slot="more-actions" class="origin">Cromite</span>
++  </settings-toggle-button>
++  <settings-toggle-button id="clearPasswordsToggle" class="hr"
++      pref-key="browser.clear_data.passwords_at_start"
++      label="$i18n{kromitePageClearPasswordsLabel}"
++      sub-label="$i18n{kromitePageClearPasswordsSubLabel}">
++    <span slot="more-actions" class="origin">Kromite</span>
++  </settings-toggle-button>
++
++  <h2>$i18n{kromitePageNotIncludedHeading}</h2>
++  <div id="notIncluded" class="text secondary">
++    <div>$i18n{kromitePageNoSafeBrowsing}</div>
++    <div>$i18n{kromitePageNoGoogleServices}</div>
++    <div>$i18n{kromitePageNoGoogleSearch}</div>
++  </div>
++
++  <h2>$i18n{kromitePageCreditsHeading}</h2>
++  <div id="credits" class="text secondary">
++    <div>$i18n{kromitePageCreditsIntro}</div>
++    <ul>
++      <li>
++        <a href="https://www.chromium.org/Home" target="_blank"
++            aria-description="$i18n{opensInNewTab}">
++          Chromium
++        </a>
++      </li>
++      <li>
++        <a href="https://github.com/uazo/cromite" target="_blank"
++            aria-description="$i18n{opensInNewTab}">
++          Cromite
++        </a>
++      </li>
++      <li>
++        <a href="https://github.com/bromite/bromite" target="_blank"
++            aria-description="$i18n{opensInNewTab}">
++          Bromite
++        </a>
++      </li>
++      <li>
++        <a href="https://github.com/brave/adblock-rust" target="_blank"
++            aria-description="$i18n{opensInNewTab}">
++          adblock-rust (Brave)
++        </a>
++      </li>
++      <li>
++        <a href="https://github.com/ClearURLs" target="_blank"
++            aria-description="$i18n{opensInNewTab}">
++          ClearURLs
++        </a>
++      </li>
++      <li>
++        <a href="https://codeberg.org/nobody/LocalCDN" target="_blank"
++            aria-description="$i18n{opensInNewTab}">
++          LocalCDN
++        </a>
++      </li>
++      <li>
++        <a href="https://github.com/GrapheneOS/Vanadium" target="_blank"
++            aria-description="$i18n{opensInNewTab}">
++          Vanadium (GrapheneOS)
++        </a>
++      </li>
++      <li>
++        <a href="https://github.com/celenityy/better-cromite" target="_blank"
++            aria-description="$i18n{opensInNewTab}">
++          Better Cromite (celenity)
++        </a>
++      </li>
++    </ul>
++  </div>
++</settings-subpage>
++<!--_html_template_end_-->`;
++}
+diff --git a/chrome/browser/resources/settings/kromite_page/kromite_page.ts b/chrome/browser/resources/settings/kromite_page/kromite_page.ts
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/resources/settings/kromite_page/kromite_page.ts
+@@ -0,0 +1,205 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
++import '../controls/settings_toggle_button.js';
++import '../settings_page/settings_subpage.js';
++
++import {PrefService} from '/shared/settings/prefs2/pref_service.js';
++import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
++import {SecureDnsMode} from '/shared/settings/security_page/security_page_browser_proxy.js';
++import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js';
++import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
++
++import {loadTimeData} from '../i18n_setup.js';
++import {routes} from '../route.js';
++import {Router} from '../router.js';
++import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js';
++import {ThirdPartyCookieBlockingSetting} from '../site_settings/site_settings_browser_proxy.js';
++
++import {getCss} from './kromite_page.css.js';
++import {getHtml} from './kromite_page.html.js';
++
++const HISTORY_DAYS = 90;
++
++const SettingsKromitePageElementBase = SettingsViewMixinLit(
++    I18nMixinLit(PrefServiceObserverMixinLit(CrLitElement)));
++
++export class SettingsKromitePageElement extends SettingsKromitePageElementBase {
++  static get is() {
++    return 'settings-kromite-page';
++  }
++
++  static override get styles() {
++    return getCss();
++  }
++
++  override render() {
++    return getHtml.bind(this)();
++  }
++
++  static override get properties() {
++    return {
++      adblockEnabledPref_: {type: Object},
++      discretionModeEnabledPref_: {type: Object},
++      doNotTrackPref_: {type: Object},
++      gpcPref_: {type: Object},
++      allowCleartextHttpPref_: {type: Object},
++      secureDnsModePref_: {type: Object},
++      historyDaysPref_: {type: Object},
++      clearHistoryPref_: {type: Object},
++      clearCachePref_: {type: Object},
++      clearFormDataPref_: {type: Object},
++    };
++  }
++
++  protected readonly adblockRustAvailable_: boolean =
++      loadTimeData.getBoolean('kromiteAdblockRustAvailable');
++  protected readonly eyeoEngineValues_: number[] = [0, 1];
++  protected readonly adblockRustEngineValue_: number = 2;
++  protected readonly allowThirdPartyCookiesValues_:
++      ThirdPartyCookieBlockingSetting[] =
++          [ThirdPartyCookieBlockingSetting.INCOGNITO_ONLY];
++  private accessor adblockEnabledPref_:
++      chrome.settingsPrivate.PrefObject<boolean>|undefined;
++  private accessor discretionModeEnabledPref_:
++      chrome.settingsPrivate.PrefObject<boolean>|undefined;
++  private accessor doNotTrackPref_: chrome.settingsPrivate.PrefObject<boolean>|
++      undefined;
++  private accessor gpcPref_: chrome.settingsPrivate.PrefObject<boolean>|
++      undefined;
++  private accessor allowCleartextHttpPref_:
++      chrome.settingsPrivate.PrefObject<boolean>|undefined;
++  private accessor secureDnsModePref_:
++      chrome.settingsPrivate.PrefObject<SecureDnsMode>|undefined;
++  private accessor historyDaysPref_: chrome.settingsPrivate.PrefObject<number>|
++      undefined;
++  private accessor clearHistoryPref_:
++      chrome.settingsPrivate.PrefObject<boolean>|undefined;
++  private accessor clearCachePref_: chrome.settingsPrivate.PrefObject<boolean>|
++      undefined;
++  private accessor clearFormDataPref_:
++      chrome.settingsPrivate.PrefObject<boolean>|undefined;
++
++  override connectedCallback() {
++    super.connectedCallback();
++
++    this.mirrorPrefs({
++      'adblock.enabled': 'adblockEnabledPref_',
++      'profile.discretion_mode.enabled': 'discretionModeEnabledPref_',
++      'enable_do_not_track': 'doNotTrackPref_',
++      'enable_gpc': 'gpcPref_',
++      'kromite.allow_cleartext_http': 'allowCleartextHttpPref_',
++      'dns_over_https.mode': 'secureDnsModePref_',
++      'history.expire_days_threshold': 'historyDaysPref_',
++      'browser.clear_data.browsing_history_at_start': 'clearHistoryPref_',
++      'browser.clear_data.cache_at_start': 'clearCachePref_',
++      'browser.clear_data.form_data_at_start': 'clearFormDataPref_',
++    });
++  }
++
++  protected isAdblockRustToggleDisabled_(): boolean {
++    return !this.adblockEnabledPref_?.value ||
++        loadTimeData.getBoolean('kromiteAdblockEngineForcedByFlag');
++  }
++
++  protected isDiscretionModeEnabled_(): boolean {
++    return !!this.discretionModeEnabledPref_?.value;
++  }
++
++  protected isHistoryKept_(): boolean {
++    return !!this.historyDaysPref_?.value && !this.clearHistoryPref_?.value;
++  }
++
++  protected areCacheAndFormsCleared_(): boolean {
++    return !!this.clearCachePref_?.value && !!this.clearFormDataPref_?.value;
++  }
++
++  protected getDiscretionModeState_(): string {
++    return this.getState_(this.isDiscretionModeEnabled_());
++  }
++
++  protected getDoNotTrackState_(): string {
++    return this.getState_(
++        !!this.doNotTrackPref_?.value && !!this.gpcPref_?.value);
++  }
++
++  protected getBlockHttpState_(): string {
++    return this.getState_(!this.allowCleartextHttpPref_?.value);
++  }
++
++  protected getSecureDnsState_(): string {
++    return this.getState_(
++        !!this.secureDnsModePref_ &&
++        this.secureDnsModePref_.value !== SecureDnsMode.OFF);
++  }
++
++  private getState_(enabled: boolean): string {
++    return this.i18n(enabled ? 'kromitePageOn' : 'kromitePageOff');
++  }
++
++  protected onBlockAdsChange_(e: CustomEvent<boolean>) {
++    chrome.adblockPrivate.setEnabled(e.detail);
++  }
++
++  protected onKeepHistoryChange_(e: CustomEvent<boolean>) {
++    const prefService = PrefService.getInstance();
++    if (!e.detail) {
++      prefService.setPrefValue('history.expire_days_threshold', 0);
++    } else if (!this.historyDaysPref_?.value) {
++      prefService.setPrefValue('history.expire_days_threshold', HISTORY_DAYS);
++    }
++    prefService.setPrefValue(
++        'browser.clear_data.browsing_history_at_start', !e.detail);
++  }
++
++  protected onClearCacheAndFormsChange_(e: CustomEvent<boolean>) {
++    const prefService = PrefService.getInstance();
++    prefService.setPrefValue('browser.clear_data.cache_at_start', e.detail);
++    prefService.setPrefValue('browser.clear_data.form_data_at_start', e.detail);
++  }
++
++  protected onFilterListsClick_() {
++    Router.getInstance().navigateTo(routes.ADBLOCK);
++  }
++
++  protected onPrivacyControlClick_() {
++    Router.getInstance().navigateTo(routes.PRIVACY_CONTROL);
++  }
++
++  protected onDoNotTrackClick_() {
++    Router.getInstance().navigateTo(routes.COOKIES);
++  }
++
++  protected onSecurityClick_() {
++    Router.getInstance().navigateTo(routes.SECURITY);
++  }
++
++  protected onSiteSettingsClick_() {
++    Router.getInstance().navigateTo(routes.SITE_SETTINGS);
++  }
++
++  override getFocusConfig() {
++    return new Map([
++      [routes.ADBLOCK.path, '#filterListsLinkRow'],
++      [routes.PRIVACY_CONTROL.path, '#privacyControlLinkRow'],
++      [routes.COOKIES.path, '#doNotTrackLinkRow'],
++      [routes.SECURITY.path, '#blockHttpLinkRow'],
++      [routes.SITE_SETTINGS.path, '#permissionsLinkRow'],
++    ]);
++  }
++
++  override focusBackButton() {
++    this.shadowRoot.querySelector('settings-subpage')!.focusBackButton();
++  }
++}
++
++declare global {
++  interface HTMLElementTagNameMap {
++    'settings-kromite-page': SettingsKromitePageElement;
++  }
++}
++
++customElements.define(
++    SettingsKromitePageElement.is, SettingsKromitePageElement);
+diff --git a/chrome/browser/resources/settings/lazy_load.ts b/chrome/browser/resources/settings/lazy_load.ts
+--- a/chrome/browser/resources/settings/lazy_load.ts
++++ b/chrome/browser/resources/settings/lazy_load.ts
+@@ -29,6 +29,7 @@ import './clear_browsing_data_dialog/clear_browsing_data_account_indicator.js';
+ import './clear_browsing_data_dialog/clear_browsing_data_dialog.js';
+ import './clear_browsing_data_dialog/clear_browsing_data_time_picker.js';
+ import './glic_page/glic_login_permissions_page.js';
++import './kromite_page/kromite_page.js';
+ import './privacy_page/cookies_page.js';
+ import './privacy_page/privacy_control_page.js';
+ import './privacy_page/privacy_guide/privacy_guide_dialog.js';
+@@ -231,6 +232,7 @@ export type {DownloadsBrowserProxy} from './downloads_page/downloads_browser_pro
+ export {SettingsDownloadsPageElement} from './downloads_page/downloads_page.js';
+ export {SettingsGeneralPageIndexElement} from './general_page/general_page_index.js';
+ export {SettingsGlicLoginPermissionsPageElement} from './glic_page/glic_login_permissions_page.js';
++export {SettingsKromitePageElement} from './kromite_page/kromite_page.js';
+ // <if expr="not is_chromeos">
+ export {SettingsAddLanguagesDialogElement} from './languages_page/add_languages_dialog.js';
+ // <if expr="not is_macosx">
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+@@ -74,6 +74,12 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+       @click="${this.onPrivacyControlClick_}"
+       role-description="$i18n{subpageArrowRoleDescription}">
+   </cr-link-row>
++  <cr-link-row id="kromiteLinkRow" start-icon="${routes.KROMITE.getIcon()}"
++      class="hr" label="$i18n{kromitePageTitle}"
++      sub-label="$i18n{kromitePageDescription}"
++      @click="${this.onKromiteClick_}"
++      role-description="$i18n{subpageArrowRoleDescription}">
++  </cr-link-row>
+   <settings-toggle-button id="localCdnToggle" class="hr"
+       pref-key="kromite.localcdn.enabled"
+       label="$i18n{kromiteLocalCdnLabel}"
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
+@@ -160,6 +160,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+     Router.getInstance().navigateTo(routes.PRIVACY_CONTROL);
+   }
+ 
++  protected onKromiteClick_() {
++    this.interactedWithPage_();
++
++    Router.getInstance().navigateTo(routes.KROMITE);
++  }
++
+   protected onReferersPolicySettingsControlChange_(): void {
+     const policy =
+         PrefService.getInstance().getPref('referrers_policy').value;
+@@ -260,6 +266,10 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+       map.set(routes.COOKIES.path, '#thirdPartyCookiesLinkRow');
+     }
+ 
++    if (routes.KROMITE) {
++      map.set(routes.KROMITE.path, '#kromiteLinkRow');
++    }
++
+     if (routes.PRIVACY_CONTROL) {
+       map.set(routes.PRIVACY_CONTROL.path, '#privacyControlLinkRow');
+     }
+@@ -286,6 +296,9 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+       case 'cookies':
+         triggerId = 'thirdPartyCookiesLinkRow';
+         break;
++      case 'kromite':
++        triggerId = 'kromiteLinkRow';
++        break;
+       case 'privacyControl':
+         triggerId = 'privacyControlLinkRow';
+         break;
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page_index.html b/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
+@@ -57,6 +57,15 @@
+     </settings-cookies-page>
+   </template>
+ 
++  <template is="dom-if" if="[[renderView_(
++      routes_.KROMITE, currentRoute, inSearchMode)]]"
++      update-when-false>
++    <settings-kromite-page slot="view" id="kromite"
++        data-parent-view-id="privacy"
++        route-path$="[[routes_.KROMITE.path]]">
++    </settings-kromite-page>
++  </template>
++
+   <template is="dom-if" if="[[renderView_(
+       routes_.PRIVACY_CONTROL, currentRoute, inSearchMode)]]"
+       update-when-false>
+diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
+--- a/chrome/browser/resources/settings/route.ts
++++ b/chrome/browser/resources/settings/route.ts
+@@ -58,6 +58,8 @@ function addPrivacyChildRoutes(r: Partial<SettingsRoutes>) {
+   r.PRIVACY_CONTROL =
+       r.PRIVACY.createChild('/privacy-control', 'settings:language');
+ 
++  r.KROMITE = r.PRIVACY.createChild('/kromite', 'settings20:shield');
++
+   if (loadTimeData.getBoolean('enableSecurityKeysSubpage')) {
+     r.SECURITY_KEYS = r.SECURITY.createChild('/securityKeys');
+   }
+diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resources/settings/router.ts
+--- a/chrome/browser/resources/settings/router.ts
++++ b/chrome/browser/resources/settings/router.ts
+@@ -44,6 +44,7 @@ export interface SettingsRoutes {
+   GLIC_SECTION: Route;
+   IDENTITY_DOCS: Route;
+   INLINE_CUE_MENU: Route;
++  KROMITE: Route;
+   LANGUAGES: Route;
+   MANAGE_PROFILE: Route;
+   OFFERS_AND_LOYALTY_CARDS: Route;
+diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -4578,6 +4578,90 @@ void AddShortcutInputStrings(content::WebUIDataSource* html_source) {
+   html_source->AddLocalizedStrings(kShortcutInputStrings);
+ }
+ 
++void AddKromitePageStrings(content::WebUIDataSource* html_source) {
++  static constexpr webui::LocalizedString kKromitePageStrings[] = {
++      {"kromitePageTitle", IDS_SETTINGS_KROMITE_PAGE_TITLE},
++      {"kromitePageDescription", IDS_SETTINGS_KROMITE_PAGE_DESCRIPTION},
++      {"kromitePageIntro", IDS_SETTINGS_KROMITE_PAGE_INTRO},
++      {"kromitePageOn", IDS_SETTINGS_KROMITE_PAGE_ON},
++      {"kromitePageOff", IDS_SETTINGS_KROMITE_PAGE_OFF},
++      {"kromitePageAdsHeading", IDS_SETTINGS_KROMITE_PAGE_ADS_HEADING},
++      {"kromitePageBlockAdsLabel", IDS_SETTINGS_KROMITE_PAGE_BLOCK_ADS_LABEL},
++      {"kromitePageBlockAdsSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_BLOCK_ADS_SUB_LABEL},
++      {"kromitePageAdblockRustLabel",
++       IDS_SETTINGS_KROMITE_PAGE_ADBLOCK_RUST_LABEL},
++      {"kromitePageAdblockRustSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_ADBLOCK_RUST_SUB_LABEL},
++      {"kromitePageFilterListsLabel",
++       IDS_SETTINGS_KROMITE_PAGE_FILTER_LISTS_LABEL},
++      {"kromitePageFilterListsSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_FILTER_LISTS_SUB_LABEL},
++      {"kromitePageClearUrlsSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_CLEAR_URLS_SUB_LABEL},
++      {"kromitePageLocalCdnSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_LOCAL_CDN_SUB_LABEL},
++      {"kromitePageThirdPartyCookiesLabel",
++       IDS_SETTINGS_KROMITE_PAGE_THIRD_PARTY_COOKIES_LABEL},
++      {"kromitePageThirdPartyCookiesSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_THIRD_PARTY_COOKIES_SUB_LABEL},
++      {"kromitePageWebsitesHeading",
++       IDS_SETTINGS_KROMITE_PAGE_WEBSITES_HEADING},
++      {"kromitePageEnglishSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_ENGLISH_SUB_LABEL},
++      {"kromitePageRandomTimezoneSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_RANDOM_TIMEZONE_SUB_LABEL},
++      {"kromitePagePrivacyControlSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_PRIVACY_CONTROL_SUB_LABEL},
++      {"kromitePageDoNotTrackLabel",
++       IDS_SETTINGS_KROMITE_PAGE_DO_NOT_TRACK_LABEL},
++      {"kromitePageDoNotTrackSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_DO_NOT_TRACK_SUB_LABEL},
++      {"kromitePageConnectionHeading",
++       IDS_SETTINGS_KROMITE_PAGE_CONNECTION_HEADING},
++      {"kromitePageBlockHttpLabel", IDS_SETTINGS_KROMITE_PAGE_BLOCK_HTTP_LABEL},
++      {"kromitePageBlockHttpSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_BLOCK_HTTP_SUB_LABEL},
++      {"kromitePageSecureDnsLabel", IDS_SETTINGS_KROMITE_PAGE_SECURE_DNS_LABEL},
++      {"kromitePageSecureDnsSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_SECURE_DNS_SUB_LABEL},
++      {"kromitePagePermissionsHeading",
++       IDS_SETTINGS_KROMITE_PAGE_PERMISSIONS_HEADING},
++      {"kromitePagePermissionsLabel",
++       IDS_SETTINGS_KROMITE_PAGE_PERMISSIONS_LABEL},
++      {"kromitePagePermissionsSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_PERMISSIONS_SUB_LABEL},
++      {"kromitePageWebglLabel", IDS_SETTINGS_KROMITE_PAGE_WEBGL_LABEL},
++      {"kromitePageWebglSubLabel", IDS_SETTINGS_KROMITE_PAGE_WEBGL_SUB_LABEL},
++      {"kromitePageDataHeading", IDS_SETTINGS_KROMITE_PAGE_DATA_HEADING},
++      {"kromitePageKeepHistoryLabel",
++       IDS_SETTINGS_KROMITE_PAGE_KEEP_HISTORY_LABEL},
++      {"kromitePageKeepHistorySubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_KEEP_HISTORY_SUB_LABEL},
++      {"kromitePageClearCacheAndFormsLabel",
++       IDS_SETTINGS_KROMITE_PAGE_CLEAR_CACHE_AND_FORMS_LABEL},
++      {"kromitePageClearCacheAndFormsSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_CLEAR_CACHE_AND_FORMS_SUB_LABEL},
++      {"kromitePageClearCookiesLabel",
++       IDS_SETTINGS_KROMITE_PAGE_CLEAR_COOKIES_LABEL},
++      {"kromitePageClearCookiesSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_CLEAR_COOKIES_SUB_LABEL},
++      {"kromitePageClearPasswordsLabel",
++       IDS_SETTINGS_KROMITE_PAGE_CLEAR_PASSWORDS_LABEL},
++      {"kromitePageClearPasswordsSubLabel",
++       IDS_SETTINGS_KROMITE_PAGE_CLEAR_PASSWORDS_SUB_LABEL},
++      {"kromitePageNotIncludedHeading",
++       IDS_SETTINGS_KROMITE_PAGE_NOT_INCLUDED_HEADING},
++      {"kromitePageNoSafeBrowsing", IDS_SETTINGS_KROMITE_PAGE_NO_SAFE_BROWSING},
++      {"kromitePageNoGoogleServices",
++       IDS_SETTINGS_KROMITE_PAGE_NO_GOOGLE_SERVICES},
++      {"kromitePageNoGoogleSearch", IDS_SETTINGS_KROMITE_PAGE_NO_GOOGLE_SEARCH},
++      {"kromitePageCreditsHeading", IDS_SETTINGS_KROMITE_PAGE_CREDITS_HEADING},
++      {"kromitePageCreditsIntro", IDS_SETTINGS_KROMITE_PAGE_CREDITS_INTRO},
++  };
++  html_source->AddLocalizedStrings(kKromitePageStrings);
++}
++
+ // Kromite: strings and flags of the "Blocking engine" setting, in the ad
+ // blocker settings (adblock_page.html). The strings are always added, whether
+ // adblock-rust is built in or not, so that no template key is unknown.
+@@ -4653,6 +4737,7 @@ void AddLocalizedStrings(content::WebUIDataSource* html_source,
+   AddGeneralStrings(html_source);
+   AddGlicStrings(html_source, profile);
+   AddKromiteAdblockStrings(html_source);
++  AddKromitePageStrings(html_source);
+   AddPerformanceStrings(html_source);
+   AddLanguagesStrings(html_source, profile);
+   AddOnStartupStrings(html_source);
+--
