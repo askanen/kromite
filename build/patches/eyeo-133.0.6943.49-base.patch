@@ -50244,7 +50244,7 @@ diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/b
  
  #include "content/browser/renderer_host/render_frame_host_impl.h"
  
-@@ -3964,6 +3968,12 @@ void RenderFrameHostImpl::ExecuteJavaScriptMethod(
+@@ -3970,6 +3974,12 @@ void RenderFrameHostImpl::ExecuteJavaScriptMethod(
        std::move(callback));
  }
  
@@ -50271,7 +50271,7 @@ diff --git a/content/browser/renderer_host/render_frame_host_impl.h b/content/br
  
  #ifndef CONTENT_BROWSER_RENDERER_HOST_RENDER_FRAME_HOST_IMPL_H_
  #define CONTENT_BROWSER_RENDERER_HOST_RENDER_FRAME_HOST_IMPL_H_
-@@ -518,6 +522,8 @@ class CONTENT_EXPORT RenderFrameHostImpl
+@@ -520,6 +524,8 @@ class CONTENT_EXPORT RenderFrameHostImpl
                                 const std::u16string& method_name,
                                 base::ListValue arguments,
                                 JavaScriptResultCallback callback) override;
@@ -50924,7 +50924,7 @@ diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_
  #include "third_party/blink/renderer/core/dom/events/event_target.h"
  
  #include <memory>
-@@ -911,7 +915,10 @@ bool EventTarget::dispatchEventForBindings(Event* event,
+@@ -945,7 +949,10 @@ bool EventTarget::dispatchEventForBindings(Event* event,
    if (!GetExecutionContext())
      return false;
  
@@ -51010,7 +51010,7 @@ diff --git a/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc b
  
  #include "third_party/blink/renderer/core/frame/local_frame_mojo_handler.h"
  
-@@ -382,6 +386,14 @@ LocalFrameMojoHandler::LocalFrameMojoHandler(blink::LocalFrame& frame)
+@@ -383,6 +387,14 @@ LocalFrameMojoHandler::LocalFrameMojoHandler(blink::LocalFrame& frame)
                      WrapWeakPersistent(this)));
  }
  

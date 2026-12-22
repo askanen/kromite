@@ -96,7 +96,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDis
          // Since configureIntentForResizableCustomTab() might change the componenet/class
          // associated with the passed intent, it needs to be called after #setClassName(context,
          // CustomTabActivity.class.getName());
-@@ -595,6 +606,17 @@ public class LaunchIntentDispatcher {
+@@ -592,6 +603,17 @@ public class LaunchIntentDispatcher {
  
          if (Intent.ACTION_VIEW.equals(newIntent.getAction())
                  && !IntentHandler.wasIntentSenderChrome(newIntent)) {
@@ -138,9 +138,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
 +    // public static final String EXPERIMENTS_DISABLE =
 +    //         "org.chromium.chrome.browser.customtabs.EXPERIMENTS_DISABLE";
  
-     /** Extra that contains the verified FileHandlingData bundle. */
-     public static final String EXTRA_VERIFIED_FILE_HANDLING_DATA =
-@@ -722,7 +722,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+     /**
+      * Extra that, if set, makes the Custom Tab Activity's height to be x pixels, the Custom Tab
+@@ -710,7 +710,7 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
                                      TrustedWebActivityIntentBuilder.EXTRA_SCREEN_ORIENTATION,
                                      ScreenOrientation.DEFAULT)));
  
@@ -149,7 +149,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
  
              builder.setBreakPointDp(getActivityBreakPointFromIntent(intent));
              builder.setInitialActivityHeight(getInitialActivityHeightFromIntent(intent));
-@@ -753,8 +753,8 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+@@ -741,8 +741,8 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
                      activityHeightResizeBehavior == ACTIVITY_HEIGHT_FIXED);
  
              boolean interactWithBackground =
@@ -160,7 +160,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
                  @BackgroundInteractBehavior
                  int backgroundInteractBehavior =
                          IntentUtils.safeGetIntExtra(
-@@ -1574,7 +1574,9 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+@@ -1562,7 +1562,9 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
      public @CustomTabProfileType int getCustomTabMode() {
          return AlwaysIncognitoLinkInterceptor.isAlwaysIncognito()
                  ? CustomTabProfileType.INCOGNITO

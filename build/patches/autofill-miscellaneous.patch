@@ -266,8 +266,7 @@ diff --git a/components/autofill/core/common/autofill_prefs.cc b/components/auto
 +      kAutofillCreditCardEnabled, false,
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
    registry->RegisterBooleanPref(
--      kAutofillOffersAndLoyaltyCardsEnabled, true,
-+      kAutofillOffersAndLoyaltyCardsEnabled, false,
+       kAutofillOffersAndLoyaltyCardsEnabled, true,
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
    registry->RegisterBooleanPref(
 -      kAutofillPaymentCvcStorage, true,

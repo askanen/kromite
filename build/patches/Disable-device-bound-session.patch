@@ -16,7 +16,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc b/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
 --- a/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
 +++ b/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
-@@ -131,6 +131,10 @@
+@@ -128,6 +128,10 @@
  #include "chrome/browser/signin/bound_session_credentials/unexportable_key_service_factory.h"
  #endif  // BUILDFLAG(IS_MAC)
  
@@ -27,7 +27,7 @@ diff --git a/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc b
  #if BUILDFLAG(IS_WIN)
  namespace features {
  // Controls sampling/recording of Windows.IsPinnedToTaskbar3.
-@@ -1195,6 +1199,7 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
+@@ -1170,6 +1174,7 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
    // Deliberately delayed and sampled to avoid contending with early crypto and
    // DBSC operations right after startup. The measurement runs slow TPM
    // operations, which must not block shutdown.
@@ -35,7 +35,7 @@ diff --git a/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc b
    if (base::ShouldRecordSubsampledMetric(
            GetTpmMetricsSamplingProbability(chrome::GetChannel()))) {
      base::ThreadPool::PostDelayedTask(
-@@ -1205,6 +1210,7 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
+@@ -1180,6 +1185,7 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
                         unexportable_keys::GetDefaultConfig()),
          base::Seconds(45));
    }
@@ -46,7 +46,7 @@ diff --git a/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc b
 diff --git a/net/BUILD.gn b/net/BUILD.gn
 --- a/net/BUILD.gn
 +++ b/net/BUILD.gn
-@@ -1351,6 +1351,13 @@ component("net") {
+@@ -1411,6 +1411,13 @@ component("net") {
      ]
    }
  
@@ -63,7 +63,7 @@ diff --git a/net/BUILD.gn b/net/BUILD.gn
 diff --git a/net/base/features.cc b/net/base/features.cc
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -497,11 +497,7 @@ BASE_FEATURE(kUseNetworkPathMonitorForNetworkChangeNotifier,
+@@ -550,11 +550,7 @@ BASE_FEATURE(kUseNetworkPathMonitorForNetworkChangeNotifier,
  );
  #endif  // BUILDFLAG(IS_APPLE)
  

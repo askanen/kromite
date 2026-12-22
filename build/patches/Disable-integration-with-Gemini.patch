@@ -73,7 +73,7 @@ diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/j
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -1266,7 +1266,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1276,7 +1276,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
              ActionConfirmationManager actionConfirmationManager =
                      new ActionConfirmationManager(profile, this, modalDialogManager);
  
@@ -255,7 +255,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//chrome/browser/app_mode",
      "//chrome/browser/autocomplete:aim_eligibility_service",
      "//chrome/browser/back_forward_cache",
-@@ -2344,8 +2344,8 @@ source_set("browser") {
+@@ -2345,8 +2345,8 @@ source_set("browser") {
      "//chrome/browser/actor:impl",
      "//chrome/browser/actor/task_ui",
      "//chrome/browser/affiliations",
@@ -269,7 +269,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 diff --git a/chrome/browser/actor/BUILD.gn b/chrome/browser/actor/BUILD.gn
 --- a/chrome/browser/actor/BUILD.gn
 +++ b/chrome/browser/actor/BUILD.gn
-@@ -706,10 +706,7 @@ source_set("browser_tests") {
+@@ -718,10 +718,7 @@ source_set("browser_tests") {
      "//chrome/browser/affiliations",
      "//chrome/browser/autofill/actor",
      "//chrome/browser/bookmarks",
@@ -385,7 +385,7 @@ diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_feature
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -884,8 +884,6 @@ BASE_FEATURE(kSeparateRendererAlpfBucket, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -885,8 +885,6 @@ BASE_FEATURE(kSeparateRendererAlpfBucket, base::FEATURE_ENABLED_BY_DEFAULT);
  
  namespace {
  
@@ -394,7 +394,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(IS_MAC)
  constexpr char kSecurePaymentConfirmationKeychainAccessGroup[] =
      MAC_TEAM_IDENTIFIER_STRING "." MAC_BUNDLE_IDENTIFIER_STRING
-@@ -9896,6 +9894,7 @@ void ChromeContentBrowserClient::BindAIManager(
+@@ -9906,6 +9904,7 @@ void ChromeContentBrowserClient::BindAIManager(
      base::SupportsUserData* context_user_data,
      content::RenderFrameHost* rfh,
      mojo::PendingReceiver<blink::mojom::AIManager> receiver) {
@@ -402,7 +402,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
    if (!context_user_data->GetUserData(kAIManagerUserDataKey)) {
      context_user_data->SetUserData(
          kAIManagerUserDataKey,
-@@ -9905,6 +9904,7 @@ void ChromeContentBrowserClient::BindAIManager(
+@@ -9915,6 +9914,7 @@ void ChromeContentBrowserClient::BindAIManager(
    AIManager* ai_manager = static_cast<AIManager*>(
        context_user_data->GetUserData(kAIManagerUserDataKey));
    ai_manager->AddReceiver(std::move(receiver));
@@ -990,7 +990,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
        "//chrome/browser/headless:browser_tests",
        "//chrome/browser/heavy_ad_intervention:browser_tests",
        "//chrome/browser/hid:browser_tests",
-@@ -2713,7 +2713,7 @@ test("unit_tests") {
+@@ -2714,7 +2714,7 @@ test("unit_tests") {
    # CfT bypasses On Device model installation throttling breaking most of the
    # tests below. See https://crbug.com/514435730.
    if (!is_chrome_for_testing) {
@@ -999,7 +999,7 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
    }
  
    # Duplicate these tests here because PathService has more providers in
-@@ -3674,7 +3674,7 @@ if (!is_android && !is_chromeos_device) {
+@@ -3675,7 +3675,7 @@ if (!is_android && !is_chromeos_device) {
  
      deps = [
        "//chrome/browser/actor/ui:interactive_ui_tests",

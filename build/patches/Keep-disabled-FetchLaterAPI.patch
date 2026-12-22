@@ -98,7 +98,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/fetch/fetch_manager.cc b/third_party/blink/renderer/core/fetch/fetch_manager.cc
 --- a/third_party/blink/renderer/core/fetch/fetch_manager.cc
 +++ b/third_party/blink/renderer/core/fetch/fetch_manager.cc
-@@ -275,6 +275,7 @@ class ResponseResolver final : public GarbageCollected<ResponseResolver> {
+@@ -277,6 +277,7 @@ class ResponseResolver final : public GarbageCollected<ResponseResolver> {
    // Rejects the promise with the supplied object.
    void Reject(v8::Local<v8::Value> error);
    void Reject(DOMException*);
@@ -106,7 +106,7 @@ diff --git a/third_party/blink/renderer/core/fetch/fetch_manager.cc b/third_part
  
    // Replaces the pre-created TypeError with one carrying `error_message`
    // without executing script. Does nothing if the execution context has already
-@@ -347,6 +348,12 @@ void ResponseResolver::OverrideTypeErrorMessage(const String& error_message) {
+@@ -349,6 +350,12 @@ void ResponseResolver::OverrideTypeErrorMessage(const String& error_message) {
                     V8ThrowException::CreateTypeError(isolate, error_message));
  }
  
@@ -119,7 +119,7 @@ diff --git a/third_party/blink/renderer/core/fetch/fetch_manager.cc b/third_part
  void ResponseResolver::RejectBecauseFailed(
      const String& devtools_request_id,
      std::optional<base::UnguessableToken> issue_id,
-@@ -1367,10 +1374,18 @@ void FetchManager::Loader::Failed(
+@@ -1456,10 +1463,18 @@ void FetchManager::Loader::Failed(
    if (response_resolver_) {
      ScriptState::Scope scope(GetScriptState());
      if (dom_exception) {
@@ -200,7 +200,7 @@ diff --git a/third_party/blink/renderer/platform/loader/fetch/resource_fetcher.c
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -3345,8 +3345,8 @@
+@@ -3372,8 +3372,8 @@
      {
        // The Blink runtime-enabled feature name for the API's IDL.
        // https://chromestatus.com/feature/4654499737632768

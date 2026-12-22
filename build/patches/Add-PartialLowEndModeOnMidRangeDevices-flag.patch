@@ -15,7 +15,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/base/features.cc b/base/features.cc
 --- a/base/features.cc
 +++ b/base/features.cc
-@@ -260,6 +260,10 @@ bool IsI18nOptimizationsEnabled() {
+@@ -261,6 +261,10 @@ bool IsI18nOptimizationsEnabled() {
    return g_i18n_optimizations.load(std::memory_order_relaxed);
  }
  
@@ -37,7 +37,7 @@ diff --git a/content/renderer/render_process_impl.cc b/content/renderer/render_p
  #include "content/renderer/render_process_impl.h"
  
  #include "build/build_config.h"
-@@ -125,10 +126,18 @@ RenderProcessImpl::RenderProcessImpl()
+@@ -122,10 +123,18 @@ RenderProcessImpl::RenderProcessImpl()
  #endif  // BUILDFLAG(DCHECK_IS_CONFIGURABLE)
  
    if (!disallow_v8_feature_flag_overrides) {

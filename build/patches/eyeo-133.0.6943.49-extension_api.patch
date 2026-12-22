@@ -37,7 +37,7 @@ Pre-requisites: eyeo Browser Ad filtering Solution: Base Module
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
-@@ -655,6 +655,16 @@ source_set("extensions") {
+@@ -657,6 +657,16 @@ source_set("extensions") {
      "//ui/native_window_tracker",
      "//ui/shell_dialogs",
    ]
@@ -67,7 +67,7 @@ diff --git a/chrome/browser/extensions/api/BUILD.gn b/chrome/browser/extensions/
  
  import("//chrome/common/extensions/api/api_sources.gni")
  import("//chrome/common/features.gni")
-@@ -195,6 +198,7 @@ function_registration("api_registration") {
+@@ -196,6 +199,7 @@ function_registration("api_registration") {
      # include generated headers from these targets.
      # TODO(brettw) this should be made unnecessary if possible.
      "//chrome/common/extensions/api",
@@ -2681,7 +2681,7 @@ diff --git a/chrome/common/extensions/api/api_sources.gni b/chrome/common/extens
  
  import("//chrome/common/features.gni")
  import("//components/guest_view/buildflags/buildflags.gni")
-@@ -42,6 +45,8 @@ schema_sources_ = [
+@@ -43,6 +46,8 @@ schema_sources_ = [
    "tab_groups.json",
    "tabs.json",
    "web_navigation.json",

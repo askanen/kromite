@@ -89,7 +89,7 @@ diff --git a/chrome/browser/profile_resetter/triggered_profile_resetter_win.cc b
 diff --git a/chrome/browser/shell_integration_linux.cc b/chrome/browser/shell_integration_linux.cc
 --- a/chrome/browser/shell_integration_linux.cc
 +++ b/chrome/browser/shell_integration_linux.cc
-@@ -587,7 +587,7 @@ std::string GetIconName() {
+@@ -632,7 +632,7 @@ std::string GetIconName() {
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
    return "google-chrome";
  #else  // BUILDFLAG(CHROMIUM_BRANDING)
@@ -179,7 +179,7 @@ diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_sta
 diff --git a/components/os_crypt/async/browser/freedesktop_secret_key_provider.h b/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
 --- a/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
 +++ b/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
-@@ -172,9 +172,9 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
+@@ -144,9 +144,9 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
    static constexpr char kKeyName[] = "Chrome Safe Storage";
    static constexpr char kAppName[] = "chrome";
  #else

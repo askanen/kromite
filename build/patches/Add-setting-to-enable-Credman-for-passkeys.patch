@@ -84,7 +84,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/password_manage
 diff --git a/chrome/browser/touch_to_fill/password_manager/touch_to_fill_password_manager_controller.cc b/chrome/browser/touch_to_fill/password_manager/touch_to_fill_password_manager_controller.cc
 --- a/chrome/browser/touch_to_fill/password_manager/touch_to_fill_password_manager_controller.cc
 +++ b/chrome/browser/touch_to_fill/password_manager/touch_to_fill_password_manager_controller.cc
-@@ -328,6 +328,7 @@ void TouchToFillPasswordManagerController::Reset() {
+@@ -346,6 +346,7 @@ void TouchToFillPasswordManagerController::Reset() {
    }
    visibility_controller_->Reset();
    credentials_.clear();
@@ -92,7 +92,7 @@ diff --git a/chrome/browser/touch_to_fill/password_manager/touch_to_fill_passwor
  }
  
  void TouchToFillPasswordManagerController::ActionCompleted() {
-@@ -335,6 +336,7 @@ void TouchToFillPasswordManagerController::ActionCompleted() {
+@@ -353,6 +354,7 @@ void TouchToFillPasswordManagerController::ActionCompleted() {
      visibility_controller_->SetShown();
    }
    ttf_delegate_.reset();
@@ -120,7 +120,7 @@ new file mode 100644
 diff --git a/components/webauthn/android/java/src/org/chromium/components/webauthn/AuthenticatorImpl.java b/components/webauthn/android/java/src/org/chromium/components/webauthn/AuthenticatorImpl.java
 --- a/components/webauthn/android/java/src/org/chromium/components/webauthn/AuthenticatorImpl.java
 +++ b/components/webauthn/android/java/src/org/chromium/components/webauthn/AuthenticatorImpl.java
-@@ -210,7 +210,7 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
+@@ -212,7 +212,7 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
                                      .build()));
              return;
          }
@@ -129,7 +129,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
              mRequestCallback.onComplete(
                      WebauthnRequestResponse.forFailedMakeCredential(
                              AuthenticatorStatus.NOT_IMPLEMENTED,
-@@ -317,7 +317,8 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
+@@ -319,7 +319,8 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
                  options.publicKey == null
                          && options.password
                          && options.mediation == Mediation.IMMEDIATE;
@@ -139,7 +139,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
              RequestMetrics metrics =
                      new RequestMetrics.Builder()
                              .setGetAssertionOutcome(GetAssertionOutcome.OTHER_FAILURE)
-@@ -361,7 +362,7 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
+@@ -363,7 +364,7 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
      }
  
      private boolean couldSupportConditionalMediation() {
@@ -148,7 +148,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
      }
  
      /**
-@@ -370,11 +371,7 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
+@@ -372,11 +373,7 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
       * Android Credential Manager or a GMSCore that can respond via ResultReceiver.
       */
      private boolean hasCredentialBackend() {
@@ -161,7 +161,7 @@ diff --git a/components/webauthn/android/java/src/org/chromium/components/webaut
      }
  
      @Override
-@@ -448,18 +445,19 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
+@@ -450,18 +447,19 @@ public final class AuthenticatorImpl implements Authenticator, AuthenticationCon
                              capabilities.add(
                                      createWebAuthnClientCapability(
                                              AuthenticatorConstants.CAPABILITY_CONDITIONAL_GET,

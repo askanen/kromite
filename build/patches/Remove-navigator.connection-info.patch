@@ -60,7 +60,7 @@ diff --git a/third_party/blink/renderer/modules/netinfo/network_information.cc b
 diff --git a/third_party/blink/renderer/platform/network/network_state_notifier.cc b/third_party/blink/renderer/platform/network/network_state_notifier.cc
 --- a/third_party/blink/renderer/platform/network/network_state_notifier.cc
 +++ b/third_party/blink/renderer/platform/network/network_state_notifier.cc
-@@ -105,6 +105,21 @@ NetworkStateNotifier::ScopedNotifier::~ScopedNotifier() {
+@@ -104,6 +104,21 @@ NetworkStateNotifier::ScopedNotifier::~ScopedNotifier() {
    }
  }
  
@@ -85,7 +85,7 @@ diff --git a/third_party/blink/renderer/platform/network/network_state_notifier.
 diff --git a/third_party/blink/renderer/platform/network/network_state_notifier.h b/third_party/blink/renderer/platform/network/network_state_notifier.h
 --- a/third_party/blink/renderer/platform/network/network_state_notifier.h
 +++ b/third_party/blink/renderer/platform/network/network_state_notifier.h
-@@ -124,7 +124,7 @@ class PLATFORM_EXPORT NetworkStateNotifier {
+@@ -125,7 +125,7 @@ class PLATFORM_EXPORT NetworkStateNotifier {
      const ObserverListUniqueId id_;
    };
  

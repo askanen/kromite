@@ -140,7 +140,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -9084,6 +9084,7 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -9101,6 +9101,7 @@ const FeatureEntry kFeatureEntries[] = {
       FEATURE_VALUE_TYPE(
           ntp_features::kCustomizeChromeWallpaperSearchInspirationCard)},
  
@@ -148,7 +148,7 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
      {"wallpaper-search-settings-visibility",
       flag_descriptions::kWallpaperSearchSettingsVisibilityName,
       flag_descriptions::kWallpaperSearchSettingsVisibilityDescription,
-@@ -9091,6 +9092,7 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -9108,6 +9109,7 @@ const FeatureEntry kFeatureEntries[] = {
       FEATURE_VALUE_TYPE(optimization_guide::features::internal::
                              kWallpaperSearchSettingsVisibility)},
  #endif
@@ -2218,7 +2218,7 @@ diff --git a/components/optimization_guide/core/hints/hints_manager.cc b/compone
    switch (optimization_type_decision) {
      case OptimizationTypeDecision::kAllowedByOptimizationFilter:
      case OptimizationTypeDecision::kAllowedByHint:
-@@ -2103,4 +2104,5 @@ void HintsManager::RemoveFetchedEntriesByHintKeys(
+@@ -2112,4 +2113,5 @@ void HintsManager::RemoveFetchedEntriesByHintKeys(
    hint_cache_->RemoveHintsForHosts(std::move(on_success), hint_keys);
  }
  
@@ -2264,7 +2264,7 @@ diff --git a/components/optimization_guide/core/optimization_guide_features.cc b
  // Force show the AI page and all AI feature sub-pages in settings, even if they
  // would be unavailable otherwise. This is meant for development and test
  // purposes only.
-@@ -220,8 +220,7 @@ size_t MaxHostKeyedHintCacheSize() {
+@@ -223,8 +223,7 @@ size_t MaxHostKeyedHintCacheSize() {
  }
  
  bool ShouldPersistHintsToDisk() {
@@ -2274,7 +2274,7 @@ diff --git a/components/optimization_guide/core/optimization_guide_features.cc b
  }
  
  RequestContextSet GetAllowedContextsForPersonalizedMetadata() {
-@@ -369,7 +368,8 @@ GetPredictionModelVersionsInKillSwitch() {
+@@ -372,7 +371,8 @@ GetPredictionModelVersionsInKillSwitch() {
  
  bool IsOnDeviceExecutionEnabled() {
    return base::FeatureList::IsEnabled(
@@ -2284,7 +2284,7 @@ diff --git a/components/optimization_guide/core/optimization_guide_features.cc b
  }
  
  std::optional<base::TimeDelta> GetSubframeGetAIPageContentTimeout() {
-@@ -393,4 +393,10 @@ std::optional<base::TimeDelta> GetAIPageContentGetImageBytesTimeout() {
+@@ -396,4 +396,10 @@ std::optional<base::TimeDelta> GetAIPageContentGetImageBytesTimeout() {
    return kGetAIPageContentGetImageBytesTimeoutParam.Get();
  }
  
@@ -3293,7 +3293,7 @@ diff --git a/third_party/blink/renderer/core/html/parser/html_document_parser.cc
 diff --git a/third_party/blink/renderer/core/speculation_rules/document_speculation_rules.cc b/third_party/blink/renderer/core/speculation_rules/document_speculation_rules.cc
 --- a/third_party/blink/renderer/core/speculation_rules/document_speculation_rules.cc
 +++ b/third_party/blink/renderer/core/speculation_rules/document_speculation_rules.cc
-@@ -828,6 +828,7 @@ void DocumentSpeculationRules::UpdateSpeculationCandidates() {
+@@ -867,6 +867,7 @@ void DocumentSpeculationRules::UpdateSpeculationCandidates() {
      return;
    }
  
@@ -3304,7 +3304,7 @@ diff --git a/third_party/blink/renderer/core/speculation_rules/document_speculat
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -5575,7 +5575,7 @@
+@@ -5664,7 +5664,7 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",

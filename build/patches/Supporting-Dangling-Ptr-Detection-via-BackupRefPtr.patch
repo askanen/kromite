@@ -201,7 +201,7 @@ diff --git a/build_overrides/partition_alloc.gni b/build_overrides/partition_all
 diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
 --- a/chrome/android/java/res/xml/privacy_preferences.xml
 +++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -92,6 +92,11 @@ found in the LICENSE file.
+@@ -98,6 +98,11 @@ found in the LICENSE file.
          android:summary="@string/throttle_main_thread_to_60hz_summary"
          app:featureName="throttle-main-thread-to-60hz"
          app:needRestart="true" />

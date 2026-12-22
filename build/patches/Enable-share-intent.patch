@@ -18,14 +18,14 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../browser/LaunchIntentDispatcher.java       |   2 +-
  .../document/ChromeLauncherActivity.java      |  13 +-
  .../init/ProcessInitializationHandler.java    |   2 +
- .../SharedIntentShareActivity.java            | 159 ++++++++++++++++++
+ .../SharedIntentShareActivity.java            | 163 ++++++++++++++++++
  .../flags/android/chrome_feature_list.cc      |   1 +
  .../browser/flags/ChromeFeatureList.java      |   1 +
  .../strings/android_chrome_strings.grd        |  14 ++
  .../about_flags_cc/Enable-share-intent.inc    |  12 ++
  .../Enable-share-intent.inc                   |   3 +
  .../Enable-share-intent.inc                   |   1 +
- 15 files changed, 333 insertions(+), 9 deletions(-)
+ 15 files changed, 337 insertions(+), 9 deletions(-)
  create mode 100644 chrome/android/java/res/layout/sharing_intent_content.xml
  create mode 100644 chrome/android/java/src/org/chromium/chrome/browser/sharing/shared_intent/SharedIntentShareActivity.java
  create mode 100644 cromite_flags/chrome/browser/about_flags_cc/Enable-share-intent.inc
@@ -46,7 +46,7 @@ diff --git a/chrome/android/chrome_java_resources.gni b/chrome/android/chrome_ja
 diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
-@@ -1127,6 +1127,7 @@ chrome_java_sources = [
+@@ -1123,6 +1123,7 @@ chrome_java_sources = [
    "java/src/org/chromium/chrome/browser/signin/SigninAndHistorySyncActivityLauncherImpl.java",
    "java/src/org/chromium/chrome/browser/signin/SigninBridge.java",
    "java/src/org/chromium/chrome/browser/signin/SigninFirstRunFragment.java",
@@ -242,7 +242,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/IntentHandler.j
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java b/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
-@@ -614,8 +614,8 @@ public class LaunchIntentDispatcher {
+@@ -611,8 +611,8 @@ public class LaunchIntentDispatcher {
                      /*incognito*/true);
                  newIntent.setData(mIntent.getData());
                  newIntent.setPackage(applicationContext.getPackageName());
@@ -310,7 +310,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/sharing/shared_
 new file mode 100644
 --- /dev/null
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/sharing/shared_intent/SharedIntentShareActivity.java
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,163 @@
 +// Copyright 2019 The Chromium Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -429,6 +429,10 @@ new file mode 100644
 +
 +    @Override
 +    public void finishNativeInitialization() {
++        if (linkUrl == null) {
++            finish();
++            return;
++        }
 +        String scheme = Uri.parse(linkUrl).getScheme();
 +        if (scheme == null) {
 +            linkUrl =
@@ -473,7 +477,7 @@ new file mode 100644
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -518,6 +518,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -517,6 +517,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
      &kSettingsInTabUrlNav,
      &kSettingsSearchCollapsibleSearchBox,
      &kShareCustomActionsInCCT,

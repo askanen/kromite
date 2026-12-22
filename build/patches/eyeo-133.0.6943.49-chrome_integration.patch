@@ -83,7 +83,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "after_startup_task_utils.cc",
      "browser_about_handler.cc",
      "browser_process_impl.cc",
-@@ -2711,6 +2716,7 @@ source_set("browser") {
+@@ -2715,6 +2720,7 @@ source_set("browser") {
      "//chrome/browser/visited_url_ranking:impl",
      "//chrome/browser/vr",
      "//chrome/browser/vr:impl",
@@ -91,7 +91,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//chrome/browser/webapps",
      "//chrome/browser/webapps:impl",
      "//chrome/browser/webapps/installable",
-@@ -2955,6 +2961,8 @@ source_set("browser") {
+@@ -2959,6 +2965,8 @@ source_set("browser") {
        "//chrome/browser/ui/android/tab_model",
        "//chrome/browser/ui/android/tab_model:impl",
        "//chrome/browser/ui/bookmarks/controllers/android",
@@ -300,7 +300,7 @@ diff --git a/chrome/browser/prefs/chrome_pref_service_factory.cc b/chrome/browse
  #include "components/component_updater/pref_names.h"
  #include "components/policy/core/browser/configuration_policy_pref_store.h"
  #include "components/pref_registry/pref_registry_syncable.h"
-@@ -236,6 +241,12 @@ const auto kTrackedPrefs = std::to_array<prefs::TrackedPreferenceMetadata>({
+@@ -238,6 +243,12 @@ const auto kTrackedPrefs = std::to_array<prefs::TrackedPreferenceMetadata>({
      {45, "profile.default_content_setting_values.file_system_write_guard",
       EnforcementLevel::ENFORCE_ON_LOAD, PrefTrackingStrategy::ATOMIC,
       ValueType::IMPERSONAL},

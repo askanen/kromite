@@ -259,7 +259,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
  import org.chromium.chrome.browser.IntentHandler.ExternalAppId;
  import org.chromium.chrome.browser.IntentHandler.TabOpenType;
  import org.chromium.chrome.browser.accessibility.settings.CaretBrowsingDialog;
-@@ -414,6 +415,7 @@ import org.chromium.components.tab_group_sync.SavedTabGroup;
+@@ -413,6 +414,7 @@ import org.chromium.components.tab_group_sync.SavedTabGroup;
  import org.chromium.components.tab_group_sync.TabGroupSyncService;
  import org.chromium.components.tab_group_sync.TabGroupUiActionHandler;
  import org.chromium.components.tab_groups.TabGroupId;
@@ -267,7 +267,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
  import org.chromium.components.user_prefs.UserPrefs;
  import org.chromium.components.webapps.ShortcutSource;
  import org.chromium.content_public.browser.LoadUrlParams;
-@@ -964,20 +966,28 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -963,20 +965,28 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                      mSupportedProfileType,
                      mMultiInstanceManager);
  
@@ -309,7 +309,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
  
              // Defer creation of this helper so it triggers after TabModel observers.
              mUndoRefocusHelper =
-@@ -1317,7 +1327,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1316,7 +1326,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                  new HubProvider(
                          this,
                          getProfileProviderSupplier(),
@@ -318,7 +318,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
                          mBackPressManager,
                          getMenuOrKeyboardActionController(),
                          this::getSnackbarManager,
-@@ -1330,7 +1340,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1329,7 +1339,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                          mEdgeToEdgeControllerSupplier,
                          mHubSearchClient,
                          getXrSpaceModeObservableSupplier(),
@@ -328,7 +328,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
          // TODO(crbug.com/444024982): Preserve default pane via PaneListBuilder.
          var builder = hubProvider.getPaneListBuilder();
          if (!IncognitoUtils.shouldOpenIncognitoAsWindow()
-@@ -4085,7 +4096,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -4084,7 +4095,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                          && IntentUtils.safeGetBooleanExtra(
                                  intent, IntentHandler.EXTRA_OPEN_NEW_INCOGNITO_WINDOW, false);
          boolean startIncognito =
@@ -392,7 +392,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chr
  import org.chromium.chrome.browser.KeyboardShortcuts;
  import org.chromium.chrome.browser.bookmarks.BookmarkUtils;
  import org.chromium.chrome.browser.contextmenu.ChromeContextMenuItem.Item;
-@@ -566,6 +567,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -587,6 +588,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
          mCustomActionMap.clear();
          mShownGlicSources.clear();
  
@@ -401,9 +401,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chr
          List<ModelList> groupedItems = new ArrayList<>();
  
          if (mParams.isPage() && shouldShowEmptySpaceContextMenu()) {
-@@ -758,7 +761,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
-                 }
+@@ -782,7 +785,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              }
+             int askGeminiAfterCopyIndex = linkGroup.size();
              if (areMandatoryFlowsCompleted(getProfile())) {
 -                if (!mItemDelegate.isIncognito()
 +                if ((alwaysIncognito || !mItemDelegate.isIncognito())
@@ -463,7 +463,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
  import java.lang.annotation.Retention;
  import java.lang.annotation.RetentionPolicy;
  import java.util.ArrayList;
-@@ -1567,6 +1570,13 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+@@ -1555,6 +1558,13 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
          return getInitialActivityWidth() > 0;
      }
  
@@ -477,7 +477,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/customtabs/Cust
      @Override
      public boolean isPartialCustomTab() {
          return isPartialHeightCustomTab() || isPartialWidthCustomTab();
-@@ -2210,11 +2220,6 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
+@@ -2198,11 +2208,6 @@ public class CustomTabIntentDataProvider extends BrowserServicesIntentDataProvid
          return super.getFeatureIdForMetricsCollection();
      }
  

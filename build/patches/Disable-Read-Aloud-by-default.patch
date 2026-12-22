@@ -11,7 +11,7 @@ Subject: Disable Read Aloud by default
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1877,7 +1877,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1921,7 +1921,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    registry->RegisterBooleanPref(prefs::kAppRatingPolicyEnabled, true);
    registry->RegisterBooleanPref(policy::policy_prefs::kBackForwardCacheEnabled,
                                  true);

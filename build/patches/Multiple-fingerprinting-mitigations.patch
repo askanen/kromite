@@ -35,17 +35,18 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../renderer/core/html/canvas/text_metrics.cc |  18 +++
  .../renderer/core/html/canvas/text_metrics.h  |   2 +
  .../core/svg/svg_text_content_element.cc      |  30 +++-
- .../canvas2d/base_rendering_context_2d.cc     |  25 +++-
+ .../canvas2d/base_rendering_context_2d.cc     |  26 +++-
  third_party/blink/renderer/platform/BUILD.gn  |   5 +-
  .../platform/exported/web_runtime_features.cc |   8 ++
  .../platform/graphics/image_data_buffer.cc    |   7 +
- .../platform/graphics/static_bitmap_image.cc  | 134 ++++++++++++++++++
+ .../platform/graphics/static_bitmap_image.cc  | 136 ++++++++++++++++++
  .../platform/graphics/static_bitmap_image.h   |   2 +
  .../platform/runtime_enabled_features.json5   |   6 +
+ third_party/skia/include/core/SkPixmap.h      |  16 +--
  third_party/ungoogled/BUILD.gn                |  10 ++
  third_party/ungoogled/ungoogled_switches.cc   |  15 ++
  third_party/ungoogled/ungoogled_switches.h    |  17 +++
- 24 files changed, 329 insertions(+), 8 deletions(-)
+ 25 files changed, 340 insertions(+), 16 deletions(-)
  create mode 100755 cromite_flags/chrome/browser/about_flags_cc/Multiple-fingerprinting-mitigations.inc
  create mode 100644 third_party/ungoogled/BUILD.gn
  create mode 100644 third_party/ungoogled/ungoogled_switches.cc
@@ -54,7 +55,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -2812,6 +2812,7 @@ source_set("browser") {
+@@ -2816,6 +2816,7 @@ source_set("browser") {
      "//services/device/public/cpp/geolocation",
      "//services/metrics",
      "//services/metrics/public/cpp:metrics_cpp",
@@ -88,7 +89,7 @@ diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -230,6 +230,7 @@
+@@ -234,6 +234,7 @@
  #include "url/gurl.h"
  #include "url/origin.h"
  
@@ -96,7 +97,7 @@ diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content
  #if BUILDFLAG(IS_ANDROID)
  #include "base/android/child_process_binding_types.h"
  #include "content/browser/font_unique_name_lookup/font_unique_name_lookup_service.h"
-@@ -3948,6 +3949,8 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
+@@ -3957,6 +3958,8 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
        switches::kDisableBestEffortTasks,
        switches::kDisableBreakpad,
        switches::kDisableFileSystem,
@@ -179,7 +180,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
  #include "base/strings/stringprintf.h"
  #include "base/task/single_thread_task_runner.h"
  #include "base/time/time.h"
-@@ -1066,6 +1067,16 @@ Document::Document(const DocumentInit& initializer,
+@@ -1067,6 +1068,16 @@ Document::Document(const DocumentInit& initializer,
        data_(MakeGarbageCollected<DocumentData>(GetExecutionContext())) {
    TRACE_EVENT("blink", "Document::Document", perfetto::Flow::FromPointer(this));
    DCHECK(agent_);
@@ -196,7 +197,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
    if (base::FeatureList::IsEnabled(features::kDelayAsyncScriptExecution) &&
        features::kDelayAsyncScriptExecutionDelayByDefaultParam.Get()) {
      script_runner_delayer_->Activate();
-@@ -2886,6 +2897,14 @@ void Document::UpdateStyleAndLayoutTreeForThisDocument() {
+@@ -2887,6 +2898,14 @@ void Document::UpdateStyleAndLayoutTreeForThisDocument() {
  #endif
  }
  
@@ -225,7 +226,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.h b/third_party/blink/
    V8VisibilityState visibilityState() const;
    String visibilityStateAsString() const;
    bool IsPageVisible() const;
-@@ -2994,6 +2998,9 @@ class CORE_EXPORT Document : public ContainerNode,
+@@ -2997,6 +3001,9 @@ class CORE_EXPORT Document : public ContainerNode,
  
    base::ElapsedTimer start_time_;
  
@@ -400,12 +401,12 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
      }
 +
 +    if (read_pixels_successful && RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled()) {
-+      StaticBitmapImage::ShuffleSubchannelColorData(image_data_pixmap, sx, sy);
++      StaticBitmapImage::ShuffleSubchannelColorData(image_data->GetSkPixmap(), sx, sy);
 +    }
    }
  
    return image_data;
-@@ -2458,7 +2466,22 @@ void BaseRenderingContext2D::DrawTextInternal(
+@@ -2463,7 +2471,23 @@ void BaseRenderingContext2D::DrawTextInternal(
  }
  
  TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
@@ -418,8 +419,9 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
 +    if (offscreen_canvas) {
 +      ExecutionContext* execution_context = GetTopExecutionContext();
 +      if (auto* window = DynamicTo<LocalDOMWindow>(execution_context)) {
-+        Document* document = window->GetFrame()->GetDocument();
-+        text_metrics->Shuffle(document->GetNoiseFactorX());
++        if (Document* document = window->document()) {
++          text_metrics->Shuffle(document->GetNoiseFactorX());
++        }
 +      }
 +    }
 +    else
@@ -517,7 +519,7 @@ diff --git a/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc
  namespace blink {
  
  scoped_refptr<StaticBitmapImage> StaticBitmapImage::Create(
-@@ -117,4 +122,133 @@ void StaticBitmapImage::DrawHelper(cc::PaintCanvas* canvas,
+@@ -117,4 +122,135 @@ void StaticBitmapImage::DrawHelper(cc::PaintCanvas* canvas,
                          ToSkiaRectConstraint(draw_options.clamping_mode));
  }
  
@@ -527,6 +529,8 @@ diff --git a/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc
 +void StaticBitmapImage::ShuffleSubchannelColorData(const SkPixmap& src_data,
 +                                                   int srcX, int srcY) {
 +  const SkImageInfo& info = src_data.info();
++  srcX = std::max(srcX, 0);
++  srcY = std::max(srcY, 0);
 +  auto w = info.width() - srcX, h = info.height() - srcY;
 +
 +  if (w <= 0 || h <= 0) {
@@ -666,7 +670,7 @@ diff --git a/third_party/blink/renderer/platform/graphics/static_bitmap_image.h 
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -5023,6 +5023,12 @@
+@@ -5084,6 +5084,12 @@
        status: {"Mac": "test", "default": "stable"},
        base_feature: "none",
      },
@@ -679,6 +683,53 @@ diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 
      {
        name: "Notifications",
        public: true,
+diff --git a/third_party/skia/include/core/SkPixmap.h b/third_party/skia/include/core/SkPixmap.h
+--- a/third_party/skia/include/core/SkPixmap.h
++++ b/third_party/skia/include/core/SkPixmap.h
+@@ -401,8 +401,8 @@ public:
+         @return   readable unsigned 8-bit pointer to pixel at (x, y)
+     */
+     const uint8_t* addr8(int x, int y) const {
+-        SkASSERTF(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
+-        SkASSERTF(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
++        SkASSERTF_RELEASE(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
++        SkASSERTF_RELEASE(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
+         return (const uint8_t*)((const char*)this->addr8() + (size_t)y * fRowBytes + (x << 0));
+     }
+ 
+@@ -419,8 +419,8 @@ public:
+         @return   readable unsigned 16-bit pointer to pixel at (x, y)
+     */
+     const uint16_t* addr16(int x, int y) const {
+-        SkASSERTF(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
+-        SkASSERTF(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
++        SkASSERTF_RELEASE(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
++        SkASSERTF_RELEASE(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
+         return (const uint16_t*)((const char*)this->addr16() + (size_t)y * fRowBytes + (x << 1));
+     }
+ 
+@@ -437,8 +437,8 @@ public:
+         @return   readable unsigned 32-bit pointer to pixel at (x, y)
+     */
+     const uint32_t* addr32(int x, int y) const {
+-        SkASSERTF(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
+-        SkASSERTF(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
++        SkASSERTF_RELEASE(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
++        SkASSERTF_RELEASE(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
+         return (const uint32_t*)((const char*)this->addr32() + (size_t)y * fRowBytes + (x << 2));
+     }
+ 
+@@ -455,8 +455,8 @@ public:
+         @return   readable unsigned 64-bit pointer to pixel at (x, y)
+     */
+     const uint64_t* addr64(int x, int y) const {
+-        SkASSERTF(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
+-        SkASSERTF(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
++        SkASSERTF_RELEASE(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
++        SkASSERTF_RELEASE(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
+         return (const uint64_t*)((const char*)this->addr64() + (size_t)y * fRowBytes + (x << 3));
+     }
+ 
 diff --git a/third_party/ungoogled/BUILD.gn b/third_party/ungoogled/BUILD.gn
 new file mode 100644
 --- /dev/null
@@ -737,50 +788,3 @@ new file mode 100644
 +
 +#endif  // THIRD_PARTY_UNGOOGLED_FINGERPRINTING_SWITCHES_H_
 --
-diff --git a/third_party/skia/include/core/SkPixmap.h b/third_party/skia/include/core/SkPixmap.h
---- a/third_party/skia/include/core/SkPixmap.h
-+++ b/third_party/skia/include/core/SkPixmap.h
-@@ -401,8 +401,8 @@ public:
-         @return   readable unsigned 8-bit pointer to pixel at (x, y)
-     */
-     const uint8_t* addr8(int x, int y) const {
--        SkASSERTF(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
--        SkASSERTF(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
-+        SkASSERTF_RELEASE(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
-+        SkASSERTF_RELEASE(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
-         return (const uint8_t*)((const char*)this->addr8() + (size_t)y * fRowBytes + (x << 0));
-     }
- 
-@@ -419,8 +419,8 @@ public:
-         @return   readable unsigned 16-bit pointer to pixel at (x, y)
-     */
-     const uint16_t* addr16(int x, int y) const {
--        SkASSERTF(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
--        SkASSERTF(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
-+        SkASSERTF_RELEASE(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
-+        SkASSERTF_RELEASE(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
-         return (const uint16_t*)((const char*)this->addr16() + (size_t)y * fRowBytes + (x << 1));
-     }
- 
-@@ -437,8 +437,8 @@ public:
-         @return   readable unsigned 32-bit pointer to pixel at (x, y)
-     */
-     const uint32_t* addr32(int x, int y) const {
--        SkASSERTF(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
--        SkASSERTF(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
-+        SkASSERTF_RELEASE(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
-+        SkASSERTF_RELEASE(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
-         return (const uint32_t*)((const char*)this->addr32() + (size_t)y * fRowBytes + (x << 2));
-     }
- 
-@@ -455,8 +455,8 @@ public:
-         @return   readable unsigned 64-bit pointer to pixel at (x, y)
-     */
-     const uint64_t* addr64(int x, int y) const {
--        SkASSERTF(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
--        SkASSERTF(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
-+        SkASSERTF_RELEASE(x >= 0 && x < this->width(), "x=%d; width=%d\n", x, fInfo.width());
-+        SkASSERTF_RELEASE(y >= 0 && y < this->height(), "y=%d; height=%d\n", y, fInfo.height());
-         return (const uint64_t*)((const char*)this->addr64() + (size_t)y * fRowBytes + (x << 3));
-     }
- 

@@ -270,7 +270,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
  #include "extensions/common/extension_set.h"
  #include "extensions/common/extension_updater_uma.h"
  #include "extensions/common/extension_urls.h"
-@@ -230,6 +231,10 @@ void ExtensionUpdater::Start() {
+@@ -217,6 +218,10 @@ void ExtensionUpdater::Start() {
    CHECK(!weak_ptr_factory_.HasWeakPtrs(), base::NotFatalUntil::M161);
    CHECK(registry_, base::NotFatalUntil::M161);
    alive_ = true;
@@ -281,7 +281,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
    // Check soon, and set up the first delayed check.
    if (!g_skip_scheduled_checks_for_tests) {
      CheckSoon();
-@@ -420,6 +425,8 @@ void ExtensionUpdater::EraseUnupdatableIds(std::set<ExtensionId>& ids) const {
+@@ -407,6 +412,8 @@ void ExtensionUpdater::EraseUnupdatableIds(std::set<ExtensionId>& ids) const {
        }
        // Remove extensions that aren't in an autoupdatable location.
        if (!Manifest::IsAutoUpdateableLocation(extension->location())) {
@@ -290,7 +290,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
          return true;
        }
      } else {
-@@ -436,6 +443,12 @@ void ExtensionUpdater::EraseUnupdatableIds(std::set<ExtensionId>& ids) const {
+@@ -423,6 +430,12 @@ void ExtensionUpdater::EraseUnupdatableIds(std::set<ExtensionId>& ids) const {
  }
  
  void ExtensionUpdater::CheckNow(CheckParams params) {
@@ -303,7 +303,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
    std::unique_ptr<ScopedProfileKeepAlive> keep_alive =
        ScopedProfileKeepAlive::TryAcquire(
            profile_, ProfileKeepAliveOrigin::kExtensionUpdater);
-@@ -449,7 +462,7 @@ void ExtensionUpdater::CheckNow(CheckParams params) {
+@@ -436,7 +449,7 @@ void ExtensionUpdater::CheckNow(CheckParams params) {
    CHECK(pending_extension_manager_);
  
    int request_id = next_request_id_++;
@@ -312,7 +312,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
  
    EnsureDownloaderCreated();
  
-@@ -525,7 +538,7 @@ void ExtensionUpdater::CheckNow(CheckParams params) {
+@@ -512,7 +525,7 @@ void ExtensionUpdater::CheckNow(CheckParams params) {
  
      // Note: If an extension is both installed and pending, but can't use
      // update_service, pending_info takes priority.
@@ -321,7 +321,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
        update_check_params.update_info[id] = GetExtensionUpdateData(id);
        update_check_params.update_info[id].is_corrupt_reinstall =
            is_corrupt_reinstall;
-@@ -537,6 +550,8 @@ void ExtensionUpdater::CheckNow(CheckParams params) {
+@@ -524,6 +537,8 @@ void ExtensionUpdater::CheckNow(CheckParams params) {
        InstallStageTrackerFactory::GetForBrowserContext(profile_)
            ->ReportInstallationStage(id,
                                      InstallStageTracker::Stage::DOWNLOADING);
@@ -330,7 +330,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
      } else if (pending_info) {
        InstallStageTrackerFactory::GetForBrowserContext(profile_)->ReportFailure(
            id, InstallStageTracker::FailureReason::DOWNLOADER_ADD_FAILED);
-@@ -688,7 +703,7 @@ void ExtensionUpdater::OnExtensionDownloadFinished(
+@@ -675,7 +690,7 @@ void ExtensionUpdater::OnExtensionDownloadFinished(
                                  InstallStageTracker::Stage::INSTALLING);
    UpdatePingData(file.extension_id, ping);
  
@@ -339,7 +339,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
  
    FetchedCRXFile fetched(file, file_ownership_passed, request_ids,
                           std::move(callback));
-@@ -699,6 +714,7 @@ void ExtensionUpdater::OnExtensionDownloadFinished(
+@@ -686,6 +701,7 @@ void ExtensionUpdater::OnExtensionDownloadFinished(
  
  bool ExtensionUpdater::GetPingDataForExtension(const ExtensionId& id,
                                                 DownloadPingData* ping_data) {
@@ -347,7 +347,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
    CHECK(alive_, base::NotFatalUntil::M161);
    ping_data->rollcall_days =
        CalculatePingDaysForExtension(extension_prefs_->LastPingDay(id));
-@@ -810,7 +826,7 @@ bool ExtensionUpdater::CanUseUpdateService(
+@@ -797,7 +813,7 @@ bool ExtensionUpdater::CanUseUpdateService(
  void ExtensionUpdater::InstallCRXFile(FetchedCRXFile crx_file) {
    std::set<int> request_ids;
  
@@ -356,7 +356,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
            << crx_file.info.path.value();
  
    // The delegate is now responsible for cleaning up the temp file at
-@@ -1021,7 +1037,7 @@ void ExtensionUpdater::NotifyIfFinished(int request_id) {
+@@ -1008,7 +1024,7 @@ void ExtensionUpdater::NotifyIfFinished(int request_id) {
    if (!request.in_progress_ids.empty() || request.awaiting_update_service) {
      return;  // This request is not done yet.
    }
@@ -368,7 +368,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/bro
 diff --git a/chrome/browser/extensions/updater/extension_updater.h b/chrome/browser/extensions/updater/extension_updater.h
 --- a/chrome/browser/extensions/updater/extension_updater.h
 +++ b/chrome/browser/extensions/updater/extension_updater.h
-@@ -91,6 +91,8 @@ class ExtensionUpdater : public KeyedService,
+@@ -81,6 +81,8 @@ class ExtensionUpdater : public KeyedService,
      // right away.
      bool install_immediately = false;
  
@@ -377,7 +377,7 @@ diff --git a/chrome/browser/extensions/updater/extension_updater.h b/chrome/brow
      // An extension update check can be originated by a user or by a scheduled
      // task. When the value of |fetch_priority| is FOREGROUND, the update
      // request was initiated by a user.
-@@ -403,6 +405,8 @@ class ExtensionUpdater : public KeyedService,
+@@ -388,6 +390,8 @@ class ExtensionUpdater : public KeyedService,
    base::TimeDelta frequency_;
    bool will_check_soon_ = false;
  
@@ -596,7 +596,7 @@ diff --git a/chrome/browser/update_client/chrome_update_query_params_delegate.cc
 diff --git a/chrome/common/extensions/api/developer_private.webidl b/chrome/common/extensions/api/developer_private.webidl
 --- a/chrome/common/extensions/api/developer_private.webidl
 +++ b/chrome/common/extensions/api/developer_private.webidl
-@@ -267,6 +267,7 @@ dictionary ProfileInfo {
+@@ -271,6 +271,7 @@ dictionary ProfileInfo {
    required boolean isChildAccount;
    required boolean isMv2DeprecationNoticeDismissed;
    required boolean extensionsPinnedByDefault;
@@ -604,7 +604,7 @@ diff --git a/chrome/common/extensions/api/developer_private.webidl b/chrome/comm
  };
  
  dictionary GetExtensionsInfoOptions {
-@@ -291,6 +292,7 @@ dictionary ProfileConfigurationUpdate {
+@@ -295,6 +296,7 @@ dictionary ProfileConfigurationUpdate {
    boolean inDeveloperMode;
    boolean isMv2DeprecationNoticeDismissed;
    boolean extensionsPinnedByDefault;
@@ -825,7 +825,7 @@ diff --git a/extensions/browser/api/management/management_api.cc b/extensions/br
 diff --git a/extensions/browser/api/webstore_private/webstore_private_api.cc b/extensions/browser/api/webstore_private/webstore_private_api.cc
 --- a/extensions/browser/api/webstore_private/webstore_private_api.cc
 +++ b/extensions/browser/api/webstore_private/webstore_private_api.cc
-@@ -301,6 +301,10 @@ content::BrowserContext* GetContextForAlwaysIncognito(
+@@ -303,6 +303,10 @@ content::BrowserContext* GetContextForAlwaysIncognito(
  // there was previously stored data, or an empty string otherwise. The Set will
  // overwrite any previous login.
  std::string GetWebstoreLogin(content::BrowserContext* browser_context) {
@@ -836,7 +836,7 @@ diff --git a/extensions/browser/api/webstore_private/webstore_private_api.cc b/e
    PrefService* prefs = user_prefs::UserPrefs::Get(browser_context);
    if (prefs->HasPrefPath(kWebstoreLogin)) {
      return prefs->GetString(kWebstoreLogin);
-@@ -310,11 +314,19 @@ std::string GetWebstoreLogin(content::BrowserContext* browser_context) {
+@@ -312,11 +316,19 @@ std::string GetWebstoreLogin(content::BrowserContext* browser_context) {
  
  void SetWebstoreLogin(content::BrowserContext* browser_context,
                        const std::string& login) {
@@ -856,7 +856,7 @@ diff --git a/extensions/browser/api/webstore_private/webstore_private_api.cc b/e
    switch (status) {
      case kCanRequest:
        return api::webstore_private::ExtensionInstallStatus::kCanRequest;
-@@ -1433,6 +1445,8 @@ WebstorePrivateIsInIncognitoModeFunction::Run() {
+@@ -1435,6 +1447,8 @@ WebstorePrivateIsInIncognitoModeFunction::Run() {
    content::BrowserContext* original_context =
        ExtensionsBrowserClient::Get()->GetOriginalContext(effective_context);
    return RespondNow(ArgumentList(IsInIncognitoMode::Results::Create(
@@ -865,7 +865,7 @@ diff --git a/extensions/browser/api/webstore_private/webstore_private_api.cc b/e
        effective_context != original_context)));
  }
  
-@@ -1534,11 +1548,17 @@ WebstorePrivateGetReferrerChainFunction::Run() {
+@@ -1536,11 +1550,17 @@ WebstorePrivateGetReferrerChainFunction::Run() {
    request.mutable_referrer_chain_options()->set_recent_navigations_to_collect(
        recent_navigations_to_collect);
  
@@ -1136,7 +1136,7 @@ diff --git a/extensions/browser/webstore_install_helper.cc b/extensions/browser/
 diff --git a/extensions/browser/webstore_installer.cc b/extensions/browser/webstore_installer.cc
 --- a/extensions/browser/webstore_installer.cc
 +++ b/extensions/browser/webstore_installer.cc
-@@ -590,7 +590,7 @@ void WebstoreInstaller::StartDownload(const ExtensionId& extension_id,
+@@ -591,7 +591,7 @@ void WebstoreInstaller::StartDownload(const ExtensionId& extension_id,
        render_frame_host->CreateDownloadUrlParameters(download_url_,
                                                       traffic_annotation);
    params->set_file_path(file);
@@ -1148,7 +1148,7 @@ diff --git a/extensions/browser/webstore_installer.cc b/extensions/browser/webst
 diff --git a/extensions/common/extension_features.cc b/extensions/common/extension_features.cc
 --- a/extensions/common/extension_features.cc
 +++ b/extensions/common/extension_features.cc
-@@ -298,4 +298,12 @@ BASE_FEATURE(kRestrictGeneratedPathsInWebAccessibleResources,
+@@ -304,4 +304,12 @@ BASE_FEATURE(kRestrictGeneratedPathsInWebAccessibleResources,
  BASE_FEATURE(kRestrictMessagingReceiverFramesToExtensionProcesses,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -1164,7 +1164,7 @@ diff --git a/extensions/common/extension_features.cc b/extensions/common/extensi
 diff --git a/extensions/common/extension_features.h b/extensions/common/extension_features.h
 --- a/extensions/common/extension_features.h
 +++ b/extensions/common/extension_features.h
-@@ -397,6 +397,17 @@ BASE_DECLARE_FEATURE(kWebRequestSecurityInfo);
+@@ -421,6 +421,17 @@ BASE_DECLARE_FEATURE(kWebRequestSecurityInfo);
  // optimizations like preconnect.
  BASE_DECLARE_FEATURE(kOptimizeWebRequestProxy);
  
@@ -1185,7 +1185,7 @@ diff --git a/extensions/common/extension_features.h b/extensions/common/extensio
 diff --git a/tools/typescript/definitions/developer_private.d.ts b/tools/typescript/definitions/developer_private.d.ts
 --- a/tools/typescript/definitions/developer_private.d.ts
 +++ b/tools/typescript/definitions/developer_private.d.ts
-@@ -267,6 +267,7 @@ declare global {
+@@ -270,6 +270,7 @@ declare global {
          isChildAccount: boolean;
          isMv2DeprecationNoticeDismissed: boolean;
          extensionsPinnedByDefault: boolean;
@@ -1193,7 +1193,7 @@ diff --git a/tools/typescript/definitions/developer_private.d.ts b/tools/typescr
        }
  
        export interface ExtensionConfigurationUpdate {
-@@ -285,6 +286,7 @@ declare global {
+@@ -288,6 +289,7 @@ declare global {
          inDeveloperMode?: boolean;
          isMv2DeprecationNoticeDismissed?: boolean;
          extensionsPinnedByDefault?: boolean;

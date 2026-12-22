@@ -45,7 +45,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextualsearc
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -382,6 +382,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -378,6 +378,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
      &kCctTabResumption,
      &kChangeUnfocusedPriority,
      &kChromeNativeUrlOverriding,
@@ -56,7 +56,7 @@ diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browse
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -541,6 +541,7 @@ public abstract class ChromeFeatureList {
+@@ -538,6 +538,7 @@ public abstract class ChromeFeatureList {
      public static final String CHOICE_ENGINE_STATUS_REPORTING = "ChoiceEngineStatusReporting";
      public static final String CHROME_NATIVE_URL_OVERRIDING = "ChromeNativeUrlOverriding";
      public static final String CHROME_SEARCH_ONLY_CLAY_SCOPE = "ChromeSearchOnlyClayScope";
@@ -67,7 +67,7 @@ diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/f
 diff --git a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
 --- a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
 +++ b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
-@@ -1231,7 +1231,6 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+@@ -1237,7 +1237,6 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
      public boolean canWebSearch(@MenuType int menuType) {
          return hasSelection()
                  && (menuType == MenuType.DROPDOWN || !isFocusedNodeEditable())

@@ -60,7 +60,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -3358,6 +3358,7 @@ source_set("browser") {
+@@ -3362,6 +3362,7 @@ source_set("browser") {
        "//components/soda",
        "//components/storage_monitor",
        "//components/ui_metrics",
@@ -344,7 +344,7 @@ diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_reque
  }
  
  URLRequestHttpJob::~URLRequestHttpJob() {
-@@ -710,6 +713,18 @@ void URLRequestHttpJob::MaybeStartTransactionInternal(int result) {
+@@ -711,6 +714,18 @@ void URLRequestHttpJob::MaybeStartTransactionInternal(int result) {
  void URLRequestHttpJob::StartTransactionInternal() {
    DCHECK(!override_response_headers_);
  

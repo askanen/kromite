@@ -216,7 +216,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
  import org.chromium.chrome.browser.page_info.ChromePageInfo;
  import org.chromium.chrome.browser.partnercustomizations.PartnerBrowserCustomizations;
  import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-@@ -3907,10 +3906,6 @@ public class ToolbarManager
+@@ -3908,10 +3907,6 @@ public class ToolbarManager
          return mOmniboxStubSupplier;
      }
  

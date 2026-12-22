@@ -48,7 +48,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -3873,7 +3873,7 @@ bool ChromeContentBrowserClient::IsFullCookieAccessAllowed(
+@@ -3874,7 +3874,7 @@ bool ChromeContentBrowserClient::IsFullCookieAccessAllowed(
    scoped_refptr<content_settings::CookieSettings> cookie_settings =
        CookieSettingsFactory::GetForProfile(profile);
    if (!cookie_settings) {
@@ -381,7 +381,7 @@ diff --git a/net/url_request/url_request.cc b/net/url_request/url_request.cc
 diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_request_http_job.cc
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
-@@ -1767,6 +1767,8 @@ bool URLRequestHttpJob::NeedsAuth() {
+@@ -1768,6 +1768,8 @@ bool URLRequestHttpJob::NeedsAuth() {
  }
  
  bool URLRequestHttpJob::NeedsRetryWithStorageAccess() {
@@ -428,11 +428,11 @@ diff --git a/services/network/cors/cors_url_loader.cc b/services/network/cors/co
 diff --git a/services/network/url_loader.cc b/services/network/url_loader.cc
 --- a/services/network/url_loader.cc
 +++ b/services/network/url_loader.cc
-@@ -2689,6 +2689,7 @@ bool URLLoader::ShouldSetLoadWithStorageAccess() const {
+@@ -2694,6 +2694,7 @@ bool URLLoader::ShouldSetLoadWithStorageAccess() const {
        !IncludesValidLoadField(url_request_->response_headers())) {
      return false;
    }
-+  if ((true)) return false;
++  if ((true)) return false; // storage access headers disabled by default
    if (!url_request_->storage_access_status().IsSet()) {
      url_request_->set_storage_access_status(
          url_request_->CalculateStorageAccessStatus());

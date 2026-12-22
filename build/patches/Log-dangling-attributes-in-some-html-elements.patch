@@ -42,7 +42,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink/renderer/core/dom/document.cc
 --- a/third_party/blink/renderer/core/dom/document.cc
 +++ b/third_party/blink/renderer/core/dom/document.cc
-@@ -5215,6 +5215,14 @@ void Document::ProcessBaseElement() {
+@@ -5236,6 +5236,14 @@ void Document::ProcessBaseElement() {
    KURL base_element_url;
    if (!href.IsNull()) {
      StringView stripped_href = StripLeadingAndTrailingHtmlSpaces(href);
@@ -57,7 +57,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
      if (!stripped_href.empty())
        base_element_url = KURL(FallbackBaseURL(), stripped_href);
    }
-@@ -5232,6 +5240,14 @@ void Document::ProcessBaseElement() {
+@@ -5253,6 +5261,14 @@ void Document::ProcessBaseElement() {
          !GetExecutionContext()->GetSecurityOrigin()->CanRequest(
              base_element_url)) {
        UseCounter::Count(*this, WebFeature::kBaseWithCrossOriginHref);
@@ -72,7 +72,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
      }
    }
  
-@@ -5265,6 +5281,8 @@ void Document::ProcessBaseElement() {
+@@ -5286,6 +5302,8 @@ void Document::ProcessBaseElement() {
        UseCounter::Count(*this, WebFeature::kBaseWithOpenBracketInTarget);
      }
      base_target_ = target;
@@ -84,7 +84,7 @@ diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink
 diff --git a/third_party/blink/renderer/core/dom/element.cc b/third_party/blink/renderer/core/dom/element.cc
 --- a/third_party/blink/renderer/core/dom/element.cc
 +++ b/third_party/blink/renderer/core/dom/element.cc
-@@ -4265,8 +4265,26 @@ void Element::StripScriptingAttributes(
+@@ -4292,8 +4292,26 @@ void Element::StripScriptingAttributes(
    attribute_vector.Shrink(destination);
  }
  
@@ -333,7 +333,7 @@ diff --git a/third_party/blink/renderer/core/page/frame_tree.cc b/third_party/bl
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -4594,6 +4594,12 @@
+@@ -4655,6 +4655,12 @@
        name: "MacFontWeightFromOS2",
        status: "stable",
      },

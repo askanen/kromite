@@ -122,7 +122,7 @@ diff --git a/chrome/browser/educational_tip/java/src/org/chromium/chrome/browser
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -403,6 +403,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -402,6 +402,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
      &kCrossDeviceTaskHandoff,
      &kCrossWindowTabGroupOperations,
      &kDebugToolbarPositioning,

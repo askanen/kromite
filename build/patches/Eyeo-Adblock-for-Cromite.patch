@@ -34,12 +34,12 @@ suit Cromite logic.
  .../settings/adblock_page/adblock_page.html   |  218 +
  .../settings/adblock_page/adblock_page.ts     |  323 +
  .../resources/settings/page_visibility.ts     |    1 +
- chrome/browser/resources/settings/route.ts    |    4 +
+ chrome/browser/resources/settings/route.ts    |    5 +
  chrome/browser/resources/settings/router.ts   |    1 +
  chrome/browser/resources/settings/settings.ts |    1 +
  .../settings_main/settings_main.html.ts       |    6 +
  .../settings/settings_main/settings_main.ts   |    1 +
- .../settings_menu/settings_menu.html.ts       |    5 +
+ .../settings_menu/settings_menu.html.ts       |    7 +
  chrome/browser/ui/tabs/tab_features.cc        |    8 +-
  .../extensions/api/_permission_features.json  |   14 -
  .../common/extensions/api/adblock_private.idl |    8 +
@@ -48,7 +48,7 @@ suit Cromite logic.
  components/adblock/content/browser/BUILD.gn   |   24 +-
  .../content/browser/adblock_blocking_page.cc  |  183 +
  .../content/browser/adblock_blocking_page.h   |   75 +
- .../browser/adblock_content_browser_client.h  |  243 +-
+ .../browser/adblock_content_browser_client.h  |  245 +-
  .../browser/adblock_internals_page_handler.cc |    9 +-
  .../browser/adblock_url_loader_factory.cc     |   73 +-
  .../adblock_web_ui_controller_factory.cc      |    1 +
@@ -135,7 +135,7 @@ suit Cromite logic.
  .../renderer/core/exported/web_document.cc    |   13 +-
  .../blink/renderer/core/html/html_element.cc  |    8 +-
  .../definitions/adblock_private.d.ts          |   14 +
- 130 files changed, 9472 insertions(+), 717 deletions(-)
+ 130 files changed, 9477 insertions(+), 717 deletions(-)
  rename chrome/browser/adblock/android/java/res/xml/{adblock_preferences.xml => eyeo_adblock_preferences.xml} (59%)
  create mode 100644 chrome/browser/resources/settings/adblock_page/adblock_page.html
  create mode 100644 chrome/browser/resources/settings/adblock_page/adblock_page.ts
@@ -151,7 +151,7 @@ suit Cromite logic.
 diff --git a/android_webview/browser/aw_content_browser_client.cc b/android_webview/browser/aw_content_browser_client.cc
 --- a/android_webview/browser/aw_content_browser_client.cc
 +++ b/android_webview/browser/aw_content_browser_client.cc
-@@ -1338,7 +1338,9 @@ void AwContentBrowserClient::WillCreateURLLoaderFactory(
+@@ -1357,7 +1357,9 @@ void AwContentBrowserClient::WillCreateURLLoaderFactory(
  
  bool AwContentBrowserClient::WillInterceptWebSocket(
      content::RenderFrameHost* frame,
@@ -162,7 +162,7 @@ diff --git a/android_webview/browser/aw_content_browser_client.cc b/android_webv
    // WebView only intercepts WebSocket connections to refuse them, so this
    // returns true only when the BlockNetworkLoads setting applies.
    if (!base::FeatureList::IsEnabled(
-@@ -1357,9 +1359,11 @@ bool AwContentBrowserClient::WillInterceptWebSocket(
+@@ -1376,9 +1378,11 @@ bool AwContentBrowserClient::WillInterceptWebSocket(
  }
  
  void AwContentBrowserClient::CreateWebSocket(
@@ -953,7 +953,7 @@ diff --git a/chrome/browser/android/tab_features.cc b/chrome/browser/android/tab
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -7239,7 +7239,9 @@ ChromeContentBrowserClient::
+@@ -7240,7 +7240,9 @@ ChromeContentBrowserClient::
  
  bool ChromeContentBrowserClient::WillInterceptWebSocket(
      content::RenderFrameHost* frame,
@@ -964,7 +964,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    if (!frame) {
      return false;
-@@ -7274,9 +7276,11 @@ ChromeContentBrowserClient::GetWebSocketOptions(
+@@ -7275,9 +7277,11 @@ ChromeContentBrowserClient::GetWebSocketOptions(
  }
  
  void ChromeContentBrowserClient::CreateWebSocket(
@@ -1070,7 +1070,7 @@ diff --git a/chrome/browser/extensions/api/adblock_private/adblock_private_api.c
 +ExtensionFunction::ResponseAction AdblockPrivateStartUpdateFunction::Run() {
 +  auto* subscription_service =
 +      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          browser_context());
++          GetOriginalBrowserContext(browser_context()));
 +  subscription_service->StartUpdate();
 +  return RespondNow(NoArguments());
 +}
@@ -1086,7 +1086,7 @@ diff --git a/chrome/browser/extensions/api/adblock_private/adblock_private_api.c
 +
 +  auto* subscription_service =
 +      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          browser_context());
++          GetOriginalBrowserContext(browser_context()));
 +  subscription_service->SetPrivilegedFiltersEnabled(params->enabled);
 +  return RespondNow(NoArguments());
 +}
@@ -1098,7 +1098,7 @@ diff --git a/chrome/browser/extensions/api/adblock_private/adblock_private_api.c
 +ExtensionFunction::ResponseAction AdblockPrivateIsPrivilegedFiltersEnabledFunction::Run() {
 +  auto* subscription_service =
 +      adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+          browser_context());
++          GetOriginalBrowserContext(browser_context()));
 +  return RespondNow(
 +      ArgumentList(api::adblock_private::IsEnabled::Results::Create(
 +          subscription_service->IsPrivilegedFiltersEnabled())));
@@ -1822,7 +1822,7 @@ new file mode 100644
 +
 +   private removeCustomSubscription(e: Event) {
 +      const url = ((e.target as HTMLElement).id);
-+      const subscription = this.customSubscriptions.find( x => x.url = url);
++      const subscription = this.customSubscriptions.find( x => x.url === url);
 +      chrome.adblockPrivate.uninstallSubscription(subscription!.url);
 +      this.splice('customSubscriptions', this.customSubscriptions.indexOf(subscription!), 1);
 +      this.updateUI();
@@ -1871,12 +1871,13 @@ diff --git a/chrome/browser/resources/settings/page_visibility.ts b/chrome/brows
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -374,6 +374,10 @@ function createRoutes(): SettingsRoutes {
+@@ -374,6 +374,11 @@ function createRoutes(): SettingsRoutes {
          'settings:power-settings-new');
    }
  
 +  if (visibility.adblock !== false) {
-+    r.ADBLOCK = r.BASIC.createSection('/adblock', 'adblock');
++    r.ADBLOCK = r.BASIC.createSection(
++        '/adblock', 'adblock', 'Adblock', 'settings:block');
 +  }
 +
    // Advanced Routes
@@ -1934,13 +1935,15 @@ diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
-@@ -117,6 +117,11 @@ export function getHtml(this: SettingsMenuElement) {
+@@ -117,6 +117,13 @@ export function getHtml(this: SettingsMenuElement) {
        <span class="menu-label">$i18n{a11yPageTitle}</span>
        <cr-ripple></cr-ripple>
      </a>
-+    <a role="menuitem" id="adblock" href="/adblock" class="cr-nav-menu-item" ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.adblock)}">
-+      <cr-icon icon="settings:block"></cr-icon>
-+      Adblock
++    <a role="menuitem" id="adblock" href="/adblock"
++        class="cr-nav-menu-item menu-item"
++        ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.adblock)}">
++      <cr-icon icon="${this.getRouteIcon_(routes.ADBLOCK)}"></cr-icon>
++      <span class="menu-label">Adblock</span>
 +      <cr-ripple></cr-ripple>
 +    </a>
      ${this.settingsRefresh2026Enabled_ ? html`
@@ -2801,7 +2804,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
                                                site_for_cookies, user_agent,
                                                std::move(handshake_client),
                                                std::move(options));
-@@ -216,6 +269,97 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -216,6 +269,99 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
        adblock::AdblockInternalsUI>(map);
  }
  
@@ -2820,12 +2823,14 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
 +
 +  auto* browser_context = process->GetBrowserContext();
 +  if (IsFilteringNeeded(browser_context, initiator_origin.GetURL().GetAsReferrer())) {
++    auto* eyeo_browser_context =
++        GetBrowserContextForEyeoFactories(browser_context);
 +    auto* subscription_service =
 +        adblock::SubscriptionServiceFactory::GetForBrowserContext(
-+            browser_context);
++            eyeo_browser_context);
 +    auto* classification_runner =
 +        adblock::ResourceClassificationRunnerFactory::GetForBrowserContext(
-+            browser_context);
++            eyeo_browser_context);
 +
 +    classification_runner->CheckRequestFilterMatchForWebTransport(
 +        subscription_service->GetCurrentSnapshot(), url,
@@ -2899,7 +2904,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
  template <class ContentBrowserClientBase>
  void AdblockContentBrowserClient<ContentBrowserClientBase>::
      WillCreateURLLoaderFactory(
-@@ -256,29 +400,8 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -256,29 +402,8 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
    auto* eyeo_browser_context =
        GetBrowserContextForEyeoFactories(browser_context);
    bool use_adblock_proxy =
@@ -2931,7 +2936,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
  
    if (use_adblock_proxy) {
      auto [proxied_receiver, target_factory_remote] = factory_builder.Append();
-@@ -288,16 +411,18 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -288,16 +413,18 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
      AdblockContextData::StartProxying(
          eyeo_browser_context, initiator, std::move(proxied_receiver),
          std::move(target_factory_remote),
@@ -2951,7 +2956,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
          const net::SiteForCookies& site_for_cookies,
          const absl::optional<std::string>& user_agent,
          mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
-@@ -312,9 +437,9 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -312,9 +439,9 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
        result == adblock::FilterMatchResult::kBlockRule;
    if (!has_blocking_filter) {
      VLOG(1) << "[eyeo] Web socket allowed for " << url;
@@ -2964,7 +2969,7 @@ diff --git a/components/adblock/content/browser/adblock_content_browser_client.h
                                                  std::move(handshake_client), std::move(options));
        return;
      }
-@@ -331,16 +456,42 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
+@@ -331,16 +458,42 @@ void AdblockContentBrowserClient<ContentBrowserClientBase>::
    VLOG(1) << "[eyeo] Web socket blocked for " << url;
  }
  
@@ -13298,7 +13303,7 @@ new file mode 100644
 diff --git a/third_party/blink/renderer/core/css/style_engine.cc b/third_party/blink/renderer/core/css/style_engine.cc
 --- a/third_party/blink/renderer/core/css/style_engine.cc
 +++ b/third_party/blink/renderer/core/css/style_engine.cc
-@@ -636,6 +636,14 @@ void StyleEngine::PrepareUpdateActiveStyleSheetsInShadow(
+@@ -660,6 +660,14 @@ void StyleEngine::PrepareUpdateActiveStyleSheetsInShadow(
    collection->PrepareUpdateActiveStyleSheets();
  }
  
@@ -13327,7 +13332,7 @@ diff --git a/third_party/blink/renderer/core/css/style_engine.h b/third_party/bl
 diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_party/blink/renderer/core/dom/events/event_target.cc
 --- a/third_party/blink/renderer/core/dom/events/event_target.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_target.cc
-@@ -915,10 +915,7 @@ bool EventTarget::dispatchEventForBindings(Event* event,
+@@ -949,10 +949,7 @@ bool EventTarget::dispatchEventForBindings(Event* event,
    if (!GetExecutionContext())
      return false;
  

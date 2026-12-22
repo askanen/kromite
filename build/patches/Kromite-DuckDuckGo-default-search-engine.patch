@@ -9,7 +9,8 @@ precedence).
 
 DuckDuckGo is added to the prepopulated engines of the countries whose
 list does not have it, otherwise the fallback would be the first engine of
-the list.
+the list. A list set through the search_provider_overrides preference is
+left as is.
 
 License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 ---

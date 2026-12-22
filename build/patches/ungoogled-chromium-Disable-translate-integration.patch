@@ -34,7 +34,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -3437,6 +3437,7 @@ source_set("browser") {
+@@ -3441,6 +3441,7 @@ source_set("browser") {
        "//chrome/browser/ui/webui/updater:mojo_bindings",
        "//chrome/browser/updates:impl",
        "//chrome/browser/updates:update_metrics",
@@ -633,7 +633,7 @@ diff --git a/content/browser/speech/on_device_speech_recognition_engine_impl.h b
 diff --git a/media/base/media_switches.cc b/media/base/media_switches.cc
 --- a/media/base/media_switches.cc
 +++ b/media/base/media_switches.cc
-@@ -1897,6 +1897,7 @@ bool IsIamfAudioDecodingSupported() {
+@@ -1894,6 +1894,7 @@ bool IsIamfAudioDecodingSupported() {
  }
  
  bool IsLiveTranslateEnabled() {

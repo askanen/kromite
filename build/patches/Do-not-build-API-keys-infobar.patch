@@ -12,7 +12,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
 --- a/chrome/browser/ui/startup/BUILD.gn
 +++ b/chrome/browser/ui/startup/BUILD.gn
-@@ -45,7 +45,6 @@ source_set("startup") {
+@@ -46,7 +46,6 @@ source_set("startup") {
      sources += [
        "automation_infobar_delegate.h",
        "features.h",
@@ -20,7 +20,7 @@ diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUIL
        "google_chrome_scheme_util.h",
        "infobar_utils.h",
        "launch_mode_recorder.h",
-@@ -197,7 +196,6 @@ source_set("impl") {
+@@ -204,7 +203,6 @@ source_set("impl") {
      sources += [
        "automation_infobar_delegate.cc",
        "features.cc",

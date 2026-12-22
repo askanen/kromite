@@ -29,7 +29,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/content/public/browser/browsing_data_remover.h b/content/public/browser/browsing_data_remover.h
 --- a/content/public/browser/browsing_data_remover.h
 +++ b/content/public/browser/browsing_data_remover.h
-@@ -153,7 +153,10 @@ class BrowsingDataRemover {
+@@ -148,7 +148,10 @@ class BrowsingDataRemover {
    // Modifier flag used by Chrome to preserve SSL host state during a clear.
    // Keep this outside the content datatype range and distinct from runtime
    // modifiers such as DATA_TYPE_LOGICAL_CLEAR.

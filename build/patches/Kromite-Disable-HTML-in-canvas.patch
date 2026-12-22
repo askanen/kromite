@@ -22,7 +22,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -1133,7 +1133,7 @@
+@@ -1207,7 +1207,7 @@
        // Note the API name has changed to `drawElementImage`.
        name: "CanvasDrawElement",
        origin_trial_feature_name: "HTMLInCanvas",

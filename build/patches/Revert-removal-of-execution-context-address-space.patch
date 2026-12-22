@@ -216,7 +216,7 @@ diff --git a/third_party/blink/renderer/core/loader/modulescript/worker_module_s
 diff --git a/third_party/blink/renderer/core/workers/dedicated_worker.cc b/third_party/blink/renderer/core/workers/dedicated_worker.cc
 --- a/third_party/blink/renderer/core/workers/dedicated_worker.cc
 +++ b/third_party/blink/renderer/core/workers/dedicated_worker.cc
-@@ -466,6 +466,7 @@ void DedicatedWorker::OnScriptLoadStarted(
+@@ -473,6 +473,7 @@ void DedicatedWorker::OnScriptLoadStarted(
              BindOnce(&DedicatedWorker::ContinueStartInternal,
                       WrapWeakPersistent(this), script_request_url_,
                       std::move(worker_main_script_load_params),
@@ -224,7 +224,7 @@ diff --git a/third_party/blink/renderer/core/workers/dedicated_worker.cc b/third
                       std::move(back_forward_cache_controller_host),
                       std::move(policy_container),
                       std::move(coep_reporting_observer),
-@@ -475,6 +476,7 @@ void DedicatedWorker::OnScriptLoadStarted(
+@@ -482,6 +483,7 @@ void DedicatedWorker::OnScriptLoadStarted(
    }
    ContinueStartInternal(
        script_request_url_, std::move(worker_main_script_load_params),
@@ -232,7 +232,7 @@ diff --git a/third_party/blink/renderer/core/workers/dedicated_worker.cc b/third
        std::move(back_forward_cache_controller_host),
        std::move(policy_container), std::move(coep_reporting_observer),
        std::move(dip_reporting_observer));
-@@ -508,6 +510,7 @@ void DedicatedWorker::ContinueStartInternal(
+@@ -515,6 +517,7 @@ void DedicatedWorker::ContinueStartInternal(
      const KURL& script_url,
      std::unique_ptr<WorkerMainScriptLoadParameters>
          worker_main_script_load_params,
@@ -240,7 +240,7 @@ diff --git a/third_party/blink/renderer/core/workers/dedicated_worker.cc b/third
      mojo::PendingRemote<mojom::blink::BackForwardCacheControllerHost>
          back_forward_cache_controller_host,
      std::unique_ptr<WebPolicyContainer> policy_container,
-@@ -525,7 +528,7 @@ void DedicatedWorker::ContinueStartInternal(
+@@ -532,7 +535,7 @@ void DedicatedWorker::ContinueStartInternal(
        GURL(script_url), *worker_main_script_load_params);
    std::unique_ptr<GlobalScopeCreationParams> creation_params =
        CreateGlobalScopeCreationParams(
@@ -249,7 +249,7 @@ diff --git a/third_party/blink/renderer/core/workers/dedicated_worker.cc b/third
            std::move(coep_reporting_observer), std::move(dip_reporting_observer),
            worker_main_script_load_params->response_head->headers.get());
    context_proxy_->StartWorkerGlobalScope(
-@@ -573,6 +576,7 @@ String GetHeader(const net::HttpResponseHeaders* response_headers,
+@@ -580,6 +583,7 @@ String GetHeader(const net::HttpResponseHeaders* response_headers,
  std::unique_ptr<GlobalScopeCreationParams>
  DedicatedWorker::CreateGlobalScopeCreationParams(
      const KURL& script_url,
@@ -257,7 +257,7 @@ diff --git a/third_party/blink/renderer/core/workers/dedicated_worker.cc b/third
      const KURL& final_response_url,
      mojo::PendingReceiver<mojom::blink::ReportingObserver>
          coep_reporting_observer,
-@@ -628,6 +632,7 @@ DedicatedWorker::CreateGlobalScopeCreationParams(
+@@ -635,6 +639,7 @@ DedicatedWorker::CreateGlobalScopeCreationParams(
        execution_context->GetSecurityOrigin(),
        execution_context->IsSecureContext(), execution_context->GetHttpsState(),
        MakeGarbageCollected<WorkerClients>(), CreateWebContentSettingsClient(),

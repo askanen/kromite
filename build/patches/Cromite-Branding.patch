@@ -9162,7 +9162,7 @@ diff --git a/chrome/android/java/res_chromium_base/values/channel_constants.xml 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -684,8 +684,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -707,8 +707,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                              createManagedListItem(Item.OPEN_IN_NEW_TAB, isIncognitoForced);
                      ListItem openInNewTabInGroupItem =
                              createManagedListItem(Item.OPEN_IN_NEW_TAB_IN_GROUP, isIncognitoForced);
@@ -13170,7 +13170,7 @@ e)fqMZZ`3a)Ds&5H<cfp<0000<MNUMnLSTYHt&Yn8
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -2324,6 +2324,7 @@ source_set("browser") {
+@@ -2328,6 +2328,7 @@ source_set("browser") {
      ":resources_util",
      ":unexpire_flags",
      "//base",
@@ -13193,7 +13193,7 @@ diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_pro
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -7698,7 +7698,7 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
+@@ -7699,7 +7699,7 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
      // are blocked in Blink (see TODO(deepakr) in FrameLoader). Receiving an
      // un-blocked direct launch scheme from a renderer document indicates a
      // compromised renderer.

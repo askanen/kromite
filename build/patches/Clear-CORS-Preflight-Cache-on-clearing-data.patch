@@ -15,7 +15,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/services/network/cors/preflight_cache.cc b/services/network/cors/preflight_cache.cc
 --- a/services/network/cors/preflight_cache.cc
 +++ b/services/network/cors/preflight_cache.cc
-@@ -254,6 +254,10 @@ void PreflightCache::MayPurgeForTesting(
+@@ -253,6 +253,10 @@ void PreflightCache::MayPurgeForTesting(
    }
  }
  
@@ -29,7 +29,7 @@ diff --git a/services/network/cors/preflight_cache.cc b/services/network/cors/pr
 diff --git a/services/network/cors/preflight_cache.h b/services/network/cors/preflight_cache.h
 --- a/services/network/cors/preflight_cache.h
 +++ b/services/network/cors/preflight_cache.h
-@@ -106,6 +106,8 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) PreflightCache final {
+@@ -105,6 +105,8 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) PreflightCache final {
        size_t max_entries,
        size_t purge_unit);
  
@@ -41,7 +41,7 @@ diff --git a/services/network/cors/preflight_cache.h b/services/network/cors/pre
 diff --git a/services/network/cors/preflight_controller.cc b/services/network/cors/preflight_controller.cc
 --- a/services/network/cors/preflight_controller.cc
 +++ b/services/network/cors/preflight_controller.cc
-@@ -661,6 +661,10 @@ void PreflightController::ClearCorsPreflightCache(
+@@ -656,6 +656,10 @@ void PreflightController::ClearCorsPreflightCache(
    cache_.ClearCache(std::move(url_filter));
  }
  
@@ -67,7 +67,7 @@ diff --git a/services/network/cors/preflight_controller.h b/services/network/cor
 diff --git a/services/network/cors/preflight_result.cc b/services/network/cors/preflight_result.cc
 --- a/services/network/cors/preflight_result.cc
 +++ b/services/network/cors/preflight_result.cc
-@@ -37,7 +37,7 @@ constexpr base::TimeDelta kDefaultTimeout = base::Seconds(5);
+@@ -34,7 +34,7 @@ constexpr base::TimeDelta kDefaultTimeout = base::Seconds(5);
  // Maximum cache expiry time. Even if a CORS-preflight response contains
  // Access-Control-Max-Age header that specifies a longer expiry time, this
  // maximum time is applied.
@@ -79,7 +79,7 @@ diff --git a/services/network/cors/preflight_result.cc b/services/network/cors/p
 diff --git a/services/network/network_context.cc b/services/network/network_context.cc
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
-@@ -1610,6 +1610,7 @@ void NetworkContext::ClearHttpCache(base::Time start_time,
+@@ -1643,6 +1643,7 @@ void NetworkContext::ClearHttpCache(base::Time start_time,
                                      base::Time end_time,
                                      mojom::ClearDataFilterPtr filter,
                                      ClearHttpCacheCallback callback) {

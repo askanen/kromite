@@ -154,7 +154,7 @@ diff --git a/components/embedder_support/origin_trials/features.cc b/components/
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -9064,6 +9064,7 @@ bool RenderFrameHostImpl::CanUseWindowingControls(
+@@ -9127,6 +9127,7 @@ bool RenderFrameHostImpl::CanUseWindowingControls(
          {"API called from a non-primary-main frame: ", js_api_name}));
      return false;
    }
@@ -162,7 +162,7 @@ diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/b
    if (!IsActive()) {
      mojo::ReportBadMessage(
          base::StrCat({"API called from a non-active frame: ", js_api_name}));
-@@ -15768,6 +15769,16 @@ void RenderFrameHostImpl::BindTrustTokenQueryAnswerer(
+@@ -15906,6 +15907,16 @@ void RenderFrameHostImpl::BindTrustTokenQueryAnswerer(
      return;
    }
  
@@ -247,7 +247,7 @@ diff --git a/services/network/network_context.cc b/services/network/network_cont
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -5630,8 +5630,8 @@
+@@ -5719,8 +5719,8 @@
        base_feature: "none",
      },
      {

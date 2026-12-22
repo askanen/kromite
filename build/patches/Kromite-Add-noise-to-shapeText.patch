@@ -301,7 +301,7 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
        CanvasRenderingContext2DState::kStrokePaintType,
        V8CanvasTextAlign::Enum::kLeft, shaped_text->ContextTextBaseline(),
        glyph_run->start(), glyph_run->end(), /*max_width=*/nullptr,
-@@ -2508,9 +2510,24 @@ ShapedText* BaseRenderingContext2D::shapeText(const String& text) {
+@@ -2514,9 +2516,24 @@ ShapedText* BaseRenderingContext2D::shapeText(const String& text) {
    TextDirection direction =
        ToTextDirection(state.GetDirection(), host, computed_style);
  

@@ -82,14 +82,14 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  .../android/permissions_android_strings.grd   | 17 ++++
  .../geolocation_permission_context_android.cc | 34 ++++++--
  .../geolocation_permission_context_android.h  | 11 ++-
- .../permissions/permission_context_base.cc    | 64 ++++++++++++--
+ .../permissions/permission_context_base.cc    | 66 +++++++++++++--
  .../permissions/permission_context_base.h     | 30 ++++++-
  components/permissions/permission_prompt.h    |  4 +-
  components/permissions/permission_request.cc  | 49 ++++++++++-
  components/permissions/permission_request.h   | 17 +++-
  .../permissions/permission_request_manager.cc | 53 +++++++-----
  .../permissions/permission_request_manager.h  | 10 ++-
- 37 files changed, 541 insertions(+), 76 deletions(-)
+ 37 files changed, 543 insertions(+), 76 deletions(-)
 
 diff --git a/chrome/browser/permissions/last_tab_standing_tracker.cc b/chrome/browser/permissions/last_tab_standing_tracker.cc
 --- a/chrome/browser/permissions/last_tab_standing_tracker.cc
@@ -239,7 +239,7 @@ diff --git a/chrome/browser/permissions/one_time_permissions_tracker_factory.cc 
 diff --git a/chrome/browser/ui/views/permissions/chip/chip_controller.cc b/chrome/browser/ui/views/permissions/chip/chip_controller.cc
 --- a/chrome/browser/ui/views/permissions/chip/chip_controller.cc
 +++ b/chrome/browser/ui/views/permissions/chip/chip_controller.cc
-@@ -219,7 +219,7 @@ void ChipController::OnWidgetDestroyed(views::Widget* widget) {
+@@ -220,7 +220,7 @@ void ChipController::OnWidgetDestroyed(views::Widget* widget) {
        break;
      case permissions::PermissionAction::GRANTED_ONCE:
        active_chip_permission_request_manager_.value()->AcceptThisTime(
@@ -1079,8 +1079,8 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
 +                      use_lifetime_option, lifetime_option);
    }
  
-   // Note that rfh may be null, see crbug.com/426909787.
-@@ -863,6 +901,16 @@ void PermissionContextBase::UpdateSetting(
+   if (decision.is_final) {
+@@ -866,6 +904,16 @@ void PermissionContextBase::UpdateSetting(
      const PermissionRequestData& request_data,
      const PermissionSetting& setting,
      bool is_one_time) {
@@ -1097,12 +1097,14 @@ diff --git a/components/permissions/permission_context_base.cc b/components/perm
    auto* info = content_settings::PermissionSettingsRegistry::GetInstance()->Get(
        content_settings_type_);
    CHECK(info);
-@@ -877,6 +925,8 @@ void PermissionContextBase::UpdateSetting(
+@@ -880,6 +928,10 @@ void PermissionContextBase::UpdateSetting(
    constraints.set_session_model(
        is_one_time ? content_settings::mojom::SessionModel::ONE_TIME
                    : content_settings::mojom::SessionModel::DURABLE);
-+  if (use_lifetime_option)
++  if (use_lifetime_option &&
++      lifetime_option != content_settings::mojom::LifetimeMode::ALWAYS) {
 +    constraints = content_settings::GetConstraintSessionExpiration(lifetime_option);
++  }
  
    // The unused permissions module in Safety check will revoke unused site
    // permissions after a finite amount of time if the permission can be revoked.
@@ -1356,7 +1358,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
      }
      return;
    }
-@@ -738,7 +738,8 @@ void PermissionRequestManager::Accept(const PromptOptions& prompt_options) {
+@@ -742,7 +742,8 @@ void PermissionRequestManager::Accept(const PromptOptions& prompt_options) {
      StorePermissionActionForUMA(request->requesting_origin(),
                                  request->request_type(), action);
      PermissionGrantedIncludingDuplicates(request.get(), prompt_options,
@@ -1366,17 +1368,17 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
  
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
      std::optional<ContentSettingsType> content_settings_type =
-@@ -757,7 +758,8 @@ void PermissionRequestManager::Accept(const PromptOptions& prompt_options) {
+@@ -761,7 +762,8 @@ void PermissionRequestManager::Accept(const PromptOptions& prompt_options) {
  }
  
  void PermissionRequestManager::AcceptThisTime(
 -    const PromptOptions& prompt_options) {
 +    const PromptOptions& prompt_options,
 +    content_settings::mojom::LifetimeMode mode) {
-   CHECK(requests_[0]->GetContentSettingsType() ==
-             ContentSettingsType::GEOLOCATION_WITH_OPTIONS ||
-         std::holds_alternative<std::monostate>(prompt_options))
-@@ -775,7 +777,7 @@ void PermissionRequestManager::AcceptThisTime(
+   if (is_deciding_current_requests_) {
+     return;
+   }
+@@ -783,7 +785,7 @@ void PermissionRequestManager::AcceptThisTime(
      StorePermissionActionForUMA(request->requesting_origin(),
                                  request->request_type(), action);
      PermissionGrantedIncludingDuplicates(request.get(), prompt_options,
@@ -1385,7 +1387,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
    }
  
    NotifyRequestDecided(action);
-@@ -783,6 +785,18 @@ void PermissionRequestManager::AcceptThisTime(
+@@ -791,6 +793,18 @@ void PermissionRequestManager::AcceptThisTime(
  }
  
  void PermissionRequestManager::Deny(const PromptOptions& prompt_options) {
@@ -1401,10 +1403,10 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
 +void PermissionRequestManager::Deny_(
 +    const PromptOptions& prompt_options,
 +    content_settings::mojom::LifetimeMode lifetime_option) {
-   CHECK(requests_[0]->GetContentSettingsType() ==
-             ContentSettingsType::GEOLOCATION_WITH_OPTIONS ||
-         std::holds_alternative<std::monostate>(prompt_options))
-@@ -809,7 +823,7 @@ void PermissionRequestManager::Deny(const PromptOptions& prompt_options) {
+   if (is_deciding_current_requests_) {
+     return;
+   }
+@@ -821,7 +835,7 @@ void PermissionRequestManager::Deny(const PromptOptions& prompt_options) {
    for (const auto& request : requests_) {
      StorePermissionActionForUMA(request->requesting_origin(),
                                  request->request_type(), action);
@@ -1413,7 +1415,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
    }
  
    NotifyRequestDecided(action);
-@@ -1689,32 +1703,33 @@ PermissionRequestManager::VisitDuplicateRequests(
+@@ -1715,32 +1729,33 @@ PermissionRequestManager::VisitDuplicateRequests(
  void PermissionRequestManager::PermissionGrantedIncludingDuplicates(
      PermissionRequest* request,
      const PromptOptions& prompt_options,
@@ -1457,7 +1459,7 @@ diff --git a/components/permissions/permission_request_manager.cc b/components/p
        request);
  }
  
-@@ -2010,7 +2025,7 @@ void PermissionRequestManager::LogWarningToConsole(const char* message) {
+@@ -2036,7 +2051,7 @@ void PermissionRequestManager::LogWarningToConsole(const char* message) {
  void PermissionRequestManager::DoAutoResponseForTesting() {
    switch (auto_response_for_test_) {
      case ACCEPT_ONCE:

@@ -795,7 +795,7 @@ diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/j
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -1309,6 +1309,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1308,6 +1308,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                      tabbedRootUiCoordinator.getLeadingButtonDelegate(),
                      tabbedRootUiCoordinator.getSideUiStateProviderSupplier(),
                      mRootUiCoordinator.getTabObscuringHandler(),
@@ -1107,10 +1107,10 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
                  return;
              }
 +            y -= mStripFilterArea.top;
-             long time = time();
-             if (mTrailingButtonsCoordinator.click(time, x, y, buttons, modifiers)) {
+             if (mTrailingButtonsCoordinator.click(eventTimeMs, x, y, buttons, modifiers)) {
                  return;
-@@ -350,6 +357,7 @@ public class StripLayoutHelperManager
+             }
+@@ -349,6 +356,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1118,7 +1118,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              getActiveStripLayoutHelper().fling(time(), velocityX);
          }
  
-@@ -358,6 +366,7 @@ public class StripLayoutHelperManager
+@@ -357,6 +365,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1126,7 +1126,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              if (mTrailingButtonsCoordinator.onLongPress(x, y)) {
                  return;
              }
-@@ -383,6 +392,7 @@ public class StripLayoutHelperManager
+@@ -382,6 +391,7 @@ public class StripLayoutHelperManager
                  mTabGroupHoverCardViewStub.inflate();
              }
  
@@ -1134,7 +1134,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              // Run whichever coordinator is losing hover before the one gaining hover so that
              // clearing an old button's hover state ("") doesn't clobber the new button's tooltip.
              boolean isTrailingHovered = mTrailingButtonsCoordinator.checkClickedOrHovered(x, y);
-@@ -400,6 +410,7 @@ public class StripLayoutHelperManager
+@@ -399,6 +409,7 @@ public class StripLayoutHelperManager
              if (DragDropGlobalState.hasValue()) {
                  return;
              }
@@ -1142,7 +1142,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
              // Order unhover before hover to prevent tooltip clobbering (see onHoverEnter).
              boolean isTrailingHovered = mTrailingButtonsCoordinator.checkClickedOrHovered(x, y);
              if (isTrailingHovered) {
-@@ -550,11 +561,14 @@ public class StripLayoutHelperManager
+@@ -549,11 +560,14 @@ public class StripLayoutHelperManager
              LeadingButtonDelegate leadingButtonDelegate,
              OneshotSupplier<SideUiStateProvider> sideUiStateProviderSupplier,
              TabObscuringHandler tabObscuringHandler,
@@ -1157,7 +1157,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
          mWindowAndroid = windowAndroid;
          Resources res = context.getResources();
          mManagerHost = managerHost;
-@@ -992,6 +1006,7 @@ public class StripLayoutHelperManager
+@@ -991,6 +1005,7 @@ public class StripLayoutHelperManager
                  TraceEvent.scoped("StripLayoutHelperManager.getUpdatedSceneOverlayTree")) {
              assert mTabStripTreeProvider != null;
              mResourceManager = resourceManager;
@@ -1165,7 +1165,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
  
              pushAndUpdateStrip(mSceneLayerYOffset, mSceneLayerVisibleHeight);
              return mTabStripTreeProvider;
-@@ -1033,7 +1048,11 @@ public class StripLayoutHelperManager
+@@ -1032,7 +1047,11 @@ public class StripLayoutHelperManager
                  mStripTransitionScrimOpacity,
                  getActiveStripLayoutHelper().getLeftPaddingToDraw(),
                  getActiveStripLayoutHelper().getRightPaddingToDraw(),
@@ -1178,7 +1178,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
          maybeUpdateNtbWebUiBounds();
      }
  
-@@ -1140,11 +1159,21 @@ public class StripLayoutHelperManager
+@@ -1139,11 +1158,21 @@ public class StripLayoutHelperManager
                  mRightPadding,
                  mTopPadding);
  
@@ -1202,7 +1202,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/over
          // Avoid handling motion events when invisible strip state persists after a size change.
          if (mEventFilter != null
                  && getStripVisibilityStateSupplier().get() == StripVisibilityState.VISIBLE) {
-@@ -1178,7 +1207,9 @@ public class StripLayoutHelperManager
+@@ -1177,7 +1206,9 @@ public class StripLayoutHelperManager
          if (mIsHeaderCustomizationSupported) {
              mHeight = newHeightPx / mDensity;
              mTopPadding = topPaddingPx / mDensity;
@@ -1647,7 +1647,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/searchwidget/Se
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
-@@ -325,6 +325,11 @@ public class FragmentDependencyProvider extends FragmentManager.FragmentLifecycl
+@@ -293,6 +293,11 @@ public class FragmentDependencyProvider extends FragmentManager.FragmentLifecycl
          if (fragment instanceof INeedSnackbarManager) {
              ((INeedSnackbarManager)fragment).setSnackbarManagerSupplier(mSnackbarManagerSupplier);
          }
@@ -2402,7 +2402,7 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
  import org.chromium.chrome.browser.ui.appmenu.internal.R;
  import org.chromium.components.browser_ui.styles.SemanticColorUtils;
  import org.chromium.components.browser_ui.widget.chips.ChipView;
-@@ -437,6 +439,11 @@ class AppMenu implements OnKeyListener {
+@@ -436,6 +438,11 @@ class AppMenu implements OnKeyListener {
          View contentView = createAppMenuContentView(context, addTopPaddingBeforeFirstRow);
          mListView = contentView.findViewById(R.id.app_menu_list);
  
@@ -2414,7 +2414,7 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
          if (SysUtils.isLowEndDevice()) {
              var sharedDrawable = AppCompatResources.getDrawable(context, R.drawable.popup_bg_8dp);
              if (sharedDrawable != null) {
-@@ -567,6 +574,9 @@ class AppMenu implements OnKeyListener {
+@@ -566,6 +573,9 @@ class AppMenu implements OnKeyListener {
  
          int popupHeight = calculateMenuHeight();
          popup.setHeight(popupHeight);
@@ -2424,7 +2424,7 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
  
          int[] popupPosition =
                  getPopupPosition(
-@@ -839,6 +849,12 @@ class AppMenu implements OnKeyListener {
+@@ -838,6 +848,12 @@ class AppMenu implements OnKeyListener {
              if (positionBelowAnchor) {
                  offsets[1] = anchorView.getHeight() - padding.top;
              } else {
@@ -2437,7 +2437,7 @@ diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/ch
                  offsets[1] = -negativeSoftwareVerticalOffset;
              }
              if (viewLayoutDirection != View.LAYOUT_DIRECTION_RTL) {
-@@ -1013,7 +1029,13 @@ class AppMenu implements OnKeyListener {
+@@ -1012,7 +1028,13 @@ class AppMenu implements OnKeyListener {
                          - mMenuSpec.footerHeight
                          - mMenuSpec.headerHeight
                          - anchorViewImpactHeight;
@@ -3510,7 +3510,7 @@ diff --git a/components/viz/common/features.cc b/components/viz/common/features.
 diff --git a/content/browser/renderer_host/render_widget_host_view_android.cc b/content/browser/renderer_host/render_widget_host_view_android.cc
 --- a/content/browser/renderer_host/render_widget_host_view_android.cc
 +++ b/content/browser/renderer_host/render_widget_host_view_android.cc
-@@ -36,6 +36,7 @@
+@@ -37,6 +37,7 @@
  #include "base/task/thread_pool.h"
  #include "base/threading/scoped_blocking_call.h"
  #include "base/trace_event/trace_event.h"
@@ -3518,7 +3518,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_android.cc b/
  #include "cc/base/math_util.h"
  #include "cc/input/browser_controls_snap_hint.h"
  #include "cc/slim/layer.h"
-@@ -981,7 +982,9 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
+@@ -982,7 +983,9 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
    // factor. Thus, |top_content_offset| in CSS pixels is also in DIPs.
    const ClampedBrowserControls controls =
        ClampBrowserControls(metadata.browser_controls_metadata);
@@ -3529,7 +3529,7 @@ diff --git a/content/browser/renderer_host/render_widget_host_view_android.cc b/
    const float bottom_content_offset = controls.bottom_content_offset;
  
    if (ime_adapter_android_) {
-@@ -994,7 +997,7 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
+@@ -995,7 +998,7 @@ void RenderWidgetHostViewAndroid::OnRenderFrameMetadataChangedBeforeActivation(
  
    input::ScopedInputDispatchPin pin(this);
    UpdateTouchSelectionController(metadata.selection, metadata.page_scale_factor,

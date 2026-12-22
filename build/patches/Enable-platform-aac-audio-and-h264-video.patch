@@ -50,7 +50,7 @@ diff --git a/media/BUILD.gn b/media/BUILD.gn
 diff --git a/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java b/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
 --- a/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
 +++ b/media/base/android/java/src/org/chromium/media/AudioManagerAndroid.java
-@@ -698,6 +698,8 @@ class AudioManagerAndroid {
+@@ -689,6 +689,8 @@ class AudioManagerAndroid {
                              break;
                      }
                  }
@@ -98,7 +98,7 @@ diff --git a/media/base/win/mf_helpers.cc b/media/base/win/mf_helpers.cc
 diff --git a/media/filters/ffmpeg_audio_decoder.cc b/media/filters/ffmpeg_audio_decoder.cc
 --- a/media/filters/ffmpeg_audio_decoder.cc
 +++ b/media/filters/ffmpeg_audio_decoder.cc
-@@ -154,6 +154,16 @@ void FFmpegAudioDecoder::Initialize(const AudioDecoderConfig& config,
+@@ -151,6 +151,16 @@ void FFmpegAudioDecoder::Initialize(const AudioDecoderConfig& config,
      return;
    }
  
@@ -129,7 +129,7 @@ diff --git a/media/filters/ffmpeg_demuxer.cc b/media/filters/ffmpeg_demuxer.cc
 diff --git a/media/filters/ffmpeg_video_decoder.cc b/media/filters/ffmpeg_video_decoder.cc
 --- a/media/filters/ffmpeg_video_decoder.cc
 +++ b/media/filters/ffmpeg_video_decoder.cc
-@@ -18,6 +18,7 @@
+@@ -19,6 +19,7 @@
  #include "base/numerics/safe_conversions.h"
  #include "base/task/bind_post_task.h"
  #include "base/task/sequenced_task_runner.h"
@@ -137,7 +137,7 @@ diff --git a/media/filters/ffmpeg_video_decoder.cc b/media/filters/ffmpeg_video_
  #include "media/base/decoder_buffer.h"
  #include "media/base/limits.h"
  #include "media/base/media_log.h"
-@@ -118,6 +119,16 @@ static void ReleaseVideoBufferImpl(void* opaque, uint8_t* data) {
+@@ -130,6 +131,16 @@ static void ReleaseVideoBufferImpl(void* opaque, uint8_t* data) {
  
  // static
  bool FFmpegVideoDecoder::IsCodecSupported(VideoCodec codec) {

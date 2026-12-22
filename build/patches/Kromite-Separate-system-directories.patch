@@ -34,7 +34,7 @@ diff --git a/chrome/browser/extensions/api/messaging/launch_context_win.cc b/chr
 diff --git a/chrome/common/chrome_paths.cc b/chrome/common/chrome_paths.cc
 --- a/chrome/common/chrome_paths.cc
 +++ b/chrome/common/chrome_paths.cc
-@@ -59,7 +59,7 @@ const base::FilePath::CharType kFilepathSinglePrefExtensions[] =
+@@ -72,7 +72,7 @@ const base::FilePath::CharType kFilepathSinglePrefExtensions[] =
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
      FILE_PATH_LITERAL("/usr/share/google-chrome/extensions");
  #else
@@ -43,7 +43,7 @@ diff --git a/chrome/common/chrome_paths.cc b/chrome/common/chrome_paths.cc
  #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
  
  #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
-@@ -480,7 +480,7 @@ bool PathProvider(int key, base::FilePath* result) {
+@@ -493,7 +493,7 @@ bool PathProvider(int key, base::FilePath* result) {
            "/etc/opt/chrome_for_testing/native-messaging-hosts"));
  #else
        cur = base::FilePath(

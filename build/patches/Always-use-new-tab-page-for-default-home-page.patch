@@ -19,7 +19,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java b/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
 --- a/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
 +++ b/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
-@@ -172,7 +172,7 @@ public class FeedSurfaceMediator
+@@ -179,7 +179,7 @@ public class FeedSurfaceMediator
          getPrefService()
                  .setBoolean(
                          Pref.ENABLE_SNIPPETS_BY_DSE,
@@ -28,7 +28,7 @@ diff --git a/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/
  
          if (sTestPrefChangeRegistar != null) {
              mPrefChangeRegistrar = sTestPrefChangeRegistar;
-@@ -727,6 +727,10 @@ public class FeedSurfaceMediator
+@@ -759,6 +759,10 @@ public class FeedSurfaceMediator
  
      @Override
      public void onTemplateURLServiceChanged() {

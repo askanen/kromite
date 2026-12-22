@@ -25,7 +25,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -5827,7 +5827,17 @@ void RenderFrameHostImpl::SetLastCommittedOrigin(const url::Origin& origin) {
+@@ -5884,7 +5884,17 @@ void RenderFrameHostImpl::SetLastCommittedOrigin(const url::Origin& origin) {
  }
  
  void RenderFrameHostImpl::SetInheritedBaseUrl(const GURL& inherited_base_url) {

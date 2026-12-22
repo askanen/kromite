@@ -20,7 +20,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -7648,8 +7648,10 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
+@@ -7738,8 +7738,10 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
      // un-blocked direct launch scheme from a renderer document indicates a
      // compromised renderer.
      if ((true)) {

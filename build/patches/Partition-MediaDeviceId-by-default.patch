@@ -26,7 +26,7 @@ new file mode 100644
 diff --git a/content/browser/media/media_devices_util.cc b/content/browser/media/media_devices_util.cc
 --- a/content/browser/media/media_devices_util.cc
 +++ b/content/browser/media/media_devices_util.cc
-@@ -164,6 +164,9 @@ blink::WebMediaDeviceInfo TranslateMediaDeviceInfo(
+@@ -170,6 +170,9 @@ blink::WebMediaDeviceInfo TranslateMediaDeviceInfo(
      bool has_permission,
      const MediaDeviceSaltAndOrigin& salt_and_origin,
      const blink::WebMediaDeviceInfo& device_info) {

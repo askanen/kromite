@@ -114,7 +114,7 @@ diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java
    "java/src/org/chromium/chrome/browser/findinpage/FindToolbar.java",
    "java/src/org/chromium/chrome/browser/findinpage/FindToolbarManager.java",
    "java/src/org/chromium/chrome/browser/findinpage/FindToolbarObserver.java",
-@@ -1153,6 +1154,7 @@ chrome_java_sources = [
+@@ -1149,6 +1150,7 @@ chrome_java_sources = [
    "java/src/org/chromium/chrome/browser/suggestions/mostvisited/MostVisitedSitesMetadataUtils.java",
    "java/src/org/chromium/chrome/browser/suggestions/tile/MostVisitedTilesCoordinator.java",
    "java/src/org/chromium/chrome/browser/suggestions/tile/MostVisitedTilesLayout.java",
@@ -580,7 +580,7 @@ diff --git a/chrome/android/java/res/values/dimens.xml b/chrome/android/java/res
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -4248,7 +4248,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -4247,7 +4247,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                              startupMetricsTracker,
                              mRootUiCoordinator.getExclusiveAccessManager(),
                              mBackPressManager,
@@ -1677,7 +1677,7 @@ diff --git a/components/ntp_tiles/custom_links_store.cc b/components/ntp_tiles/c
 diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/common/omnibox_features.cc
 --- a/components/omnibox/common/omnibox_features.cc
 +++ b/components/omnibox/common/omnibox_features.cc
-@@ -378,6 +378,7 @@ BASE_FEATURE(kOmniboxSkipRedundantLocationBarUpdates, ENABLED);
+@@ -382,6 +382,7 @@ BASE_FEATURE(kOmniboxSkipRedundantLocationBarUpdates, ENABLED);
  BASE_FEATURE(kDefaultTypedNavigationsToHttps,
               "OmniboxDefaultTypedNavigationsToHttps",
               enable_if(IS_IOS));
@@ -1685,7 +1685,7 @@ diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/
  
  // Override the delay to create a spare renderer when the omnibox is focused
  // on Android.
-@@ -489,6 +490,7 @@ BASE_FEATURE(kOmniboxMobileParityUpdate, ENABLED);
+@@ -493,6 +494,7 @@ BASE_FEATURE(kOmniboxMobileParityUpdate, ENABLED);
  // Updates various NTP/Omnibox assets and descriptions for visual alignment on
  // Android and iOS, V2.
  BASE_FEATURE(kOmniboxMobileParityUpdateV2, ENABLED);

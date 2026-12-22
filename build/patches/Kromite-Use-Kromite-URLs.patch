@@ -102,7 +102,7 @@ diff --git a/chrome/browser/ui/android/strings/cromite_android_chrome_strings_gr
 diff --git a/chrome/browser/ui/chrome_pages.cc b/chrome/browser/ui/chrome_pages.cc
 --- a/chrome/browser/ui/chrome_pages.cc
 +++ b/chrome/browser/ui/chrome_pages.cc
-@@ -145,7 +145,7 @@ void ShowHelpImpl(BrowserWindowInterface* browser,
+@@ -149,7 +149,7 @@ void ShowHelpImpl(BrowserWindowInterface* browser,
                    Profile* profile,
                    HelpSource source) {
    if (source == HelpSource::kWebUI) {

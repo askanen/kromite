@@ -828,7 +828,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCo
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -1102,7 +1102,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1111,7 +1111,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          // regular-profile browser window always exists for a tabbed activity. The native bridge
          // decides whether the window actually needs a controller (WebUI NTP and third-party NTPs
          // enabled); otherwise the feature stays inert. Added for Desktop Android devices only.
@@ -837,7 +837,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
              chromeAndroidTask.addFeature(
                      new ChromeAndroidTaskFeatureKey(
                              BrowserInstantControllerBridge.class,
-@@ -2509,7 +2509,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -2519,7 +2519,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
      @Override
      public boolean shouldPersistAcrossReboots() {
@@ -846,7 +846,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
      }
  
      private void handleDebugIntent(Intent intent) {
-@@ -5378,7 +5378,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -5381,7 +5381,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
      private boolean shouldUseDesktopBackConventions() {
          return ChromeFeatureList.sBackGestureReflectsDesktopBehavior.isEnabled()
@@ -927,7 +927,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browserservices
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/StripLayoutHelperManager.java
-@@ -1619,7 +1619,7 @@ public class StripLayoutHelperManager
+@@ -1618,7 +1618,7 @@ public class StripLayoutHelperManager
  
      private boolean isSpinnerFixEnabled() {
          return ChromeFeatureList.isEnabled(ChromeFeatureList.TAB_STRIP_STOP_SPINNER_ON_LOAD_STOP)
@@ -1050,7 +1050,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/externalnav/Ext
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
-@@ -262,7 +262,7 @@ public abstract class FirstRunFlowSequencer {
+@@ -216,7 +216,7 @@ public abstract class FirstRunFlowSequencer {
          // experience needs to be showcased. Account visibility controls whether sign-in is
          // actually available on those devices.
          if (CommandLine.getInstance().hasSwitch(ChromeSwitches.DISABLE_FIRST_RUN_EXPERIENCE)
@@ -1332,7 +1332,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
-@@ -1401,7 +1401,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+@@ -1400,7 +1400,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
                                  // minimize the Chrome app.
                                  if (ChromeFeatureList.sBackGestureReflectsDesktopBehavior
                                                  .isEnabled()
@@ -1341,7 +1341,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
                                      return ActionType.NONE;
                                  }
                                  return getBackActionTypeForNonNavigableTab(tab);
-@@ -1674,7 +1674,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+@@ -1673,7 +1673,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
              }
          }
          mCrossDeviceSettingImporter =
@@ -1365,7 +1365,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tasks/ReturnToC
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-@@ -2825,7 +2825,7 @@ public class ToolbarManager
+@@ -2850,7 +2850,7 @@ public class ToolbarManager
                                                          mActivityTabProvider.asObservable(),
                                                          mTabCreatorManager.getTabCreator(false),
                                                          getBrowsingModeThemeColorProvider(),
@@ -1454,7 +1454,7 @@ diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resou
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1537,7 +1537,7 @@ source_set("core") {
+@@ -1539,7 +1539,7 @@ source_set("core") {
        "//chrome/browser/commerce/android:shopping_service_jni",
        "//chrome/browser/composeplate/android:jni_headers",
        "//chrome/browser/endpoint_fetcher:jni_headers",
@@ -1463,7 +1463,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
        "//chrome/browser/download/android:jni_headers",
        "//chrome/browser/feed",
        "//chrome/browser/finds/core",
-@@ -1708,12 +1708,14 @@ source_set("core") {
+@@ -1711,12 +1711,14 @@ source_set("core") {
      ]
    }
  
@@ -1480,7 +1480,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
  
    if (enable_dice_support) {
      deps += [
-@@ -3991,10 +3993,12 @@ source_set("browser") {
+@@ -3995,10 +3997,12 @@ source_set("browser") {
        "//chrome/browser/webshare:impl",
      ]
    }
@@ -1495,7 +1495,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      ]
      deps += [
        "//chrome/browser/ui/webui/ai_overlay_dialog",
-@@ -4186,7 +4190,7 @@ source_set("browser") {
+@@ -4190,7 +4194,7 @@ source_set("browser") {
  
    # TODO(https://crbug.com/356905053): Add more dependencies here and merge this
    # block with the `enable_extensions` block above.
@@ -1518,7 +1518,7 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
  #if BUILDFLAG(ENABLE_PDF)
  #include "pdf/pdf_features.h"
  #endif
-@@ -7758,7 +7762,7 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -7775,7 +7779,7 @@ const FeatureEntry kFeatureEntries[] = {
  
      {"settings-in-tab", flag_descriptions::kSettingsInTabName,
       flag_descriptions::kSettingsInTabDescription, kOsAndroid,
@@ -1527,7 +1527,7 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
       FEATURE_VALUE_TYPE(chrome::android::kSettingsInTabDesktop)},
  #else
       FEATURE_VALUE_TYPE(chrome::android::kSettingsInTab)},
-@@ -13786,7 +13790,7 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -13808,7 +13812,7 @@ const FeatureEntry kFeatureEntries[] = {
       FEATURE_VALUE_TYPE(features::kReadAnythingSendFeedback)},
  #endif
  
@@ -2239,7 +2239,7 @@ diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_feature
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -4479,7 +4479,7 @@ base::OnceClosure ChromeContentBrowserClient::SelectClientCertificate(
+@@ -4480,7 +4480,7 @@ base::OnceClosure ChromeContentBrowserClient::SelectClientCertificate(
      // TODO(wenz): This should instead proceed with the selected certificate
      // when there are matching certificates in the OS.
  #if BUILDFLAG(ENABLE_EXTENSIONS) && \
@@ -2248,7 +2248,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
      if (matching_certificates.empty() && nonmatching_certificates.empty()) {
        extensions::ProcessMap* process_map =
            extensions::ProcessMap::Get(profile);
-@@ -4870,7 +4870,7 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
+@@ -4871,7 +4871,7 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
  // Fill font preferences. These are not registered on Android unless we're built
  // with extensions (the chrome.fontSettings API can change these).
  // - http://crbug.com/40337093, http://crbug.com/41304476.
@@ -2257,7 +2257,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
    // Enabling the FontFamilyCache needs some KeyedService that might not be
    // available for some irregular profiles, like the System Profile.
    if (!is_initial_webui &&
-@@ -6894,9 +6894,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
+@@ -6895,9 +6895,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
      content::WebContents* web_contents,
      const extensions::Extension* extension,
      ChromeContentBrowserClient::NonNetworkURLLoaderFactoryMap* factories) {
@@ -2358,7 +2358,7 @@ diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browse
 diff --git a/chrome/browser/download/chrome_download_manager_delegate.cc b/chrome/browser/download/chrome_download_manager_delegate.cc
 --- a/chrome/browser/download/chrome_download_manager_delegate.cc
 +++ b/chrome/browser/download/chrome_download_manager_delegate.cc
-@@ -249,13 +249,13 @@ constexpr char kDownloadContentUri[] =
+@@ -250,13 +250,13 @@ constexpr char kDownloadContentUri[] =
  bool IsDownloadSaveAsContextMenuEnabled() {
    return base::FeatureList::IsEnabled(
               download::features::kEnableDownloadSaveAsContextMenu) ||
@@ -2374,7 +2374,7 @@ diff --git a/chrome/browser/download/chrome_download_manager_delegate.cc b/chrom
  }
  
  base::FilePath GetTargetContentUri(const base::FilePath& suggested_path) {
-@@ -895,7 +895,7 @@ bool ChromeDownloadManagerDelegate::DetermineDownloadTarget(
+@@ -896,7 +896,7 @@ bool ChromeDownloadManagerDelegate::DetermineDownloadTarget(
    DownloadPathReservationTracker::FilenameConflictAction action =
        kDefaultPlatformConflictAction;
  #if BUILDFLAG(IS_ANDROID)
@@ -2743,7 +2743,7 @@ diff --git a/chrome/browser/extensions/browser_extension_window_controller.cc b/
  int BrowserExtensionWindowController::GetWindowId() const {
    return static_cast<int>(session_id_.id());
  }
-@@ -294,7 +309,7 @@ base::ListValue BrowserExtensionWindowController::CreateTabList(
+@@ -293,7 +308,7 @@ base::ListValue BrowserExtensionWindowController::CreateTabList(
          ExtensionTabUtil::GetScrubTabBehavior(extension, context, web_contents);
      tab_list.Append(
          ExtensionTabUtil::CreateTabObject(web_contents, scrub_tab_behavior,
@@ -3733,7 +3733,7 @@ diff --git a/chrome/browser/settings/android/java/src/org/chromium/chrome/browse
 diff --git a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/ChromeProvidedSharingOptionsProviderBase.java b/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/ChromeProvidedSharingOptionsProviderBase.java
 --- a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/ChromeProvidedSharingOptionsProviderBase.java
 +++ b/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/ChromeProvidedSharingOptionsProviderBase.java
-@@ -311,7 +311,7 @@ public abstract class ChromeProvidedSharingOptionsProviderBase {
+@@ -310,7 +310,7 @@ public abstract class ChromeProvidedSharingOptionsProviderBase {
      }
  
      private void maybeAddCollaborateFirstPartyOption() {
@@ -3742,7 +3742,7 @@ diff --git a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/s
              return;
          }
          FirstPartyOption option = createCollaborateFirstPartyOption();
-@@ -346,7 +346,7 @@ public abstract class ChromeProvidedSharingOptionsProviderBase {
+@@ -342,7 +342,7 @@ public abstract class ChromeProvidedSharingOptionsProviderBase {
  
      private void maybeAddPrintFirstPartyOption() {
          // For the desktop case, the Print action will be showed in the main menu.
@@ -3763,7 +3763,7 @@ diff --git a/chrome/browser/startup_data.cc b/chrome/browser/startup_data.cc
  #include "chrome/browser/extensions/chrome_extensions_browser_client.h"
  #include "extensions/browser/extensions_browser_client.h"
  #endif
-@@ -261,7 +261,7 @@ StartupData::TakeProtoDatabaseProvider() {
+@@ -262,7 +262,7 @@ StartupData::TakeProtoDatabaseProvider() {
  void StartupData::PreProfilePrefServiceInit() {
    pref_registry_ = base::MakeRefCounted<user_prefs::PrefRegistrySyncable>();
  
@@ -3772,7 +3772,7 @@ diff --git a/chrome/browser/startup_data.cc b/chrome/browser/startup_data.cc
    // On desktop Android the ExtensionsBrowserClient is created here because it
    // must be initialized before BrowserContextKeyedServiceFactories are built.
    // Some factories use ExtensionsBrowserClient::Get() in their DependsOn().
-@@ -348,7 +348,7 @@ void StartupData::SetProfilePathForTesting(const base::FilePath& profile_path) {
+@@ -349,7 +349,7 @@ void StartupData::SetProfilePathForTesting(const base::FilePath& profile_path) {
  }
  #endif
  
@@ -3830,7 +3830,7 @@ diff --git a/chrome/browser/tab/java/src/org/chromium/chrome/browser/tab/TabArch
                  && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktop.isEnabled()
                  && ChromeFeatureList.sAndroidTabDeclutterArchiveOnDesktopDisableByDefault
                          .getValue();
-@@ -246,7 +246,7 @@ public class TabArchiveSettings {
+@@ -245,7 +245,7 @@ public class TabArchiveSettings {
      /** Returns whether archiving of duplicate tabs is enabled. */
      public boolean isArchiveDuplicateTabsEnabled() {
          // Default to true for phones, false for tablets and desktop.
@@ -4023,7 +4023,7 @@ diff --git a/chrome/browser/ui/android/ai_overlay_dialog/ai_overlay_dialog_bridg
 diff --git a/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_controller_impl.cc b/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_controller_impl.cc
 --- a/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_controller_impl.cc
 +++ b/chrome/browser/ui/android/autofill/autofill_keyboard_accessory_controller_impl.cc
-@@ -805,7 +805,7 @@ void AutofillKeyboardAccessoryControllerImpl::Show(
+@@ -808,7 +808,7 @@ void AutofillKeyboardAccessoryControllerImpl::Show(
      // ensures the bar's screen position is updated before the controller makes
      // it visible.
      bool should_show_before_mf =
@@ -4544,7 +4544,7 @@ diff --git a/chrome/browser/ui/customize_chrome/BUILD.gn b/chrome/browser/ui/cus
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-@@ -2146,8 +2146,12 @@ gfx::Image OmniboxEditModel::GetMatchIcon(const AutocompleteMatch& match,
+@@ -2157,8 +2157,12 @@ gfx::Image OmniboxEditModel::GetMatchIcon(const AutocompleteMatch& match,
      }
    }
  
@@ -5956,7 +5956,7 @@ diff --git a/content/browser/browser_main_loop.cc b/content/browser/browser_main
 diff --git a/content/browser/renderer_host/render_widget_host_view_android.cc b/content/browser/renderer_host/render_widget_host_view_android.cc
 --- a/content/browser/renderer_host/render_widget_host_view_android.cc
 +++ b/content/browser/renderer_host/render_widget_host_view_android.cc
-@@ -189,7 +189,7 @@ bool IsTooltipsEnabled() {
+@@ -191,7 +191,7 @@ bool IsTooltipsEnabled() {
    // Only show on desktop devices up to B due to tooltips bug b/445244223.
    if (base::android::android_info::sdk_int_full() <
        base::android::android_info::SDK_VERSION_FULL_BAKLAVA_1) {

@@ -13,6 +13,7 @@ Require: bromite-build-utils.patch
 ---
  .../ChromeSiteSettingsDelegate.java           |  17 +-
  ...page_specific_content_settings_delegate.cc |   2 +-
+ .../pwc/pwc_content_settings_policy.cc        |   1 +
  .../privacy_page/privacy_page_index.html      |   1 +
  .../privacy_page/privacy_page_index.ts        |  83 +++-
  chrome/browser/resources/settings/route.ts    |   2 +
@@ -82,7 +83,7 @@ Require: bromite-build-utils.patch
  .../platform/web_content_settings_client.h    |  13 +
  .../execution_context/execution_context.cc    |  16 +
  .../execution_context/execution_context.h     |   5 +
- 71 files changed, 1960 insertions(+), 114 deletions(-)
+ 72 files changed, 1961 insertions(+), 114 deletions(-)
  create mode 100644 components/browser_ui/settings/android/java/res/layout/preference_spinner_single_widget.xml
  create mode 100644 components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/BromiteCustomContentSetting.java
  create mode 100644 components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/BromiteCustomContentSettingImpl.java
@@ -146,6 +147,17 @@ diff --git a/chrome/browser/content_settings/page_specific_content_settings_dele
    rules->mixed_content_rules.push_back(ContentSettingPatternSource(
        ContentSettingsPattern::Wildcard(), ContentSettingsPattern::Wildcard(),
        content_settings::ContentSettingToValue(CONTENT_SETTING_BLOCK),
+diff --git a/chrome/browser/pwc/pwc_content_settings_policy.cc b/chrome/browser/pwc/pwc_content_settings_policy.cc
+--- a/chrome/browser/pwc/pwc_content_settings_policy.cc
++++ b/chrome/browser/pwc/pwc_content_settings_policy.cc
+@@ -155,6 +155,7 @@ PwcContentSettingPolicy GetPwcContentSettingPolicy(ContentSettingsType type) {
+     case ContentSettingsType::SUSPICIOUS_NOTIFICATION_SHOW_ORIGINAL:
+     case ContentSettingsType::SUSPICIOUS_SITE_WARNING_DATA:
+     case ContentSettingsType::WEBAUTHN_AMBIENT_SIGNIN_DATA:
++    default:
+       return PwcContentSettingPolicy::kBlocked;
+   }
+ }
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page_index.html b/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page_index.html

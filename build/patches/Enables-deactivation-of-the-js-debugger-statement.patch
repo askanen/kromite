@@ -38,7 +38,7 @@ diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.
  
      if (!target.suspended()) {
        void this.enableDebugger();
-@@ -449,6 +451,12 @@ export class DebuggerModel extends SDKModel<EventTypes> {
+@@ -459,6 +461,12 @@ export class DebuggerModel extends SDKModel<EventTypes> {
      return this.agent.invoke_setAsyncCallStackDepth({maxDepth});
    }
  
@@ -51,7 +51,7 @@ diff --git a/third_party/devtools-frontend/src/front_end/core/sdk/DebuggerModel.
    private breakpointsActiveChanged(): void {
      void this.agent.invoke_setBreakpointsActive({active: this.#breakpointsActiveSetting.get()});
    }
-@@ -958,6 +966,8 @@ export class DebuggerModel extends SDKModel<EventTypes> {
+@@ -981,6 +989,8 @@ export class DebuggerModel extends SDKModel<EventTypes> {
      this.#pauseOnUncaughtExceptionSetting.removeChangeListener(this.pauseOnExceptionStateChanged, this);
      this.#disableAsyncStackTracesSetting.removeChangeListener(this.asyncStackTracesStateChanged, this);
      this.#breakpointsActiveSetting.removeChangeListener(this.breakpointsActiveChanged, this);
@@ -107,7 +107,7 @@ diff --git a/third_party/devtools-frontend/src/front_end/panels/sources/sources-
 diff --git a/third_party/devtools-frontend/src/v8/include/js_protocol.pdl b/third_party/devtools-frontend/src/v8/include/js_protocol.pdl
 --- a/third_party/devtools-frontend/src/v8/include/js_protocol.pdl
 +++ b/third_party/devtools-frontend/src/v8/include/js_protocol.pdl
-@@ -375,6 +375,10 @@ domain Debugger
+@@ -386,6 +386,10 @@ domain Debugger
        # List of search matches.
        array of SearchMatch result
  
@@ -121,7 +121,7 @@ diff --git a/third_party/devtools-frontend/src/v8/include/js_protocol.pdl b/thir
 diff --git a/v8/include/js_protocol.pdl b/v8/include/js_protocol.pdl
 --- a/v8/include/js_protocol.pdl
 +++ b/v8/include/js_protocol.pdl
-@@ -375,6 +375,10 @@ domain Debugger
+@@ -386,6 +386,10 @@ domain Debugger
        # List of search matches.
        array of SearchMatch result
  
@@ -135,7 +135,7 @@ diff --git a/v8/include/js_protocol.pdl b/v8/include/js_protocol.pdl
 diff --git a/v8/src/common/message-template.h b/v8/src/common/message-template.h
 --- a/v8/src/common/message-template.h
 +++ b/v8/src/common/message-template.h
-@@ -769,6 +769,7 @@ namespace internal {
+@@ -773,6 +773,7 @@ namespace internal {
    /* AggregateError */                                                         \
    T(AllPromisesRejected, "All promises were rejected")                         \
    T(CannotDeepFreezeObject, "Cannot DeepFreeze object of type %")              \
@@ -146,7 +146,7 @@ diff --git a/v8/src/common/message-template.h b/v8/src/common/message-template.h
 diff --git a/v8/src/debug/debug-interface.cc b/v8/src/debug/debug-interface.cc
 --- a/v8/src/debug/debug-interface.cc
 +++ b/v8/src/debug/debug-interface.cc
-@@ -1153,6 +1153,11 @@ void SetAsyncEventDelegate(Isolate* v8_isolate, AsyncEventDelegate* delegate) {
+@@ -1159,6 +1159,11 @@ void SetAsyncEventDelegate(Isolate* v8_isolate, AsyncEventDelegate* delegate) {
    reinterpret_cast<i::Isolate*>(v8_isolate)->set_async_event_delegate(delegate);
  }
  
@@ -161,7 +161,7 @@ diff --git a/v8/src/debug/debug-interface.cc b/v8/src/debug/debug-interface.cc
 diff --git a/v8/src/debug/debug-interface.h b/v8/src/debug/debug-interface.h
 --- a/v8/src/debug/debug-interface.h
 +++ b/v8/src/debug/debug-interface.h
-@@ -363,6 +363,9 @@ class AsyncEventDelegate {
+@@ -364,6 +364,9 @@ class AsyncEventDelegate {
  V8_EXPORT_PRIVATE void SetAsyncEventDelegate(Isolate* isolate,
                                               AsyncEventDelegate* delegate);
  
@@ -174,7 +174,7 @@ diff --git a/v8/src/debug/debug-interface.h b/v8/src/debug/debug-interface.h
 diff --git a/v8/src/debug/debug.h b/v8/src/debug/debug.h
 --- a/v8/src/debug/debug.h
 +++ b/v8/src/debug/debug.h
-@@ -449,6 +449,9 @@ class V8_EXPORT_PRIVATE Debug {
+@@ -450,6 +450,9 @@ class V8_EXPORT_PRIVATE Debug {
    void set_break_points_active(bool v) { break_points_active_ = v; }
    bool break_points_active() const { return break_points_active_; }
  
@@ -184,7 +184,7 @@ diff --git a/v8/src/debug/debug.h b/v8/src/debug/debug.h
    StackFrameId break_frame_id() { return thread_local_.break_frame_id_; }
  
    Handle<Object> return_value_handle();
-@@ -659,6 +662,8 @@ class V8_EXPORT_PRIVATE Debug {
+@@ -660,6 +663,8 @@ class V8_EXPORT_PRIVATE Debug {
    // Termination exception because side effect check has failed.
    bool side_effect_check_failed_;
  
@@ -196,7 +196,7 @@ diff --git a/v8/src/debug/debug.h b/v8/src/debug/debug.h
 diff --git a/v8/src/inspector/v8-debugger-agent-impl.cc b/v8/src/inspector/v8-debugger-agent-impl.cc
 --- a/v8/src/inspector/v8-debugger-agent-impl.cc
 +++ b/v8/src/inspector/v8-debugger-agent-impl.cc
-@@ -1824,6 +1824,14 @@ Response V8DebuggerAgentImpl::setAsyncCallStackDepth(int depth) {
+@@ -1840,6 +1840,14 @@ Response V8DebuggerAgentImpl::setAsyncCallStackDepth(int depth) {
    return Response::Success();
  }
  
@@ -214,7 +214,7 @@ diff --git a/v8/src/inspector/v8-debugger-agent-impl.cc b/v8/src/inspector/v8-de
 diff --git a/v8/src/inspector/v8-debugger-agent-impl.h b/v8/src/inspector/v8-debugger-agent-impl.h
 --- a/v8/src/inspector/v8-debugger-agent-impl.h
 +++ b/v8/src/inspector/v8-debugger-agent-impl.h
-@@ -167,6 +167,7 @@ class V8DebuggerAgentImpl : public protocol::Debugger::Backend {
+@@ -171,6 +171,7 @@ class V8DebuggerAgentImpl : public protocol::Debugger::Backend {
    Response setReturnValue(
        std::unique_ptr<protocol::Runtime::CallArgument> newValue) override;
    Response setAsyncCallStackDepth(int depth) override;
@@ -225,7 +225,7 @@ diff --git a/v8/src/inspector/v8-debugger-agent-impl.h b/v8/src/inspector/v8-deb
 diff --git a/v8/src/runtime/runtime-debug.cc b/v8/src/runtime/runtime-debug.cc
 --- a/v8/src/runtime/runtime-debug.cc
 +++ b/v8/src/runtime/runtime-debug.cc
-@@ -170,9 +170,10 @@ RUNTIME_FUNCTION(Runtime_DebugBreakAtEntry) {
+@@ -172,9 +172,10 @@ RUNTIME_FUNCTION(Runtime_DebugBreakAtEntry) {
  }
  
  RUNTIME_FUNCTION(Runtime_HandleDebuggerStatement) {
@@ -238,7 +238,7 @@ diff --git a/v8/src/runtime/runtime-debug.cc b/v8/src/runtime/runtime-debug.cc
      isolate->debug()->HandleDebugBreak(
          kIgnoreIfTopFrameBlackboxed,
          v8::debug::BreakReasons({v8::debug::BreakReason::kDebuggerStatement}));
-@@ -180,6 +181,18 @@ RUNTIME_FUNCTION(Runtime_HandleDebuggerStatement) {
+@@ -182,6 +183,18 @@ RUNTIME_FUNCTION(Runtime_HandleDebuggerStatement) {
        return isolate->TerminateExecution();
      }
    }

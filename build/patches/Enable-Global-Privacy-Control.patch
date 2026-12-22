@@ -55,7 +55,7 @@ diff --git a/chrome/android/chrome_java_resources.gni b/chrome/android/chrome_ja
 diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
-@@ -991,6 +991,7 @@ chrome_java_sources = [
+@@ -990,6 +990,7 @@ chrome_java_sources = [
    "java/src/org/chromium/chrome/browser/settings/AdBlockPreferences.java",
    "java/src/org/chromium/chrome/browser/policy/PolicyAuditor.java",
    "java/src/org/chromium/chrome/browser/policy/PolicyAuditorBridge.java",
@@ -612,7 +612,7 @@ diff --git a/third_party/blink/renderer/platform/loader/fetch/url_loader/dedicat
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -3826,14 +3826,6 @@
+@@ -3866,14 +3866,6 @@
        name: "GetUserMediaEchoCancellationModes",
        status: "stable",
      },
@@ -627,7 +627,7 @@ diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 
      {
        // Gates the navigator.globalPrivacyControl JavaScript API.
        name: "GlobalPrivacyControlApi",
-@@ -4730,6 +4722,11 @@
+@@ -4791,6 +4783,11 @@
        status: "stable",
        base_feature: "none",
      },

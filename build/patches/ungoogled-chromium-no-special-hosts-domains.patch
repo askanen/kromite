@@ -136,7 +136,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//chrome/browser/gpu",
      "//chrome/browser/headless",
      "//chrome/browser/hid",
-@@ -2249,7 +2248,6 @@ source_set("browser") {
+@@ -2250,7 +2249,6 @@ source_set("browser") {
      "//chrome/browser/external_protocol",
      "//chrome/browser/first_run",
      "//chrome/browser/first_run:impl",
@@ -144,7 +144,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//chrome/browser/headless:initializer",
      "//chrome/browser/history",
      "//chrome/browser/interstitials",
-@@ -2398,8 +2396,6 @@ source_set("browser") {
+@@ -2399,8 +2397,6 @@ source_set("browser") {
      "//chrome/browser/fcm",
      "//chrome/browser/feature_engagement",
      "//chrome/browser/feature_engagement:impl",
@@ -153,7 +153,7 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//chrome/browser/file_system_access",
      "//chrome/browser/file_system_access:impl",
      "//chrome/browser/first_run",
-@@ -2414,7 +2410,6 @@ source_set("browser") {
+@@ -2415,7 +2411,6 @@ source_set("browser") {
      "//chrome/browser/glic/browser_ui/activity_list_bubble:controller_impl",
      "//chrome/browser/glic/suggestions",
      "//chrome/browser/glic/suggestions:impl",
@@ -245,7 +245,7 @@ diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_brows
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -3354,7 +3354,6 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
+@@ -3355,7 +3355,6 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
          switches::kForceAppMode,
  #endif
          switches::kForceUIDirection,
@@ -253,7 +253,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
          switches::kJavaScriptHarmony,
          switches::kEnableExperimentalWebAssemblyFeatures,
          embedder_support::kOriginTrialDisabledFeatures,
-@@ -6309,7 +6308,8 @@ GetClientDataHeader(content::FrameTreeNodeId frame_tree_node_id) {
+@@ -6310,7 +6309,8 @@ GetClientDataHeader(content::FrameTreeNodeId frame_tree_node_id) {
  }
  #endif
  
@@ -263,7 +263,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #if BUILDFLAG(IS_ANDROID)
      const std::string& client_data_header,
  #endif
-@@ -6356,7 +6356,7 @@ std::unique_ptr<blink::URLLoaderThrottle> CreateGoogleURLLoaderThrottle(
+@@ -6357,7 +6357,7 @@ std::unique_ptr<blink::URLLoaderThrottle> CreateGoogleURLLoaderThrottle(
        std::move(bound_session_request_throttled_handler),
  #endif
        std::move(dynamic_params));
@@ -272,7 +272,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  
  std::vector<std::unique_ptr<blink::URLLoaderThrottle>>
  ChromeContentBrowserClient::CreateURLLoaderThrottles(
-@@ -6427,15 +6427,6 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
+@@ -6428,15 +6428,6 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
        GetClientDataHeader(frame_tree_node_id);
  #endif
  
@@ -288,7 +288,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
    {
      auto* factory =
          ProtocolHandlerRegistryFactory::GetForBrowserContext(browser_context);
-@@ -6514,20 +6505,6 @@ ChromeContentBrowserClient::CreateURLLoaderThrottlesForKeepAlive(
+@@ -6515,20 +6506,6 @@ ChromeContentBrowserClient::CreateURLLoaderThrottlesForKeepAlive(
    Profile* profile = Profile::FromBrowserContext(browser_context);
    CHECK(profile, base::NotFatalUntil::M163);
  

@@ -258,7 +258,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActiv
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrowserInitializer.java b/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrowserInitializer.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrowserInitializer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrowserInitializer.java
-@@ -23,6 +23,7 @@ import org.chromium.chrome.browser.profiles.ProfileProvider;
+@@ -24,6 +24,7 @@ import org.chromium.chrome.browser.profiles.ProfileProvider;
  import org.chromium.components.background_task_scheduler.BackgroundTaskSchedulerFactory;
  import org.chromium.content_public.browser.BrowserStartupController;
  import org.chromium.content_public.browser.BrowserStartupController.StartupMetrics;
@@ -266,7 +266,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrow
  
  import java.util.ArrayList;
  import java.util.List;
-@@ -243,6 +244,7 @@ public class ChromeBrowserInitializer {
+@@ -245,6 +246,7 @@ public class ChromeBrowserInitializer {
  
                          @Override
                          public void onSuccess(@Nullable StartupMetrics metrics) {
@@ -274,7 +274,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/init/ChromeBrow
                              OneshotSupplier<ProfileProvider> profileProviderSupplier =
                                      delegate.getProfileProviderSupplier();
                              if (profileProviderSupplier != null
-@@ -256,6 +258,7 @@ public class ChromeBrowserInitializer {
+@@ -258,6 +260,7 @@ public class ChromeBrowserInitializer {
                      });
          } else {
              startChromeBrowserProcessesSync(delegate.shouldStartGpuProcess());
@@ -1181,7 +1181,7 @@ diff --git a/content/browser/renderer_host/navigation_controller_android.h b/con
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -4112,6 +4112,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
+@@ -4121,6 +4121,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
  #if BUILDFLAG(IS_CHROMEOS)
        switches::kSchedulerBoostUrgent,
  #endif
@@ -1200,7 +1200,7 @@ diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser
  #include "base/check_op.h"
  #include "base/command_line.h"
  #include "base/containers/flat_set.h"
-@@ -2632,8 +2633,6 @@ void WebContentsImpl::SetUserAgentOverride(
+@@ -2643,8 +2644,6 @@ void WebContentsImpl::SetUserAgentOverride(
    OPTIONAL_TRACE_EVENT2("content", "WebContentsImpl::SetUserAgentOverride",
                          "ua_override", ua_override.ua_string_override,
                          "override_in_new_tabs", override_in_new_tabs);
@@ -1209,7 +1209,7 @@ diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser
  
    if (GetUserAgentOverride() == ua_override) {
      return;
-@@ -4167,6 +4166,9 @@ const blink::web_pref::WebPreferences WebContentsImpl::ComputeWebPreferences(
+@@ -4189,6 +4188,9 @@ const blink::web_pref::WebPreferences WebContentsImpl::ComputeWebPreferences(
  #else
      prefs.viewport_meta_enabled = false;
  #endif

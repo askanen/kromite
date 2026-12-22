@@ -22,7 +22,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -391,6 +391,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -387,6 +387,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
      &kClankStartupTabOptimizations,
      &kClankWhatsNew,
      &kClearIntentWhenRecreated,
@@ -33,7 +33,7 @@ diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browse
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -551,6 +551,7 @@ public abstract class ChromeFeatureList {
+@@ -548,6 +548,7 @@ public abstract class ChromeFeatureList {
      public static final String CLANK_STARTUP_TAB_OPTIMIZATIONS = "ClankStartupTabOptimizations";
      public static final String CLANK_WHATS_NEW = "ClankWhatsNew";
      public static final String CLEAR_INTENT_WHEN_RECREATED = "ClearIntentWhenRecreated";

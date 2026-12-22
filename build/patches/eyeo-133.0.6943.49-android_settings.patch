@@ -237,7 +237,7 @@ Pre-requisites: eyeo Browser Ad filtering Solution: Base Module and Android API 
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -246,6 +246,10 @@ if (_is_default_toolchain) {
+@@ -248,6 +248,10 @@ if (_is_default_toolchain) {
        ]
      }
  
@@ -248,7 +248,7 @@ diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
      if (enable_extensions_core) {
        deps += [ "//chrome/browser/ui/android/extensions:java_resources" ]
      }
-@@ -864,6 +868,10 @@ if (_is_default_toolchain) {
+@@ -875,6 +879,10 @@ if (_is_default_toolchain) {
        "//chrome/browser/password_entry_edit:public_java",
      ]
  
@@ -272,7 +272,7 @@ diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/j
  -->
  
  <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-@@ -61,6 +64,11 @@ found in the LICENSE file.
+@@ -62,6 +65,11 @@ found in the LICENSE file.
          android:key="autofill_and_passwords"
          android:order="11"
          android:title="@string/autofill_and_passwords_settings_title"/>

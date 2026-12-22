@@ -15,7 +15,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1593,7 +1593,7 @@ source_set("core") {
+@@ -1596,7 +1596,7 @@ source_set("core") {
        "//chrome/browser/apps/app_service/publishers",
        "//chrome/browser/apps/link_capturing",
        "//chrome/browser/badging",

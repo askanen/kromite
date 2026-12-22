@@ -717,7 +717,7 @@ diff --git a/components/android_autofill/browser/java/src/org/chromium/component
          if (componentName != null) {
              mPackageName = componentName.getPackageName();
              mIsAwGCurrentAutofillService = AWG_PACKAGE_NAME.equals(mPackageName);
-@@ -418,7 +420,7 @@ public class AutofillManagerWrapper {
+@@ -424,7 +426,7 @@ public class AutofillManagerWrapper {
      /** Always check isLoggable() before call this method. */
      public static void log(String log) {
          // Log.i() instead of Log.d() is used here because Log.d() is stripped out in release build.
@@ -726,7 +726,7 @@ diff --git a/components/android_autofill/browser/java/src/org/chromium/component
      }
  
      public static boolean isLoggable() {
-@@ -432,5 +434,6 @@ public class AutofillManagerWrapper {
+@@ -438,5 +440,6 @@ public class AutofillManagerWrapper {
          // NOTE: See the comment on TAG above for why this is still AwAutofillManager.
          // Check the system setting directly.
          sIsLoggable = Log.isLoggable(TAG, Log.DEBUG);

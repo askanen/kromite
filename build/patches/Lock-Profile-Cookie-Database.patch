@@ -24,7 +24,7 @@ diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/brow
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/content_settings/cookie_settings_factory.h"
  #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
-@@ -1414,6 +1415,14 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
+@@ -1415,6 +1416,14 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
      network_context_params->file_paths->cookie_database_name =
          base::FilePath(chrome::kCookieFilename);
  
@@ -64,7 +64,7 @@ new file mode 100644
 diff --git a/services/network/network_context.cc b/services/network/network_context.cc
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
-@@ -3959,7 +3959,7 @@ NetworkContext::MakeSessionCleanupCookieStore() const {
+@@ -4053,7 +4053,7 @@ NetworkContext::MakeSessionCleanupCookieStore() const {
  
  #if BUILDFLAG(IS_WIN)
    const bool enable_exclusive_access =

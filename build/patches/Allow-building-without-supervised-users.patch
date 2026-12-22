@@ -65,7 +65,7 @@ diff --git a/chrome/browser/feedback/android/BUILD.gn b/chrome/browser/feedback/
 diff --git a/chrome/browser/prefs/chrome_pref_service_factory.cc b/chrome/browser/prefs/chrome_pref_service_factory.cc
 --- a/chrome/browser/prefs/chrome_pref_service_factory.cc
 +++ b/chrome/browser/prefs/chrome_pref_service_factory.cc
-@@ -389,13 +389,6 @@ void PrepareFactory(
+@@ -391,13 +391,6 @@ void PrepareFactory(
    PrepareFactory(factory, pref_filename, policy_service,
                   std::move(user_pref_store), std::move(extension_prefs), async,
                   policy_connector);

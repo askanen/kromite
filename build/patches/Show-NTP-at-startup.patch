@@ -105,7 +105,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeInactivit
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -3765,6 +3765,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -3775,6 +3775,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          mInactivityTrackerSupplier.set(
                  new ChromeInactivityTracker(
                          ChromePreferenceKeys.TABBED_ACTIVITY_LAST_BACKGROUNDED_TIME_MS_PREF));
@@ -114,7 +114,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
          TabUsageTracker.initialize(this.getLifecycleDispatcher(), tabModelSelector);
          TabGroupUsageTracker.initialize(
                  this.getLifecycleDispatcher(), tabModelSelector, this::isWarmOnResume);
-@@ -3802,13 +3804,13 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -3812,13 +3814,13 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                          getTabModelSelectorSupplier(),
                          getTabContentManagerSupplier(),
                          SetupListModuleUtils::isSetupListActive);
@@ -130,7 +130,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
          }
  
          SafetyHubMagicStackBuilder safetyHubMagicStackBuilder =
-@@ -3817,7 +3819,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -3827,7 +3829,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                          mTabModelProfileSupplier,
                          mTabModelSelector,
                          getModalDialogManagerSupplier().asNonNull());
@@ -139,7 +139,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
  
          // Fetch and register the appropriate collection of educational tip or setup list modules.
          HomeTipsModulesProvider.registerTipModules(
-@@ -3834,7 +3836,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -3844,7 +3846,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                          () ->
                                  SettingsNavigationFactory.createSettingsNavigation()
                                          .startSettings(this, TabsSettings.class));
@@ -223,7 +223,7 @@ diff --git a/chrome/browser/educational_tip/java/src/org/chromium/chrome/browser
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -519,6 +519,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -518,6 +518,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
      &kSettingsInTab,
      &kSettingsInTabDesktop,
      &kSettingsInTabUrlNav,
@@ -331,7 +331,7 @@ diff --git a/chrome/browser/preferences/android/java/src/org/chromium/chrome/bro
  
      public static final String TABBED_ACTIVITY_LAST_VISIBLE_TIME_MS =
              "Chrome.StartSurface.LastVisibleTimeMs";
-@@ -1377,6 +1379,7 @@ public final class ChromePreferenceKeys {
+@@ -1379,6 +1381,7 @@ public final class ChromePreferenceKeys {
                  SNAPSHOT_DATABASE_REMOVED,
                  SYNC_ERROR_MESSAGE_SHOWN_AT_TIME,
                  TABBED_ACTIVITY_LAST_BACKGROUNDED_TIME_MS_PREF,

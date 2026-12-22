@@ -10,7 +10,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/browser/ui/webui/cr_components/theme_color_picker/theme_color_picker_handler.cc b/chrome/browser/ui/webui/cr_components/theme_color_picker/theme_color_picker_handler.cc
 --- a/chrome/browser/ui/webui/cr_components/theme_color_picker/theme_color_picker_handler.cc
 +++ b/chrome/browser/ui/webui/cr_components/theme_color_picker/theme_color_picker_handler.cc
-@@ -49,7 +49,7 @@ theme_color_picker::mojom::ChromeColorPtr CreateDynamicChromeColor(
+@@ -52,7 +52,7 @@ theme_color_picker::mojom::ChromeColorPtr CreateDynamicChromeColor(
    auto color = theme_color_picker::mojom::ChromeColor::New();
    auto color_palette = ui::GeneratePalette(
        color_info.color, GetSchemeVariant(color_info.variant));
