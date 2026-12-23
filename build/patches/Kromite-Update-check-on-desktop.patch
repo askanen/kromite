@@ -33,8 +33,9 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  .../kromite_update/kromite_update_checker.h   |  79 ++++++
  chrome/browser/prefs/BUILD.gn                 |   1 +
  chrome/browser/prefs/browser_prefs.cc         |   2 +
- .../settings/about_page/about_page.html.ts    |  11 +
- .../settings/about_page/about_page.ts         |  36 ++-
+ .../settings/about_page/about_page.html.ts    |   4 +
+ .../settings/about_page/about_page.ts         |  39 ++-
+ .../about_page/about_page_action_rows.html.ts |   7 +
  .../about_page/about_page_browser_proxy.ts    |   1 +
  chrome/browser/ui/startup/BUILD.gn            |   3 +
  chrome/browser/ui/startup/infobar_utils.cc    |   3 +
@@ -48,7 +49,7 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
  components/infobars/core/infobar_delegate.h   |   1 +
  services/firewall/tools/annotations.xml       |   1 +
  services/firewall/tools/rules.xml             |   1 +
- 26 files changed, 673 insertions(+), 9 deletions(-)
+ 27 files changed, 676 insertions(+), 9 deletions(-)
  create mode 100644 chrome/app/kromite_update_strings.grdp
  create mode 100644 chrome/browser/kromite_update/BUILD.gn
  create mode 100644 chrome/browser/kromite_update/kromite_update_checker.cc
@@ -59,10 +60,10 @@ License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -329,6 +329,7 @@ are declared in tools/grit/grit_args.gni.
-       <part file="kromite_clearurls_strings.grdp" />
+@@ -322,6 +322,7 @@ are declared in tools/grit/grit_args.gni.
        <part file="kromite_localcdn_strings.grdp" />
        <if expr="not is_android">
+         <part file="kromite_page_strings.grdp" />
 +        <part file="kromite_update_strings.grdp" />
          <part file="shared_settings_strings.grdp"/>
          <part file="settings_search_tag_strings.grdp" />
@@ -70,14 +71,14 @@ diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources
 diff --git a/chrome/app/generated_resources.grd.gritdeps b/chrome/app/generated_resources.grd.gritdeps
 --- a/chrome/app/generated_resources.grd.gritdeps
 +++ b/chrome/app/generated_resources.grd.gritdeps
-@@ -16,6 +16,7 @@ chrome/app/kromite_cleartext_strings.grdp
- chrome/app/kromite_clearurls_strings.grdp
- chrome/app/kromite_localcdn_strings.grdp
+@@ -16,6 +16,7 @@ chrome/app/kromite_localcdn_strings.grdp
+ chrome/app/kromite_page_strings.grdp
+ chrome/app/kromite_proxy_config_strings.grdp
  chrome/app/kromite_settings_strings.grdp
 +chrome/app/kromite_update_strings.grdp
  chrome/app/media_live_preview_strings.grdp
  chrome/app/media_router_strings.grdp
- chrome/app/nearby_share_strings.grdp
+ chrome/app/password_manager_ui_strings.grdp
 diff --git a/chrome/app/kromite_update_strings.grdp b/chrome/app/kromite_update_strings.grdp
 new file mode 100644
 --- /dev/null
@@ -107,7 +108,7 @@ new file mode 100644
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
-@@ -953,6 +953,7 @@ source_set("extensions") {
+@@ -962,6 +962,7 @@ source_set("extensions") {
        "//chrome/browser/glic",
        "//chrome/browser/glic/gemini_enterprise",
        "//chrome/browser/importer",
@@ -118,7 +119,7 @@ diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUIL
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -22,6 +22,7 @@
+@@ -21,6 +21,7 @@
  #include "chrome/browser/extensions/api/settings_private/generated_prefs_factory.h"
  #include "chrome/browser/extensions/settings_api_helpers.h"
  #include "chrome/browser/glic/glic_pref_names.h"
@@ -126,7 +127,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
  #include "chrome/browser/metrics/profile_pref_names.h"
  #include "chrome/browser/nearby_sharing/common/nearby_share_prefs.h"
  #include "chrome/browser/new_tab_page/prefs/ntp_pref_names.h"
-@@ -522,6 +523,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -505,6 +506,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    // Kromite-LocalCDN, in the privacy settings.
    (*s_allowlist)[::prefs::kKromiteLocalCdnEnabled] =
        settings_api::PrefType::kBoolean;
@@ -512,7 +513,7 @@ diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -320,6 +320,7 @@
+@@ -318,6 +318,7 @@
  #include "chrome/browser/desktop_to_mobile_promos/promos_utils.h"  // nogncheck crbug.com/40147906
  #include "chrome/browser/gcm/gcm_product_util.h"
  #include "chrome/browser/indigo/indigo_prefs.h"
@@ -520,8 +521,8 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
  #include "chrome/browser/media/router/discovery/access_code/access_code_cast_feature.h"
  #include "chrome/browser/media/router/media_router_feature.h"
  #include "chrome/browser/nearby_sharing/common/nearby_share_prefs.h"
-@@ -1900,6 +1901,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
-   child_module::ChildModuleManager::RegisterLocalStatePrefs(registry);
+@@ -1943,6 +1944,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+ #else   // BUILDFLAG(IS_ANDROID)
    gcm::RegisterPrefs(registry);
    headless::RegisterPrefs(registry);
 +  kromite_update::KromiteUpdateChecker::RegisterLocalState(registry);
@@ -531,7 +532,7 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
 diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
 --- a/chrome/browser/resources/settings/about_page/about_page.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -60,6 +60,10 @@ export function getHtml(this: SettingsAboutPageElement) {
+@@ -83,6 +83,10 @@ export function getHtml(this: SettingsAboutPageElement) {
            @click="${this.onRelaunchClick_}">
          $i18n{aboutRelaunch}
        </cr-button>
@@ -542,20 +543,6 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/c
      </span>
  </if>
    </div>
-@@ -83,6 +87,13 @@ export function getHtml(this: SettingsAboutPageElement) {
-       </cr-icon-button>
-     </div>
-   ` : ''}
-+</if>
-+<if expr="not is_chromeos">
-+  <settings-toggle-button id="kromiteUpdateCheck" class="hr"
-+      pref-key="kromite.update_check.enabled"
-+      label="$i18n{kromiteUpdateCheckLabel}"
-+      sub-label="$i18n{kromiteUpdateCheckSubLabel}">
-+  </settings-toggle-button>
- </if>
-   <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
-       label="$i18n{aboutGetHelpUsingChrome}" external>
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
@@ -567,16 +554,16 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
  import '../relaunch_confirmation_dialog.js';
  // </if>
  import '../settings_page/settings_section.js';
-@@ -21,7 +22,7 @@ import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_
- import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js';
- import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
- import {assert} from 'chrome://resources/js/assert.js';
+@@ -23,7 +24,7 @@ import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_liste
+ // <if expr="not is_chromeos">
+ import {assert, assertNotReachedCase} from 'chrome://resources/js/assert.js';
+ // </if>
 -// <if expr="_google_chrome">
 +// <if expr="not is_chromeos">
  import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
  // </if>
  import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
-@@ -42,6 +43,11 @@ import type {PromoteUpdaterStatus} from './about_page_browser_proxy.js';
+@@ -46,6 +47,11 @@ import type {PromoteUpdaterStatus} from './about_page_browser_proxy.js';
  // </if>
  // clang-format on
  
@@ -588,7 +575,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
  // <if expr="_google_chrome">
  export const ABOUT_PAGE_PRIVACY_POLICY_URL: string =
      'https://policies.google.com/privacy';
-@@ -90,6 +96,8 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -92,6 +98,8 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
        showUpdateStatus_: {type: Boolean},
        showButtonContainer_: {type: Boolean},
        showRelaunch_: {type: Boolean},
@@ -596,8 +583,8 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 +      updateCheckPref_: {type: Object},
        // </if>
  
-       // <if expr="_google_chrome">
-@@ -125,6 +133,9 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+       settingsRefresh2026Enabled_: {type: Boolean},
+@@ -129,6 +137,9 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
    protected accessor showUpdateStatus_: boolean = false;
    protected accessor showButtonContainer_: boolean = false;
    protected accessor showRelaunch_: boolean = false;
@@ -606,8 +593,8 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 +      chrome.settingsPrivate.PrefObject<boolean>|undefined;
    // </if>
  
-   // <if expr="_google_chrome">
-@@ -142,6 +153,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   protected accessor settingsRefresh2026Enabled_: boolean =
+@@ -151,6 +162,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
  
      // <if expr="not is_chromeos">
      this.startListening_();
@@ -615,7 +602,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
      // </if>
  
      // <if expr="_google_chrome">
-@@ -163,12 +175,26 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -174,12 +186,26 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
  
      if (changedPrivateProperties.has('currentUpdateStatusEvent_')) {
        this.showRelaunch_ = this.checkStatus_(UpdateStatus.NEARLY_UPDATED);
@@ -644,10 +631,10 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
      }
    }
    // </if>
-@@ -233,6 +259,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -248,6 +274,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+     this.performRestart(RestartType.RELAUNCH);
    }
  
-   // <if expr="not is_chromeos">
 +  protected onDownloadClick_() {
 +    OpenWindowProxyImpl.getInstance().openUrl(KROMITE_RELEASE_PAGE_URL);
 +  }
@@ -655,6 +642,47 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
    private updateShowUpdateStatus_() {
      if (this.obsoleteSystemInfo_.endOfLine) {
        this.showUpdateStatus_ = false;
+@@ -290,6 +320,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+       case UpdateStatus.FAILED:
+       case UpdateStatus.FAILED_DOWNLOAD:
+       case UpdateStatus.FAILED_HTTP:
++      case UpdateStatus.UPDATE_AVAILABLE:
+         let result = '';
+         const message = this.currentUpdateStatusEvent_!.message;
+         if (message) {
+@@ -326,6 +357,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+       case UpdateStatus.FAILED_DOWNLOAD:
+       case UpdateStatus.FAILED_HTTP:
+       case UpdateStatus.NEED_PERMISSION_TO_UPDATE:
++      case UpdateStatus.UPDATE_AVAILABLE:
+       case UpdateStatus.UPDATING:
+         return '';
+       default:
+@@ -352,6 +384,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+       case UpdateStatus.FAILED_HTTP:
+       case UpdateStatus.NEARLY_UPDATED:
+       case UpdateStatus.NEED_PERMISSION_TO_UPDATE:
++      case UpdateStatus.UPDATE_AVAILABLE:
+       case UpdateStatus.UPDATED:
+         return false;
+       default:
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -32,6 +32,13 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
+   </div>
+ ` : ''}
+ </if>
++<if expr="not is_chromeos">
++<settings-toggle-button id="kromiteUpdateCheck" class="hr"
++    pref-key="kromite.update_check.enabled"
++    label="$i18n{kromiteUpdateCheckLabel}"
++    sub-label="$i18n{kromiteUpdateCheckSubLabel}">
++</settings-toggle-button>
++</if>
+ <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
+     label="$i18n{aboutGetHelpUsingChrome}" external>
+ </cr-link-row>
 diff --git a/chrome/browser/resources/settings/about_page/about_page_browser_proxy.ts b/chrome/browser/resources/settings/about_page/about_page_browser_proxy.ts
 --- a/chrome/browser/resources/settings/about_page/about_page_browser_proxy.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page_browser_proxy.ts
@@ -669,7 +697,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page_browser_pro
 diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
 --- a/chrome/browser/ui/startup/BUILD.gn
 +++ b/chrome/browser/ui/startup/BUILD.gn
-@@ -47,6 +47,7 @@ source_set("startup") {
+@@ -48,6 +48,7 @@ source_set("startup") {
        "features.h",
        "google_chrome_scheme_util.h",
        "infobar_utils.h",
@@ -677,7 +705,7 @@ diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUIL
        "launch_mode_recorder.h",
        "obsolete_system_infobar_delegate.h",
        "oscryptasync_availability_infobar_delegate.h",
-@@ -198,6 +199,7 @@ source_set("impl") {
+@@ -205,6 +206,7 @@ source_set("impl") {
        "features.cc",
        "google_chrome_scheme_util.cc",
        "infobar_utils.cc",
@@ -685,7 +713,7 @@ diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUIL
        "launch_mode_recorder.cc",
        "obsolete_system_infobar_delegate.cc",
        "oscryptasync_availability_infobar_delegate.cc",
-@@ -221,6 +223,7 @@ source_set("impl") {
+@@ -228,6 +230,7 @@ source_set("impl") {
        "//chrome/browser/custom_handlers",
        "//chrome/browser/extensions",
        "//chrome/browser/headless:command_processor",
@@ -887,7 +915,7 @@ new file mode 100644
 diff --git a/chrome/browser/ui/webui/help/BUILD.gn b/chrome/browser/ui/webui/help/BUILD.gn
 --- a/chrome/browser/ui/webui/help/BUILD.gn
 +++ b/chrome/browser/ui/webui/help/BUILD.gn
-@@ -67,11 +67,25 @@ source_set("help") {
+@@ -68,11 +68,25 @@ source_set("help") {
        ]
      } else {
        sources = [ "version_updater_basic.cc" ]
@@ -1043,7 +1071,7 @@ diff --git a/chrome/browser/ui/webui/settings/about_handler.cc b/chrome/browser/
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -347,6 +347,10 @@ void AddAboutStrings(content::WebUIDataSource* html_source, Profile* profile) {
+@@ -334,6 +334,10 @@ void AddAboutStrings(content::WebUIDataSource* html_source, Profile* profile) {
        {"aboutUpgradeUpdatingPercent", IDS_SETTINGS_UPGRADE_UPDATING_PERCENT},
        {"aboutGetHelpUsingChrome", IDS_SETTINGS_GET_HELP_USING_CHROME},
        {"aboutPageTitle", IDS_SETTINGS_ABOUT_PROGRAM},
@@ -1057,10 +1085,10 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
 diff --git a/components/infobars/core/infobar_delegate.h b/components/infobars/core/infobar_delegate.h
 --- a/components/infobars/core/infobar_delegate.h
 +++ b/components/infobars/core/infobar_delegate.h
-@@ -218,6 +218,7 @@ class InfoBarDelegate {
-     FORMS_AI_PRIVATE_INFERENCE_INFOBAR_DELEGATE_IOS = 138,
+@@ -219,6 +219,7 @@ class InfoBarDelegate {
      PASSWORD_SAVED_INFOBAR_DELEGATE_IOS = 139,
      CONTEXTUAL_CUE_INFOBAR_DELEGATE_IOS = 140,
+     NON_MODAL_SIGNIN_PROMO_INFOBAR_DELEGATE_IOS = 141,
 +    KROMITE_UPDATE_INFOBAR_DELEGATE = 1000,
    };
    // LINT.ThenChange(//tools/metrics/histograms/metadata/browser/enums.xml:InfoBarIdentifier)
