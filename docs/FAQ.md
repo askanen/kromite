@@ -30,6 +30,10 @@ No. It is unclear whether a DRM licence retrieved from outside is bound to the d
 Neither, for now. Download it from the [releases](https://github.com/askanen/kromite/releases). On Android, the
 built-in updater can notify you of new versions (you can turn it on at first start, or later in About Kromite).
 
+## Does Kromite update itself?
+No. It can tell you when a new version is out, if you turn it on in Settings > About Kromite, and you install it
+yourself. See [Update check](./AUTOMATIC_UPDATES.md).
+
 ## Does Kromite support extensions on Android?
 Yes, experimentally: extensions are on by default and can be turned off in Settings > Developer options. They can't be
 installed from the Chrome Web Store, only by hand.

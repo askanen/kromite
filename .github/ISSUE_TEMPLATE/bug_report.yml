@@ -93,6 +93,7 @@ body:
       multiple: false
       options:
         - Android arm64-v8a
+        - Android x64
         - Windows x64
         - Linux x64
         - all
