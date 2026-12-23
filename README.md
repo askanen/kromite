@@ -18,7 +18,8 @@ based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [B
 
 </div>
 
-Kromite is available for **Android arm64-v8a and x64** (Android 10 and above), **Windows x64** and **Linux x64**.
+Kromite is available for **Android arm64-v8a, arm32 and x64** (Android 10 and above), **Windows x64** and **Linux x64**.
+Android arm32 is best effort: see [Releases](#releases).
 
 > [!IMPORTANT]
 > **Kromite is an independent fork, not a drop-in replacement for Cromite.** It keeps Cromite's patches on recent
@@ -198,11 +199,15 @@ Each release contains the following files:
 | Platform | File |
 |---|---|
 | Android arm64 | [arm64_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/arm64_ChromePublic.apk) |
+| Android arm32 (32-bit phones, best effort) | [arm_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/arm_ChromePublic.apk) |
 | Android x64 (PCs and emulators) | [x64_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/x64_ChromePublic.apk) |
 | Linux x64 | [chrome-lin64.tar.gz](https://github.com/askanen/kromite/releases/latest/download/chrome-lin64.tar.gz) |
 | Linux x64, Debian and Ubuntu | `kromite-stable_<version>-1_amd64.deb` |
 | Linux x64, Fedora and openSUSE | `kromite-stable-<version>-1.x86_64.rpm` |
 | Windows x64 | [chrome-win.zip](https://github.com/askanen/kromite/releases/latest/download/chrome-win.zip) |
+
+Android arm64, Windows and Linux come first. The arm32 APK is **best effort**: it is not tested on a real device, and a
+release may come out without it. The x64 APK is the one we use to test Kromite in an Android emulator.
 
 On Arch Linux and its derivatives, the [`kromite-bin` PKGBUILD](./packaging/aur/kromite-bin/PKGBUILD) repackages the
 `.deb` of the latest release: download it and run `makepkg -si` in its folder. It is not on the AUR yet, because AUR
@@ -214,15 +219,14 @@ are no automatic updates, install the package of each new release.
 
 And also:
 
-- `arm64_ChromePublic.apk.mapping` and `x64_ChromePublic.apk.mapping`: the proguard files for Java stack trace
-  deobfuscation;
+- the `.apk.mapping` file of each APK: the proguard file for Java stack trace deobfuscation;
 - `updateurl.txt`: the [chrlauncher](https://github.com/henrypp/chrlauncher) autoupdate file for Windows.
 
 The fonts component used by the font fingerprinting protection on Android (`fonts_component.zip`, the same file as
 Cromite's, signed by uazo) and the ad block filter lists are served from
 [askanen.github.io/kromite](https://askanen.github.io/kromite/components/query4_0.json), not attached to releases.
 
-Other targets built by Cromite (Android arm, System WebView, Vanilla Chromium for tests) may be published later.
+Other targets built by Cromite (System WebView, Vanilla Chromium for tests) may be published later.
 
 ### F-Droid
 
