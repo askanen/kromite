@@ -5,7 +5,7 @@
 
 pkgname=kromite-bin
 pkgver=159.0.8154.115
-_commit=58f3fbb10f883161da1886c8e33f21a6b868b201
+_commit=ba8a7a90d3d25c769713bd4342333195cd59cfb1
 pkgrel=1
 pkgdesc="Privacy-focused Chromium browser with built-in ad blocking, based on Cromite"
 arch=('x86_64')
@@ -21,7 +21,7 @@ provides=('kromite')
 conflicts=('kromite')
 options=('!strip' '!debug')
 source=("https://github.com/askanen/kromite/releases/download/v${pkgver}-${_commit}/kromite-stable_${pkgver}-1_amd64.deb")
-sha256sums=('8ce8702f12149d0a3e3bf80db403b43ed5d53fbf276c3745865f9c18eebc3418')
+sha256sums=('5d66bb4e5c45c36feada7a202770beea8b3ecc9ad91279d8571427d0e1bd704c')
 
 package() {
   bsdtar -xf data.tar.xz -C "$pkgdir"

@@ -1,0 +1,1090 @@
+From: askanen <hello@askanen.ch>
+Date: Wed, 23 Dec 2026 01:30:00 +0000
+Subject: Update check on Windows and Linux
+
+Kromite had an update check on Android only. On desktop, a new setting
+of the About page (chrome://settings/help), "Check for new versions",
+off by default, tells the user when a new version is out. Nothing is
+downloaded or installed: the release page opens in a new tab.
+
+- The check is a HEAD request to the latest release page on GitHub. The
+  version is read from the redirect, which is not followed, and any other
+  answer is a failure. No cookies are sent or stored. The request goes
+  through the network context of the profile, so it uses its proxy and
+  its secure DNS.
+- It runs once a day while the setting is on, one hour later after a
+  failure, and each time the About page is opened. The first one comes
+  30 seconds after the start.
+- An infobar shows the new version, once per session, with a button to
+  open the release page and one to skip this version. The About page
+  shows the state and the same button.
+- The setting is a Local State pref, kromite.update_check.enabled.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ chrome/app/generated_resources.grd            |   1 +
+ chrome/app/generated_resources.grd.gritdeps   |   1 +
+ chrome/app/kromite_update_strings.grdp        |  21 ++
+ chrome/browser/extensions/BUILD.gn            |   1 +
+ .../api/settings_private/prefs_util.cc        |   3 +
+ .../confirm_infobar_creation_allowlist.h      |   1 +
+ chrome/browser/kromite_update/BUILD.gn        |  25 ++
+ .../kromite_update/kromite_update_checker.cc  | 233 ++++++++++++++++++
+ .../kromite_update/kromite_update_checker.h   |  79 ++++++
+ chrome/browser/prefs/BUILD.gn                 |   1 +
+ chrome/browser/prefs/browser_prefs.cc         |   2 +
+ .../settings/about_page/about_page.html.ts    |  11 +
+ .../settings/about_page/about_page.ts         |  36 ++-
+ .../about_page/about_page_browser_proxy.ts    |   1 +
+ chrome/browser/ui/startup/BUILD.gn            |   3 +
+ chrome/browser/ui/startup/infobar_utils.cc    |   3 +
+ .../kromite_update_infobar_delegate.cc        | 119 +++++++++
+ .../startup/kromite_update_infobar_delegate.h |  42 ++++
+ chrome/browser/ui/webui/help/BUILD.gn         |  14 ++
+ .../browser/ui/webui/help/version_updater.h   |   1 +
+ .../ui/webui/help/version_updater_basic.cc    |  74 +++++-
+ .../ui/webui/settings/about_handler.cc        |   3 +
+ .../settings_localized_strings_provider.cc    |   4 +
+ components/infobars/core/infobar_delegate.h   |   1 +
+ services/firewall/tools/annotations.xml       |   1 +
+ services/firewall/tools/rules.xml             |   1 +
+ 26 files changed, 673 insertions(+), 9 deletions(-)
+ create mode 100644 chrome/app/kromite_update_strings.grdp
+ create mode 100644 chrome/browser/kromite_update/BUILD.gn
+ create mode 100644 chrome/browser/kromite_update/kromite_update_checker.cc
+ create mode 100644 chrome/browser/kromite_update/kromite_update_checker.h
+ create mode 100644 chrome/browser/ui/startup/kromite_update_infobar_delegate.cc
+ create mode 100644 chrome/browser/ui/startup/kromite_update_infobar_delegate.h
+
+diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
+--- a/chrome/app/generated_resources.grd
++++ b/chrome/app/generated_resources.grd
+@@ -329,6 +329,7 @@ are declared in tools/grit/grit_args.gni.
+       <part file="kromite_clearurls_strings.grdp" />
+       <part file="kromite_localcdn_strings.grdp" />
+       <if expr="not is_android">
++        <part file="kromite_update_strings.grdp" />
+         <part file="shared_settings_strings.grdp"/>
+         <part file="settings_search_tag_strings.grdp" />
+       </if>
+diff --git a/chrome/app/generated_resources.grd.gritdeps b/chrome/app/generated_resources.grd.gritdeps
+--- a/chrome/app/generated_resources.grd.gritdeps
++++ b/chrome/app/generated_resources.grd.gritdeps
+@@ -16,6 +16,7 @@ chrome/app/kromite_cleartext_strings.grdp
+ chrome/app/kromite_clearurls_strings.grdp
+ chrome/app/kromite_localcdn_strings.grdp
+ chrome/app/kromite_settings_strings.grdp
++chrome/app/kromite_update_strings.grdp
+ chrome/app/media_live_preview_strings.grdp
+ chrome/app/media_router_strings.grdp
+ chrome/app/nearby_share_strings.grdp
+diff --git a/chrome/app/kromite_update_strings.grdp b/chrome/app/kromite_update_strings.grdp
+new file mode 100644
+--- /dev/null
++++ b/chrome/app/kromite_update_strings.grdp
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<grit-part>
++  <message name="IDS_SETTINGS_KROMITE_UPDATE_CHECK_LABEL" desc="Label of a toggle in the About page. When on, the browser checks once a day whether a new version of Kromite is out.">
++    Check for new versions
++  </message>
++  <message name="IDS_SETTINGS_KROMITE_UPDATE_CHECK_SUB_LABEL" desc="Sub-label of the toggle that turns the update check on, in the About page.">
++    Kromite asks GitHub once a day, and when you open this page, and tells you when a new version is out. GitHub sees your IP address. Nothing is downloaded or installed without you.
++  </message>
++  <message name="IDS_KROMITE_UPDATE_AVAILABLE" desc="Message of the infobar and of the About page when a new version of Kromite is out.">
++    Kromite <ph name="VERSION">$1<ex>159.0.8154.115</ex></ph> is available.
++  </message>
++  <message name="IDS_KROMITE_UPDATE_CHECK_FAILED" desc="Message of the About page when the update check failed.">
++    Could not check for a new version.
++  </message>
++  <message name="IDS_KROMITE_UPDATE_DOWNLOAD" desc="Button that opens the download page of the new version of Kromite.">
++    Download
++  </message>
++  <message name="IDS_KROMITE_UPDATE_SKIP" desc="Button that hides the notice about this new version of Kromite for good.">
++    Skip this version
++  </message>
++</grit-part>
+diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -953,6 +953,7 @@ source_set("extensions") {
+       "//chrome/browser/glic",
+       "//chrome/browser/glic/gemini_enterprise",
+       "//chrome/browser/importer",
++      "//chrome/browser/kromite_update",
+       "//chrome/browser/language",
+       "//chrome/browser/lifetime:termination_notification",
+       "//chrome/browser/new_tab_page/prefs",
+diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -22,6 +22,7 @@
+ #include "chrome/browser/extensions/api/settings_private/generated_prefs_factory.h"
+ #include "chrome/browser/extensions/settings_api_helpers.h"
+ #include "chrome/browser/glic/glic_pref_names.h"
++#include "chrome/browser/kromite_update/kromite_update_checker.h"
+ #include "chrome/browser/metrics/profile_pref_names.h"
+ #include "chrome/browser/nearby_sharing/common/nearby_share_prefs.h"
+ #include "chrome/browser/new_tab_page/prefs/ntp_pref_names.h"
+@@ -522,6 +523,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+   // Kromite-LocalCDN, in the privacy settings.
+   (*s_allowlist)[::prefs::kKromiteLocalCdnEnabled] =
+       settings_api::PrefType::kBoolean;
++  (*s_allowlist)[::kromite_update::kEnabledPref] =
++      settings_api::PrefType::kBoolean;
+ 
+   // Third-party cookie settings page
+   (*s_allowlist)[::prefs::kCookieControlsMode] =
+diff --git a/chrome/browser/infobars/confirm_infobar_creation_allowlist.h b/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
+--- a/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
++++ b/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
+@@ -80,6 +80,7 @@ class ConfirmInfoBarCreationAllowlist {
+   friend class InstallationErrorInfoBarDelegate;
+   friend class JsOptimizationsInfoBarDelegate;
+   friend class KeystonePromotionInfoBarDelegate;
++  friend class KromiteUpdateInfoBarDelegate;
+   friend void MaybeShowKnownInterceptionDisclosureDialog(content::WebContents*,
+                                                          net::CertStatus);
+   friend class ObsoleteSystemInfoBarDelegate;
+diff --git a/chrome/browser/kromite_update/BUILD.gn b/chrome/browser/kromite_update/BUILD.gn
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/kromite_update/BUILD.gn
+@@ -0,0 +1,25 @@
++# This file is part of Kromite.
++#
++# License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
++
++assert(!is_android)
++
++source_set("kromite_update") {
++  sources = [
++    "kromite_update_checker.cc",
++    "kromite_update_checker.h",
++  ]
++  public_deps = [
++    "//base",
++    "//services/network/public/cpp",
++    "//url",
++  ]
++  deps = [
++    "//chrome/browser:browser_process",
++    "//components/prefs",
++    "//components/version_info",
++    "//net",
++    "//net/traffic_annotation",
++    "//services/network/public/mojom",
++  ]
++}
+diff --git a/chrome/browser/kromite_update/kromite_update_checker.cc b/chrome/browser/kromite_update/kromite_update_checker.cc
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/kromite_update/kromite_update_checker.cc
+@@ -0,0 +1,233 @@
++// This file is part of Kromite.
++//
++// License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
++
++#include "chrome/browser/kromite_update/kromite_update_checker.h"
++
++#include <string_view>
++#include <utility>
++
++#include "base/functional/bind.h"
++#include "base/location.h"
++#include "base/strings/string_util.h"
++#include "base/time/time.h"
++#include "base/version.h"
++#include "chrome/browser/browser_process.h"
++#include "components/prefs/pref_registry_simple.h"
++#include "components/prefs/pref_service.h"
++#include "components/version_info/version_info.h"
++#include "net/base/load_flags.h"
++#include "net/http/http_request_headers.h"
++#include "net/traffic_annotation/network_traffic_annotation.h"
++#include "net/url_request/redirect_info.h"
++#include "services/network/public/cpp/resource_request.h"
++#include "services/network/public/cpp/shared_url_loader_factory.h"
++#include "services/network/public/cpp/simple_url_loader.h"
++#include "services/network/public/mojom/fetch_api.mojom.h"
++#include "services/network/public/mojom/url_response_head.mojom.h"
++
++namespace kromite_update {
++
++namespace {
++
++constexpr char kLastCheckPref[] = "kromite.update_check.last_check";
++constexpr char kLatestVersionPref[] = "kromite.update_check.latest_version";
++constexpr char kSkippedVersionPref[] = "kromite.update_check.skipped_version";
++
++constexpr char kReleasePageUrl[] =
++    "https://github.com/askanen/kromite/releases/latest";
++constexpr std::string_view kTagUrlPrefix =
++    "https://github.com/askanen/kromite/releases/tag/v";
++
++constexpr base::TimeDelta kFirstDelay = base::Seconds(30);
++constexpr base::TimeDelta kTimerInterval = base::Hours(1);
++constexpr base::TimeDelta kCheckInterval = base::Days(1);
++constexpr base::TimeDelta kTimeout = base::Seconds(20);
++
++constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
++    net::DefineNetworkTrafficAnnotation("kromite_update_check", R"(
++        semantics {
++          sender: "Kromite update check"
++          description:
++            "Asks GitHub for the version of the latest Kromite release."
++          trigger:
++            "Once a day while the setting is on, and when the About page is "
++            "opened."
++          data: "None."
++          destination: OTHER
++          destination_other: "github.com"
++        }
++        policy {
++          cookies_allowed: NO
++          setting:
++            "Off by default. Can be changed in Settings > About Kromite."
++          policy_exception_justification: "Not implemented."
++        })");
++
++bool IsNewer(const std::string& version) {
++  const base::Version candidate(version);
++  return candidate.IsValid() && candidate > version_info::GetVersion();
++}
++
++}  // namespace
++
++KromiteUpdateChecker::KromiteUpdateChecker() = default;
++KromiteUpdateChecker::~KromiteUpdateChecker() = default;
++
++KromiteUpdateChecker& KromiteUpdateChecker::GetInstance() {
++  static base::NoDestructor<KromiteUpdateChecker> instance;
++  return *instance;
++}
++
++void KromiteUpdateChecker::RegisterLocalState(PrefRegistrySimple* registry) {
++  registry->RegisterBooleanPref(kEnabledPref, false);
++  registry->RegisterTimePref(kLastCheckPref, base::Time());
++  registry->RegisterStringPref(kLatestVersionPref, std::string());
++  registry->RegisterStringPref(kSkippedVersionPref, std::string());
++}
++
++GURL KromiteUpdateChecker::GetReleasePageUrl() {
++  return GURL(kReleasePageUrl);
++}
++
++std::string KromiteUpdateChecker::ParseVersion(const GURL& url) {
++  if (!url.is_valid()) {
++    return std::string();
++  }
++  std::string_view spec = url.spec();
++  if (!base::StartsWith(spec, kTagUrlPrefix)) {
++    return std::string();
++  }
++  spec.remove_prefix(kTagUrlPrefix.size());
++  const std::string version(spec.substr(0, spec.find('-')));
++  const base::Version parsed(version);
++  if (!parsed.IsValid() || parsed.components().size() != 4) {
++    return std::string();
++  }
++  return parsed.GetString();
++}
++
++bool KromiteUpdateChecker::IsEnabled() {
++  PrefService* local_state = g_browser_process->local_state();
++  return local_state && local_state->GetBoolean(kEnabledPref);
++}
++
++void KromiteUpdateChecker::SkipVersion(const std::string& version) {
++  if (PrefService* local_state = g_browser_process->local_state()) {
++    local_state->SetString(kSkippedVersionPref, version);
++  }
++}
++
++void KromiteUpdateChecker::Start(FactoryGetter factory_getter,
++                                 NoticeCallback notice_callback) {
++  if (factory_getter_) {
++    return;
++  }
++  factory_getter_ = std::move(factory_getter);
++  notice_callback_ = std::move(notice_callback);
++  timer_.Start(FROM_HERE, kFirstDelay,
++               base::BindOnce(&KromiteUpdateChecker::OnTimer,
++                              base::Unretained(this)));
++}
++
++void KromiteUpdateChecker::Check(
++    scoped_refptr<network::SharedURLLoaderFactory> factory,
++    CheckCallback callback) {
++  callbacks_.push_back(std::move(callback));
++  if (loader_) {
++    return;
++  }
++
++  auto request = std::make_unique<network::ResourceRequest>();
++  request->url = GetReleasePageUrl();
++  request->method = net::HttpRequestHeaders::kHeadMethod;
++  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
++  request->load_flags = net::LOAD_DISABLE_CACHE;
++
++  loader_ =
++      network::SimpleURLLoader::Create(std::move(request), kTrafficAnnotation);
++  loader_->SetTimeoutDuration(kTimeout);
++  loader_->SetOnRedirectCallback(base::BindRepeating(
++      [](KromiteUpdateChecker* checker, const GURL& url_before_redirect,
++         const net::RedirectInfo& redirect_info,
++         const network::mojom::URLResponseHead& response_head,
++         std::vector<std::string>* removed_headers) {
++        checker->Finish(ParseVersion(redirect_info.new_url));
++      },
++      base::Unretained(this)));
++  loader_->DownloadHeadersOnly(
++      factory.get(),
++      base::BindOnce(
++          [](KromiteUpdateChecker* checker,
++             scoped_refptr<net::HttpResponseHeaders> headers) {
++            checker->Finish(std::string());
++          },
++          base::Unretained(this)));
++}
++
++void KromiteUpdateChecker::Finish(const std::string& version) {
++  loader_.reset();
++
++  Result result = Result::kFailed;
++  if (!version.empty()) {
++    result = IsNewer(version) ? Result::kUpdateAvailable : Result::kUpToDate;
++    if (PrefService* local_state = g_browser_process->local_state()) {
++      local_state->SetTime(kLastCheckPref, base::Time::Now());
++      local_state->SetString(kLatestVersionPref, version);
++    }
++  }
++
++  std::vector<CheckCallback> callbacks = std::move(callbacks_);
++  callbacks_.clear();
++  for (CheckCallback& callback : callbacks) {
++    std::move(callback).Run(result, version);
++  }
++}
++
++void KromiteUpdateChecker::OnTimer() {
++  timer_.Start(FROM_HERE, kTimerInterval,
++               base::BindOnce(&KromiteUpdateChecker::OnTimer,
++                              base::Unretained(this)));
++  if (!IsEnabled()) {
++    return;
++  }
++
++  const base::TimeDelta elapsed =
++      base::Time::Now() -
++      g_browser_process->local_state()->GetTime(kLastCheckPref);
++  if (elapsed >= base::TimeDelta() && elapsed < kCheckInterval) {
++    MaybeShowNotice();
++    return;
++  }
++
++  scoped_refptr<network::SharedURLLoaderFactory> factory =
++      factory_getter_.Run();
++  if (!factory) {
++    return;
++  }
++  Check(std::move(factory),
++        base::BindOnce(&KromiteUpdateChecker::OnTimedCheckDone,
++                       base::Unretained(this)));
++}
++
++void KromiteUpdateChecker::OnTimedCheckDone(Result result,
++                                            const std::string& version) {
++  MaybeShowNotice();
++}
++
++void KromiteUpdateChecker::MaybeShowNotice() {
++  if (!IsEnabled()) {
++    return;
++  }
++  PrefService* local_state = g_browser_process->local_state();
++  const std::string version = local_state->GetString(kLatestVersionPref);
++  if (!IsNewer(version) || version == noticed_version_ ||
++      version == local_state->GetString(kSkippedVersionPref)) {
++    return;
++  }
++  if (notice_callback_.Run(version)) {
++    noticed_version_ = version;
++  }
++}
++
++}  // namespace kromite_update
+diff --git a/chrome/browser/kromite_update/kromite_update_checker.h b/chrome/browser/kromite_update/kromite_update_checker.h
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/kromite_update/kromite_update_checker.h
+@@ -0,0 +1,79 @@
++// This file is part of Kromite.
++//
++// License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
++
++#ifndef CHROME_BROWSER_KROMITE_UPDATE_KROMITE_UPDATE_CHECKER_H_
++#define CHROME_BROWSER_KROMITE_UPDATE_KROMITE_UPDATE_CHECKER_H_
++
++#include <memory>
++#include <string>
++#include <vector>
++
++#include "base/functional/callback.h"
++#include "base/memory/scoped_refptr.h"
++#include "base/no_destructor.h"
++#include "base/timer/timer.h"
++#include "url/gurl.h"
++
++class PrefRegistrySimple;
++
++namespace network {
++class SharedURLLoaderFactory;
++class SimpleURLLoader;
++}  // namespace network
++
++namespace kromite_update {
++
++inline constexpr char kEnabledPref[] = "kromite.update_check.enabled";
++
++class KromiteUpdateChecker {
++ public:
++  enum class Result {
++    kUpToDate,
++    kUpdateAvailable,
++    kFailed,
++  };
++
++  using CheckCallback =
++      base::OnceCallback<void(Result result, const std::string& version)>;
++  using FactoryGetter =
++      base::RepeatingCallback<scoped_refptr<network::SharedURLLoaderFactory>()>;
++  using NoticeCallback =
++      base::RepeatingCallback<bool(const std::string& version)>;
++
++  static KromiteUpdateChecker& GetInstance();
++  static void RegisterLocalState(PrefRegistrySimple* registry);
++  static GURL GetReleasePageUrl();
++  static std::string ParseVersion(const GURL& url);
++  static bool IsEnabled();
++  static void SkipVersion(const std::string& version);
++
++  KromiteUpdateChecker(const KromiteUpdateChecker&) = delete;
++  KromiteUpdateChecker& operator=(const KromiteUpdateChecker&) = delete;
++
++  void Start(FactoryGetter factory_getter, NoticeCallback notice_callback);
++  void Check(scoped_refptr<network::SharedURLLoaderFactory> factory,
++             CheckCallback callback);
++
++ private:
++  friend class base::NoDestructor<KromiteUpdateChecker>;
++
++  KromiteUpdateChecker();
++  ~KromiteUpdateChecker();
++
++  void OnTimer();
++  void OnTimedCheckDone(Result result, const std::string& version);
++  void MaybeShowNotice();
++  void Finish(const std::string& version);
++
++  FactoryGetter factory_getter_;
++  NoticeCallback notice_callback_;
++  base::OneShotTimer timer_;
++  std::string noticed_version_;
++  std::unique_ptr<network::SimpleURLLoader> loader_;
++  std::vector<CheckCallback> callbacks_;
++};
++
++}  // namespace kromite_update
++
++#endif  // CHROME_BROWSER_KROMITE_UPDATE_KROMITE_UPDATE_CHECKER_H_
+diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
+--- a/chrome/browser/prefs/BUILD.gn
++++ b/chrome/browser/prefs/BUILD.gn
+@@ -485,6 +485,7 @@ source_set("impl") {
+   if (!is_android) {
+     deps += [
+       "//chrome/browser/indigo",
++      "//chrome/browser/kromite_update",
+       "//chrome/browser/ui/read_anything:prefs",
+       "//chrome/browser/ui/views/frame:glass_frame_service",
+       "//chrome/browser/ui/webui/history",
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -320,6 +320,7 @@
+ #include "chrome/browser/desktop_to_mobile_promos/promos_utils.h"  // nogncheck crbug.com/40147906
+ #include "chrome/browser/gcm/gcm_product_util.h"
+ #include "chrome/browser/indigo/indigo_prefs.h"
++#include "chrome/browser/kromite_update/kromite_update_checker.h"
+ #include "chrome/browser/media/router/discovery/access_code/access_code_cast_feature.h"
+ #include "chrome/browser/media/router/media_router_feature.h"
+ #include "chrome/browser/nearby_sharing/common/nearby_share_prefs.h"
+@@ -1900,6 +1901,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+   child_module::ChildModuleManager::RegisterLocalStatePrefs(registry);
+   gcm::RegisterPrefs(registry);
+   headless::RegisterPrefs(registry);
++  kromite_update::KromiteUpdateChecker::RegisterLocalState(registry);
+   media_router::RegisterLocalStatePrefs(registry);
+   performance_manager::user_tuning::prefs::RegisterLocalStatePrefs(registry);
+   PerformanceInterventionMetricsReporter::RegisterLocalStatePrefs(registry);
+diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
+--- a/chrome/browser/resources/settings/about_page/about_page.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
+@@ -60,6 +60,10 @@ export function getHtml(this: SettingsAboutPageElement) {
+           @click="${this.onRelaunchClick_}">
+         $i18n{aboutRelaunch}
+       </cr-button>
++      <cr-button id="download" ?hidden="${!this.showDownload_}"
++          @click="${this.onDownloadClick_}">
++        $i18n{kromiteUpdateDownload}
++      </cr-button>
+     </span>
+ </if>
+   </div>
+@@ -83,6 +87,13 @@ export function getHtml(this: SettingsAboutPageElement) {
+       </cr-icon-button>
+     </div>
+   ` : ''}
++</if>
++<if expr="not is_chromeos">
++  <settings-toggle-button id="kromiteUpdateCheck" class="hr"
++      pref-key="kromite.update_check.enabled"
++      label="$i18n{kromiteUpdateCheckLabel}"
++      sub-label="$i18n{kromiteUpdateCheckSubLabel}">
++  </settings-toggle-button>
+ </if>
+   <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
+       label="$i18n{aboutGetHelpUsingChrome}" external>
+diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -8,6 +8,7 @@
+  */
+ 
+ // <if expr="not is_chromeos">
++import '../controls/settings_toggle_button.js';
+ import '../relaunch_confirmation_dialog.js';
+ // </if>
+ import '../settings_page/settings_section.js';
+@@ -21,7 +22,7 @@ import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_
+ import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js';
+ import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
+ import {assert} from 'chrome://resources/js/assert.js';
+-// <if expr="_google_chrome">
++// <if expr="not is_chromeos">
+ import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
+ // </if>
+ import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
+@@ -42,6 +43,11 @@ import type {PromoteUpdaterStatus} from './about_page_browser_proxy.js';
+ // </if>
+ // clang-format on
+ 
++// <if expr="not is_chromeos">
++export const KROMITE_RELEASE_PAGE_URL: string =
++    'https://github.com/askanen/kromite/releases/latest';
++// </if>
++
+ // <if expr="_google_chrome">
+ export const ABOUT_PAGE_PRIVACY_POLICY_URL: string =
+     'https://policies.google.com/privacy';
+@@ -90,6 +96,8 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+       showUpdateStatus_: {type: Boolean},
+       showButtonContainer_: {type: Boolean},
+       showRelaunch_: {type: Boolean},
++      showDownload_: {type: Boolean},
++      updateCheckPref_: {type: Object},
+       // </if>
+ 
+       // <if expr="_google_chrome">
+@@ -125,6 +133,9 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   protected accessor showUpdateStatus_: boolean = false;
+   protected accessor showButtonContainer_: boolean = false;
+   protected accessor showRelaunch_: boolean = false;
++  protected accessor showDownload_: boolean = false;
++  private accessor updateCheckPref_:
++      chrome.settingsPrivate.PrefObject<boolean>|undefined;
+   // </if>
+ 
+   // <if expr="_google_chrome">
+@@ -142,6 +153,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+ 
+     // <if expr="not is_chromeos">
+     this.startListening_();
++    this.mirrorPref('kromite.update_check.enabled', 'updateCheckPref_');
+     // </if>
+ 
+     // <if expr="_google_chrome">
+@@ -163,12 +175,26 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+ 
+     if (changedPrivateProperties.has('currentUpdateStatusEvent_')) {
+       this.showRelaunch_ = this.checkStatus_(UpdateStatus.NEARLY_UPDATED);
++      this.showDownload_ = this.checkStatus_(UpdateStatus.UPDATE_AVAILABLE);
+     }
+ 
+-    if (changedPrivateProperties.has('showRelaunch_')) {
++    if (changedPrivateProperties.has('showRelaunch_') ||
++        changedPrivateProperties.has('showDownload_')) {
+       // Hide the button container if all buttons are hidden, otherwise the
+       // container displays an unwanted border (see separator class).
+-      this.showButtonContainer_ = this.showRelaunch_;
++      this.showButtonContainer_ = this.showRelaunch_ || this.showDownload_;
++    }
++  }
++
++  override updated(changedProperties: PropertyValues<this>) {
++    super.updated(changedProperties);
++
++    const changedPrivateProperties =
++        changedProperties as Map<PropertyKey, unknown>;
++    const oldPref = changedPrivateProperties.get('updateCheckPref_') as
++        chrome.settingsPrivate.PrefObject<boolean>|undefined;
++    if (oldPref && oldPref.value !== this.updateCheckPref_?.value) {
++      this.aboutBrowserProxy_.refreshUpdateStatus();
+     }
+   }
+   // </if>
+@@ -233,6 +259,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   }
+ 
+   // <if expr="not is_chromeos">
++  protected onDownloadClick_() {
++    OpenWindowProxyImpl.getInstance().openUrl(KROMITE_RELEASE_PAGE_URL);
++  }
++
+   private updateShowUpdateStatus_() {
+     if (this.obsoleteSystemInfo_.endOfLine) {
+       this.showUpdateStatus_ = false;
+diff --git a/chrome/browser/resources/settings/about_page/about_page_browser_proxy.ts b/chrome/browser/resources/settings/about_page/about_page_browser_proxy.ts
+--- a/chrome/browser/resources/settings/about_page/about_page_browser_proxy.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_browser_proxy.ts
+@@ -22,6 +22,7 @@ export enum UpdateStatus {
+   FAILED_DOWNLOAD = 'failed_download',
+   DISABLED = 'disabled',
+   DISABLED_BY_ADMIN = 'disabled_by_admin',
++  UPDATE_AVAILABLE = 'update_available',
+   NEED_PERMISSION_TO_UPDATE = 'need_permission_to_update',
+ }
+ 
+diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
+--- a/chrome/browser/ui/startup/BUILD.gn
++++ b/chrome/browser/ui/startup/BUILD.gn
+@@ -47,6 +47,7 @@ source_set("startup") {
+       "features.h",
+       "google_chrome_scheme_util.h",
+       "infobar_utils.h",
++      "kromite_update_infobar_delegate.h",
+       "launch_mode_recorder.h",
+       "obsolete_system_infobar_delegate.h",
+       "oscryptasync_availability_infobar_delegate.h",
+@@ -198,6 +199,7 @@ source_set("impl") {
+       "features.cc",
+       "google_chrome_scheme_util.cc",
+       "infobar_utils.cc",
++      "kromite_update_infobar_delegate.cc",
+       "launch_mode_recorder.cc",
+       "obsolete_system_infobar_delegate.cc",
+       "oscryptasync_availability_infobar_delegate.cc",
+@@ -221,6 +223,7 @@ source_set("impl") {
+       "//chrome/browser/custom_handlers",
+       "//chrome/browser/extensions",
+       "//chrome/browser/headless:command_processor",
++      "//chrome/browser/kromite_update",
+       "//chrome/browser/lifetime",
+       "//chrome/browser/obsolete_system",
+       "//chrome/browser/prefs",
+diff --git a/chrome/browser/ui/startup/infobar_utils.cc b/chrome/browser/ui/startup/infobar_utils.cc
+--- a/chrome/browser/ui/startup/infobar_utils.cc
++++ b/chrome/browser/ui/startup/infobar_utils.cc
+@@ -26,6 +26,7 @@
+ #include "chrome/browser/ui/startup/automation_infobar_delegate.h"
+ #include "chrome/browser/ui/startup/bad_flags_prompt.h"
+ #include "chrome/browser/ui/startup/google_api_keys_infobar_delegate.h"
++#include "chrome/browser/ui/startup/kromite_update_infobar_delegate.h"
+ #include "chrome/browser/ui/startup/obsolete_system_infobar_delegate.h"
+ #include "chrome/browser/ui/startup/oscryptasync_availability_infobar_delegate.h"
+ #include "chrome/browser/ui/startup/startup_browser_creator.h"
+@@ -246,6 +247,8 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+   }
+   infobars_shown = true;
+ 
++  StartKromiteUpdateCheck();
++
+   if (show_bad_flags_security_warnings) {
+     ShowBadFlagsPrompt(web_contents);
+   }
+diff --git a/chrome/browser/ui/startup/kromite_update_infobar_delegate.cc b/chrome/browser/ui/startup/kromite_update_infobar_delegate.cc
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/ui/startup/kromite_update_infobar_delegate.cc
+@@ -0,0 +1,119 @@
++// This file is part of Kromite.
++//
++// License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
++
++#include "chrome/browser/ui/startup/kromite_update_infobar_delegate.h"
++
++#include <memory>
++
++#include "base/functional/bind.h"
++#include "base/memory/ptr_util.h"
++#include "base/memory/scoped_refptr.h"
++#include "base/strings/utf_string_conversions.h"
++#include "chrome/browser/infobars/confirm_infobar_creator.h"
++#include "chrome/browser/kromite_update/kromite_update_checker.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/profiles/profile_manager.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
++#include "chrome/grit/generated_resources.h"
++#include "components/infobars/content/content_infobar_manager.h"
++#include "components/infobars/core/infobar.h"
++#include "components/tabs/public/tab_interface.h"
++#include "content/public/browser/storage_partition.h"
++#include "content/public/browser/web_contents.h"
++#include "services/network/public/cpp/shared_url_loader_factory.h"
++#include "ui/base/l10n/l10n_util.h"
++#include "ui/base/mojom/window_open_disposition.mojom.h"
++
++using kromite_update::KromiteUpdateChecker;
++
++namespace {
++
++scoped_refptr<network::SharedURLLoaderFactory> GetUpdateCheckFactory() {
++  Profile* profile = ProfileManager::GetLastUsedProfileIfLoaded();
++  if (!profile) {
++    return nullptr;
++  }
++  return profile->GetOriginalProfile()
++      ->GetDefaultStoragePartition()
++      ->GetURLLoaderFactoryForBrowserProcess();
++}
++
++bool ShowUpdateNotice(const std::string& version) {
++  BrowserWindowInterface* browser =
++      GetLastActiveBrowserWindowInterfaceWithAnyProfile();
++  if (!browser ||
++      browser->GetType() != BrowserWindowInterface::Type::TYPE_NORMAL) {
++    return false;
++  }
++  tabs::TabInterface* tab = browser->GetActiveTabInterface();
++  if (!tab || !tab->GetContents()) {
++    return false;
++  }
++  infobars::ContentInfoBarManager* infobar_manager =
++      infobars::ContentInfoBarManager::FromWebContents(tab->GetContents());
++  return infobar_manager &&
++         KromiteUpdateInfoBarDelegate::Create(infobar_manager, version);
++}
++
++}  // namespace
++
++bool KromiteUpdateInfoBarDelegate::Create(
++    infobars::ContentInfoBarManager* infobar_manager,
++    const std::string& version) {
++  return infobar_manager->AddInfoBar(CreateConfirmInfoBar(
++             ConfirmInfoBarCreationAllowlist::GetPassKeyForMigration(),
++             base::WrapUnique<ConfirmInfoBarDelegate>(
++                 new KromiteUpdateInfoBarDelegate(version)))) != nullptr;
++}
++
++KromiteUpdateInfoBarDelegate::KromiteUpdateInfoBarDelegate(
++    const std::string& version)
++    : version_(version) {}
++
++KromiteUpdateInfoBarDelegate::~KromiteUpdateInfoBarDelegate() = default;
++
++infobars::InfoBarDelegate::InfoBarIdentifier
++KromiteUpdateInfoBarDelegate::GetIdentifier() const {
++  return KROMITE_UPDATE_INFOBAR_DELEGATE;
++}
++
++bool KromiteUpdateInfoBarDelegate::ShouldExpire(
++    const NavigationDetails& details) const {
++  return false;
++}
++
++std::u16string KromiteUpdateInfoBarDelegate::GetMessageText() const {
++  return l10n_util::GetStringFUTF16(IDS_KROMITE_UPDATE_AVAILABLE,
++                                    base::ASCIIToUTF16(version_));
++}
++
++int KromiteUpdateInfoBarDelegate::GetButtons() const {
++  return BUTTON_OK | BUTTON_CANCEL;
++}
++
++std::u16string KromiteUpdateInfoBarDelegate::GetButtonLabel(
++    InfoBarButton button) const {
++  return l10n_util::GetStringUTF16(button == BUTTON_OK
++                                       ? IDS_KROMITE_UPDATE_DOWNLOAD
++                                       : IDS_KROMITE_UPDATE_SKIP);
++}
++
++bool KromiteUpdateInfoBarDelegate::Accept() {
++  infobar()->owner()->OpenURL(
++      KromiteUpdateChecker::GetReleasePageUrl(),
++      ui::mojom::WindowOpenDisposition::kNewForegroundTab);
++  return true;
++}
++
++bool KromiteUpdateInfoBarDelegate::Cancel() {
++  KromiteUpdateChecker::SkipVersion(version_);
++  return true;
++}
++
++void StartKromiteUpdateCheck() {
++  KromiteUpdateChecker::GetInstance().Start(
++      base::BindRepeating(&GetUpdateCheckFactory),
++      base::BindRepeating(&ShowUpdateNotice));
++}
+diff --git a/chrome/browser/ui/startup/kromite_update_infobar_delegate.h b/chrome/browser/ui/startup/kromite_update_infobar_delegate.h
+new file mode 100644
+--- /dev/null
++++ b/chrome/browser/ui/startup/kromite_update_infobar_delegate.h
+@@ -0,0 +1,42 @@
++// This file is part of Kromite.
++//
++// License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
++
++#ifndef CHROME_BROWSER_UI_STARTUP_KROMITE_UPDATE_INFOBAR_DELEGATE_H_
++#define CHROME_BROWSER_UI_STARTUP_KROMITE_UPDATE_INFOBAR_DELEGATE_H_
++
++#include <string>
++
++#include "components/infobars/core/confirm_infobar_delegate.h"
++
++namespace infobars {
++class ContentInfoBarManager;
++}
++
++class KromiteUpdateInfoBarDelegate : public ConfirmInfoBarDelegate {
++ public:
++  static bool Create(infobars::ContentInfoBarManager* infobar_manager,
++                     const std::string& version);
++
++  KromiteUpdateInfoBarDelegate(const KromiteUpdateInfoBarDelegate&) = delete;
++  KromiteUpdateInfoBarDelegate& operator=(const KromiteUpdateInfoBarDelegate&) =
++      delete;
++
++ private:
++  explicit KromiteUpdateInfoBarDelegate(const std::string& version);
++  ~KromiteUpdateInfoBarDelegate() override;
++
++  infobars::InfoBarDelegate::InfoBarIdentifier GetIdentifier() const override;
++  bool ShouldExpire(const NavigationDetails& details) const override;
++  std::u16string GetMessageText() const override;
++  int GetButtons() const override;
++  std::u16string GetButtonLabel(InfoBarButton button) const override;
++  bool Accept() override;
++  bool Cancel() override;
++
++  const std::string version_;
++};
++
++void StartKromiteUpdateCheck();
++
++#endif  // CHROME_BROWSER_UI_STARTUP_KROMITE_UPDATE_INFOBAR_DELEGATE_H_
+diff --git a/chrome/browser/ui/webui/help/BUILD.gn b/chrome/browser/ui/webui/help/BUILD.gn
+--- a/chrome/browser/ui/webui/help/BUILD.gn
++++ b/chrome/browser/ui/webui/help/BUILD.gn
+@@ -67,11 +67,25 @@ source_set("help") {
+       ]
+     } else {
+       sources = [ "version_updater_basic.cc" ]
++      deps += [
++        "//chrome/app:generated_resources_grit",
++        "//chrome/browser/kromite_update",
++        "//content/public/browser",
++        "//services/network/public/cpp",
++        "//ui/base",
++      ]
+     }
+   }
+ 
+   if (is_linux) {
+     sources = [ "version_updater_basic.cc" ]
++    deps += [
++      "//chrome/app:generated_resources_grit",
++      "//chrome/browser/kromite_update",
++      "//content/public/browser",
++      "//services/network/public/cpp",
++      "//ui/base",
++    ]
+   }
+ }
+ 
+diff --git a/chrome/browser/ui/webui/help/version_updater.h b/chrome/browser/ui/webui/help/version_updater.h
+--- a/chrome/browser/ui/webui/help/version_updater.h
++++ b/chrome/browser/ui/webui/help/version_updater.h
+@@ -39,6 +39,7 @@ class VersionUpdater {
+     FAILED_DOWNLOAD,
+     DISABLED,
+     DISABLED_BY_ADMIN,
++    UPDATE_AVAILABLE,
+     UPDATE_TO_ROLLBACK_VERSION_DISALLOWED,
+     DEFERRED
+   };
+diff --git a/chrome/browser/ui/webui/help/version_updater_basic.cc b/chrome/browser/ui/webui/help/version_updater_basic.cc
+--- a/chrome/browser/ui/webui/help/version_updater_basic.cc
++++ b/chrome/browser/ui/webui/help/version_updater_basic.cc
+@@ -4,9 +4,23 @@
+ 
+ #include <memory>
+ #include <string>
++#include <utility>
+ 
++#include "base/functional/bind.h"
++#include "base/memory/scoped_refptr.h"
++#include "base/memory/weak_ptr.h"
++#include "base/strings/utf_string_conversions.h"
++#include "chrome/browser/kromite_update/kromite_update_checker.h"
+ #include "chrome/browser/ui/webui/help/version_updater.h"
+ #include "chrome/browser/upgrade_detector/upgrade_detector.h"
++#include "chrome/grit/generated_resources.h"
++#include "content/public/browser/browser_context.h"
++#include "content/public/browser/storage_partition.h"
++#include "content/public/browser/web_contents.h"
++#include "services/network/public/cpp/shared_url_loader_factory.h"
++#include "ui/base/l10n/l10n_util.h"
++
++using kromite_update::KromiteUpdateChecker;
+ 
+ namespace {
+ 
+@@ -15,21 +29,69 @@ class VersionUpdaterBasic : public VersionUpdater {
+  public:
+   VersionUpdaterBasic(const VersionUpdaterBasic&) = delete;
+   VersionUpdaterBasic& operator=(const VersionUpdaterBasic&) = delete;
+-  VersionUpdaterBasic() = default;
++  explicit VersionUpdaterBasic(
++      scoped_refptr<network::SharedURLLoaderFactory> factory)
++      : factory_(std::move(factory)) {}
+   ~VersionUpdaterBasic() override = default;
+ 
+   // VersionUpdater implementation.
+   void CheckForUpdate(StatusCallback callback, PromoteCallback) override {
+-    const Status status = UpgradeDetector::GetInstance()->is_upgrade_available()
+-                              ? NEARLY_UPDATED
+-                              : DISABLED;
+-    callback.Run(status, 0, false, false, std::string(), 0, std::u16string());
++    if (UpgradeDetector::GetInstance()->is_upgrade_available()) {
++      Report(callback, NEARLY_UPDATED);
++      return;
++    }
++    if (!factory_ || !KromiteUpdateChecker::IsEnabled()) {
++      Report(callback, DISABLED);
++      return;
++    }
++    Report(callback, CHECKING);
++    KromiteUpdateChecker::GetInstance().Check(
++        factory_, base::BindOnce(&VersionUpdaterBasic::OnChecked,
++                                 weak_factory_.GetWeakPtr(), callback));
++  }
++
++ private:
++  static void Report(const StatusCallback& callback,
++                     Status status,
++                     const std::string& version = std::string(),
++                     const std::u16string& message = std::u16string()) {
++    callback.Run(status, 0, false, false, version, 0, message);
+   }
++
++  void OnChecked(StatusCallback callback,
++                 KromiteUpdateChecker::Result result,
++                 const std::string& version) {
++    if (!KromiteUpdateChecker::IsEnabled()) {
++      Report(callback, DISABLED);
++      return;
++    }
++    switch (result) {
++      case KromiteUpdateChecker::Result::kUpToDate:
++        Report(callback, UPDATED);
++        break;
++      case KromiteUpdateChecker::Result::kUpdateAvailable:
++        Report(callback, UPDATE_AVAILABLE, version,
++               l10n_util::GetStringFUTF16(IDS_KROMITE_UPDATE_AVAILABLE,
++                                          base::ASCIIToUTF16(version)));
++        break;
++      case KromiteUpdateChecker::Result::kFailed:
++        Report(callback, FAILED_HTTP, std::string(),
++               l10n_util::GetStringUTF16(IDS_KROMITE_UPDATE_CHECK_FAILED));
++        break;
++    }
++  }
++
++  const scoped_refptr<network::SharedURLLoaderFactory> factory_;
++  base::WeakPtrFactory<VersionUpdaterBasic> weak_factory_{this};
+ };
+ 
+ }  // namespace
+ 
+ std::unique_ptr<VersionUpdater> VersionUpdater::Create(
+     content::WebContents* web_contents) {
+-  return std::make_unique<VersionUpdaterBasic>();
++  return std::make_unique<VersionUpdaterBasic>(
++      web_contents ? web_contents->GetBrowserContext()
++                         ->GetDefaultStoragePartition()
++                         ->GetURLLoaderFactoryForBrowserProcess()
++                   : nullptr);
+ }
+diff --git a/chrome/browser/ui/webui/settings/about_handler.cc b/chrome/browser/ui/webui/settings/about_handler.cc
+--- a/chrome/browser/ui/webui/settings/about_handler.cc
++++ b/chrome/browser/ui/webui/settings/about_handler.cc
+@@ -272,6 +272,9 @@ std::string UpdateStatusToString(VersionUpdater::Status status) {
+     case VersionUpdater::DISABLED_BY_ADMIN:
+       status_str = "disabled_by_admin";
+       break;
++    case VersionUpdater::UPDATE_AVAILABLE:
++      status_str = "update_available";
++      break;
+     case VersionUpdater::UPDATE_TO_ROLLBACK_VERSION_DISALLOWED:
+       status_str = "update_to_rollback_version_disallowed";
+       break;
+diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -347,6 +347,10 @@ void AddAboutStrings(content::WebUIDataSource* html_source, Profile* profile) {
+       {"aboutUpgradeUpdatingPercent", IDS_SETTINGS_UPGRADE_UPDATING_PERCENT},
+       {"aboutGetHelpUsingChrome", IDS_SETTINGS_GET_HELP_USING_CHROME},
+       {"aboutPageTitle", IDS_SETTINGS_ABOUT_PROGRAM},
++      {"kromiteUpdateCheckLabel", IDS_SETTINGS_KROMITE_UPDATE_CHECK_LABEL},
++      {"kromiteUpdateCheckSubLabel",
++       IDS_SETTINGS_KROMITE_UPDATE_CHECK_SUB_LABEL},
++      {"kromiteUpdateDownload", IDS_KROMITE_UPDATE_DOWNLOAD},
+       {"aboutProductTitle", IDS_PRODUCT_NAME},
+       {"aboutLearnMoreUpdatingErrors",
+        IDS_SETTINGS_ABOUT_PAGE_LEARN_MORE_UPDATE_ERRORS},
+diff --git a/components/infobars/core/infobar_delegate.h b/components/infobars/core/infobar_delegate.h
+--- a/components/infobars/core/infobar_delegate.h
++++ b/components/infobars/core/infobar_delegate.h
+@@ -218,6 +218,7 @@ class InfoBarDelegate {
+     FORMS_AI_PRIVATE_INFERENCE_INFOBAR_DELEGATE_IOS = 138,
+     PASSWORD_SAVED_INFOBAR_DELEGATE_IOS = 139,
+     CONTEXTUAL_CUE_INFOBAR_DELEGATE_IOS = 140,
++    KROMITE_UPDATE_INFOBAR_DELEGATE = 1000,
+   };
+   // LINT.ThenChange(//tools/metrics/histograms/metadata/browser/enums.xml:InfoBarIdentifier)
+ 
+diff --git a/services/firewall/tools/annotations.xml b/services/firewall/tools/annotations.xml
+--- a/services/firewall/tools/annotations.xml
++++ b/services/firewall/tools/annotations.xml
+@@ -482,6 +482,7 @@ TO PRODUCE:
+  <item id="lens_overlay" added_in_milestone="125" hash_code="111866169" content_hash_code="004895e8" os_list="linux,windows,chromeos" file_path="chrome/browser/ui/lens/lens_overlay_query_controller.cc" />
+  <item id="register_push_notification_service" added_in_milestone="124" type="partial" second_id="oauth2_api_call_flow" hash_code="119649246" content_hash_code="04e0c60d" os_list="chromeos" semantics_fields="1,2,3,4,5,7,8,9" policy_fields="3,4" file_path="chrome/browser/push_notification/server_client/push_notification_server_client_desktop_impl.cc" />
+  <item id="bromite_inline_update_controller" added_in_milestone="126" hash_code="88618481" content_hash_code="061ad1b5" os_list="linux,windows,android" file_path="chrome/android/java/src/org/chromium/chrome/browser/omaha/inline/BromiteInlineUpdateController.java" />
++ <item id="kromite_update_check" added_in_milestone="159" hash_code="45110117" content_hash_code="00000000" os_list="linux,windows" file_path="chrome/browser/kromite_update/kromite_update_checker.cc" />
+  <item id="download_via_toolbar_menu" added_in_milestone="126" hash_code="90651153" content_hash_code="072e7af3" os_list="linux,windows,android" file_path="chrome/browser/download/android/download_controller.cc" />
+  <item id="offline_pages_download_file" added_in_milestone="126" hash_code="94580999" content_hash_code="01ae83d8" os_list="linux,windows,android" file_path="chrome/browser/offline_pages/android/downloads/offline_page_download_bridge.cc" />
+  <item id="adblock_subscription_download" added_in_milestone="126" hash_code="8807068" content_hash_code="03359a90" os_list="linux,windows,android" file_path="components/adblock/core/subscription/ongoing_subscription_request_impl.cc" />
+diff --git a/services/firewall/tools/rules.xml b/services/firewall/tools/rules.xml
+--- a/services/firewall/tools/rules.xml
++++ b/services/firewall/tools/rules.xml
+@@ -19,6 +19,7 @@
+ <rules>
+  <!-- Allow autoupdates -->
+  <item id="bromite_inline_update_controller" allowed="1"/>
++ <item id="kromite_update_check" allowed="1"/>
+  <item id="adblock_subscription_download" allowed="1"/>
+  <item id="filters_update" allowed="1"/>
+ 
+--

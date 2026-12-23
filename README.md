@@ -18,7 +18,7 @@ based on [Cromite](https://github.com/uazo/cromite) by uazo, the successor of [B
 
 </div>
 
-Kromite is available for **Android arm64-v8a** (Android 10 and above), **Windows x64** and **Linux x64**.
+Kromite is available for **Android arm64-v8a and x64** (Android 10 and above), **Windows x64** and **Linux x64**.
 
 > [!IMPORTANT]
 > **Kromite is an independent fork, not a drop-in replacement for Cromite.** It keeps Cromite's patches on recent
@@ -47,101 +47,144 @@ non-profit, open source browsers: everything we find in Cromite's patches is doc
 
 ## Privacy limitations
 
-> [!WARNING]
-> Kromite's privacy features, including anti-fingerprinting mitigations (which are not comprehensive), **are not to be
-> considered useful for journalists and people living in countries with freedom limitations**. Please look at
-> [Tor Browser](https://www.torproject.org/download/) in such cases (better to use the desktop version).
+Kromite does what it can to reduce tracking, but it doesn't make you anonymous:
 
-Please note that this project is not free of bugs and that changing the behaviour of a browser can be risky and not
-without problems.
+- **Your IP address** stays visible to the websites you visit, and gives them your approximate location. Only a VPN, a
+  proxy or Tor hides it.
+- **Your internet provider or network** can still see which sites you connect to, but not the pages you read over HTTPS.
+- **Websites you log in to** know who you are, whatever the browser.
+- **Fingerprinting** is made harder, not impossible: some websites may still recognise your browser.
+
+If being identified would put you at risk, use Tor Browser instead.
+
+Kromite is not free of bugs, and changing how a browser works can break some websites.
+
+### What is Tor Browser?
+
+[Tor Browser](https://www.torproject.org/download/) is a free browser made by the Tor Project, a non-profit organisation.
+It is based on Mozilla Firefox and its Gecko engine, while Kromite is based on Chromium and its Blink engine.
+
+It sends your traffic through the Tor network: three relays, run mostly by volunteers, none of which knows both who you
+are and which site you visit. Websites see the address of the last relay instead of yours. Tor Browser also tries to
+make all its users look the same.
+
+In return, pages load more slowly, and some websites block Tor or ask for more captchas.
+
+The two browsers have different uses. Kromite is made for regular, everyday browsing. Tor Browser is for more extreme
+cases, such as getting around censorship or staying anonymous.
 
 ## Kromite and Cromite
 
-Kromite is a **separate application**, not an update of Cromite: you can keep Cromite and install Kromite next to it.
-The two browsers never share a profile, and Kromite does not import anything from Cromite or Chromium.
+Kromite starts from Cromite and keeps all of its patches, except the tab switcher list mode, whose code was removed from
+Chromium. These are the main differences:
 
 | | Cromite | Kromite |
 |---|---|---|
-| Chromium base | 153 | 160.0.8195.82 |
-| Android package | `org.cromite.cromite` | `org.askanen.kromite` |
-| Linux profile | `~/.config/chromium` | `~/.config/kromite` |
-| Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
-| Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
-| Default search engine | Google | DuckDuckGo |
-| Google, Bing, Yahoo, Yandex, Baidu, Sogou and 360 in the search engines | Yes, depending on the country, plus Google in English and the @gemini and @aimode shortcuts | No |
+| **Chromium version** | 153.0.8010.37 (September 2026) | 160.0.8195.82 (January 2027) |
+| **Ad blocking engine** | eyeo | adblock-rust, made by Brave, with eyeo as the fallback |
+| **LocalCDN** | Not built in | 96 common web libraries served from the browser |
+| **ClearURLs** | Not built in | Tracking parameters removed from links |
+| **Discretion mode** | Not available, but the time zone can be changed or randomised in the site settings | Common language and random time zone, on by default |
+
+### Recent Chromium
+
+Chromium fixes security vulnerabilities in almost every release, and a browser based on an older version does not get
+these fixes by itself. Keeping Cromite's patches on a recent Chromium is the first reason Kromite exists.
+
+### adblock-rust
+
+[adblock-rust](https://github.com/brave/adblock-rust), Brave's filtering engine, decides which requests are blocked. It
+runs in its own sandboxed process, and the eyeo engine takes over if it stops answering. `$important` and `$badfilter`
+rules apply as the lists intend, and the sites you allow stay allowed. The engine can be changed in the ad blocker
+settings.
+
+### LocalCDN
+
+Many websites load the same libraries (jQuery, Bootstrap, Font Awesome, Google Fonts…) from public CDNs, which can then
+see the pages you visit. Kromite serves 96 of them from its own copies. A request still goes to the CDN when the copy
+does not match the integrity a page asks for. On by default, in `chrome://settings/privacy`.
+
+### ClearURLs
+
+Tracking parameters are removed from links before they are opened, with the ClearURLs rules built in. On by default, in
+`chrome://settings/privacy-control`.
+
+### Discretion mode
+
+Discretion mode makes you look like many other users. It has its own page, `chrome://settings/privacy-control`
+(Settings > Privacy on Android), with two separate settings, both on by default:
+
+- **Language:** websites see US English (`en-US`), or a common English region (`en-GB`, `en-CA`, `en-AU`…) drawn again
+  at each page load.
+- **Time zone:** websites see a random time zone drawn again at each page load, or the system one.
+
+Random draws give each page its own renderer processes, which uses more memory. The flags `discretion-english-us`,
+`discretion-random-english-region` and `discretion-random-timezone` can override these settings.
+
+### Kromite page
+
+On desktop, `chrome://settings/kromite` brings the main protections together, with what each one can break.
+
+### Different defaults
+
+Kromite is stricter than Cromite by default, mostly following
+[celenity's Better Cromite guide](https://github.com/celenityy/better-cromite). Everything can be changed back in the
+settings.
+
+| | Cromite | Kromite |
+|---|---|---|
 | History, cache and form data | Kept, can be deleted automatically | Deleted at closing (at startup on Android) |
-| Unencrypted HTTP | Allowed | Blocked |
+| Unencrypted HTTP | Allowed | Blocked, including local devices such as a router or printer |
+| Site permissions | Mostly ask first | Blocked until you allow them |
+| Default search engine | Google | DuckDuckGo |
+| Google, Bing, Yahoo, Yandex, Baidu, Sogou and 360 in the search engines | Yes, depending on the country, plus the @gemini and @aimode shortcuts | No, but you can add them by hand |
 | Time zone seen by websites | System | Random, new at each page load |
 | Number of cores seen by websites | 8 (4 on Android) | 4, 6 or 8, random at each page load |
 | WebGL, WebRTC and JavaScript JIT | Blocked | Blocked |
 
-Kromite keeps all of Cromite's patches, except the tab switcher list mode, whose code was removed from Chromium. On top
-of them, Kromite adds a few patches of its own, each one in a separate file (`build/patches/Kromite-*.patch`):
+### Fixes and smaller changes
 
-- **New web features of Chromium 154 to 159 disabled by default**, each with a flag to turn it back on: HTML in canvas,
-  the web install API, WebRTC diagnostic logging and digital credentials creation.
-- **More fingerprinting protection:** offscreen canvas throttled to 60 Hz, the `measureText()` noise also applied to
-  `shapeText()`, and a reduced language list, an idea from Vanadium: websites only get the base language of the first
-  preferred language, without region (`fr` for `fr-CA`), in the `Accept-Language` header, `navigator.languages` and
-  `Intl`. It is on by default and can be turned off in `chrome://settings/languages`.
-- **Discretion mode**, in a new page `chrome://settings/privacy-control` (Settings > Privacy on Android). It makes
-  you look like many other users. Language and time zone are set apart:
-  - language (on by default, `en-US`): websites get either English (`en-US`) everywhere, or a common English region
-    (`en-GB`, `en-CA`, `en-AU`…) with random `q=` weights in the `Accept-Language` header, drawn again at each page
-    load;
-  - time zone (on by default): a random time zone drawn again at each page load, or the system one.
+Each change is in a separate file (`build/patches/Kromite-*.patch`).
 
-  Random draws give each page its own renderer processes, which uses more memory. Each setting also has a flag in
-  `chrome://flags` (`reduce-accept-language-list`, `discretion-english-us`, `discretion-random-english-region`,
-  `discretion-random-timezone`): on *Default*, the setting decides.
-- **Unencrypted HTTP blocked by default:** `http://` and `ws://` requests fail, after HSTS and HTTPS upgrades have
-  had their chance. A setting in `chrome://settings/security` (Settings > Privacy and security on Android) allows them
-  again, after a confirmation that explains the risk, and applies after a relaunch. Local devices (router, printer,
-  `localhost`) and captive portal pages served over HTTP need this setting.
-- **Stricter defaults, from [celenity's Better Cromite guide](https://github.com/celenityy/better-cromite):** every
-  permission a website can request (location, camera, microphone, clipboard, USB, Bluetooth, local network…) is blocked
-  by default, while images, sound and automatic downloads are allowed; secure DNS with a list of providers (see below); no history kept, and
-  history, cache and form data deleted at closing (at startup on Android); tabs closed on exit on Android; EasyPrivacy and Fanboy's
-  notifications and social lists subscribed, anti-circumvention filters and snippets on, 1Hosts (no longer maintained)
-  dropped. Everything can be changed back in the settings.
-- **AI Mode turned off:** the AI Mode eligibility requests to Google, the AI Mode popup and buttons of the address bar
-  and the new tab page, Lens hand-over to AI Mode, the contextual tasks side panel and WebMCP are disabled by default,
-  following Vanadium. Each one can be switched back in `chrome://flags`.
-- **New Google integrations of Chromium 159 removed** on Android: Firebase Cloud Messaging, Play In-App Updates,
-  Google Play services in WebAuthn and ML Kit.
-- **No search engine run by an advertising network:** DuckDuckGo is the default, and Google, Bing, Yahoo, Yandex, Baidu,
-  Sogou and 360 are no longer offered, nor are the @gemini and @aimode shortcuts. You can add any engine by hand.
-- **A Kromite page** in the desktop settings (`chrome://settings/kromite`): the main protections in one place, with what
-  each one can break.
-- **Fingerprinting noise per site:** the canvas, audio and text noise can be turned off for a site that needs it.
-- **Random number of cores:** `navigator.hardwareConcurrency` is 4, 6 or 8, drawn at each page load, never the real one.
-- **Universal Opt-Out disabled:** Cromite's own Global Privacy Control setting stays in charge.
-- **Hardened defaults, as in Vanadium** (the GrapheneOS browser): origin-keyed processes, no default browser promos
-  and no AI mode button for third-party search engines. Each one can be switched back in `chrome://flags`.
-- **Fixes** for bugs inherited from Cromite: certificate exceptions not cleared with history, a crash with the
-  `chromium:` scheme, ad element hiding on prerendered pages, and every tab crashing on Windows with Chromium 159
-  (fonts fingerprinting mitigation), no sound in MP4 videos on Android (AAC), the "Default behavior" buttons of Cromite
-  site settings on desktop, `chrome://adblock-internals` sometimes blank, and closing one window that closed the whole
-  browser on KDE. The new Skills data of Chromium 159 is
-  also cleared on exit.
-- **Safer ad blocker:** trackers hidden behind a DNS alias (CNAME) are blocked again (the check was broken in Cromite),
-  filter list downloads carry no cookies, a list that is not a filter list (an error page, for example) can no longer
-  replace the installed one, and lists can no longer redirect to another server. Filter lists are checked once a day instead of at nearly every
-  startup.
-- **adblock-rust, Brave's filtering engine, decides which requests are blocked.** It runs in its own sandboxed process,
-  with the eyeo engine as the fallback if it stops answering. `$important` and `$badfilter` rules apply as the lists
-  intend, and the sites you allow stay allowed. The engine can be changed in the ad blocker settings.
-- **ClearURLs:** tracking parameters are removed from links before they are opened, with the ClearURLs rules built
-  in. On by default, in `chrome://settings/privacy-control`.
-- **LocalCDN:** common web libraries (96 of them: jQuery, Bootstrap, Font Awesome, Google Fonts…) are served from
-  copies built into Kromite, so public CDNs do not see the pages you visit; a request still goes to the CDN when the
-  copy does not match the integrity a page asks for. On by default, in `chrome://settings/privacy`.
-- **Secure DNS fallback:** the default secure DNS is a list, Quad9 (unfiltered), Digitale Gesellschaft, Control D
-  (unfiltered) and AdGuard (unfiltered). When a provider refuses a request, as Quad9 does from France, Kromite asks the
-  next one and tries the refused provider again later. No startup probes are sent to every provider.
-- **Windows network sandbox:** Kromite grants its folder the access the network process sandbox needs, which only the
-  Chrome installer did (see below).
-- **Branding:** name, yellow logo and application identifiers.
+- **Bugs inherited from Cromite, fixed:** a crash with the `chromium:` scheme, closing one window that closed the whole
+  browser on KDE, certificate exceptions not cleared with history, ad element hiding on prerendered pages, the "Default
+  behavior" buttons of Cromite site settings on desktop, and `chrome://adblock-internals` sometimes blank.
+- **Bugs that came with Chromium 159, fixed:** every tab crashing on Windows (font fingerprinting protection), and no
+  sound in MP4 videos on Android (AAC).
+- **Safer ad blocker:** trackers hidden behind a DNS alias (CNAME) are blocked again. Filter lists are downloaded without
+  cookies, checked once a day, cannot redirect to another server, and are not replaced by an error page.
+- **More filter lists:** EasyPrivacy and Fanboy's notifications and social lists are on by default. 1Hosts, no longer
+  maintained, is dropped.
+- **Secure DNS with a fallback:** Quad9, Digitale Gesellschaft, Control D and AdGuard, all unfiltered. When a provider
+  refuses a request, Kromite asks the next one.
+- **More fingerprinting protection:** offscreen canvas throttled to 60 Hz, `measureText()` noise also applied to
+  `shapeText()`, and a reduced language list, an idea from Vanadium, which can be turned off in
+  `chrome://settings/languages`.
+- **Fingerprinting noise per site:** the canvas, audio and text noise can be turned off for a site that it breaks.
+- **Less Google and less AI:** AI Mode and WebMCP are off. Firebase Cloud Messaging, Play In-App Updates, ML Kit and
+  Google Play services in WebAuthn are removed on Android.
+- **New web features off by default:** HTML in canvas, the web install API, WebRTC diagnostic logging and digital
+  credentials creation.
+- **Hardened defaults, as in Vanadium** (the GrapheneOS browser): origin-keyed processes and no default browser promos.
+- **Global Privacy Control:** Cromite's own setting stays in charge, and Chromium's Universal Opt-Out is disabled.
+- **Update check on Windows and Linux:** off by default, it tells you when a new version is out
+  ([details](./docs/AUTOMATIC_UPDATES.md)).
+- **Windows network sandbox:** Kromite grants its folder the access that the network process sandbox needs
+  ([details](#network-process-sandbox-on-windows)).
+
+Most of the features turned off can be switched back in `chrome://flags`.
+
+### Installing both
+
+Kromite is a separate application, not an update of Cromite: you can keep both. They never share a profile, and Kromite
+does not import anything from Cromite or Chromium.
+
+| | Cromite | Kromite |
+|---|---|---|
+| Android package | `org.cromite.cromite` | `org.askanen.kromite` |
+| Linux profile | `~/.config/chromium` | `~/.config/kromite` |
+| Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
+| Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
 
 ## Docs
 
@@ -161,6 +204,7 @@ Each release contains the following files:
 | Platform | File |
 |---|---|
 | Android arm64 | [arm64_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/arm64_ChromePublic.apk) |
+| Android x64 (PCs and emulators) | [x64_ChromePublic.apk](https://github.com/askanen/kromite/releases/latest/download/x64_ChromePublic.apk) |
 | Linux x64 | [chrome-lin64.tar.gz](https://github.com/askanen/kromite/releases/latest/download/chrome-lin64.tar.gz) |
 | Linux x64, Debian and Ubuntu | `kromite-stable_<version>-1_amd64.deb` |
 | Linux x64, Fedora and openSUSE | `kromite-stable-<version>-1.x86_64.rpm` |
@@ -176,26 +220,29 @@ are no automatic updates, install the package of each new release.
 
 And also:
 
-- `arm64_ChromePublic.apk.mapping`: the proguard file for Java stack trace deobfuscation;
+- `arm64_ChromePublic.apk.mapping` and `x64_ChromePublic.apk.mapping`: the proguard files for Java stack trace
+  deobfuscation;
 - `updateurl.txt`: the [chrlauncher](https://github.com/henrypp/chrlauncher) autoupdate file for Windows.
 
 The fonts component used by the font fingerprinting protection on Android (`fonts_component.zip`, the same file as
 Cromite's, signed by uazo) and the ad block filter lists are served from
 [askanen.github.io/kromite](https://askanen.github.io/kromite/components/query4_0.json), not attached to releases.
 
-Other targets built by Cromite (Android arm and x86_64, System WebView, Vanilla Chromium for tests) may be published
-later.
+Other targets built by Cromite (Android arm, System WebView, Vanilla Chromium for tests) may be published later.
 
 ### F-Droid
 
 Kromite has no F-Droid repository yet.
 
-### Auto-update on Android
+### Update check
 
-You will automatically receive notifications about new updates (and be able to install them) through the auto updater.
-You will be asked whether you want to turn it on during the first start-up.
+Kromite can tell you when a new version is out. It is off until you turn it on: at first start on Android, or in
+Settings > About Kromite on every platform. You then download and install the new version yourself
+([details](./docs/AUTOMATIC_UPDATES.md)).
 
-### Auto-update on Windows
+### Auto-update on Windows with chrlauncher
+
+chrlauncher is a third-party tool that downloads and installs new versions for you. It does not check a signature.
 
 1. Download [chrlauncher](https://github.com/henrypp/chrlauncher/releases).
 2. Create a `chrlauncher.ini`:
@@ -257,10 +304,10 @@ cd <where_is_the_exe>
 icacls . /grant "*S-1-15-2-2:(OI)(CI)(RX)"
 ```
 
-### Auto-update on Linux
+### Updating on Linux
 
-Not available yet (work in progress upstream in [uazo/cromite#771](https://github.com/uazo/cromite/issues/771)).
-Install the `.deb` or `.rpm` package, or build the `kromite-bin` PKGBUILD, of each new release.
+Install the `.deb` or `.rpm` package, or build the `kromite-bin` PKGBUILD, of each new release. The update check tells
+you when there is one.
 
 ### Running Kromite on Ubuntu 24.04 and its derivatives (Kubuntu, etc.)
 

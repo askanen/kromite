@@ -35,9 +35,9 @@ to tell whether you are offline.
 
 ## Connections you can turn on
 
-- **Update check (Android):** off unless you tick it at first start or in About Kromite. Kromite then asks
-  `github.com/askanen/kromite/releases` for the latest version at most every 3 days (an hour later after a failure).
-  On Windows and Linux there is no built-in update check.
+- **Update check:** off unless you turn it on in About Kromite (or at first start on Android). Kromite then asks
+  `github.com/askanen/kromite/releases` for the latest version: at most every 3 days on Android, once a day and when you
+  open About Kromite on Windows and Linux (an hour later after a failure). No cookies are sent.
 - **Search suggestions:** off by default. When on, what you type in the address bar is sent to your search engine
   (DuckDuckGo by default), with your IP address and its cookies. Text that looks like a password, a local file name or
   a URL that is normally encrypted is never sent. A single word is always searched, never looked up as a host name.
