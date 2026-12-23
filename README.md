@@ -75,86 +75,108 @@ cases, such as getting around censorship or staying anonymous.
 
 ## Kromite and Cromite
 
-Kromite is a **separate application**, not an update of Cromite: you can keep Cromite and install Kromite next to it.
-The two browsers never share a profile, and Kromite does not import anything from Cromite or Chromium.
+Kromite starts from Cromite and keeps all of its patches, except the tab switcher list mode, whose code was removed from
+Chromium. These are the main differences:
 
 | | Cromite | Kromite |
 |---|---|---|
-| Chromium base | 153 | 159.0.8154.115 |
+| **Chromium version** | 153.0.8010.37 (September 2026) | 159.0.8154.115 (December 2026) |
+| **Ad blocking engine** | eyeo | adblock-rust, made by Brave, with eyeo as the fallback |
+| **LocalCDN** | Not built in | 96 common web libraries served from the browser |
+| **ClearURLs** | Not built in | Tracking parameters removed from links |
+| **Discretion mode** | Not available, but the time zone can be changed or randomised in the site settings | Common language and random time zone, on by default |
+
+### Recent Chromium
+
+Chromium fixes security vulnerabilities in almost every release, and a browser based on an older version does not get
+these fixes by itself. Keeping Cromite's patches on a recent Chromium is the first reason Kromite exists.
+
+### adblock-rust
+
+[adblock-rust](https://github.com/brave/adblock-rust), Brave's filtering engine, decides which requests are blocked. It
+runs in its own sandboxed process, and the eyeo engine takes over if it stops answering. `$important` and `$badfilter`
+rules apply as the lists intend, and the sites you allow stay allowed. The engine can be changed in the ad blocker
+settings.
+
+### LocalCDN
+
+Many websites load the same libraries (jQuery, Bootstrap, Font Awesome, Google Fonts…) from public CDNs, which can then
+see the pages you visit. Kromite serves 96 of them from its own copies. A request still goes to the CDN when the copy
+does not match the integrity a page asks for. On by default, in `chrome://settings/privacy`.
+
+### ClearURLs
+
+Tracking parameters are removed from links before they are opened, with the ClearURLs rules built in. On by default, in
+`chrome://settings/privacy-control`.
+
+### Discretion mode
+
+Discretion mode makes you look like many other users. It has its own page, `chrome://settings/privacy-control`
+(Settings > Privacy on Android), with two separate settings, both on by default:
+
+- **Language:** websites see US English (`en-US`), or a common English region (`en-GB`, `en-CA`, `en-AU`…) drawn again
+  at each page load.
+- **Time zone:** websites see a random time zone drawn again at each page load, or the system one.
+
+Random draws give each page its own renderer processes, which uses more memory. The flags `discretion-english-us`,
+`discretion-random-english-region` and `discretion-random-timezone` can override these settings.
+
+### Different defaults
+
+Kromite is stricter than Cromite by default, mostly following
+[celenity's Better Cromite guide](https://github.com/celenityy/better-cromite). Everything can be changed back in the
+settings.
+
+| | Cromite | Kromite |
+|---|---|---|
+| History, cache, passwords and form data | Kept, can be deleted automatically | Deleted at closing (at startup on Android) |
+| Unencrypted HTTP | Allowed | Blocked, including local devices such as a router or printer |
+| Site permissions | Mostly ask first | Blocked until you allow them |
+| Default search engine | Google | DuckDuckGo |
+| Google and Bing in the search engines | Yes, plus the @gemini and @aimode shortcuts | No, but you can add them by hand |
+| Time zone seen by websites | System | Random, new at each page load |
+| WebGL, WebRTC and JavaScript JIT | Blocked | Blocked |
+
+### Fixes and smaller changes
+
+Each change is in a separate file (`build/patches/Kromite-*.patch`).
+
+- **Bugs inherited from Cromite, fixed:** a crash with the `chromium:` scheme, closing one window that closed the whole
+  browser on KDE, certificate exceptions not cleared with history, ad element hiding on prerendered pages, the "Default
+  behavior" buttons of Cromite site settings on desktop, and `chrome://adblock-internals` sometimes blank.
+- **Bugs that came with Chromium 159, fixed:** every tab crashing on Windows (font fingerprinting protection), and no
+  sound in MP4 videos on Android (AAC).
+- **Safer ad blocker:** trackers hidden behind a DNS alias (CNAME) are blocked again. Filter lists are downloaded without
+  cookies, checked once a day, cannot redirect to another server, and are not replaced by an error page.
+- **More filter lists:** EasyPrivacy and Fanboy's notifications and social lists are on by default. 1Hosts, no longer
+  maintained, is dropped.
+- **Secure DNS with a fallback:** Quad9, Digitale Gesellschaft, Control D and AdGuard, all unfiltered. When a provider
+  refuses a request, Kromite asks the next one.
+- **More fingerprinting protection:** offscreen canvas throttled to 60 Hz, `measureText()` noise also applied to
+  `shapeText()`, and a reduced language list, an idea from Vanadium, which can be turned off in
+  `chrome://settings/languages`.
+- **Less Google and less AI:** AI Mode and WebMCP are off. Firebase Cloud Messaging, Play In-App Updates, ML Kit and
+  Google Play services in WebAuthn are removed on Android.
+- **New web features off by default:** HTML in canvas, the web install API, WebRTC diagnostic logging and digital
+  credentials creation.
+- **Hardened defaults, as in Vanadium** (the GrapheneOS browser): origin-keyed processes and no default browser promos.
+- **Global Privacy Control:** Cromite's own setting stays in charge, and Chromium's Universal Opt-Out is disabled.
+- **Windows network sandbox:** Kromite grants its folder the access that the network process sandbox needs
+  ([details](#network-process-sandbox-on-windows)).
+
+Most of the features turned off can be switched back in `chrome://flags`.
+
+### Installing both
+
+Kromite is a separate application, not an update of Cromite: you can keep both. They never share a profile, and Kromite
+does not import anything from Cromite or Chromium.
+
+| | Cromite | Kromite |
+|---|---|---|
 | Android package | `org.cromite.cromite` | `org.askanen.kromite` |
 | Linux profile | `~/.config/chromium` | `~/.config/kromite` |
 | Linux system directories | `/etc/cromite` (policies), `/etc/chromium`, `/usr/share/chromium` | `/etc/kromite`, `/usr/share/kromite` |
 | Updates, filters and help | `uazo/cromite` | `askanen/kromite` |
-| Default search engine | Google | DuckDuckGo |
-| Google and Bing in the search engines | Yes, plus Google in English and the @gemini and @aimode shortcuts | No |
-| History, cache, passwords and form data | Kept, can be deleted automatically | Deleted at closing (at startup on Android) |
-| Unencrypted HTTP | Allowed | Blocked |
-| Time zone seen by websites | System | Random, new at each page load |
-| WebGL, WebRTC and JavaScript JIT | Blocked | Blocked |
-
-Kromite keeps all of Cromite's patches, except the tab switcher list mode, whose code was removed from Chromium. On top
-of them, Kromite adds a few patches of its own, each one in a separate file (`build/patches/Kromite-*.patch`):
-
-- **New web features of Chromium 154 to 159 disabled by default**, each with a flag to turn it back on: HTML in canvas,
-  the web install API, WebRTC diagnostic logging and digital credentials creation.
-- **More fingerprinting protection:** offscreen canvas throttled to 60 Hz, the `measureText()` noise also applied to
-  `shapeText()`, and a reduced language list, an idea from Vanadium: websites only get the base language of the first
-  preferred language, without region (`fr` for `fr-CA`), in the `Accept-Language` header, `navigator.languages` and
-  `Intl`. It is on by default and can be turned off in `chrome://settings/languages`.
-- **Discretion mode**, in a new page `chrome://settings/privacy-control` (Settings > Privacy on Android). It makes
-  you look like many other users. Language and time zone are set apart:
-  - language (on by default, `en-US`): websites get either English (`en-US`) everywhere, or a common English region
-    (`en-GB`, `en-CA`, `en-AU`…) with random `q=` weights in the `Accept-Language` header, drawn again at each page
-    load;
-  - time zone (on by default): a random time zone drawn again at each page load, or the system one.
-
-  Random draws give each page its own renderer processes, which uses more memory. Each setting also has a flag in
-  `chrome://flags` (`reduce-accept-language-list`, `discretion-english-us`, `discretion-random-english-region`,
-  `discretion-random-timezone`): on *Default*, the setting decides.
-- **Unencrypted HTTP blocked by default:** `http://` and `ws://` requests fail, after HSTS and HTTPS upgrades have
-  had their chance. A setting in `chrome://settings/security` (Settings > Privacy and security on Android) allows them
-  again, after a confirmation that explains the risk, and applies after a relaunch. Local devices (router, printer,
-  `localhost`) and captive portal pages served over HTTP need this setting.
-- **Stricter defaults, from [celenity's Better Cromite guide](https://github.com/celenityy/better-cromite):** every
-  permission a website can request (location, camera, microphone, clipboard, USB, Bluetooth, local network…) is blocked
-  by default, while images, sound and automatic downloads are allowed; secure DNS with a list of providers (see below); no history kept, and
-  history, cache, passwords and form data deleted at closing (at startup on Android); tabs closed on exit on Android; EasyPrivacy and Fanboy's
-  notifications and social lists subscribed, anti-circumvention filters and snippets on, 1Hosts (no longer maintained)
-  dropped. Everything can be changed back in the settings.
-- **AI Mode turned off:** the AI Mode eligibility requests to Google, the AI Mode popup and buttons of the address bar
-  and the new tab page, Lens hand-over to AI Mode, the contextual tasks side panel and WebMCP are disabled by default,
-  following Vanadium. Each one can be switched back in `chrome://flags`.
-- **New Google integrations of Chromium 159 removed** on Android: Firebase Cloud Messaging, Play In-App Updates,
-  Google Play services in WebAuthn and ML Kit.
-- **No Google or Bing search:** DuckDuckGo is the default search engine, and neither Google nor Microsoft Bing is
-  offered as a search engine any more, nor are the @gemini and @aimode shortcuts.
-- **Universal Opt-Out disabled:** Cromite's own Global Privacy Control setting stays in charge.
-- **Hardened defaults, as in Vanadium** (the GrapheneOS browser): origin-keyed processes, no default browser promos
-  and no AI mode button for third-party search engines. Each one can be switched back in `chrome://flags`.
-- **Fixes** for bugs inherited from Cromite: certificate exceptions not cleared with history, a crash with the
-  `chromium:` scheme, ad element hiding on prerendered pages, and every tab crashing on Windows with Chromium 159
-  (fonts fingerprinting mitigation), no sound in MP4 videos on Android (AAC), the "Default behavior" buttons of Cromite
-  site settings on desktop, `chrome://adblock-internals` sometimes blank, and closing one window that closed the whole
-  browser on KDE. The new Skills data of Chromium 159 is
-  also cleared on exit.
-- **Safer ad blocker:** trackers hidden behind a DNS alias (CNAME) are blocked again (the check was broken in Cromite),
-  filter list downloads carry no cookies, a list that is not a filter list (an error page, for example) can no longer
-  replace the installed one, and lists can no longer redirect to another server. Filter lists are checked once a day instead of at nearly every
-  startup.
-- **adblock-rust, Brave's filtering engine, decides which requests are blocked.** It runs in its own sandboxed process,
-  with the eyeo engine as the fallback if it stops answering. `$important` and `$badfilter` rules apply as the lists
-  intend, and the sites you allow stay allowed. The engine can be changed in the ad blocker settings.
-- **ClearURLs:** tracking parameters are removed from links before they are opened, with the ClearURLs rules built
-  in. On by default, in `chrome://settings/privacy-control`.
-- **LocalCDN:** common web libraries (96 of them: jQuery, Bootstrap, Font Awesome, Google Fonts…) are served from
-  copies built into Kromite, so public CDNs do not see the pages you visit; a request still goes to the CDN when the
-  copy does not match the integrity a page asks for. On by default, in `chrome://settings/privacy`.
-- **Secure DNS fallback:** the default secure DNS is a list, Quad9 (unfiltered), Digitale Gesellschaft, Control D
-  (unfiltered) and AdGuard (unfiltered). When a provider refuses a request, as Quad9 does from France, Kromite asks the
-  next one and tries the refused provider again later. No startup probes are sent to every provider.
-- **Windows network sandbox:** Kromite grants its folder the access the network process sandbox needs, which only the
-  Chrome installer did (see below).
-- **Branding:** name, yellow logo and application identifiers.
 
 ## Docs
 
