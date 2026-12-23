@@ -381,4 +381,5 @@ Kromite-Let-extensions-control-the-proxy.patch
 Kromite-Random-hardware-concurrency.patch
 Kromite-Fingerprinting-noise-site-setting.patch
 Kromite-Settings-page.patch
+Kromite-SearXNG-search-engines.patch
 Kromite-Update-check-on-desktop.patch

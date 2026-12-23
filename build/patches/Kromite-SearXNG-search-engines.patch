@@ -1,0 +1,78 @@
+From: askanen <hello@askanen.ch>
+Date: Wed, 23 Dec 2026 01:22:48 +0100
+Subject: Add SearXNG search engines
+
+Offer two public SearXNG instances, priv.au and search.rhscz.eu, next to
+DuckDuckGo in the search engine settings, in all countries. DuckDuckGo
+stays the default. They have no suggestion URL, so nothing is sent to them
+while typing.
+
+The version of the built-in search engine data is the same in Chromium 159
+and 160: use a version of our own, always higher, so that existing profiles
+get the new list too.
+
+License: GPL-2.0-or-later - https://spdx.org/licenses/GPL-2.0-or-later.html
+---
+ .../cromite/cromite_prepopulated_engines.json  | 18 ++++++++++++++++++
+ .../template_url_prepopulate_data.cc           |  6 +++++-
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/components/search_engines/cromite/cromite_prepopulated_engines.json b/components/search_engines/cromite/cromite_prepopulated_engines.json
+--- a/components/search_engines/cromite/cromite_prepopulated_engines.json
++++ b/components/search_engines/cromite/cromite_prepopulated_engines.json
+@@ -13,6 +13,24 @@
+             "id": 12
+         },
+ 
++        "searxng_priv_au": {
++            "name": "SearXNG (priv.au)",
++            "keyword": "priv.au",
++            "favicon_url": "https://priv.au/static/themes/simple/img/favicon.png",
++            "search_url": "https://priv.au/search?q={searchTerms}",
++            "type": "SEARCH_ENGINE_OTHER",
++            "id": 10
++        },
++
++        "searxng_rhscz": {
++            "name": "SearXNG (search.rhscz.eu)",
++            "keyword": "search.rhscz.eu",
++            "favicon_url": "https://search.rhscz.eu/static/themes/simple/img/favicon.png",
++            "search_url": "https://search.rhscz.eu/search?q={searchTerms}",
++            "type": "SEARCH_ENGINE_OTHER",
++            "id": 11
++        },
++
+         "googleen": {
+             "name": "Google in English",
+             "keyword": "googleen",
+diff --git a/components/search_engines/template_url_prepopulate_data.cc b/components/search_engines/template_url_prepopulate_data.cc
+--- a/components/search_engines/template_url_prepopulate_data.cc
++++ b/components/search_engines/template_url_prepopulate_data.cc
+@@ -169,7 +169,7 @@ void RecordSearchProviderOverrideStatus(const PrefService& prefs) {
+ }
+ 
+ int GetDataVersion(PrefService* prefs) {
+-  return kCurrentDataVersion;
++  return kCurrentDataVersion * 10 + 1;
+ }
+ 
+ std::vector<raw_ptr<const PrepopulatedEngine>> GetPrepopulatedEngines(
+@@ -186,6 +186,8 @@ std::vector<raw_ptr<const PrepopulatedEngine>> GetPrepopulatedEngines(
+     engines.push_back(&duckduckgo);
+   }
+   engines.push_back(&duckduckgo_light);
++  engines.push_back(&searxng_priv_au);
++  engines.push_back(&searxng_rhscz);
+   return engines;
+ }
+ 
+@@ -216,6 +218,8 @@ std::vector<std::unique_ptr<TemplateURLData>> GetLocalPrepopulatedEngines(
+                             regional_capabilities::SearchEngineListType::kTopN),
+                         &PrepopulatedEngineToTemplateURLData);
+   t_urls.push_back(TemplateURLDataFromPrepopulatedEngine(duckduckgo_light));
++  t_urls.push_back(TemplateURLDataFromPrepopulatedEngine(searxng_priv_au));
++  t_urls.push_back(TemplateURLDataFromPrepopulatedEngine(searxng_rhscz));
+   return t_urls;
+ }
+ 
+--

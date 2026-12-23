@@ -137,6 +137,7 @@ settings.
 | Unencrypted HTTP | Allowed | Blocked, including local devices such as a router or printer |
 | Site permissions | Mostly ask first | Blocked until you allow them |
 | Default search engine | Google | DuckDuckGo |
+| SearXNG in the search engines | No | Two public instances, priv.au and search.rhscz.eu |
 | Google, Bing, Yahoo, Yandex, Baidu, Sogou and 360 in the search engines | Yes, depending on the country, plus the @gemini and @aimode shortcuts | No, but you can add them by hand |
 | Time zone seen by websites | System | Random, new at each page load |
 | Number of cores seen by websites | 8 (4 on Android) | 4, 6 or 8, random at each page load |

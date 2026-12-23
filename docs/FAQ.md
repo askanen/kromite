@@ -60,7 +60,8 @@ No, it would require Play Store binary blobs.
 
 ## Why is my search engine not in the list?
 Kromite uses DuckDuckGo by default and doesn't offer engines run by an advertising network: Google, Bing, Yahoo, Yandex,
-Baidu, Sogou and 360. You can still add any search engine, for example Google:
+Baidu, Sogou and 360. The list also has two public instances of [SearXNG](https://docs.searxng.org/), a free metasearch
+engine: priv.au and search.rhscz.eu. You can still add any search engine, for example Google:
 
 - desktop: Settings > Search engine > Manage search engines and site search > Add, with
   `https://www.google.com/search?q=%s`, then "Make default";

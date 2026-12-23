@@ -47,7 +47,8 @@ to tell whether you are offline.
   privacy policy applies.
 
 Kromite doesn't offer Google, Bing, Yahoo, Yandex, Baidu, Sogou or 360 as search engines. If you add one yourself, its
-privacy policy applies to your searches.
+privacy policy applies to your searches. The SearXNG instances in the list, priv.au and search.rhscz.eu, are run by
+third parties: if you choose one, its operator receives your searches and your IP address.
 
 ## What websites see
 
