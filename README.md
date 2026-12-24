@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/kromite_icon.png" width="128" alt="Kromite logo" title="Kromite - take back your browser!" />
+<img src="docs/images/kromite_icon_christmas.png" width="160" alt="Kromite logo" title="Kromite - take back your browser!" />
 
 # Kromite
 
