@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: Rr+Mge2OkcU3Slwxcb2UAg
-! Version: 202612231112
+! Checksum: V7UCeAa7Ziny36fpdMhsDw
+! Version: 202612241112
 ! Title: Bulgarian list
-! Last modified: 23 Dec 2026 11:12 UTC
+! Last modified: 24 Dec 2026 11:12 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://stanev.org/abp/
 !
