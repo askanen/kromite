@@ -1,0 +1,51 @@
+name: Download Stats
+
+on:
+  schedule:
+    - cron: "23 0 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: update-filters
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout pages branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: pages
+          path: pages
+          fetch-depth: 1
+
+      - name: Record the download counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json
+          python3 main/.github/scripts/download_stats.py pages/stats < releases.json
+
+      - name: Push to pages
+        run: |
+          cd pages
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add stats
+          git diff --cached --quiet && exit 0
+          git commit -m "Update download stats ($(date -u +%F))"
+          git push origin HEAD:pages
