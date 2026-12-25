@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: OnetM2gSJEldxtQGgO7WgQ
-! Version: 202612241121
+! Checksum: 6lcT95NdUcvXxxNT57Tn1A
+! Version: 202612251122
 ! Title: Fanboy's Social Blocking List
-! Last modified: 24 Dec 2026 11:21 UTC
+! Last modified: 25 Dec 2026 11:22 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 ! License: http://creativecommons.org/licenses/by/3.0/
@@ -10903,6 +10903,7 @@ businesstoday.in##.cmp_shr_btn
 edugeek.net##.cms_widget_content.widget_content > [align="center"]
 cryptonomist.ch##.cn-fav
 cryptonomist.ch##.cn-share
+cnevpost.com##.cnev-inpost-sub
 townflex.com##.code-block
 mustsharenews.com##.code-block-18
 thenationalpulse.com##.code-block-3

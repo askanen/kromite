@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: wOsuLnb03/GjKEIyfl/8qg
-! Version: 202612241112
+! Checksum: +TRq0YM41rUnJpCCvNqPPQ
+! Version: 202612251122
 ! Title: EasyList Dutch
-! Last modified: 24 Dec 2026 11:12 UTC
+! Last modified: 25 Dec 2026 11:22 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://easylist.to/
 !
