@@ -205,6 +205,7 @@ Each release contains the following files:
 | Linux x64, Debian and Ubuntu | `kromite-stable_<version>-1_amd64.deb` |
 | Linux x64, Fedora and openSUSE | `kromite-stable-<version>-1.x86_64.rpm` |
 | Windows x64 | [chrome-win.zip](https://github.com/askanen/kromite/releases/latest/download/chrome-win.zip) |
+| Windows x64, portable | [kromite-portable.zip](https://github.com/askanen/kromite/releases/latest/download/kromite-portable.zip) ([details](#portable-use-on-windows)) |
 
 Android arm64, Windows and Linux come first. The arm32 APK is **best effort**: it is not tested on a real device, and a
 release may come out without it. The x64 APK is the one we use to test Kromite in an Android emulator.
@@ -269,6 +270,23 @@ ChromiumDirectory=.\bin
 
 To prevent deletion by Microsoft Defender each time the browser is updated, check the `user-data-dir` folder and
 adapt it if needed.
+
+### Portable use on Windows
+
+`chrome-win.zip` needs no installation, but it keeps your profile in `%LOCALAPPDATA%\Kromite\User Data`. The portable kit
+keeps everything in one folder:
+
+1. Download [kromite-portable.zip](https://github.com/askanen/kromite/releases/latest/download/kromite-portable.zip) and
+   extract it to a folder you can write to, not `Program Files`.
+2. Run `Kromite.bat`. The first time, it downloads Kromite from the latest release.
+3. To update, close Kromite and run `Update.bat`. Nothing updates in the background.
+
+The browser is in `chrome-win`, your profile in `data`. Updates replace the first and leave the second alone. Each
+download must match the SHA-256 GitHub gives for it. Always start Kromite with `Kromite.bat`: `chrome.exe` alone uses the
+usual profile. The kit is three short scripts, in [packaging/windows-portable](./packaging/windows-portable).
+
+Cookies are encrypted for your Windows account, so expect to sign in to sites again on another PC. The rest of the
+profile, saved passwords included, is not encrypted: on a USB stick, use an encrypted volume.
 
 ### Network process sandbox on Windows
 
