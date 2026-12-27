@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: GvM/fS/ADC/w/T1ROOi9GQ
-! Version: 202612261052
+! Checksum: bNq9SZsfJwoWcF7QDF8d0g
+! Version: 202612271103
 ! Title: Hufilter Basic
-! Last modified: 26 Dec 2026 10:52 UTC
+! Last modified: 27 Dec 2026 11:03 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://github.com/hufilter/hufilter/wiki
 ! Licence: CC-BY, see https://creativecommons.org/licenses/by/4.0/
