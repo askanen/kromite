@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: 8+ACEwYwU0rfuN8W6/sPDg
-! Version: 202612281252
+! Checksum: 2JQu8r3DUs3iUFONoTJu1w
+! Version: 202612291222
 ! Title: RU, UA, UZ, KZ
-! Last modified: 28 Dec 2026 12:52 UTC
+! Last modified: 29 Dec 2026 12:22 UTC
 ! Expires: 1 days (фильтр обновляется автоматически каждые 2 дня)
 ! Homepage: https://forums.lanik.us/viewforum.php?f=102
 !
@@ -12942,10 +12942,7 @@ trend-city.ru###sp-left
 igra-prestoloff.cx#?##sp-right > .sp-inner > .module:-abp-has([id*="ScriptRoot"])
 igra-prestoloff.cx#?##sp-right > .sp-inner > .module:-abp-has([onerror])
 gamegpu.com,hi.dn.ua,slavinfo.dn.ua###sp-top-banners
-vk.com,vk.ru#?##spa_layout_content > div[style*="--vkui--z_index_popout"]:-abp-has([aria-label^="Вам видны"])
-vk.com,vk.ru#?##spa_layout_content > div[style*="--vkui--z_index_popout"]:-abp-has([data-testid="feed_replaced_item_notify_modal"])
-vk.com,vk.ru#?##spa_layout_content > div[style*="--vkui--z_index_popout"]:-abp-has(h2 > span + span + span + span)
-vk.com,vk.ru#?##spa_layout_content > div[style*="--vkui--z_index_popout"]:-abp-has(h2 ~ span > span + span)
+vk.ru#?##spa_layout_content > div[style="z-index: 1100;"]:-abp-has(h2 > span + span)
 rebill.me###space
 rebill.me###space + a[target="_blank"]
 31tv.ru###special-link
@@ -13405,7 +13402,7 @@ kyiv.media##.advertise-section
 almodi.org,expres.online,fightnews.info,kun.uz,liveinternet.ru,respawn.media##.advertisement
 euro-football.ru##.advertisement-block
 dzr.by##.advertisements
-fireman.club,ku66.ru,pershij.com.ua,prostoprosport.ru,qrz.ru,track24.ru,ufanet.ru,xsport.ua##.advertising
+fireman.club,pershij.com.ua,prostoprosport.ru,qrz.ru,track24.ru,ufanet.ru,xsport.ua##.advertising
 podolsk.ru##.advertising > span.title
 online.zakon.kz##.advertising-action-timer
 turanpress.kz##.advertising-blank
@@ -17493,6 +17490,7 @@ apostrophe.ua,realist.online,zn.ua##[data-action="banners"]
 vk.com,vk.ru##[data-ad-block-uid]
 tsn.ua##[data-ad-container]
 liza.ua##[data-ad-id]
+ku66.ru##[data-ad-load-state]
 delfi.lv##[data-ad-placement]
 kinofilm.io##[data-ad-slot="player_side"]
 ps4.in.ua,shelter.in.ua##[data-ad-slot]
@@ -19135,6 +19133,7 @@ sportsdaily.ru##div[class*="giftButton"]
 tm.ati.su,trucks.ati.su#?#div[class*="grid-user-data"]:-abp-has(> [class*="user-data-grid"] > :empty)
 prnt.sc##div[class*="grundik"]
 sravni.ru##div[class*="hero-section_branding_"]
+ku66.ru##div[class*="hidden"] > .relative.block
 rutube.ru##div[class*="home-promo-animation-module_"]
 stratege.ru##div[class*="info"] > div[class$="_title"]
 stratege.ru##div[class*="info"] > div[class$="_title"] ~ div[class$="_outer"]
@@ -19729,7 +19728,6 @@ check-host.net##div[id^="chadddos-guard"]
 riotpixels.com##div[id^="citybattleslide"]
 astrolibra.com,medickon.com,multrecept.com,tvoipitomec.com,tvoipitomec.info##div[id^="clear_"]
 finam.ru##div[id^="cntnt_block_"]
-ku66.ru##div[id^="comp_"]
 mmo13.ru##div[id^="container"]
 site-do.ru#?#div[id^="content_text"] > center:-abp-has(a[href*="myrusakov.ru"])
 spletnik.ru##div[id^="desktop_content_side_banner"]
@@ -22388,6 +22386,8 @@ igdz1.ru^$script,domain=igdz.ru
 ||kttc.ru/images/wot/kttc_ref.
 ||ktv-ray.ru/advert/
 ||ktv-ray.ru/dlib/dlib.lib.php
+||ku66.ru/api/ads/
+||ku66.ru/uploads/ads/
 ||kuban24.tv/wp-content/uploads/banners/
 ||kubez.biz/banners/
 ||kudago.com/static/img/branding$image
@@ -25622,7 +25622,6 @@ sports.ru##.widget-odds
 sports.ru##.write-post__placeholder:empty
 @@||r.sprts.ru/recommender/|$xmlhttprequest,domain=www.sports.ru
 sports.ru#?#[analytic-id="facts"]:not(:-abp-has(*))
-sports.ru##[app-props-facade]
 sports.ru##[bonus-sum]
 sports.ru##[class*="bookmaker-ratings"]
 cyber.sports.ru##[class*="okko"]
@@ -25649,6 +25648,7 @@ sports.ru##[data-type="reklama"]
 sports.ru##[id*="ScriptRoot"]
 sports.ru##[id^="dfp-fullscreen-"]
 sports.ru##[id^="unit_"]
+sports.ru##[match-id][app-props-facade]
 sports.ru##[src*="/supertop-iframe/"]
 sports.ru##[type="bookmaker-bonus"]
 sports.ru##a#sitewrapper[href][target="_blank"][style*="cursor"]
@@ -25990,7 +25990,7 @@ tv.yandex.ru,tv.yandex.*##script[nonce] + script[nonce] + div[class]
 dzen.ru###branded-banner
 dzen.ru##.adv-skeleton___main
 dzen.ru##.climate-calendar-container > .climate-calendar-container__content ~ div
-dzen.ru##.dzen-layout--navigation-tab__isAdventTab-ln
+dzen.ru,sportsdzen.ru##.dzen-layout--navigation-tab__isAdventTab-ln
 dzen.ru##.mini-suggest__popup-extra .slices
 dzen.ru##[aria-label^="Peкл"]
 dzen.ru##[aria-label^="Карточк"][aria-label*=" p"][aria-label*="кл"]
