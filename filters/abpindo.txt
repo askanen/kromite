@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: f7jalO2hVXGyKesfADWhzw
-! Version: 202612291221
+! Checksum: Sc1gkHCv9dJEZOULkYkGtA
+! Version: 202612301142
 ! Title: ABPindo
-! Last modified: 29 Dec 2026 12:21 UTC
+! Last modified: 30 Dec 2026 11:42 UTC
 ! Expires: 1 days (update frequency)
 ! Homepage: https://github.com/ABPindo/indonesianadblockrules/
 !
