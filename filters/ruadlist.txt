@@ -1,8 +1,8 @@
 [Adblock Plus 2.0]
-! Checksum: fqp1OlTRL1QF3GNBYoVAkA
-! Version: 202701011232
+! Checksum: 2AVVaf9de4w8UeGxPBD3Og
+! Version: 202701021112
 ! Title: RU, UA, UZ, KZ
-! Last modified: 01 Jan 2027 12:32 UTC
+! Last modified: 02 Jan 2027 11:12 UTC
 ! Expires: 1 days (фильтр обновляется автоматически каждые 2 дня)
 ! Homepage: https://forums.lanik.us/viewforum.php?f=102
 !
@@ -14529,6 +14529,7 @@ optimistt.ru##.dcont .b_center
 fc-zenit.ru##.ddb-adv
 dermatitanet.ru##.ddd
 pcprogs.net##.dds
+rtvi.com##.default-layout__billboard
 qwe.ru##.default_menu > div:first-child
 botanam.net,gdzputina.me##.desctop
 ixbt.com,ixbt.market##.deskadv
@@ -16276,6 +16277,7 @@ ukrfootball.ua##.saduf
 nastroyvse.ru#?#.saitbar_bock:-abp-has(.mpwidget)
 autosakhcom.ru,sakh.com,sakh.name##.sakhui-b
 fitomarket.com.ua##.sales-box
+mt.today##.sales-menu-link
 rk.karelia.ru##.sam-container a[href]:not([href*="rk.karelia.ru"])
 hi-tech.ua##.sam-pro-container
 forum.antichat.club##.sam3Bannner2Uni
@@ -17981,6 +17983,7 @@ flatfy.lun.ua##a[href*="/redirect-andromeda/"]
 soccer.ru##a[href*="/redirect.php?destination"]
 rubryka.com##a[href*="/reklama/"]
 docfilms.info##a[href*="/search?"][href*="pid="]
+mt.today##a[href*="/skidki_i_akcii_"]
 vedomosti.ru##a[href*="/sport/rb"]
 scores24.live##a[href*="/sportbooks"]
 chezasite.com##a[href*="/stat/click-"][target="_blank"]
@@ -25575,6 +25578,7 @@ sports.ru##.layout-branding
 sports.ru##.layout__branding
 sports.ru##.match-card-broadcast-button__logo[alt="KINOPOISK"]
 sports.ru##.match-card-cta-button
+sports.ru##.match-card__odds
 sports.ru##.match-factoid-item__betting
 sports.ru##.match-factoid-item__bookmaker-button
 sports.ru##.match-factoids
@@ -25626,6 +25630,7 @@ sports.ru##.short-news > [data-content-name]
 sports.ru##.short-news > br
 sports.ru#?#.short-news > p:-abp-has(> .advert_material)
 sports.ru##.social-links__zn
+sports.ru##.teaser-advertiser
 sports.ru##.teaser-before-links__adv-label
 cyber.sports.ru##.teaser-bookmaker
 sports.ru##.widget-odds
